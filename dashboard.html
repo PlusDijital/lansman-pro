@@ -39,6 +39,10 @@
                     <i class="fas fa-chart-bar"></i>
                     <span>Analitik</span>
                 </a>
+                <a href="#rating-maker" class="nav-item" data-section="rating-maker">
+                    <i class="fas fa-star-half-alt"></i>
+                    <span>Yorum & Rating Yap</span>
+                </a>
             </div>
 
             <div class="nav-section">
@@ -298,6 +302,168 @@
                             </tr>
                         </tbody>
                     </table>
+                </div>
+            </section>
+
+            <!-- Rating Maker Section -->
+            <section id="rating-maker" class="content-section">
+                <div class="section-header">
+                    <h2>Yorum & Rating Yap</h2>
+                    <p class="section-subtitle">Ürünleriniz için profesyonel yorum ve rating oluşturun</p>
+                </div>
+
+                <div class="rating-maker-container">
+                    <div class="rating-form-card">
+                        <h3>Yeni Yorum & Rating Talebi</h3>
+                        
+                        <!-- Platform Selection -->
+                        <div class="form-group">
+                            <label class="form-label">Platform Seçin</label>
+                            <div class="platform-selector">
+                                <div class="platform-option" data-platform="etsy">
+                                    <div class="platform-icon etsy">
+                                        <i class="fas fa-shopping-bag"></i>
+                                    </div>
+                                    <span>Etsy</span>
+                                </div>
+                                <div class="platform-option" data-platform="ebay">
+                                    <div class="platform-icon ebay">
+                                        <i class="fas fa-gavel"></i>
+                                    </div>
+                                    <span>eBay</span>
+                                </div>
+                                <div class="platform-option" data-platform="fiverr">
+                                    <div class="platform-icon fiverr">
+                                        <i class="fas fa-briefcase"></i>
+                                    </div>
+                                    <span>Fiverr</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product URL -->
+                        <div class="form-group">
+                            <label class="form-label">Ürün/Hizmet URL'si</label>
+                            <input type="url" class="form-input" placeholder="https://www.etsy.com/listing/..." id="productUrl">
+                        </div>
+
+                        <!-- Rating Selection -->
+                        <div class="form-group">
+                            <label class="form-label">Rating Seçin</label>
+                            <div class="rating-selector">
+                                <div class="star-rating">
+                                    <i class="fas fa-star" data-rating="1"></i>
+                                    <i class="fas fa-star" data-rating="2"></i>
+                                    <i class="fas fa-star" data-rating="3"></i>
+                                    <i class="fas fa-star" data-rating="4"></i>
+                                    <i class="fas fa-star" data-rating="5"></i>
+                                </div>
+                                <span class="rating-text">5 Yıldız</span>
+                            </div>
+                        </div>
+
+                        <!-- Keywords -->
+                        <div class="form-group">
+                            <label class="form-label">Anahtar Kelimeler</label>
+                            <textarea class="form-textarea" placeholder="Yorumlarda kullanılmasını istediğiniz anahtar kelimeleri virgülle ayırarak yazın...
+Örnek: kaliteli, hızlı teslimat, mükemmel, tavsiye ederim" id="keywords"></textarea>
+                            <small class="form-hint">Bu kelimeler yapay zeka tarafından doğal yorumlarda kullanılacaktır</small>
+                        </div>
+
+                        <!-- Comment Count -->
+                        <div class="form-group">
+                            <label class="form-label">Yorum Sayısı</label>
+                            <select class="form-select" id="commentCount">
+                                <option value="5">5 Yorum</option>
+                                <option value="10">10 Yorum</option>
+                                <option value="15">15 Yorum</option>
+                                <option value="25">25 Yorum</option>
+                                <option value="50">50 Yorum</option>
+                            </select>
+                        </div>
+
+                        <!-- Delivery Time -->
+                        <div class="form-group">
+                            <label class="form-label">Teslimat Süresi</label>
+                            <div class="delivery-options">
+                                <div class="delivery-option">
+                                    <input type="radio" name="delivery" value="24h" id="delivery24">
+                                    <label for="delivery24">24 Saat</label>
+                                    <span class="delivery-price">+₺50</span>
+                                </div>
+                                <div class="delivery-option">
+                                    <input type="radio" name="delivery" value="3days" id="delivery3" checked>
+                                    <label for="delivery3">3 Gün</label>
+                                    <span class="delivery-price">Standart</span>
+                                </div>
+                                <div class="delivery-option">
+                                    <input type="radio" name="delivery" value="7days" id="delivery7">
+                                    <label for="delivery7">7 Gün</label>
+                                    <span class="delivery-price">-₺25</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Price Summary -->
+                        <div class="price-summary">
+                            <div class="price-row">
+                                <span>Yorum Ücreti</span>
+                                <span id="basePrice">₺150</span>
+                            </div>
+                            <div class="price-row">
+                                <span>Teslimat Ücreti</span>
+                                <span id="deliveryPrice">₺0</span>
+                            </div>
+                            <div class="price-row total">
+                                <span>Toplam</span>
+                                <span id="totalPrice">₺150</span>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button class="btn btn-primary btn-large rating-submit-btn">
+                            <i class="fas fa-rocket"></i>
+                            Sipariş Oluştur
+                        </button>
+                    </div>
+
+                    <!-- Preview Card -->
+                    <div class="rating-preview-card">
+                        <h3>Örnek Yorum Önizlemesi</h3>
+                        <div class="preview-comment">
+                            <div class="comment-header">
+                                <div class="comment-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="comment-info">
+                                    <span class="comment-author">Sarah M.</span>
+                                    <div class="comment-rating">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="comment-text">
+                                Gerçekten çok kaliteli bir ürün! Hızlı teslimat ve mükemmel paketleme. 
+                                Kesinlikle tavsiye ederim. Satıcı ile iletişim de çok iyiydi.
+                            </p>
+                            <div class="comment-date">2 gün önce</div>
+                        </div>
+
+                        <div class="preview-features">
+                            <h4>Yorumlarınız şunları içerecek:</h4>
+                            <ul>
+                                <li><i class="fas fa-check"></i> Doğal ve gerçekçi dil</li>
+                                <li><i class="fas fa-check"></i> Anahtar kelimeleriniz</li>
+                                <li><i class="fas fa-check"></i> Farklı profiller</li>
+                                <li><i class="fas fa-check"></i> Zamanlı dağıtım</li>
+                                <li><i class="fas fa-check"></i> Platform kurallarına uygun</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </section>
 
