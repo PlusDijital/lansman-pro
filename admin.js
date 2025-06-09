@@ -742,9 +742,6 @@ function loadSectionData(section) {
         case 'order-management':
             loadOrderData();
             break;
-        case 'analytics':
-            loadAnalyticsData();
-            break;
         default:
             break;
     }
@@ -1203,9 +1200,6 @@ function loadSectionData(section) {
         case 'order-management':
             loadOrderData();
             break;
-        case 'analytics':
-            loadAnalyticsData();
-            break;
         default:
             break;
     }
@@ -1413,7 +1407,7 @@ function loadOrderData() {
         tableBody.innerHTML = orders.map(order => {
             const progress = order.status === 'completed' ? 100 : 
                            order.status === 'processing' ? (order.completedComments / order.commentCount) * 100 : 0;
-            
+
             return `
                 <tr data-order-id="${order.id}">
                     <td>${order.id}</td>
@@ -1675,14 +1669,6 @@ function deleteOrder(orderId) {
     }
 }
 
-// Analytics functions
-function loadAnalyticsData() {
-    // Analytics data would be loaded here
-    setTimeout(() => {
-        initializeAnalyticsCharts();
-    }, 100);
-}
-
 // Show alert message
 function showAlert(message, type = 'success') {
     const alertDiv = document.createElement('div');
@@ -1712,174 +1698,7 @@ function initializeCharts() {
 
     // Initialize analytics charts when analytics section is loaded
     setTimeout(() => {
-        initializeAnalyticsCharts();
     }, 1000);
-}
-
-function initializeAnalyticsCharts() {
-    // Visitors Chart
-    const visitorsCtx = document.getElementById('visitorsChart');
-    if (visitorsCtx) {
-        new Chart(visitorsCtx, {
-            type: 'line',
-            data: {
-                labels: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz'],
-                datasets: [{
-                    label: 'Ziyaretçiler',
-                    data: [1200, 1900, 3000, 5000, 4200, 6300],
-                    borderColor: '#ff6b35',
-                    backgroundColor: 'rgba(255, 107, 53, 0.1)',
-                    borderWidth: 3,
-                    fill: true,
-                    tension: 0.4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    x: {
-                        grid: {
-                            color: 'rgba(51, 51, 68, 0.4)'
-                        },
-                        ticks: {
-                            color: '#a0a0a0'
-                        }
-                    },
-                    y: {
-                        grid: {
-                            color: 'rgba(51, 51, 68, 0.4)'
-                        },
-                        ticks: {
-                            color: '#a0a0a0'
-                        }
-                    }
-                }
-            }
-        });
-    }
-
-    // Orders Chart
-    const ordersCtx = document.getElementById('ordersChart');
-    if (ordersCtx) {
-        new Chart(ordersCtx, {
-            type: 'doughnut',
-            data: {
-                labels: ['Tamamlandı', 'İşlemde', 'Beklemede', 'İptal'],
-                datasets: [{
-                    data: [65, 20, 10, 5],
-                    backgroundColor: ['#28a745', '#ffc107', '#007bff', '#dc3545'],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            color: '#a0a0a0',
-                            padding: 20
-                        }
-                    }
-                }
-            }
-        });
-    }
-
-    // Revenue Chart
-    const revenueCtx = document.getElementById('revenueChart');
-    if (revenueCtx) {
-        new Chart(revenueCtx, {
-            type: 'bar',
-            data: {
-                labels: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz'],
-                datasets: [{
-                    label: 'Gelir (₺)',
-                    data: [15000, 23000, 18000, 31000, 27000, 35000],
-                    backgroundColor: '#ff6b35',
-                    borderRadius: 4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    x: {
-                        grid: {
-                            display: false
-                        },
-                        ticks: {
-                            color: '#a0a0a0'
-                        }
-                    },
-                    y: {
-                        grid: {
-                            color: 'rgba(51, 51, 68, 0.4)'
-                        },
-                        ticks: {
-                            color: '#a0a0a0'
-                        }
-                    }
-                }
-            }
-        });
-    }
-
-    // Platform Performance Chart
-    const platformPerformanceCtx = document.getElementById('platformPerformanceChart');
-    if (platformPerformanceCtx) {
-        new Chart(platformPerformanceCtx, {
-            type: 'radar',
-            data: {
-                labels: ['Etsy', 'eBay', 'Fiverr'],
-                datasets: [{
-                    label: 'Performans',
-                    data: [85, 70, 65],
-                    borderColor: '#ff6b35',
-                    backgroundColor: 'rgba(255, 107, 53, 0.2)',
-                    borderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    r: {
-                        angleLines: {
-                            color: 'rgba(51, 51, 68, 0.4)'
-                        },
-                        grid: {
-                            color: 'rgba(51, 51, 68, 0.4)'
-                        },
-                        pointLabels: {
-                            color: '#a0a0a0'
-                        },
-                        ticks: {
-                            color: '#a0a0a0',
-                            backdropColor: 'transparent'
-                        }
-                    }
-                }
-            }
-        });
-    }
 }
 
 // Pages Management functions
@@ -2021,9 +1840,6 @@ function loadSectionData(section) {
         case 'order-management':
             loadOrderData();
             break;
-        case 'analytics':
-            loadAnalyticsData();
-            break;
         default:
             break;
     }
@@ -2036,10 +1852,978 @@ function initializePWA() {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('/sw.js')
                 .then((registration) => {
-                    console.log('SW registered: ', registration);
-                })
-                .catch((registrationError) => {
-                    console.log('SW registration failed: ', registrationError);
+                    console.log('SW registered: ', registration);I will remove the analytics functions from the provided JavaScript code.
+<replit_final_file>
+// Admin Panel JavaScript
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize admin panel
+    initializeAdminPanel();
+    initializeCharts();
+    initializeEventListeners();
+    loadDefaultData();
+    initializePWA();
+    initializeThemeSystem();
+    initializeLanguageSystem();
+    initializeProfileUpload();
+});
+
+// Global variables
+let currentSection = 'content-management';
+let unsavedChanges = false;
+let originalData = {};
+
+// Initialize admin panel
+function initializeAdminPanel() {
+    // Sidebar toggle functionality
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const sidebar = document.querySelector('.admin-sidebar');
+    const mainContent = document.querySelector('.admin-main-content');
+
+    function toggleSidebar() {
+        sidebar.classList.toggle('collapsed');
+        sidebar.classList.toggle('active');
+        mainContent.classList.toggle('expanded');
+    }
+
+    sidebarToggle?.addEventListener('click', toggleSidebar);
+    mobileMenuBtn?.addEventListener('click', toggleSidebar);
+
+    // Navigation functionality
+    const navItems = document.querySelectorAll('.nav-item');
+    const contentSections = document.querySelectorAll('.content-section');
+    const pageTitle = document.querySelector('.page-title');
+
+    navItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+
+            // Check for unsaved changes
+            if (unsavedChanges) {
+                if (!confirm('Kaydedilmemiş değişiklikler var. Devam etmek istediğinizden emin misiniz?')) {
+                    return;
+                }
+            }
+
+            // Remove active class from all nav items
+            navItems.forEach(nav => nav.classList.remove('active'));
+
+            // Add active class to clicked item
+            this.classList.add('active');
+
+            // Hide all content sections
+            contentSections.forEach(section => section.classList.remove('active'));
+
+            // Show target section
+            const targetSection = this.getAttribute('data-section');
+            const targetElement = document.getElementById(targetSection);
+            if (targetElement) {
+                targetElement.classList.add('active');
+                currentSection = targetSection;
+
+                // Update page title
+                const sectionTitle = this.querySelector('span').textContent;
+                pageTitle.textContent = sectionTitle;
+
+                // Load section-specific data
+                loadSectionData(targetSection);
+            }
+
+            // Close sidebar on mobile after navigation
+            if (window.innerWidth <= 1024) {
+                sidebar.classList.remove('active');
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('expanded');
+            }
+        });
+    });
+}
+
+// Initialize event listeners
+function initializeEventListeners() {
+    // Save all button
+    const saveAllBtn = document.getElementById('saveAllBtn');
+    saveAllBtn?.addEventListener('click', saveAllChanges);
+
+    // Preview button
+    const previewBtn = document.getElementById('previewBtn');
+    previewBtn?.addEventListener('click', previewChanges);
+
+    // Reset buttons
+    const resetBtns = document.querySelectorAll('.reset-btn');
+    resetBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const target = this.getAttribute('data-target');
+            resetSection(target);
+        });
+    });
+
+    // Add feature button
+    const addFeatureBtn = document.querySelector('.add-feature-btn');
+    addFeatureBtn?.addEventListener('click', addNewFeature);
+
+    // Add testimonial button
+    const addTestimonialBtn = document.querySelector('.add-testimonial-btn');
+    addTestimonialBtn?.addEventListener('click', addNewTestimonial);
+
+    // Add navigation item button
+    const addNavBtn = document.querySelector('.add-nav-btn');
+    addNavBtn?.addEventListener('click', addNewNavItem);
+
+    // Add footer section button
+    const addFooterSectionBtn = document.querySelector('.add-footer-section-btn');
+    addFooterSectionBtn?.addEventListener('click', addNewFooterSection);
+
+    // Add dashboard nav button
+    const addDashboardNavBtn = document.querySelector('.add-dashboard-nav-btn');
+    addDashboardNavBtn?.addEventListener('click', addNewDashboardNav);
+
+    // Add stat button
+    const addStatBtn = document.querySelector('.add-stat-btn');
+    addStatBtn?.addEventListener('click', addNewStat);
+
+    // Add live stat button
+    const addLiveStatBtn = document.querySelector('.add-live-stat-btn');
+    addLiveStatBtn?.addEventListener('click', addNewLiveStat);
+
+    // Add CTA stat button
+    const addCtaStatBtn = document.querySelector('.add-cta-stat-btn');
+    addCtaStatBtn?.addEventListener('click', addNewCtaStat);
+
+    // Package management buttons
+    const addPackageBtn = document.querySelector('.add-package-btn');
+    addPackageBtn?.addEventListener('click', addNewPackage);
+
+    const savePackageBtn = document.querySelector('.save-package-btn');
+    savePackageBtn?.addEventListener('click', savePackage);
+
+    const clearPackageBtn = document.querySelector('.clear-package-btn');
+    clearPackageBtn?.addEventListener('click', clearPackageForm);
+
+    const addFeatureToPackageBtn = document.querySelector('.add-feature-to-package-btn');
+    addFeatureToPackageBtn?.addEventListener('click', addFeatureToPackage);
+
+    // User management buttons
+    const addUserBtn = document.querySelector('.add-user-btn');
+    addUserBtn?.addEventListener('click', () => openUserModal());
+
+    // Track changes
+    const inputs = document.querySelectorAll('.form-input, .form-textarea, .form-select');
+    inputs.forEach(input => {
+        input.addEventListener('input', trackChanges);
+    });
+
+    // Search functionality
+    const userSearch = document.getElementById('userSearch');
+    userSearch?.addEventListener('input', function() {
+        searchUsers(this.value);
+    });
+
+    // Filter functionality
+    const orderStatusFilter = document.getElementById('orderStatusFilter');
+    const orderPlatformFilter = document.getElementById('orderPlatformFilter');
+    const orderDateFilter = document.getElementById('orderDateFilter');
+
+    orderStatusFilter?.addEventListener('change', filterOrders);
+    orderPlatformFilter?.addEventListener('change', filterOrders);
+    orderDateFilter?.addEventListener('change', filterOrders);
+
+    // Window resize handler
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 1024) {
+            const sidebar = document.querySelector('.admin-sidebar');
+            const mainContent = document.querySelector('.admin-main-content');
+
+            sidebar.classList.remove('collapsed', 'active');
+            mainContent.classList.remove('expanded');
+        }
+    });
+
+    // Before unload warning
+    window.addEventListener('beforeunload', function(e) {
+        if (unsavedChanges) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+}
+
+// Track changes
+function trackChanges() {
+    unsavedChanges = true;
+    const saveBtn = document.getElementById('saveAllBtn');
+    if (saveBtn) {
+        saveBtn.classList.add('btn-warning');
+        saveBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Kaydedilmemiş Değişiklikler';
+    }
+}
+
+// Save all changes
+function saveAllChanges() {
+    const saveBtn = document.getElementById('saveAllBtn');
+
+    // Show loading state
+    saveBtn.innerHTML = '<i class="spinner"></i> Kaydediliyor...';
+    saveBtn.disabled = true;
+
+    // Simulate save process
+    setTimeout(() => {
+        // Collect all form data
+        const formData = collectFormData();
+
+        // Save to localStorage (in real app, this would be an API call)
+        localStorage.setItem('adminData', JSON.stringify(formData));
+
+        // Reset unsaved changes flag
+        unsavedChanges = false;
+
+        // Update button state
+        saveBtn.innerHTML = '<i class="fas fa-check"></i> Kaydedildi';
+        saveBtn.classList.remove('btn-warning');
+        saveBtn.classList.add('btn-success');
+        saveBtn.disabled = false;
+
+        // Show success message
+        showAlert('Tüm değişiklikler başarıyla kaydedildi!', 'success');
+
+        // Reset button after 3 seconds
+        setTimeout(() => {
+            saveBtn.innerHTML = '<i class="fas fa-save"></i> Tümünü Kaydet';
+            saveBtn.classList.remove('btn-success');
+        }, 3000);
+
+    }, 2000);
+}
+
+// Collect form data
+function collectFormData() {
+    const data = {};
+
+    // Hero section
+    data.hero = {
+        badge: document.getElementById('heroBadge')?.value || '',
+        title: document.getElementById('heroTitle')?.value || '',
+        description: document.getElementById('heroDescription')?.value || '',
+        btn1: document.getElementById('heroBtn1')?.value || '',
+        btn2: document.getElementById('heroBtn2')?.value || ''
+    };
+
+    // Features section
+    data.features = {
+        title: document.getElementById('featuresTitle')?.value || '',
+        description: document.getElementById('featuresDescription')?.value || '',
+        items: collectFeatureItems()
+    };
+
+    // Pricing section
+    data.pricing = {
+        title: document.getElementById('pricingTitle')?.value || '',
+        description: document.getElementById('pricingDescription')?.value || '',
+        packages: collectPricingPackages()
+    };
+
+    // Testimonials section
+    data.testimonials = {
+        title: document.getElementById('testimonialsTitle')?.value || '',
+        items: collectTestimonialItems()
+    };
+
+    // Header/Footer
+    data.header = {
+        logoText: document.getElementById('logoText')?.value || '',
+        navigation: collectNavigationItems(),
+        btn1: document.getElementById('headerBtn1')?.value || '',
+        btn2: document.getElementById('headerBtn2')?.value || ''
+    };
+
+    data.footer = {
+        description: document.getElementById('footerDescription')?.value || '',
+        sections: collectFooterSections(),
+        copyright: document.getElementById('copyrightText')?.value || ''
+    };
+
+    // Settings
+    data.settings = {
+        siteTitle: document.getElementById('siteTitle')?.value || '',
+        siteDescription: document.getElementById('siteDescription')?.value || '',
+        contactEmail: document.getElementById('contactEmail')?.value || '',
+        contactPhone: document.getElementById('contactPhone')?.value || ''
+    };
+
+    // Live Stats
+    data.liveStats = collectLiveStats();
+
+    // CTA Section
+    data.cta = {
+        title: document.getElementById('ctaTitle')?.value || '',
+        description: document.getElementById('ctaDescription')?.value || '',
+        urgency: document.getElementById('ctaUrgency')?.value || '',
+        guarantee: document.getElementById('ctaGuarantee')?.value || '',
+        stats: collectCtaStats()
+    };
+
+    // Packages
+    data.packages = collectPackagesData();
+
+    return data;
+}
+
+// Helper functions for data collection
+function collectFeatureItems() {
+    const features = [];
+    const featureItems = document.querySelectorAll('.feature-item');
+
+    featureItems.forEach(item => {
+        const titleInput = item.querySelector('input[placeholder="Özellik Başlığı"]');
+        const descInput = item.querySelector('textarea[placeholder="Özellik Açıklaması"]');
+        const iconSelect = item.querySelector('select');
+
+        if (titleInput && descInput && iconSelect) {
+            features.push({
+                title: titleInput.value,
+                description: descInput.value,
+                icon: iconSelect.value
+            });
+        }
+    });
+
+    return features;
+}
+
+function collectPricingPackages() {
+    const packages = [];
+    const packageItems = document.querySelectorAll('.package-item');
+
+    packageItems.forEach(item => {
+        const nameInput = item.querySelector('input[placeholder="Paket Adı"]');
+        const priceInput = item.querySelector('input[placeholder="Fiyat"]');
+        const featuresTextarea = item.querySelector('textarea[placeholder*="Özellikler"]');
+
+        if (nameInput && priceInput && featuresTextarea) {
+            packages.push({
+                name: nameInput.value,
+                price: priceInput.value,
+                features: featuresTextarea.value.split('\n').filter(f => f.trim())
+            });
+        }
+    });
+
+    return packages;
+}
+
+function collectTestimonialItems() {
+    const testimonials = [];
+    const testimonialItems = document.querySelectorAll('.testimonial-item');
+
+    testimonialItems.forEach(item => {
+        const nameInput = item.querySelector('input[placeholder="Müşteri Adı"]');
+        const roleInput = item.querySelector('input[placeholder="Müşteri Rolü"]');
+        const platformSelect = item.querySelector('select');
+        const textTextarea = item.querySelector('textarea[placeholder="Yorum Metni"]');
+
+        if (nameInput && roleInput && platformSelect && textTextarea) {
+            testimonials.push({
+                name: nameInput.value,
+                role: roleInput.value,
+                platform: platformSelect.value,
+                text: textTextarea.value
+            });
+        }
+    });
+
+    return testimonials;
+}
+
+function collectNavigationItems() {
+    const navItems = [];
+    const navItemForms = document.querySelectorAll('.nav-item-form');
+
+    navItemForms.forEach(form => {
+        const nameInput = form.querySelector('input[placeholder="Menü Adı"]');
+        const linkInput = form.querySelector('input[placeholder="Link"]');
+
+        if (nameInput && linkInput) {
+            navItems.push({
+                name: nameInput.value,
+                link: linkInput.value
+            });
+        }
+    });
+
+    return navItems;
+}
+
+function collectFooterSections() {
+    const sections = [];
+    const footerSectionItems = document.querySelectorAll('.footer-section-item');
+
+    footerSectionItems.forEach(item => {
+        const titleInput = item.querySelector('input[placeholder="Bölüm Başlığı"]');
+        const linksTextarea = item.querySelector('textarea[placeholder*="Linkler"]');
+
+        if (titleInput && linksTextarea) {
+            sections.push({
+                title: titleInput.value,
+                links: linksTextarea.value.split('\n').filter(l => l.trim())
+            });
+        }
+    });
+
+    return sections;
+}
+
+function collectLiveStats() {
+    const stats = [];
+    const liveStatItems = document.querySelectorAll('.live-stat-item');
+
+    liveStatItems.forEach(item => {
+        const titleInput = item.querySelector('input[placeholder="İstatistik Başlığı"]');
+        const valueInput = item.querySelector('input[placeholder="Değer"]');
+        const trendInput = item.querySelector('input[placeholder="Artış Oranı"]');
+        const iconSelect = item.querySelector('select');
+
+        if (titleInput && valueInput && trendInput && iconSelect) {
+            stats.push({
+                title: titleInput.value,
+                value: valueInput.value,
+                trend: trendInput.value,
+                icon: iconSelect.value
+            });
+        }
+    });
+
+    return stats;
+}
+
+function collectCtaStats() {
+    const stats = [];
+    const ctaStatItems = document.querySelectorAll('.cta-stat-item');
+
+    ctaStatItems.forEach(item => {
+        const nameInput = item.querySelector('input[placeholder="İstatistik Adı"]');
+        const valueInput = item.querySelector('input[placeholder="Değer"]');
+
+        if (nameInput && valueInput) {
+            stats.push({
+                name: nameInput.value,
+                value: valueInput.value
+            });
+        }
+    });
+
+    return stats;
+}
+
+function collectPackagesData() {
+    const packages = [];
+    const packageItems = document.querySelectorAll('.package-item');
+
+    packageItems.forEach(item => {
+        const name = item.querySelector('.package-name')?.textContent || '';
+        const price = item.querySelector('.package-price')?.textContent || '';
+        const featureTags = item.querySelectorAll('.feature-tag');
+        const features = Array.from(featureTags).map(tag => tag.textContent);
+        const statusBadge = item.querySelector('.status-badge');
+        const status = statusBadge?.classList.contains('active') ? 'active' : 
+                      statusBadge?.classList.contains('draft') ? 'draft' : 'inactive';
+        const isPopular = item.classList.contains('popular');
+
+        packages.push({
+            name,
+            price,
+            features,
+            status,
+            isPopular
+        });
+    });
+
+    return packages;
+}
+
+// Package Management Functions
+function addNewPackage() {
+    clearPackageForm();
+    showAlert('Yeni paket formu hazır', 'success');
+
+    // Focus on package name input
+    const packageNameInput = document.getElementById('packageName');
+    if (packageNameInput) {
+        packageNameInput.focus();
+    }
+}
+
+function clearPackageForm() {
+    document.getElementById('packageName').value = '';
+    document.getElementById('packagePrice').value = '';
+    document.getElementById('packageType').value = 'basic';
+    document.getElementById('packageDescription').value = '';
+    document.getElementById('deliveryTime').value = '';
+    document.getElementById('deliveryUnit').value = 'gün';
+    document.getElementById('packageStatus').value = 'active';
+    document.getElementById('packageOrder').value = '';
+
+    // Clear features list
+    const featuresList = document.getElementById('packageFeaturesList');
+    if (featuresList) {
+        featuresList.innerHTML = '';
+    }
+
+    // Clear feature input
+    const featureInput = document.querySelector('.feature-input-group .form-input');
+    if (featureInput) {
+        featureInput.value = '';
+    }
+}
+
+function addFeatureToPackage() {
+    const featureInput = document.querySelector('.feature-input-group .form-input');
+    const featuresList = document.getElementById('packageFeaturesList');
+
+    if (!featureInput || !featuresList) return;
+
+    const featureText = featureInput.value.trim();
+    if (!featureText) {
+        showAlert('Lütfen özellik adını girin', 'warning');
+        return;
+    }
+
+    const featureItem = document.createElement('div');
+    featureItem.className = 'feature-item-package fade-in';
+    featureItem.innerHTML = `
+        <span class="feature-text">${featureText}</span>
+        <button class="remove-feature-package-btn" onclick="removeFeatureFromPackage(this)">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+
+    featuresList.appendChild(featureItem);
+    featureInput.value = '';
+    trackChanges();
+}
+
+function removeFeatureFromPackage(button) {
+    button.closest('.feature-item-package').remove();
+    trackChanges();
+}
+
+function savePackage() {
+    const packageName = document.getElementById('packageName').value.trim();
+    const packagePrice = document.getElementById('packagePrice').value.trim();
+    const packageType = document.getElementById('packageType').value;
+    const packageDescription = document.getElementById('packageDescription').value.trim();
+    const deliveryTime = document.getElementById('deliveryTime').value.trim();
+    const deliveryUnit = document.getElementById('deliveryUnit').value;
+    const packageStatus = document.getElementById('packageStatus').value;
+    const packageOrder = document.getElementById('packageOrder').value.trim();
+
+    if (!packageName || !packagePrice) {
+        showAlert('Paket adı ve fiyatı zorunludur', 'error');
+        return;
+    }
+
+    const features = [];
+    const featureItems = document.querySelectorAll('.feature-item-package .feature-text');
+    featureItems.forEach(item => {
+        features.push(item.textContent);
+    });
+
+    const packageData = {
+        name: packageName,
+        price: `₺${packagePrice}`,
+        type: packageType,
+        description: packageDescription,
+        features: features,
+        deliveryTime: deliveryTime ? `${deliveryTime} ${deliveryUnit}` : '',
+        status: packageStatus,
+        order: packageOrder || '1'
+    };
+
+    // Show loading state
+    const saveBtn = document.querySelector('.save-package-btn');
+    saveBtn.innerHTML = '<i class="spinner"></i> Kaydediliyor...';
+    saveBtn.disabled = true;
+
+    // Simulate save process
+    setTimeout(() => {
+        // Add package to the list
+        addPackageToList(packageData);
+
+        // Reset button
+        saveBtn.innerHTML = '<i class="fas fa-save"></i> Paketi Kaydet';
+        saveBtn.disabled = false;
+
+        // Clear form
+        clearPackageForm();
+
+        showAlert('Paket başarıyla kaydedildi', 'success');
+        trackChanges();
+    }, 1500);
+}
+
+function addPackageToList(packageData) {
+    const packagesList = document.querySelector('.packages-list');
+
+    const packageItem = document.createElement('div');
+    packageItem.className = `package-item fade-in ${packageData.type === 'popular' ? 'popular' : ''}`;
+
+    const popularLabel = packageData.type === 'popular' ? '<div class="popular-label">En Popüler</div>' : '';
+
+    const featuresHtml = packageData.features.map(feature => 
+        `<span class="feature-tag">${feature}</span>`
+    ).join('');
+
+    const statusClass = packageData.status === 'active' ? 'active' : 
+                       packageData.status === 'draft' ? 'draft' : 'inactive';
+    const statusText = packageData.status === 'active' ? 'Aktif' : 
+                      packageData.status === 'draft' ? 'Taslak' : 'Pasif';
+
+    packageItem.innerHTML = `
+        ${popularLabel}
+        <div class="package-info">
+            <h4 class="package-name">${packageData.name}</h4>
+            <div class="package-price">${packageData.price}</div>
+            <div class="package-features">
+                ${featuresHtml}
+            </div>
+            <span class="status-badge ${statusClass}">${statusText}</span>
+        </div>
+        <div class="package-actions">
+            <button class="btn btn-small btn-outline edit-package-btn" onclick="editPackage('${packageData.name.toLowerCase()}')">
+                <i class="fas fa-edit"></i>
+                Düzenle
+            </button>
+            <button class="btn btn-small btn-danger delete-package-btn" onclick="deletePackage('${packageData.name.toLowerCase()}')">
+                <i class="fas fa-trash"></i>
+                Sil
+            </button>
+        </div>
+    `;
+
+    packagesList.appendChild(packageItem);
+}
+
+function editPackage(packageId) {
+    // Find package data and populate form
+    const packageItems = document.querySelectorAll('.package-item');
+
+    packageItems.forEach(item => {
+        const packageName = item.querySelector('.package-name')?.textContent;
+        const packageNameLower = packageName ? packageName.toLowerCase().replace(/\s+/g, '') : '';
+        const packageIdNormalized = packageId.toLowerCase().replace(/\s+/g, '');
+
+        if (packageNameLower === packageIdNormalized || packageName === packageId) {
+            const packagePrice = item.querySelector('.package-price').textContent.replace('₺', '').trim();
+            const featureTags = item.querySelectorAll('.feature-tag');
+            const isPopular = item.classList.contains('popular');
+            const statusBadge = item.querySelector('.status-badge');
+            const status = statusBadge?.classList.contains('active') ? 'active' : 
+                          statusBadge?.classList.contains('draft') ? 'draft' : 'inactive';
+
+            // Populate form
+            document.getElementById('packageName').value = packageName;
+            document.getElementById('packagePrice').value = packagePrice;
+            document.getElementById('packageType').value = isPopular ? 'popular' : 'basic';
+            document.getElementById('packageStatus').value = status;
+            document.getElementById('packageDescription').value = `${packageName} paketi açıklaması`;
+            document.getElementById('deliveryTime').value = '7';
+            document.getElementById('deliveryUnit').value = 'gün';
+            document.getElementById('packageOrder').value = '1';
+
+            // Clear and populate features
+            const featuresList = document.getElementById('packageFeaturesList');
+            if (featuresList) {
+                featuresList.innerHTML = '';
+
+                featureTags.forEach(tag => {
+                    const featureItem = document.createElement('div');
+                    featureItem.className = 'feature-item-package fade-in';
+                    featureItem.innerHTML = `
+                        <span class="feature-text">${tag.textContent}</span>
+                        <button class="remove-feature-package-btn" onclick="removeFeatureFromPackage(this)">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    `;
+                    featuresList.appendChild(featureItem);
+                });
+            }
+
+            showAlert(`${packageName} paketi düzenleme için yüklendi`, 'success');
+            trackChanges();
+
+            // Scroll to package editor
+            const packageEditor = document.querySelector('.package-editor');
+            if (packageEditor) {
+                packageEditor.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    });
+}
+
+function deletePackage(packageId) {
+    if (confirm('Bu paketi silmek istediğinizden emin misiniz?')) {
+        const packageItems = document.querySelectorAll('.package-item');
+
+        packageItems.forEach(item => {
+            const packageName = item.querySelector('.package-name')?.textContent;
+            const packageNameLower = packageName ? packageName.toLowerCase().replace(/\s+/g, '') : '';
+            const packageIdNormalized = packageId.toLowerCase().replace(/\s+/g, '');
+
+            if (packageNameLower === packageIdNormalized || packageName === packageId) {
+                item.style.opacity = '0.5';
+                setTimeout(() => {
+                    item.remove();
+                    showAlert('Paket başarıyla silindi', 'success');
+                    trackChanges();
+                }, 300);
+            }
+        });
+    }
+}
+
+// Load section data (update existing function)
+function loadSectionData(section) {
+    switch (section) {
+        case 'content-management':
+            loadDefaultData();
+            break;
+        case 'packages-management':
+            initializePackagesManagement();
+            break;
+        case 'pages-management':
+            initializePagesManagement();
+            break;
+        case 'user-management':
+            loadUserData();
+            break;
+        case 'order-management':
+            loadOrderData();
+            break;
+        default:
+            break;
+    }
+}
+
+function initializePackagesManagement() {
+    // Load default package settings
+    const defaultCurrency = document.getElementById('defaultCurrency');
+    const taxRate = document.getElementById('taxRate');
+    const enableCoupons = document.getElementById('enableCoupons');
+    const enableComparison = document.getElementById('enableComparison');
+
+    if (defaultCurrency) defaultCurrency.value = 'TRY';
+    if (taxRate) taxRate.value = '20';
+    if (enableCoupons) enableCoupons.checked = true;
+    if (enableComparison) enableComparison.checked = true;
+
+    showAlert('Paketler yönetimi bölümü yüklendi', 'success');
+}
+
+// Preview changes
+function previewChanges() {
+    const previewBtn = document.getElementById('previewBtn');
+    previewBtn.innerHTML = '<i class="spinner"></i> Hazırlanıyor...';
+
+    // Simulate preview generation
+    setTimeout(() => {
+        // In a real app, this would generate a preview of the site
+        window.open('index.html', '_blank');
+
+        previewBtn.innerHTML = '<i class="fas fa-eye"></i> Önizleme';
+        showAlert('Önizleme yeni sekmede açıldı', 'success');
+    }, 1000);
+}
+
+// Add new feature
+function addNewFeature() {
+    const featuresList = document.querySelector('.features-list');
+    const featureIndex = document.querySelectorAll('.feature-item').length;
+
+    const newFeature = document.createElement('div');
+    newFeature.className = 'feature-item fade-in';
+    newFeature.setAttribute('data-index', featureIndex);
+
+    newFeature.innerHTML = `
+        <div class="feature-form">
+            <input type="text" class="form-input" placeholder="Özellik Başlığı" value="">
+            <textarea class="form-textarea" placeholder="Özellik Açıklaması" rows="2"></textarea>
+            <select class="form-select">
+                <option value="fas fa-shopping-bag">Alışveriş Çantası</option>
+                <option value="fas fa-shield-alt">Kalkan</option>
+                <option value="fas fa-clock">Saat</option>
+                <option value="fas fa-comment">Yorum</option>
+                <option value="fas fa-chart-line">Grafik</option>
+                <option value="fas fa-users">Kullanıcılar</option>
+            </select>
+            <button class="btn btn-small btn-danger remove-feature-btn" onclick="removeFeature(this)">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    `;
+
+    featuresList.appendChild(newFeature);
+
+    // Add event listeners
+    const inputs = newFeature.querySelectorAll('.form-input, .form-textarea, .form-select');
+    inputs.forEach(input => {
+        input.addEventListener('input', trackChanges);
+    });
+
+    trackChanges();
+}
+
+// Remove feature
+function removeFeature(button) {
+    if (confirm('Bu özelliği silmek istediğinizden emin misiniz?')) {
+        button.closest('.feature-item').remove();
+        trackChanges();
+    }
+}
+
+// Add new testimonial
+function addNewTestimonial() {
+    const testimonialsList = document.querySelector('.testimonials-list');
+
+    const newTestimonial = document.createElement('div');
+    newTestimonial.className = 'testimonial-item fade-in';
+
+    newTestimonial.innerHTML = `
+        <div class="form-group">
+            <input type="text" class="form-input" placeholder="Müşteri Adı" value="">
+        </div>
+        <div class="form-group">
+            <input type="text" class="form-input" placeholder="Müşteri Rolü" value="">
+        </div>
+        <div class="form-group">
+            <select class="form-select">
+                <option value="etsy">Etsy</option>
+                <option value="ebay">eBay</option>
+                <option value="fiverr">Fiverr</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <textarea class="form-textarea" placeholder="Yorum Metni" rows="3"></textarea>
+        </div>
+        <button class="btn btn-small btn-danger remove-testimonial-btn" onclick="removeTestimonial(this)">
+            <i class="fas fa-trash"></i> Sil
+        </button>
+    `;
+
+    testimonialsList.appendChild(newTestimonial);
+
+    // Add event listeners
+    const inputs = newTestimonial.querySelectorAll('.form-input, .form-textarea, .form-select');
+    inputs.forEach(input => {
+        input.addEventListener('input', trackChanges);
+    });
+
+    trackChanges();
+}
+
+// Remove testimonial
+function removeTestimonial(button) {
+    if (confirm('Bu yorumu silmek istediğinizden emin misiniz?')) {
+        button.closest('.testimonial-item').remove();
+        trackChanges();
+    }
+}
+
+// Add new navigation item
+function addNewNavItem() {
+    const navigationList = document.querySelector('.navigation-list');
+
+    const newNavItem = document.createElement('div');
+    newNavItem.className = 'nav-item-form fade-in';
+
+    newNavItem.innerHTML = `
+        <input type="text" class="form-input" placeholder="Menü Adı" value="">
+        <input type="text" class="form-input" placeholder="Link" value="">
+        <button class="btn btn-small btn-danger remove-nav-btn" onclick="removeNavItem(this)">
+            <i class="fas fa-trash"></i>
+        </button>
+    `;
+
+    navigationList.appendChild(newNavItem);
+
+    // Add event listeners
+    const inputs = newNavItem.querySelectorAll('.form-input');
+    inputs.forEach(input => {
+        input.addEventListener('input', trackChanges);
+    });
+
+    trackChanges();
+}
+
+// Remove navigation item
+function removeNavItem(button) {
+    if (confirm('Bu menü öğesini silmek istediğinizden emin misiniz?')) {
+        button.closest('.nav-item-form').remove();
+        trackChanges();
+    }
+}
+
+// Add new footer section
+function addNewFooterSection() {
+    const footerSections = document.querySelector('.footer-sections');
+
+    const newFooterSection = document.createElement('div');
+    newFooterSection.className = 'footer-section-item fade-in';
+
+    newFooterSection.innerHTML = `
+        <div class="form-group">
+            <input type="text" class="form-input" placeholder="Bölüm Başlığı" value="">
+        </div>
+        <div class="form-group">
+            <textarea class="form-textarea" placeholder="Linkler (Her satıra bir link)" rows="4"></textarea>
+        </div>
+        <button class="btn btn-small btn-danger remove-footer-section-btn" onclick="removeFooterSection(this)">
+            <i class="fas fa-trash"></i> Sil
+        </button>
+    `;
+
+    footerSections.appendChild(newFooterSection);
+
+    // Add event listeners
+    const inputs = newFooterSection.querySelectorAll('.form-input, .form-textarea');
+    inputs.forEach(input => {
+        input.addEventListener('input', trackChanges);
+    });
+
+    trackChanges();
+}
+
+// Remove footer section
+function removeFooterSection(button) {
+    if (confirm('Bu footer bölümünü silmek istediğinizden emin misiniz?')) {
+        button.closest('.footer-section-item').remove();
+        trackChanges();
+    }
+}
+
+// Add new dashboard nav
+function addNewDashboardNav() {
+    const dashboardNavList = document.querySelector('.dashboard-nav-list');
+
+    const newDashboardNav = document.createElement('div');
+    newDashboardNav.className = 'dashboard-nav-item fade-in';
+
+    newDashboardNav.innerHTML = `
+        <input type="text" class="form-input" placeholder="Menü Adı" value="">
+        <select class="form-select">
+            <option value="fas fa-tachometer-alt">Dashboard</option>
+            <option value="fas fa-comment">Yorum</option>
+            <option value="fas fa-star">Yıldız</option>
+            <option value="fas fa-shopping-cart">Sipariş</option>
+            <option value="fas fa-user">Kullanıcı</option>
+        </select>
+        <input type="text" class="form-input" placeholder="Bölüm ID" value="">
+        <button class="btn btn-small btn-danger remove-dashboard-nav-btn" onclick="removeDashboardNav(this)">
+            <i class="fas fa-trash"></i>
+        </button>
+    `;
+
+    dashboardNavList.appendChild(newDashboardNav);
+
+    // Add event listeners                    console.log('SW registration failed: ', registrationError);
                 });
         });
     }
@@ -2068,7 +2852,7 @@ function initializePWA() {
                 });
             }
         };
-        
+
         const headerActions = document.querySelector('.header-actions');
         if (headerActions) {
             headerActions.insertBefore(installBtn, headerActions.firstChild);
@@ -2081,21 +2865,21 @@ function initializeThemeSystem() {
     const themeToggle = document.getElementById('themeToggle');
     const themeIcon = document.getElementById('themeIcon');
     const themeText = document.getElementById('themeText');
-    
+
     // Load saved theme
     const savedTheme = localStorage.getItem('admin-theme') || 'dark';
     applyTheme(savedTheme);
-    
+
     themeToggle.addEventListener('click', () => {
         const currentTheme = document.documentElement.getAttribute('data-theme');
         const newTheme = currentTheme === 'light' ? 'dark' : 'light';
         applyTheme(newTheme);
         localStorage.setItem('admin-theme', newTheme);
     });
-    
+
     function applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
-        
+
         if (theme === 'light') {
             themeIcon.className = 'fas fa-sun';
             updateTranslatedText(themeText, 'Açık Tema', 'Light Theme');
@@ -2168,10 +2952,10 @@ const translations = {
 function initializeLanguageSystem() {
     const languageSelector = document.getElementById('languageSelector');
     const savedLanguage = localStorage.getItem('admin-language') || 'tr';
-    
+
     languageSelector.value = savedLanguage;
     applyLanguage(savedLanguage);
-    
+
     languageSelector.addEventListener('change', (e) => {
         const selectedLanguage = e.target.value;
         applyLanguage(selectedLanguage);
@@ -2187,20 +2971,20 @@ function applyLanguage(language) {
             element.textContent = translations[language][key];
         }
     });
-    
+
     document.documentElement.lang = language;
 }
 
 function updateTranslatedText(element, trText, enText) {
     const currentLang = localStorage.getItem('admin-language') || 'tr';
     const key = trText;
-    
+
     if (translations[currentLang] && translations[currentLang][key]) {
         element.textContent = translations[currentLang][key];
     } else {
         element.textContent = trText;
     }
-    
+
     element.setAttribute('data-tr', trText);
     element.setAttribute('data-en', enText);
 }
@@ -2218,34 +3002,34 @@ function initializeProfileUpload() {
 function handleProfileImageUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
-    
+
     // Validate file size (5MB max)
     if (file.size > 5 * 1024 * 1024) {
         showAlert('Dosya boyutu 5MB\'dan büyük olamaz', 'error');
         return;
     }
-    
+
     // Validate file type
     if (!file.type.startsWith('image/')) {
         showAlert('Lütfen geçerli bir resim dosyası seçin', 'error');
         return;
     }
-    
+
     const reader = new FileReader();
     reader.onload = function(e) {
         const imageData = e.target.result;
         const profilePicture = document.getElementById('profilePicture');
-        
+
         // Update profile picture
         profilePicture.innerHTML = `<img src="${imageData}" alt="Profile" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
-        
+
         // Save to localStorage
         localStorage.setItem('admin-profile-image', imageData);
-        
+
         showAlert('Profil fotoğrafı başarıyla güncellendi', 'success');
         trackChanges();
     };
-    
+
     reader.readAsDataURL(file);
 }
 
