@@ -1341,7 +1341,7 @@ function deleteUser(userId) {
 
 // Order management functions
 function loadOrderData() {
-    // Simulate loading order data with comment/rating counts
+    // Simulate loading order data
     const orders = [
         {
             id: '#ORD-2024-001',
@@ -1349,9 +1349,7 @@ function loadOrderData() {
             platform: 'etsy',
             status: 'processing',
             amount: '₺450',
-            date: '15.01.2024',
-            comments: '15/25',
-            ratings: '15/25'
+            date: '15.01.2024'
         },
         {
             id: '#ORD-2024-002',
@@ -1359,9 +1357,7 @@ function loadOrderData() {
             platform: 'ebay',
             status: 'completed',
             amount: '₺299',
-            date: '14.01.2024',
-            comments: '10/10',
-            ratings: '10/10'
+            date: '14.01.2024'
         },
         {
             id: '#ORD-2024-003',
@@ -1369,9 +1365,7 @@ function loadOrderData() {
             platform: 'fiverr',
             status: 'pending',
             amount: '₺750',
-            date: '13.01.2024',
-            comments: '0/35',
-            ratings: '0/35'
+            date: '13.01.2024'
         }
     ];
 
@@ -1383,12 +1377,6 @@ function loadOrderData() {
                 <td>${order.user}</td>
                 <td><span class="platform-badge ${order.platform}">${order.platform.charAt(0).toUpperCase() + order.platform.slice(1)}</span></td>
                 <td><span class="status-badge ${order.status}">${getStatusText(order.status)}</span></td>
-                <td>
-                    <div style="font-size: 12px; color: #a0a0a0;">
-                        <div>Yorum: ${order.comments}</div>
-                        <div>Rating: ${order.ratings}</div>
-                    </div>
-                </td>
                 <td>${order.amount}</td>
                 <td>${order.date}</td>
                 <td>
@@ -1450,302 +1438,12 @@ function filterOrders() {
 }
 
 function viewOrder(orderId) {
-    // Simulate getting order data
-    const orderData = getOrderData(orderId);
-    
-    const modal = document.getElementById('orderDetailModal');
-    const modalTitle = document.getElementById('orderDetailModalTitle');
-    const modalBody = modal.querySelector('.modal-body');
-    
-    modalTitle.textContent = `Sipariş Detayları - ${orderId}`;
-    
-    modalBody.innerHTML = `
-        <div class="order-detail-content">
-            <div class="detail-section">
-                <h4>Sipariş Bilgileri</h4>
-                <div class="detail-grid">
-                    <div class="detail-item">
-                        <span class="detail-label">Sipariş ID</span>
-                        <span class="detail-value">${orderData.id}</span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Durum</span>
-                        <span class="detail-value">
-                            <span class="status-badge ${orderData.status}">${getStatusText(orderData.status)}</span>
-                        </span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Platform</span>
-                        <span class="detail-value">
-                            <span class="platform-badge ${orderData.platform}">${orderData.platform.charAt(0).toUpperCase() + orderData.platform.slice(1)}</span>
-                        </span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Tutar</span>
-                        <span class="detail-value">${orderData.amount}</span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Sipariş Tarihi</span>
-                        <span class="detail-value">${orderData.date}</span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Müşteri</span>
-                        <span class="detail-value">${orderData.user}</span>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="detail-section">
-                <h4>Ürün Bilgileri</h4>
-                <div class="detail-grid">
-                    <div class="detail-item full-width">
-                        <span class="detail-label">Ürün URL</span>
-                        <span class="detail-value">
-                            <a href="${orderData.productUrl}" target="_blank">${orderData.productUrl}</a>
-                        </span>
-                    </div>
-                    <div class="detail-item full-width">
-                        <span class="detail-label">Ürün Başlığı</span>
-                        <span class="detail-value">${orderData.productTitle}</span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Talep Edilen Yorum</span>
-                        <span class="detail-value">${orderData.requestedComments}</span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Tamamlanan Yorum</span>
-                        <span class="detail-value">${orderData.completedComments}</span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Talep Edilen Rating</span>
-                        <span class="detail-value">${orderData.requestedRatings}</span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Tamamlanan Rating</span>
-                        <span class="detail-value">${orderData.completedRatings}</span>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="detail-section">
-                <h4>Durum Yönetimi</h4>
-                <div class="status-change-section">
-                    <select class="form-select" id="statusChangeSelect">
-                        <option value="pending" ${orderData.status === 'pending' ? 'selected' : ''}>Beklemede</option>
-                        <option value="processing" ${orderData.status === 'processing' ? 'selected' : ''}>İşlemde</option>
-                        <option value="completed" ${orderData.status === 'completed' ? 'selected' : ''}>Tamamlandı</option>
-                        <option value="cancelled" ${orderData.status === 'cancelled' ? 'selected' : ''}>İptal Edildi</option>
-                    </select>
-                    <button class="btn btn-primary btn-small" onclick="updateOrderStatus('${orderId}')">
-                        <i class="fas fa-save"></i>
-                        Durumu Güncelle
-                    </button>
-                </div>
-            </div>
-            
-            <div class="detail-section">
-                <h4>İlerleme Detayları</h4>
-                <div class="detail-grid">
-                    <div class="detail-item">
-                        <span class="detail-label">Yorum İlerlemesi</span>
-                        <span class="detail-value">${orderData.completedComments}/${orderData.requestedComments} (%${Math.round((orderData.completedComments / orderData.requestedComments) * 100)})</span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Rating İlerlemesi</span>
-                        <span class="detail-value">${orderData.completedRatings}/${orderData.requestedRatings} (%${Math.round((orderData.completedRatings / orderData.requestedRatings) * 100)})</span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Tahmini Tamamlanma</span>
-                        <span class="detail-value">${orderData.estimatedCompletion}</span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Teslimat Süresi</span>
-                        <span class="detail-value">${orderData.deliveryTime}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
-    
-    modal.classList.add('active');
+    alert(`${orderId} siparişinin detayları görüntüleniyor...`);
 }
 
 function editOrder(orderId) {
-    // Simulate getting order data
-    const orderData = getOrderData(orderId);
-    
-    const modal = document.getElementById('orderEditModal');
-    const modalTitle = document.getElementById('orderEditModalTitle');
-    
-    modalTitle.textContent = `Sipariş Düzenle - ${orderId}`;
-    
-    // Fill form with current data
-    document.getElementById('editOrderId').value = orderData.id;
-    document.getElementById('editProductUrl').value = orderData.productUrl;
-    document.getElementById('editProductTitle').value = orderData.productTitle;
-    document.getElementById('editCommentCount').value = orderData.requestedComments;
-    document.getElementById('editCustomComment').value = orderData.customComment || '';
-    document.getElementById('editKeywords').value = orderData.keywords || '';
-    document.getElementById('editDeliveryTime').value = orderData.deliveryTime;
-    document.getElementById('editOrderStatus').value = orderData.status;
-    
-    modal.classList.add('active');
+    alert(`${orderId} siparişi düzenleniyor...`);
 }
-
-function getOrderData(orderId) {
-    // Simulate order data - in real app this would come from API
-    const orders = {
-        '#ORD-2024-001': {
-            id: '#ORD-2024-001',
-            user: 'Ahmet Yılmaz',
-            platform: 'etsy',
-            status: 'processing',
-            amount: '₺450',
-            date: '15.01.2024',
-            productUrl: 'https://www.etsy.com/listing/1234567890/handmade-jewelry-set',
-            productTitle: 'El Yapımı Takı Seti - Premium Paket',
-            requestedComments: 25,
-            completedComments: 15,
-            requestedRatings: 25,
-            completedRatings: 15,
-            customComment: 'Gerçekten çok kaliteli bir ürün!',
-            keywords: 'kaliteli, hızlı teslimat, mükemmel',
-            deliveryTime: '3-5 gün',
-            estimatedCompletion: '2 gün'
-        },
-        '#ORD-2024-002': {
-            id: '#ORD-2024-002',
-            user: 'Ayşe Demir',
-            platform: 'ebay',
-            status: 'completed',
-            amount: '₺299',
-            date: '14.01.2024',
-            productUrl: 'https://www.ebay.com/itm/123456789/laptop-accessory',
-            productTitle: 'Laptop Aksesuar - Başlangıç Paketi',
-            requestedComments: 10,
-            completedComments: 10,
-            requestedRatings: 10,
-            completedRatings: 10,
-            customComment: 'Hızlı teslimat ve kaliteli ürün',
-            keywords: 'hızlı, kaliteli, tavsiye ederim',
-            deliveryTime: '7 gün',
-            estimatedCompletion: 'Tamamlandı'
-        },
-        '#ORD-2024-003': {
-            id: '#ORD-2024-003',
-            user: 'Mehmet Kaya',
-            platform: 'fiverr',
-            status: 'pending',
-            amount: '₺750',
-            date: '13.01.2024',
-            productUrl: 'https://www.fiverr.com/username/graphic-design-service',
-            productTitle: 'Grafik Tasarım Hizmeti - Premium Paket',
-            requestedComments: 35,
-            completedComments: 0,
-            requestedRatings: 35,
-            completedRatings: 0,
-            customComment: 'Profesyonel tasarım hizmeti',
-            keywords: 'profesyonel, kreatif, hızlı',
-            deliveryTime: '5 gün',
-            estimatedCompletion: 'Ödeme bekliyor'
-        }
-    };
-    
-    return orders[orderId] || {
-        id: orderId,
-        user: 'Bilinmeyen',
-        platform: 'unknown',
-        status: 'unknown',
-        amount: '₺0',
-        date: 'Bilinmiyor',
-        productUrl: '',
-        productTitle: 'Bilinmeyen Ürün',
-        requestedComments: 0,
-        completedComments: 0,
-        requestedRatings: 0,
-        completedRatings: 0,
-        customComment: '',
-        keywords: '',
-        deliveryTime: '',
-        estimatedCompletion: ''
-    };
-}
-
-function updateOrderStatus(orderId) {
-    const newStatus = document.getElementById('statusChangeSelect').value;
-    
-    // Show loading state
-    const updateBtn = document.querySelector('.status-change-section .btn');
-    updateBtn.innerHTML = '<i class="spinner"></i> Güncelleniyor...';
-    updateBtn.disabled = true;
-    
-    // Simulate API call
-    setTimeout(() => {
-        // Update the status in the orders table
-        const orderRow = document.querySelector(`tr[data-order-id="${orderId}"]`);
-        if (orderRow) {
-            const statusBadge = orderRow.querySelector('.status-badge');
-            statusBadge.className = `status-badge ${newStatus}`;
-            statusBadge.textContent = getStatusText(newStatus);
-        }
-        
-        // Reset button
-        updateBtn.innerHTML = '<i class="fas fa-check"></i> Güncellendi';
-        updateBtn.disabled = false;
-        
-        // Show success message
-        showAlert(`Sipariş durumu "${getStatusText(newStatus)}" olarak güncellendi`, 'success');
-        
-        // Close modal after 2 seconds
-        setTimeout(() => {
-            closeModal('orderDetailModal');
-        }, 2000);
-        
-    }, 1500);
-}
-
-function saveOrderEdit() {
-    const orderId = document.getElementById('editOrderId').value;
-    const productUrl = document.getElementById('editProductUrl').value;
-    const productTitle = document.getElementById('editProductTitle').value;
-    const commentCount = document.getElementById('editCommentCount').value;
-    const customComment = document.getElementById('editCustomComment').value;
-    const keywords = document.getElementById('editKeywords').value;
-    const deliveryTime = document.getElementById('editDeliveryTime').value;
-    const orderStatus = document.getElementById('editOrderStatus').value;
-    
-    if (!productUrl || !productTitle || !commentCount) {
-        showAlert('Lütfen gerekli alanları doldurun', 'error');
-        return;
-    }
-    
-    // Show loading state
-    const saveBtn = document.querySelector('#orderEditModal .btn-primary');
-    saveBtn.innerHTML = '<i class="spinner"></i> Kaydediliyor...';
-    saveBtn.disabled = true;
-    
-    // Simulate API call
-    setTimeout(() => {
-        // Update the orders table
-        const orderRow = document.querySelector(`tr[data-order-id="${orderId}"]`);
-        if (orderRow) {
-            const statusBadge = orderRow.querySelector('.status-badge');
-            statusBadge.className = `status-badge ${orderStatus}`;
-            statusBadge.textContent = getStatusText(orderStatus);
-        }
-        
-        // Reset button
-        saveBtn.innerHTML = '<i class="fas fa-save"></i> Kaydet';
-        saveBtn.disabled = false;
-        
-        // Show success message
-        showAlert('Sipariş başarıyla güncellendi', 'success');
-        
-        // Close modal
-        closeModal('orderEditModal');
-        
-    }, 1500);
-}</old_str>
 
 function deleteOrder(orderId) {
     if (confirm('Bu siparişi silmek istediğinizden emin misiniz?')) {
