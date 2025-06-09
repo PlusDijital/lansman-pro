@@ -1,3 +1,4 @@
+
 // Admin Panel JavaScript
 document.addEventListener('DOMContentLoaded', function() {
     // Initialize admin panel
@@ -201,7 +202,7 @@ function trackChanges() {
 // Save all changes
 function saveAllChanges() {
     const saveBtn = document.getElementById('saveAllBtn');
-
+    
     // Show loading state
     saveBtn.innerHTML = '<i class="spinner"></i> Kaydediliyor...';
     saveBtn.disabled = true;
@@ -210,35 +211,35 @@ function saveAllChanges() {
     setTimeout(() => {
         // Collect all form data
         const formData = collectFormData();
-
+        
         // Save to localStorage (in real app, this would be an API call)
         localStorage.setItem('adminData', JSON.stringify(formData));
-
+        
         // Reset unsaved changes flag
         unsavedChanges = false;
-
+        
         // Update button state
         saveBtn.innerHTML = '<i class="fas fa-check"></i> Kaydedildi';
         saveBtn.classList.remove('btn-warning');
         saveBtn.classList.add('btn-success');
         saveBtn.disabled = false;
-
+        
         // Show success message
         showAlert('Tüm değişiklikler başarıyla kaydedildi!', 'success');
-
+        
         // Reset button after 3 seconds
         setTimeout(() => {
             saveBtn.innerHTML = '<i class="fas fa-save"></i> Tümünü Kaydet';
             saveBtn.classList.remove('btn-success');
         }, 3000);
-
+        
     }, 2000);
 }
 
 // Collect form data
 function collectFormData() {
     const data = {};
-
+    
     // Hero section
     data.hero = {
         badge: document.getElementById('heroBadge')?.value || '',
@@ -247,27 +248,27 @@ function collectFormData() {
         btn1: document.getElementById('heroBtn1')?.value || '',
         btn2: document.getElementById('heroBtn2')?.value || ''
     };
-
+    
     // Features section
     data.features = {
         title: document.getElementById('featuresTitle')?.value || '',
         description: document.getElementById('featuresDescription')?.value || '',
         items: collectFeatureItems()
     };
-
+    
     // Pricing section
     data.pricing = {
         title: document.getElementById('pricingTitle')?.value || '',
         description: document.getElementById('pricingDescription')?.value || '',
         packages: collectPricingPackages()
     };
-
+    
     // Testimonials section
     data.testimonials = {
         title: document.getElementById('testimonialsTitle')?.value || '',
         items: collectTestimonialItems()
     };
-
+    
     // Header/Footer
     data.header = {
         logoText: document.getElementById('logoText')?.value || '',
@@ -275,13 +276,13 @@ function collectFormData() {
         btn1: document.getElementById('headerBtn1')?.value || '',
         btn2: document.getElementById('headerBtn2')?.value || ''
     };
-
+    
     data.footer = {
         description: document.getElementById('footerDescription')?.value || '',
         sections: collectFooterSections(),
         copyright: document.getElementById('copyrightText')?.value || ''
     };
-
+    
     // Settings
     data.settings = {
         siteTitle: document.getElementById('siteTitle')?.value || '',
@@ -304,7 +305,7 @@ function collectFormData() {
 
     // Packages
     data.packages = collectPackagesData();
-
+    
     return data;
 }
 
@@ -312,12 +313,12 @@ function collectFormData() {
 function collectFeatureItems() {
     const features = [];
     const featureItems = document.querySelectorAll('.feature-item');
-
+    
     featureItems.forEach(item => {
         const titleInput = item.querySelector('input[placeholder="Özellik Başlığı"]');
         const descInput = item.querySelector('textarea[placeholder="Özellik Açıklaması"]');
         const iconSelect = item.querySelector('select');
-
+        
         if (titleInput && descInput && iconSelect) {
             features.push({
                 title: titleInput.value,
@@ -326,19 +327,19 @@ function collectFeatureItems() {
             });
         }
     });
-
+    
     return features;
 }
 
 function collectPricingPackages() {
     const packages = [];
     const packageItems = document.querySelectorAll('.package-item');
-
+    
     packageItems.forEach(item => {
         const nameInput = item.querySelector('input[placeholder="Paket Adı"]');
         const priceInput = item.querySelector('input[placeholder="Fiyat"]');
         const featuresTextarea = item.querySelector('textarea[placeholder*="Özellikler"]');
-
+        
         if (nameInput && priceInput && featuresTextarea) {
             packages.push({
                 name: nameInput.value,
@@ -347,20 +348,20 @@ function collectPricingPackages() {
             });
         }
     });
-
+    
     return packages;
 }
 
 function collectTestimonialItems() {
     const testimonials = [];
     const testimonialItems = document.querySelectorAll('.testimonial-item');
-
+    
     testimonialItems.forEach(item => {
         const nameInput = item.querySelector('input[placeholder="Müşteri Adı"]');
         const roleInput = item.querySelector('input[placeholder="Müşteri Rolü"]');
         const platformSelect = item.querySelector('select');
         const textTextarea = item.querySelector('textarea[placeholder="Yorum Metni"]');
-
+        
         if (nameInput && roleInput && platformSelect && textTextarea) {
             testimonials.push({
                 name: nameInput.value,
@@ -370,18 +371,18 @@ function collectTestimonialItems() {
             });
         }
     });
-
+    
     return testimonials;
 }
 
 function collectNavigationItems() {
     const navItems = [];
     const navItemForms = document.querySelectorAll('.nav-item-form');
-
+    
     navItemForms.forEach(form => {
         const nameInput = form.querySelector('input[placeholder="Menü Adı"]');
         const linkInput = form.querySelector('input[placeholder="Link"]');
-
+        
         if (nameInput && linkInput) {
             navItems.push({
                 name: nameInput.value,
@@ -389,18 +390,18 @@ function collectNavigationItems() {
             });
         }
     });
-
+    
     return navItems;
 }
 
 function collectFooterSections() {
     const sections = [];
     const footerSectionItems = document.querySelectorAll('.footer-section-item');
-
+    
     footerSectionItems.forEach(item => {
         const titleInput = item.querySelector('input[placeholder="Bölüm Başlığı"]');
         const linksTextarea = item.querySelector('textarea[placeholder*="Linkler"]');
-
+        
         if (titleInput && linksTextarea) {
             sections.push({
                 title: titleInput.value,
@@ -408,20 +409,20 @@ function collectFooterSections() {
             });
         }
     });
-
+    
     return sections;
 }
 
 function collectLiveStats() {
     const stats = [];
     const liveStatItems = document.querySelectorAll('.live-stat-item');
-
+    
     liveStatItems.forEach(item => {
         const titleInput = item.querySelector('input[placeholder="İstatistik Başlığı"]');
         const valueInput = item.querySelector('input[placeholder="Değer"]');
         const trendInput = item.querySelector('input[placeholder="Artış Oranı"]');
         const iconSelect = item.querySelector('select');
-
+        
         if (titleInput && valueInput && trendInput && iconSelect) {
             stats.push({
                 title: titleInput.value,
@@ -431,18 +432,18 @@ function collectLiveStats() {
             });
         }
     });
-
+    
     return stats;
 }
 
 function collectCtaStats() {
     const stats = [];
     const ctaStatItems = document.querySelectorAll('.cta-stat-item');
-
+    
     ctaStatItems.forEach(item => {
         const nameInput = item.querySelector('input[placeholder="İstatistik Adı"]');
         const valueInput = item.querySelector('input[placeholder="Değer"]');
-
+        
         if (nameInput && valueInput) {
             stats.push({
                 name: nameInput.value,
@@ -450,14 +451,14 @@ function collectCtaStats() {
             });
         }
     });
-
+    
     return stats;
 }
 
 function collectPackagesData() {
     const packages = [];
     const packageItems = document.querySelectorAll('.package-item');
-
+    
     packageItems.forEach(item => {
         const name = item.querySelector('.package-name')?.textContent || '';
         const price = item.querySelector('.package-price')?.textContent || '';
@@ -467,7 +468,7 @@ function collectPackagesData() {
         const status = statusBadge?.classList.contains('active') ? 'active' : 
                       statusBadge?.classList.contains('draft') ? 'draft' : 'inactive';
         const isPopular = item.classList.contains('popular');
-
+        
         packages.push({
             name,
             price,
@@ -476,7 +477,7 @@ function collectPackagesData() {
             isPopular
         });
     });
-
+    
     return packages;
 }
 
@@ -484,7 +485,7 @@ function collectPackagesData() {
 function addNewPackage() {
     clearPackageForm();
     showAlert('Yeni paket formu hazır', 'success');
-
+    
     // Focus on package name input
     const packageNameInput = document.getElementById('packageName');
     if (packageNameInput) {
@@ -501,13 +502,13 @@ function clearPackageForm() {
     document.getElementById('deliveryUnit').value = 'gün';
     document.getElementById('packageStatus').value = 'active';
     document.getElementById('packageOrder').value = '';
-
+    
     // Clear features list
     const featuresList = document.getElementById('packageFeaturesList');
     if (featuresList) {
         featuresList.innerHTML = '';
     }
-
+    
     // Clear feature input
     const featureInput = document.querySelector('.feature-input-group .form-input');
     if (featureInput) {
@@ -518,15 +519,15 @@ function clearPackageForm() {
 function addFeatureToPackage() {
     const featureInput = document.querySelector('.feature-input-group .form-input');
     const featuresList = document.getElementById('packageFeaturesList');
-
+    
     if (!featureInput || !featuresList) return;
-
+    
     const featureText = featureInput.value.trim();
     if (!featureText) {
         showAlert('Lütfen özellik adını girin', 'warning');
         return;
     }
-
+    
     const featureItem = document.createElement('div');
     featureItem.className = 'feature-item-package fade-in';
     featureItem.innerHTML = `
@@ -535,7 +536,7 @@ function addFeatureToPackage() {
             <i class="fas fa-times"></i>
         </button>
     `;
-
+    
     featuresList.appendChild(featureItem);
     featureInput.value = '';
     trackChanges();
@@ -555,18 +556,18 @@ function savePackage() {
     const deliveryUnit = document.getElementById('deliveryUnit').value;
     const packageStatus = document.getElementById('packageStatus').value;
     const packageOrder = document.getElementById('packageOrder').value.trim();
-
+    
     if (!packageName || !packagePrice) {
         showAlert('Paket adı ve fiyatı zorunludur', 'error');
         return;
     }
-
+    
     const features = [];
     const featureItems = document.querySelectorAll('.feature-item-package .feature-text');
     featureItems.forEach(item => {
         features.push(item.textContent);
     });
-
+    
     const packageData = {
         name: packageName,
         price: `₺${packagePrice}`,
@@ -577,24 +578,24 @@ function savePackage() {
         status: packageStatus,
         order: packageOrder || '1'
     };
-
+    
     // Show loading state
     const saveBtn = document.querySelector('.save-package-btn');
     saveBtn.innerHTML = '<i class="spinner"></i> Kaydediliyor...';
     saveBtn.disabled = true;
-
+    
     // Simulate save process
     setTimeout(() => {
         // Add package to the list
         addPackageToList(packageData);
-
+        
         // Reset button
         saveBtn.innerHTML = '<i class="fas fa-save"></i> Paketi Kaydet';
         saveBtn.disabled = false;
-
+        
         // Clear form
         clearPackageForm();
-
+        
         showAlert('Paket başarıyla kaydedildi', 'success');
         trackChanges();
     }, 1500);
@@ -602,21 +603,21 @@ function savePackage() {
 
 function addPackageToList(packageData) {
     const packagesList = document.querySelector('.packages-list');
-
+    
     const packageItem = document.createElement('div');
     packageItem.className = `package-item fade-in ${packageData.type === 'popular' ? 'popular' : ''}`;
-
+    
     const popularLabel = packageData.type === 'popular' ? '<div class="popular-label">En Popüler</div>' : '';
-
+    
     const featuresHtml = packageData.features.map(feature => 
         `<span class="feature-tag">${feature}</span>`
     ).join('');
-
+    
     const statusClass = packageData.status === 'active' ? 'active' : 
                        packageData.status === 'draft' ? 'draft' : 'inactive';
     const statusText = packageData.status === 'active' ? 'Aktif' : 
                       packageData.status === 'draft' ? 'Taslak' : 'Pasif';
-
+    
     packageItem.innerHTML = `
         ${popularLabel}
         <div class="package-info">
@@ -638,19 +639,19 @@ function addPackageToList(packageData) {
             </button>
         </div>
     `;
-
+    
     packagesList.appendChild(packageItem);
 }
 
 function editPackage(packageId) {
     // Find package data and populate form
     const packageItems = document.querySelectorAll('.package-item');
-
+    
     packageItems.forEach(item => {
         const packageName = item.querySelector('.package-name')?.textContent;
         const packageNameLower = packageName ? packageName.toLowerCase().replace(/\s+/g, '') : '';
         const packageIdNormalized = packageId.toLowerCase().replace(/\s+/g, '');
-
+        
         if (packageNameLower === packageIdNormalized || packageName === packageId) {
             const packagePrice = item.querySelector('.package-price').textContent.replace('₺', '').trim();
             const featureTags = item.querySelectorAll('.feature-tag');
@@ -658,7 +659,7 @@ function editPackage(packageId) {
             const statusBadge = item.querySelector('.status-badge');
             const status = statusBadge?.classList.contains('active') ? 'active' : 
                           statusBadge?.classList.contains('draft') ? 'draft' : 'inactive';
-
+            
             // Populate form
             document.getElementById('packageName').value = packageName;
             document.getElementById('packagePrice').value = packagePrice;
@@ -668,12 +669,12 @@ function editPackage(packageId) {
             document.getElementById('deliveryTime').value = '7';
             document.getElementById('deliveryUnit').value = 'gün';
             document.getElementById('packageOrder').value = '1';
-
+            
             // Clear and populate features
             const featuresList = document.getElementById('packageFeaturesList');
             if (featuresList) {
                 featuresList.innerHTML = '';
-
+                
                 featureTags.forEach(tag => {
                     const featureItem = document.createElement('div');
                     featureItem.className = 'feature-item-package fade-in';
@@ -686,10 +687,10 @@ function editPackage(packageId) {
                     featuresList.appendChild(featureItem);
                 });
             }
-
+            
             showAlert(`${packageName} paketi düzenleme için yüklendi`, 'success');
             trackChanges();
-
+            
             // Scroll to package editor
             const packageEditor = document.querySelector('.package-editor');
             if (packageEditor) {
@@ -702,12 +703,12 @@ function editPackage(packageId) {
 function deletePackage(packageId) {
     if (confirm('Bu paketi silmek istediğinizden emin misiniz?')) {
         const packageItems = document.querySelectorAll('.package-item');
-
+        
         packageItems.forEach(item => {
             const packageName = item.querySelector('.package-name')?.textContent;
             const packageNameLower = packageName ? packageName.toLowerCase().replace(/\s+/g, '') : '';
             const packageIdNormalized = packageId.toLowerCase().replace(/\s+/g, '');
-
+            
             if (packageNameLower === packageIdNormalized || packageName === packageId) {
                 item.style.opacity = '0.5';
                 setTimeout(() => {
@@ -741,9 +742,6 @@ function loadSectionData(section) {
         case 'analytics':
             loadAnalyticsData();
             break;
-        case 'dashboard-config':
-            initializeDashboardConfig();
-            break;
         default:
             break;
     }
@@ -755,12 +753,12 @@ function initializePackagesManagement() {
     const taxRate = document.getElementById('taxRate');
     const enableCoupons = document.getElementById('enableCoupons');
     const enableComparison = document.getElementById('enableComparison');
-
+    
     if (defaultCurrency) defaultCurrency.value = 'TRY';
     if (taxRate) taxRate.value = '20';
     if (enableCoupons) enableCoupons.checked = true;
     if (enableComparison) enableComparison.checked = true;
-
+    
     showAlert('Paketler yönetimi bölümü yüklendi', 'success');
 }
 
@@ -768,12 +766,12 @@ function initializePackagesManagement() {
 function previewChanges() {
     const previewBtn = document.getElementById('previewBtn');
     previewBtn.innerHTML = '<i class="spinner"></i> Hazırlanıyor...';
-
+    
     // Simulate preview generation
     setTimeout(() => {
         // In a real app, this would generate a preview of the site
         window.open('index.html', '_blank');
-
+        
         previewBtn.innerHTML = '<i class="fas fa-eye"></i> Önizleme';
         showAlert('Önizleme yeni sekmede açıldı', 'success');
     }, 1000);
@@ -783,11 +781,11 @@ function previewChanges() {
 function addNewFeature() {
     const featuresList = document.querySelector('.features-list');
     const featureIndex = document.querySelectorAll('.feature-item').length;
-
+    
     const newFeature = document.createElement('div');
     newFeature.className = 'feature-item fade-in';
     newFeature.setAttribute('data-index', featureIndex);
-
+    
     newFeature.innerHTML = `
         <div class="feature-form">
             <input type="text" class="form-input" placeholder="Özellik Başlığı" value="">
@@ -805,15 +803,15 @@ function addNewFeature() {
             </button>
         </div>
     `;
-
+    
     featuresList.appendChild(newFeature);
-
+    
     // Add event listeners
     const inputs = newFeature.querySelectorAll('.form-input, .form-textarea, .form-select');
     inputs.forEach(input => {
         input.addEventListener('input', trackChanges);
     });
-
+    
     trackChanges();
 }
 
@@ -828,10 +826,10 @@ function removeFeature(button) {
 // Add new testimonial
 function addNewTestimonial() {
     const testimonialsList = document.querySelector('.testimonials-list');
-
+    
     const newTestimonial = document.createElement('div');
     newTestimonial.className = 'testimonial-item fade-in';
-
+    
     newTestimonial.innerHTML = `
         <div class="form-group">
             <input type="text" class="form-input" placeholder="Müşteri Adı" value="">
@@ -853,15 +851,15 @@ function addNewTestimonial() {
             <i class="fas fa-trash"></i> Sil
         </button>
     `;
-
+    
     testimonialsList.appendChild(newTestimonial);
-
+    
     // Add event listeners
     const inputs = newTestimonial.querySelectorAll('.form-input, .form-textarea, .form-select');
     inputs.forEach(input => {
         input.addEventListener('input', trackChanges);
     });
-
+    
     trackChanges();
 }
 
@@ -876,10 +874,10 @@ function removeTestimonial(button) {
 // Add new navigation item
 function addNewNavItem() {
     const navigationList = document.querySelector('.navigation-list');
-
+    
     const newNavItem = document.createElement('div');
     newNavItem.className = 'nav-item-form fade-in';
-
+    
     newNavItem.innerHTML = `
         <input type="text" class="form-input" placeholder="Menü Adı" value="">
         <input type="text" class="form-input" placeholder="Link" value="">
@@ -887,15 +885,15 @@ function addNewNavItem() {
             <i class="fas fa-trash"></i>
         </button>
     `;
-
+    
     navigationList.appendChild(newNavItem);
-
+    
     // Add event listeners
     const inputs = newNavItem.querySelectorAll('.form-input');
     inputs.forEach(input => {
         input.addEventListener('input', trackChanges);
     });
-
+    
     trackChanges();
 }
 
@@ -910,10 +908,10 @@ function removeNavItem(button) {
 // Add new footer section
 function addNewFooterSection() {
     const footerSections = document.querySelector('.footer-sections');
-
+    
     const newFooterSection = document.createElement('div');
     newFooterSection.className = 'footer-section-item fade-in';
-
+    
     newFooterSection.innerHTML = `
         <div class="form-group">
             <input type="text" class="form-input" placeholder="Bölüm Başlığı" value="">
@@ -925,15 +923,15 @@ function addNewFooterSection() {
             <i class="fas fa-trash"></i> Sil
         </button>
     `;
-
+    
     footerSections.appendChild(newFooterSection);
-
+    
     // Add event listeners
     const inputs = newFooterSection.querySelectorAll('.form-input, .form-textarea');
     inputs.forEach(input => {
         input.addEventListener('input', trackChanges);
     });
-
+    
     trackChanges();
 }
 
@@ -948,10 +946,10 @@ function removeFooterSection(button) {
 // Add new dashboard nav
 function addNewDashboardNav() {
     const dashboardNavList = document.querySelector('.dashboard-nav-list');
-
+    
     const newDashboardNav = document.createElement('div');
     newDashboardNav.className = 'dashboard-nav-item fade-in';
-
+    
     newDashboardNav.innerHTML = `
         <input type="text" class="form-input" placeholder="Menü Adı" value="">
         <select class="form-select">
@@ -966,16 +964,15 @@ function addNewDashboardNav() {
             <i class="fas fa-trash"></i>
         </button>
     `;
-
-    dashboardNavList```python
-.appendChild(newDashboardNav);
-
+    
+    dashboardNavList.appendChild(newDashboardNav);
+    
     // Add event listeners
     const inputs = newDashboardNav.querySelectorAll('.form-input, .form-select');
     inputs.forEach(input => {
         input.addEventListener('input', trackChanges);
     });
-
+    
     trackChanges();
 }
 
@@ -990,10 +987,10 @@ function removeDashboardNav(button) {
 // Add new stat
 function addNewStat() {
     const statsList = document.querySelector('.stats-list');
-
+    
     const newStat = document.createElement('div');
     newStat.className = 'stat-item-form fade-in';
-
+    
     newStat.innerHTML = `
         <input type="text" class="form-input" placeholder="İstatistik Başlığı" value="">
         <input type="text" class="form-input" placeholder="Değer" value="">
@@ -1008,15 +1005,15 @@ function addNewStat() {
             <i class="fas fa-trash"></i>
         </button>
     `;
-
+    
     statsList.appendChild(newStat);
-
+    
     // Add event listeners
     const inputs = newStat.querySelectorAll('.form-input, .form-select');
     inputs.forEach(input => {
         input.addEventListener('input', trackChanges);
     });
-
+    
     trackChanges();
 }
 
@@ -1031,10 +1028,10 @@ function removeStat(button) {
 // Add new live stat
 function addNewLiveStat() {
     const liveStatsList = document.querySelector('.live-stats-list');
-
+    
     const newLiveStat = document.createElement('div');
     newLiveStat.className = 'live-stat-item fade-in';
-
+    
     newLiveStat.innerHTML = `
         <div class="form-group">
             <label class="form-label">İstatistik Başlığı</label>
@@ -1063,15 +1060,15 @@ function addNewLiveStat() {
             <i class="fas fa-trash"></i> Sil
         </button>
     `;
-
+    
     liveStatsList.appendChild(newLiveStat);
-
+    
     // Add event listeners
     const inputs = newLiveStat.querySelectorAll('.form-input, .form-select');
     inputs.forEach(input => {
         input.addEventListener('input', trackChanges);
     });
-
+    
     trackChanges();
 }
 
@@ -1086,10 +1083,10 @@ function removeLiveStat(button) {
 // Add new CTA stat
 function addNewCtaStat() {
     const ctaStatsList = document.querySelector('.cta-stats-list');
-
+    
     const newCtaStat = document.createElement('div');
     newCtaStat.className = 'cta-stat-item fade-in';
-
+    
     newCtaStat.innerHTML = `
         <input type="text" class="form-input" placeholder="İstatistik Adı" value="">
         <input type="text" class="form-input" placeholder="Değer" value="">
@@ -1097,15 +1094,15 @@ function addNewCtaStat() {
             <i class="fas fa-trash"></i>
         </button>
     `;
-
+    
     ctaStatsList.appendChild(newCtaStat);
-
+    
     // Add event listeners
     const inputs = newCtaStat.querySelectorAll('.form-input');
     inputs.forEach(input => {
         input.addEventListener('input', trackChanges);
     });
-
+    
     trackChanges();
 }
 
@@ -1206,9 +1203,6 @@ function loadSectionData(section) {
         case 'analytics':
             loadAnalyticsData();
             break;
-        case 'dashboard-config':
-            loadDashboardConfigData();
-            break;
         default:
             break;
     }
@@ -1276,11 +1270,11 @@ function loadUserData() {
 function searchUsers(searchTerm) {
     const rows = document.querySelectorAll('#usersTableBody tr');
     const lowerSearchTerm = searchTerm.toLowerCase();
-
+    
     rows.forEach(row => {
         const name = row.querySelector('.user-info span').textContent.toLowerCase();
         const email = row.cells[1].textContent.toLowerCase();
-
+        
         if (name.includes(lowerSearchTerm) || email.includes(lowerSearchTerm)) {
             row.style.display = '';
         } else {
@@ -1292,7 +1286,7 @@ function searchUsers(searchTerm) {
 function openUserModal(userId = null) {
     const modal = document.getElementById('userModal');
     const modalTitle = document.getElementById('userModalTitle');
-
+    
     if (userId) {
         modalTitle.textContent = 'Kullanıcı Düzenle';
         // Load user data for editing
@@ -1304,7 +1298,7 @@ function openUserModal(userId = null) {
         document.getElementById('userPlan').value = 'basic';
         document.getElementById('userStatus').value = 'active';
     }
-
+    
     modal.classList.add('active');
 }
 
@@ -1318,12 +1312,12 @@ function saveUser() {
     const userEmail = document.getElementById('userEmail').value;
     const userPlan = document.getElementById('userPlan').value;
     const userStatus = document.getElementById('userStatus').value;
-
+    
     if (!userName || !userEmail) {
         showAlert('Lütfen tüm alanları doldurun', 'error');
         return;
     }
-
+    
     // Simulate saving user
     setTimeout(() => {
         showAlert('Kullanıcı başarıyla kaydedildi', 'success');
@@ -1413,12 +1407,12 @@ function filterOrders() {
     const statusFilter = document.getElementById('orderStatusFilter').value;
     const platformFilter = document.getElementById('orderPlatformFilter').value;
     const dateFilter = document.getElementById('orderDateFilter').value;
-
+    
     const rows = document.querySelectorAll('#ordersTableBody tr');
-
+    
     rows.forEach(row => {
         let show = true;
-
+        
         // Status filter
         if (statusFilter !== 'all') {
             const statusBadge = row.querySelector('.status-badge');
@@ -1426,7 +1420,7 @@ function filterOrders() {
                 show = false;
             }
         }
-
+        
         // Platform filter
         if (platformFilter !== 'all') {
             const platformBadge = row.querySelector('.platform-badge');
@@ -1434,9 +1428,9 @@ function filterOrders() {
                 show = false;
             }
         }
-
+        
         // Date filter would be implemented based on actual dates
-
+        
         row.style.display = show ? '' : 'none';
     });
 }
@@ -1465,11 +1459,11 @@ function showAlert(message, type = 'success') {
         <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'}"></i>
         ${message}
     `;
-
+    
     // Insert at the top of the content
     const content = document.querySelector('.admin-content');
     content.insertBefore(alertDiv, content.firstChild);
-
+    
     // Remove after 5 seconds
     setTimeout(() => {
         alertDiv.remove();
@@ -1718,7 +1712,7 @@ function savePage() {
 
 function previewPage() {
     const pageContent = document.getElementById('pageContent').value;
-
+    
     if (!pageContent) {
         showAlert('Önizleme için sayfa içeriği gerekli', 'warning');
         return;
@@ -1739,7 +1733,7 @@ function previewPage() {
         </html>
     `);
     previewWindow.document.close();
-
+    
     showAlert('Sayfa önizlemesi yeni sekmede açıldı', 'success');
 }
 
@@ -1755,7 +1749,7 @@ function addNewPage() {
     document.getElementById('ogDescription').value = '';
     document.getElementById('canonicalUrl').value = '';
     document.getElementById('robotsMeta').value = 'index,follow';
-
+    
     showAlert('Yeni sayfa formu hazır', 'success');
 }
 
@@ -1780,104 +1774,6 @@ function initializePagesManagement() {
     });
 }
 
-function initializeDashboardConfig() {
-    loadDashboardNavData();
-    loadDashboardStatsData();
-
-    // Load dashboard settings
-    const dashboardTitle = document.getElementById('dashboardTitle');
-    const welcomeMessage = document.getElementById('welcomeMessage');
-    const sidebarWidth = document.getElementById('sidebarWidth');
-    const liveNotifications = document.getElementById('liveNotifications');
-    const autoRefresh = document.getElementById('autoRefresh');
-    const darkModeSupport = document.getElementById('darkModeSupport');
-    const advancedCharts = document.getElementById('advancedCharts');
-    const quickActions = document.getElementById('quickActions');
-
-    if (dashboardTitle) dashboardTitle.value = 'ReviewBoost Dashboard';
-    if (welcomeMessage) welcomeMessage.value = 'Merhaba! Dashboard\'a hoş geldiniz. Buradan tüm aktivitelerinizi takip edebilirsiniz.';
-    if (sidebarWidth) sidebarWidth.value = '280px';
-    if (liveNotifications) liveNotifications.checked = true;
-    if (autoRefresh) autoRefresh.checked = true;
-    if (darkModeSupport) darkModeSupport.checked = false;
-    if (advancedCharts) advancedCharts.checked = true;
-    if (quickActions) quickActions.checked = true;
-
-    showAlert('Dashboard ayarları bölümü yüklendi', 'success');
-}
-
-function loadDashboardNavData() {
-    const dashboardNavList = document.querySelector('.dashboard-nav-list');
-    dashboardNavList.innerHTML = ''; // Clear existing items
-
-    const defaultNavItems = [
-        { name: 'Dashboard', icon: 'fas fa-tachometer-alt', sectionId: 'dashboard' },
-        { name: 'Yorumlar', icon: 'fas fa-comment', sectionId: 'comments' },
-        { name: 'Siparişler', icon: 'fas fa-shopping-cart', sectionId: 'orders' },
-        { name: 'Kullanıcılar', icon: 'fas fa-user', sectionId: 'users' }
-    ];
-
-    defaultNavItems.forEach(navItem => {
-        const navItemElement = document.createElement('div');
-        navItemElement.className = 'dashboard-nav-item fade-in';
-        navItemElement.innerHTML = `
-            <input type="text" class="form-input" placeholder="Menü Adı" value="${navItem.name}">
-            <select class="form-select">
-                <option value="fas fa-tachometer-alt" ${navItem.icon === 'fas fa-tachometer-alt' ? 'selected' : ''}>Dashboard</option>
-                <option value="fas fa-comment" ${navItem.icon === 'fas fa-comment' ? 'selected' : ''}>Yorum</option>
-                <option value="fas fa-star" ${navItem.icon === 'fas fa-star' ? 'selected' : ''}>Yıldız</option>
-                <option value="fas fa-shopping-cart" ${navItem.icon === 'fas fa-shopping-cart' ? 'selected' : ''}>Sipariş</option>
-                <option value="fas fa-user" ${navItem.icon === 'fas fa-user' ? 'selected' : ''}>Kullanıcı</option>
-            </select>
-            <input type="text" class="form-input" placeholder="Bölüm ID" value="${navItem.sectionId}">
-            <button class="btn btn-small btn-danger remove-dashboard-nav-btn" onclick="removeDashboardNav(this)">
-                <i class="fas fa-trash"></i>
-            </button>
-        `;
-        dashboardNavList.appendChild(navItemElement);
-
-        // Add event listeners to the new elements
-        const inputs = navItemElement.querySelectorAll('.form-input, .form-select');
-        inputs.forEach(input => {
-            input.addEventListener('input', trackChanges);
-        });
-    });
-}
-
-function loadDashboardStatsData() {
-    const statsList = document.querySelector('.stats-list');
-    statsList.innerHTML = ''; // Clear existing items
-
-    const defaultStats = [
-        { title: 'Toplam Yorumlar', value: '1,247', change: '+12% bu ay', icon: 'fas fa-comment' },
-        { title: 'Ortalama Puan', value: '4.8', change: '+0.2', icon: 'fas fa-star' },
-        { title: 'Toplam Gelir', value: '₺15,000', change: '+₺2,500', icon: 'fas fa-wallet' }
-    ];
-
-    defaultStats.forEach(stat => {
-        const statItemElement = document.createElement('div');
-        statItemElement.className = 'stat-item-form fade-in';
-        statItemElement.innerHTML = `
-            <input type="text" class="form-input" placeholder="İstatistik Başlığı" value="${stat.title}">
-            <input type="text" class="form-input" placeholder="Değer" value="${stat.value}">
-            <input type="text" class="form-input" placeholder="Değişim" value="${stat.change}">
-            <select class="form-select">
-                <option value="fas fa-comment" ${stat.icon === 'fas fa-comment' ? 'selected' : ''}>Yorum</option>
-                <option value="fas fa-star" ${stat.icon === 'fas fa-star' ? 'selected' : ''}>Yıldız</option>
-                <option value="fas fa-chart-line" ${stat.icon === 'fas fa-chart-line' ? 'selected' : ''}>Grafik</option>
-                <option value="fas fa-wallet" ${stat.icon === 'fas fa-wallet' ? 'selected' : ''}>Cüzdan</option>
-            </select>
-        `;
-        statsList.appendChild(statItemElement);
-
-        // Add event listeners to the new elements
-        const inputs = statItemElement.querySelectorAll('.form-input, .form-select');
-        inputs.forEach(input => {
-            input.addEventListener('input', trackChanges);
-        });
-    });
-}
-
 // Load section data (update existing function)
 function loadSectionData(section) {
     switch (section) {
@@ -1895,9 +1791,6 @@ function loadSectionData(section) {
             break;
         case 'analytics':
             loadAnalyticsData();
-            break;
-	    case 'dashboard-config':
-            initializeDashboardConfig();
             break;
         default:
             break;
