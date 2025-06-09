@@ -867,6 +867,135 @@ function simulateOrderProgress() {
     }, 10000); // Update every 10 seconds
 }
 
+// Profile Section JavaScript
+function initializeProfileSection() {
+    // Edit profile functionality
+    const editProfileBtn = document.querySelector('.edit-profile-btn');
+    const profileInputs = document.querySelectorAll('.profile-form .form-input');
+
+    editProfileBtn?.addEventListener('click', function() {
+        const isEditing = this.textContent.includes('Kaydet');
+
+        if (isEditing) {
+            // Save changes
+            profileInputs.forEach(input => {
+                input.readOnly = true;
+                input.style.background = 'rgba(51, 51, 68, 0.2)';
+                input.style.borderColor = 'rgba(51, 51, 68, 0.4)';
+                input.style.color = '#a0a0a0';
+            });
+
+            this.innerHTML = '<i class="fas fa-edit"></i> Düzenle';
+            alert('Profil bilgileri başarıyla güncellendi!');
+        } else {
+            // Enable editing
+            profileInputs.forEach(input => {
+                if (input.type !== 'email') { // Email usually shouldn't be editable
+                    input.readOnly = false;
+                    input.style.background = 'rgba(51, 51, 68, 0.4)';
+                    input.style.borderColor = 'rgba(51, 51, 68, 0.6)';
+                    input.style.color = '#ffffff';
+                }
+            });
+
+            this.innerHTML = '<i class="fas fa-save"></i> Kaydet';
+        }
+    });
+
+    // Avatar upload
+    const avatarUploadBtn = document.querySelector('.avatar-upload-btn');
+    avatarUploadBtn?.addEventListener('click', function() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.onchange = function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const avatar = document.querySelector('.profile-avatar-large');
+                    avatar.innerHTML = `<img src="${e.target.result}" alt="Profile" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+        input.click();
+    });
+
+    // Toggle switches
+    const toggleSwitches = document.querySelectorAll('.toggle-switch input');
+    toggleSwitches.forEach(toggle => {
+        toggle.addEventListener('change', function() {
+            const settingName = this.closest('.setting-item').querySelector('h4').textContent;
+            const status = this.checked ? 'etkinleştirildi' : 'devre dışı bırakıldı';
+            console.log(`${settingName} ${status}`);
+        });
+    });
+
+    // Platform connection buttons
+    const platformBtns = document.querySelectorAll('.platform-connection-item button');
+    platformBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const platformName = this.closest('.platform-connection-item').querySelector('h4').textContent;
+            const isConnected = this.closest('.platform-connection-item').classList.contains('connected');
+
+            if (isConnected) {
+                if (this.textContent.includes('Ayarlar')) {
+                    alert(`${platformName} platform ayarları açılıyor...`);
+                }
+            } else {
+                alert(`${platformName} platformuna bağlanılıyor...`);
+                // Simulate connection
+                setTimeout(() => {
+                    this.closest('.platform-connection-item').classList.add('connected');
+                    this.closest('.platform-connection-item').querySelector('.connection-status').textContent = 'Bağlı - Yeni hesap';
+                    this.textContent = 'Ayarlar';
+                    this.className = 'btn btn-outline btn-small';
+                }, 2000);
+            }
+        });
+    });
+
+    // Security buttons
+    const securityBtns = document.querySelectorAll('.security-item button');
+    securityBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const actionText = this.textContent;
+            alert(`${actionText} özelliği yakında aktif olacak!`);
+        });
+    });
+
+    // Subscription buttons
+    const subscriptionBtns = document.querySelectorAll('.plan-actions button');
+    subscriptionBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const actionText = this.textContent;
+            if (actionText.includes('İptal')) {
+                if (confirm('Aboneliğinizi iptal etmek istediğinizden emin misiniz?')) {
+                    alert('Abonelik iptal talebiniz alındı. Müşteri hizmetleri en kısa sürede sizinle iletişime geçecek.');
+                }
+            } else {
+                alert(`${actionText} özelliği yakında aktif olacak!`);
+            }
+        });
+    });
+
+    // Two-factor authentication
+    const twoFactorBtn = document.querySelector('.setting-item button');
+    twoFactorBtn?.addEventListener('click', function() {
+        if (this.textContent.includes('Etkinleştir')) {
+            alert('İki faktörlü doğrulama kurulum süreci başlatılıyor...');
+            this.textContent = 'Devre Dışı Bırak';
+            this.className = 'btn btn-outline btn-small';
+        } else {
+            if (confirm('İki faktörlü doğrulamayı devre dışı bırakmak istediğinizden emin misiniz?')) {
+                this.textContent = 'Etkinleştir';
+                this.className = 'btn btn-primary btn-small';
+            }
+        }
+    });
+}
+
 // Initialize when orders section is loaded
 document.addEventListener('DOMContentLoaded', function() {
     const ordersNav = document.querySelector('[data-section="orders"]');
@@ -875,6 +1004,16 @@ document.addEventListener('DOMContentLoaded', function() {
             setTimeout(() => {
                 initializeOrdersSection();
                 simulateOrderProgress();
+            }, 100);
+        });
+    }
+
+    // Initialize profile section
+    const profileNav = document.querySelector('[data-section="profile"]');
+    if (profileNav) {
+        profileNav.addEventListener('click', function() {
+            setTimeout(() => {
+                initializeProfileSection();
             }, 100);
         });
     }

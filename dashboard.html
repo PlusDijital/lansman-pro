@@ -35,10 +35,6 @@
                     <i class="fas fa-comment"></i>
                     <span>Yorum Yönetimi</span>
                 </a>
-                <a href="#analytics" class="nav-item" data-section="analytics">
-                    <i class="fas fa-chart-bar"></i>
-                    <span>Analitik</span>
-                </a>
                 <a href="#rating-maker" class="nav-item" data-section="rating-maker">
                     <i class="fas fa-star-half-alt"></i>
                     <span>Yorum & Rating Yap</span>
@@ -50,14 +46,6 @@
                 <a href="#orders" class="nav-item" data-section="orders">
                     <i class="fas fa-shopping-cart"></i>
                     <span>Siparişlerim</span>
-                </a>
-                <a href="#packages" class="nav-item" data-section="packages">
-                    <i class="fas fa-box"></i>
-                    <span>Paketler</span>
-                </a>
-                <a href="#campaigns" class="nav-item" data-section="campaigns">
-                    <i class="fas fa-bullhorn"></i>
-                    <span>Kampanyalar</span>
                 </a>
             </div>
 
@@ -488,11 +476,6 @@
                 </div>
             </section>
 
-            <!-- Other sections would be implemented similarly -->
-            <section id="analytics" class="content-section">
-                <h2>Analitik bölümü yapım aşamasında...</h2>
-            </section>
-
             <section id="orders" class="content-section">
                 <div class="section-header">
                     <div>
@@ -831,16 +814,259 @@
                 </div>
             </section>
 
-            <section id="packages" class="content-section">
-                <h2>Paketler bölümü yapım aşamasında...</h2>
-            </section>
-
-            <section id="campaigns" class="content-section">
-                <h2>Kampanyalar bölümü yapım aşamasında...</h2>
-            </section>
-
             <section id="profile" class="content-section">
-                <h2>Profil bölümü yapım aşamasında...</h2>
+                <div class="section-header">
+                    <div>
+                        <h2>Profil Ayarları</h2>
+                        <p class="section-subtitle">Hesap bilgilerinizi ve tercihlerinizi yönetin</p>
+                    </div>
+                </div>
+
+                <div class="profile-container">
+                    <!-- Profile Header -->
+                    <div class="profile-header-card">
+                        <div class="profile-avatar-section">
+                            <div class="profile-avatar-large">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <button class="avatar-upload-btn">
+                                <i class="fas fa-camera"></i>
+                                Fotoğraf Değiştir
+                            </button>
+                        </div>
+                        <div class="profile-header-info">
+                            <h3>Ahmet Yılmaz</h3>
+                            <p class="profile-email">ahmet.yilmaz@email.com</p>
+                            <div class="profile-badges">
+                                <span class="profile-badge pro">Pro Plan</span>
+                                <span class="profile-badge verified">Doğrulanmış</span>
+                            </div>
+                            <div class="profile-stats">
+                                <div class="profile-stat">
+                                    <span class="stat-number">24</span>
+                                    <span class="stat-label">Toplam Sipariş</span>
+                                </div>
+                                <div class="profile-stat">
+                                    <span class="stat-number">1,247</span>
+                                    <span class="stat-label">Toplam Yorum</span>
+                                </div>
+                                <div class="profile-stat">
+                                    <span class="stat-number">4.9</span>
+                                    <span class="stat-label">Ortalama Rating</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-content-grid">
+                        <!-- Personal Information -->
+                        <div class="profile-section-card">
+                            <div class="profile-section-header">
+                                <h3>Kişisel Bilgiler</h3>
+                                <button class="btn btn-outline btn-small edit-profile-btn">
+                                    <i class="fas fa-edit"></i>
+                                    Düzenle
+                                </button>
+                            </div>
+                            <div class="profile-form">
+                                <div class="form-group">
+                                    <label class="form-label">Ad Soyad</label>
+                                    <input type="text" class="form-input" value="Ahmet Yılmaz" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">E-posta</label>
+                                    <input type="email" class="form-input" value="ahmet.yilmaz@email.com" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Telefon</label>
+                                    <input type="tel" class="form-input" value="+90 555 123 45 67" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Şirket/Mağaza Adı</label>
+                                    <input type="text" class="form-input" value="Ahmet's Store" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Üyelik Tarihi</label>
+                                    <input type="text" class="form-input" value="15 Ocak 2024" readonly>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Account Settings -->
+                        <div class="profile-section-card">
+                            <div class="profile-section-header">
+                                <h3>Hesap Ayarları</h3>
+                            </div>
+                            <div class="settings-list">
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>E-posta Bildirimleri</h4>
+                                        <p>Sipariş durumu ve önemli güncellemeler</p>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>SMS Bildirimleri</h4>
+                                        <p>Acil durum bildirimleri</p>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>Pazarlama E-postaları</h4>
+                                        <p>Kampanya ve fırsat bildirimleri</p>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="setting-item">
+                                    <div class="setting-info">
+                                        <h4>İki Faktörlü Doğrulama</h4>
+                                        <p>Hesap güvenliği için ek koruma</p>
+                                    </div>
+                                    <button class="btn btn-primary btn-small">
+                                        Etkinleştir
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Platform Connections -->
+                        <div class="profile-section-card">
+                            <div class="profile-section-header">
+                                <h3>Platform Bağlantıları</h3>
+                                <p class="section-description">E-ticaret platformlarınızı bağlayın</p>
+                            </div>
+                            <div class="platform-connections">
+                                <div class="platform-connection-item connected">
+                                    <div class="platform-connection-info">
+                                        <div class="platform-icon etsy">
+                                            <i class="fas fa-shopping-bag"></i>
+                                        </div>
+                                        <div>
+                                            <h4>Etsy</h4>
+                                            <p class="connection-status">Bağlı - ahmetstore.etsy.com</p>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-outline btn-small">
+                                        Ayarlar
+                                    </button>
+                                </div>
+                                <div class="platform-connection-item connected">
+                                    <div class="platform-connection-info">
+                                        <div class="platform-icon ebay">
+                                            <i class="fas fa-gavel"></i>
+                                        </div>
+                                        <div>
+                                            <h4>eBay</h4>
+                                            <p class="connection-status">Bağlı - ahmet_store_2024</p>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-outline btn-small">
+                                        Ayarlar
+                                    </button>
+                                </div>
+                                <div class="platform-connection-item">
+                                    <div class="platform-connection-info">
+                                        <div class="platform-icon fiverr">
+                                            <i class="fas fa-briefcase"></i>
+                                        </div>
+                                        <div>
+                                            <h4>Fiverr</h4>
+                                            <p class="connection-status">Bağlı değil</p>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-primary btn-small">
+                                        Bağla
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Security -->
+                        <div class="profile-section-card">
+                            <div class="profile-section-header">
+                                <h3>Güvenlik</h3>
+                            </div>
+                            <div class="security-list">
+                                <div class="security-item">
+                                    <div class="security-info">
+                                        <h4>Şifre Değiştir</h4>
+                                        <p>Son değişiklik: 2 ay önce</p>
+                                    </div>
+                                    <button class="btn btn-outline btn-small">
+                                        Değiştir
+                                    </button>
+                                </div>
+                                <div class="security-item">
+                                    <div class="security-info">
+                                        <h4>Aktif Oturumlar</h4>
+                                        <p>3 aktif cihaz</p>
+                                    </div>
+                                    <button class="btn btn-outline btn-small">
+                                        Yönet
+                                    </button>
+                                </div>
+                                <div class="security-item">
+                                    <div class="security-info">
+                                        <h4>Giriş Geçmişi</h4>
+                                        <p>Son giriş: Bugün, 14:30</p>
+                                    </div>
+                                    <button class="btn btn-outline btn-small">
+                                        Görüntüle
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Subscription Info -->
+                        <div class="profile-section-card">
+                            <div class="profile-section-header">
+                                <h3>Abonelik Bilgileri</h3>
+                            </div>
+                            <div class="subscription-info">
+                                <div class="subscription-plan">
+                                    <div class="plan-header">
+                                        <h4>Pro Plan</h4>
+                                        <span class="plan-price">₺99/ay</span>
+                                    </div>
+                                    <p class="plan-status">Aktif - Sonraki ödeme: 15 Şubat 2024</p>
+                                    <div class="plan-features">
+                                        <div class="plan-feature">
+                                            <i class="fas fa-check"></i>
+                                            <span>Sınırsız yorum</span>
+                                        </div>
+                                        <div class="plan-feature">
+                                            <i class="fas fa-check"></i>
+                                            <span>Tüm platformlar</span>
+                                        </div>
+                                        <div class="plan-feature">
+                                            <i class="fas fa-check"></i>
+                                            <span>Öncelikli destek</span>
+                                        </div>
+                                    </div>
+                                    <div class="plan-actions">
+                                        <button class="btn btn-outline btn-small">
+                                            Plan Değiştir
+                                        </button>
+                                        <button class="btn btn-outline btn-small">
+                                            İptal Et
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </section>
 
             <section id="billing" class="content-section">
