@@ -1,0 +1,654 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReviewBoost Admin Panel - Site Yönetimi</title>
+    <link rel="stylesheet" href="admin.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="admin-sidebar" id="adminSidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <span class="logo-text">Admin Panel</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <nav class="admin-nav">
+            <div class="nav-section">
+                <h3 class="nav-section-title">Site Yönetimi</h3>
+                <a href="#content-management" class="nav-item active" data-section="content-management">
+                    <i class="fas fa-edit"></i>
+                    <span>İçerik Yönetimi</span>
+                </a>
+                <a href="#header-footer" class="nav-item" data-section="header-footer">
+                    <i class="fas fa-window-maximize"></i>
+                    <span>Header & Footer</span>
+                </a>
+                <a href="#pages-management" class="nav-item" data-section="pages-management">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Sayfa Yönetimi</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <h3 class="nav-section-title">Dashboard Paneli</h3>
+                <a href="#dashboard-config" class="nav-item" data-section="dashboard-config">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard Ayarları</span>
+                </a>
+                <a href="#user-management" class="nav-item" data-section="user-management">
+                    <i class="fas fa-users"></i>
+                    <span>Kullanıcı Yönetimi</span>
+                </a>
+                <a href="#order-management" class="nav-item" data-section="order-management">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Sipariş Yönetimi</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <h3 class="nav-section-title">Sistem</h3>
+                <a href="#settings" class="nav-item" data-section="settings">
+                    <i class="fas fa-cogs"></i>
+                    <span>Genel Ayarlar</span>
+                </a>
+                <a href="#analytics" class="nav-item" data-section="analytics">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Analitik</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="admin-footer">
+            <div class="admin-info">
+                <div class="admin-avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="admin-details">
+                    <span class="admin-name">Admin</span>
+                    <span class="admin-role">Süper Yönetici</span>
+                </div>
+            </div>
+            <a href="index.html" class="back-to-site">
+                <i class="fas fa-external-link-alt"></i>
+                <span>Siteye Dön</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="admin-main-content">
+        <!-- Header -->
+        <header class="admin-header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title">İçerik Yönetimi</h1>
+            </div>
+            <div class="header-right">
+                <div class="header-actions">
+                    <button class="btn btn-primary save-all-btn" id="saveAllBtn">
+                        <i class="fas fa-save"></i>
+                        Tümünü Kaydet
+                    </button>
+                    <button class="btn btn-outline preview-btn" id="previewBtn">
+                        <i class="fas fa-eye"></i>
+                        Önizleme
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Sections -->
+        <div class="admin-content">
+            <!-- Content Management Section -->
+            <section id="content-management" class="content-section active">
+                <div class="section-header">
+                    <h2>Site İçerik Yönetimi</h2>
+                    <p class="section-subtitle">Tüm site metinlerini ve içeriklerini buradan düzenleyebilirsiniz</p>
+                </div>
+
+                <div class="content-grid">
+                    <!-- Hero Section -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Ana Sayfa Hero Bölümü</h3>
+                            <button class="btn btn-small btn-outline reset-btn" data-target="hero">
+                                <i class="fas fa-undo"></i>
+                                Sıfırla
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Badge Metni</label>
+                            <input type="text" class="form-input" id="heroBadge" value="🚀 Dünyanın En Güvenilir Yorum Hizmeti">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Ana Başlık</label>
+                            <textarea class="form-textarea" id="heroTitle" rows="3">Yapay Zeka ile Tek Tıkla
+E-ticaret Başarısı</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Açıklama</label>
+                            <textarea class="form-textarea" id="heroDescription" rows="4">ReviewBoost'u keşfettiğin için şanslısın! En başarılı satıcıların, en iyi mağazaların ve e-ticaret uzmanlarının tercihi olan ReviewBoost ile Etsy, eBay ve Fiverr'da satışlarını artır!</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Buton Metinleri</label>
+                            <div class="button-group">
+                                <input type="text" class="form-input" id="heroBtn1" value="Kayıt Ol" placeholder="Ana Buton">
+                                <input type="text" class="form-input" id="heroBtn2" value="Giriş Yap" placeholder="İkinci Buton">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Features Section -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Özellikler Bölümü</h3>
+                            <button class="btn btn-small btn-outline reset-btn" data-target="features">
+                                <i class="fas fa-undo"></i>
+                                Sıfırla
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Bölüm Başlığı</label>
+                            <textarea class="form-textarea" id="featuresTitle" rows="2">Yapay Zeka Destekli
+Yorum Sistemi</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Bölüm Açıklaması</label>
+                            <textarea class="form-textarea" id="featuresDescription" rows="2">Tüm platformları tek panelde yönet. Yapay zekanın gücüyle satışlarını artır.</textarea>
+                        </div>
+                        <div class="features-list">
+                            <h4>Özellik Kartları</h4>
+                            <div class="feature-item" data-index="0">
+                                <div class="feature-form">
+                                    <input type="text" class="form-input" placeholder="Özellik Başlığı" value="Çoklu Platform Desteği">
+                                    <textarea class="form-textarea" placeholder="Özellik Açıklaması" rows="2">Etsy, eBay ve Fiverr platformlarını tek panelden yönet</textarea>
+                                    <select class="form-select">
+                                        <option value="fas fa-shopping-bag">Alışveriş Çantası</option>
+                                        <option value="fas fa-shield-alt">Kalkan</option>
+                                        <option value="fas fa-clock">Saat</option>
+                                        <option value="fas fa-comment">Yorum</option>
+                                        <option value="fas fa-chart-line">Grafik</option>
+                                        <option value="fas fa-users">Kullanıcılar</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline add-feature-btn">
+                            <i class="fas fa-plus"></i>
+                            Yeni Özellik Ekle
+                        </button>
+                    </div>
+
+                    <!-- Pricing Section -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Fiyatlandırma Bölümü</h3>
+                            <button class="btn btn-small btn-outline reset-btn" data-target="pricing">
+                                <i class="fas fa-undo"></i>
+                                Sıfırla
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Bölüm Başlığı</label>
+                            <textarea class="form-textarea" id="pricingTitle" rows="2">Size Uygun Paketi
+Seçin</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Bölüm Açıklaması</label>
+                            <textarea class="form-textarea" id="pricingDescription" rows="2">İhtiyacınıza göre tasarlanmış paketlerle başarıya ulaşın</textarea>
+                        </div>
+                        <div class="pricing-packages">
+                            <h4>Paketler</h4>
+                            <div class="package-item">
+                                <input type="text" class="form-input" placeholder="Paket Adı" value="Başlangıç">
+                                <input type="text" class="form-input" placeholder="Fiyat" value="₺299">
+                                <textarea class="form-textarea" placeholder="Özellikler (Her satıra bir özellik)" rows="4">10 Yorum/Rating
+3 Platform Desteği
+7 Gün Teslimat</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Testimonials Section -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Müşteri Yorumları</h3>
+                            <button class="btn btn-small btn-outline reset-btn" data-target="testimonials">
+                                <i class="fas fa-undo"></i>
+                                Sıfırla
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Bölüm Başlığı</label>
+                            <textarea class="form-textarea" id="testimonialsTitle" rows="2">Müşteri
+Hikayeleri</textarea>
+                        </div>
+                        <div class="testimonials-list">
+                            <h4>Müşteri Yorumları</h4>
+                            <div class="testimonial-item">
+                                <input type="text" class="form-input" placeholder="Müşteri Adı" value="Ayşe K.">
+                                <input type="text" class="form-input" placeholder="Müşteri Rolü" value="El Yapımı Takı Satıcısı">
+                                <select class="form-select">
+                                    <option value="etsy">Etsy</option>
+                                    <option value="ebay">eBay</option>
+                                    <option value="fiverr">Fiverr</option>
+                                </select>
+                                <textarea class="form-textarea" placeholder="Yorum Metni" rows="3">ReviewBoost sayesinde Etsy mağazamın satışları 3 kat arttı! Yorumlar çok doğal ve gerçekçi.</textarea>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline add-testimonial-btn">
+                            <i class="fas fa-plus"></i>
+                            Yeni Yorum Ekle
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Header & Footer Section -->
+            <section id="header-footer" class="content-section">
+                <div class="section-header">
+                    <h2>Header & Footer Yönetimi</h2>
+                    <p class="section-subtitle">Site üst ve alt bilgi alanlarını düzenleyin</p>
+                </div>
+
+                <div class="content-grid">
+                    <!-- Header Settings -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Header Ayarları</h3>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Logo Metni</label>
+                            <input type="text" class="form-input" id="logoText" value="ReviewBoost">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Navigasyon Menüsü</label>
+                            <div class="navigation-list">
+                                <div class="nav-item-form">
+                                    <input type="text" class="form-input" placeholder="Menü Adı" value="Anasayfa">
+                                    <input type="text" class="form-input" placeholder="Link" value="#anasayfa">
+                                    <button class="btn btn-small btn-danger remove-nav-btn">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                                <div class="nav-item-form">
+                                    <input type="text" class="form-input" placeholder="Menü Adı" value="Hizmetler">
+                                    <input type="text" class="form-input" placeholder="Link" value="#hizmetler">
+                                    <button class="btn btn-small btn-danger remove-nav-btn">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <button class="btn btn-outline add-nav-btn">
+                                <i class="fas fa-plus"></i>
+                                Menü Ekle
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Header Butonları</label>
+                            <div class="button-group">
+                                <input type="text" class="form-input" id="headerBtn1" value="Giriş Yap" placeholder="Buton 1">
+                                <input type="text" class="form-input" id="headerBtn2" value="Kayıt Ol" placeholder="Buton 2">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Settings -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Footer Ayarları</h3>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Footer Açıklaması</label>
+                            <textarea class="form-textarea" id="footerDescription" rows="2">E-ticaret başarınız için güvenilir yorum ve rating hizmetleri</textarea>
+                        </div>
+                        <div class="footer-sections">
+                            <h4>Footer Bölümleri</h4>
+                            <div class="footer-section-item">
+                                <input type="text" class="form-input" placeholder="Bölüm Başlığı" value="Hizmetler">
+                                <textarea class="form-textarea" placeholder="Linkler (Her satıra bir link)" rows="4">Etsy Yorumları
+eBay Ratings
+Fiverr Değerlendirmeleri
+Özel Paketler</textarea>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline add-footer-section-btn">
+                            <i class="fas fa-plus"></i>
+                            Footer Bölümü Ekle
+                        </button>
+                        <div class="form-group">
+                            <label class="form-label">Telif Hakkı Metni</label>
+                            <input type="text" class="form-input" id="copyrightText" value="© 2024 ReviewBoost. Tüm hakları saklıdır.">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dashboard Config Section -->
+            <section id="dashboard-config" class="content-section">
+                <div class="section-header">
+                    <h2>Dashboard Panel Ayarları</h2>
+                    <p class="section-subtitle">Kullanıcı dashboard panelini özelleştirin</p>
+                </div>
+
+                <div class="content-grid">
+                    <!-- Dashboard Navigation -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Dashboard Navigasyonu</h3>
+                        </div>
+                        <div class="dashboard-nav-list">
+                            <div class="dashboard-nav-item">
+                                <input type="text" class="form-input" placeholder="Menü Adı" value="Dashboard">
+                                <select class="form-select">
+                                    <option value="fas fa-tachometer-alt">Dashboard</option>
+                                    <option value="fas fa-comment">Yorum</option>
+                                    <option value="fas fa-star">Yıldız</option>
+                                    <option value="fas fa-shopping-cart">Sipariş</option>
+                                    <option value="fas fa-user">Kullanıcı</option>
+                                </select>
+                                <input type="text" class="form-input" placeholder="Bölüm ID" value="dashboard">
+                                <button class="btn btn-small btn-danger remove-dashboard-nav-btn">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline add-dashboard-nav-btn">
+                            <i class="fas fa-plus"></i>
+                            Dashboard Menü Ekle
+                        </button>
+                    </div>
+
+                    <!-- Dashboard Stats -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Dashboard İstatistikleri</h3>
+                        </div>
+                        <div class="stats-list">
+                            <div class="stat-item-form">
+                                <input type="text" class="form-input" placeholder="İstatistik Başlığı" value="Toplam Yorumlar">
+                                <input type="text" class="form-input" placeholder="Değer" value="1,247">
+                                <input type="text" class="form-input" placeholder="Değişim" value="+12% bu ay">
+                                <select class="form-select">
+                                    <option value="fas fa-comment">Yorum</option>
+                                    <option value="fas fa-star">Yıldız</option>
+                                    <option value="fas fa-chart-line">Grafik</option>
+                                    <option value="fas fa-wallet">Cüzdan</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline add-stat-btn">
+                            <i class="fas fa-plus"></i>
+                            İstatistik Ekle
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- User Management Section -->
+            <section id="user-management" class="content-section">
+                <div class="section-header">
+                    <h2>Kullanıcı Yönetimi</h2>
+                    <p class="section-subtitle">Sisteme kayıtlı kullanıcıları yönetin</p>
+                </div>
+
+                <div class="users-table-container">
+                    <div class="table-header">
+                        <div class="search-container">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Kullanıcı ara..." id="userSearch">
+                        </div>
+                        <button class="btn btn-primary add-user-btn">
+                            <i class="fas fa-plus"></i>
+                            Yeni Kullanıcı
+                        </button>
+                    </div>
+                    
+                    <div class="users-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Kullanıcı</th>
+                                    <th>E-posta</th>
+                                    <th>Plan</th>
+                                    <th>Durum</th>
+                                    <th>Kayıt Tarihi</th>
+                                    <th>İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr>
+                                    <td>
+                                        <div class="user-info">
+                                            <div class="user-avatar">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <span>Ahmet Yılmaz</span>
+                                        </div>
+                                    </td>
+                                    <td>ahmet@email.com</td>
+                                    <td><span class="plan-badge pro">Pro Plan</span></td>
+                                    <td><span class="status-badge active">Aktif</span></td>
+                                    <td>15.01.2024</td>
+                                    <td>
+                                        <button class="action-btn edit-user-btn">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="action-btn delete-user-btn">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Order Management Section -->
+            <section id="order-management" class="content-section">
+                <div class="section-header">
+                    <h2>Sipariş Yönetimi</h2>
+                    <p class="section-subtitle">Tüm siparişleri görüntüleyin ve yönetin</p>
+                </div>
+
+                <div class="orders-management">
+                    <div class="orders-filters">
+                        <select class="form-select" id="orderStatusFilter">
+                            <option value="all">Tüm Durumlar</option>
+                            <option value="pending">Beklemede</option>
+                            <option value="processing">İşlemde</option>
+                            <option value="completed">Tamamlandı</option>
+                            <option value="cancelled">İptal Edildi</option>
+                        </select>
+                        <select class="form-select" id="orderPlatformFilter">
+                            <option value="all">Tüm Platformlar</option>
+                            <option value="etsy">Etsy</option>
+                            <option value="ebay">eBay</option>
+                            <option value="fiverr">Fiverr</option>
+                        </select>
+                        <input type="date" class="form-input" id="orderDateFilter">
+                    </div>
+
+                    <div class="orders-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sipariş ID</th>
+                                    <th>Kullanıcı</th>
+                                    <th>Platform</th>
+                                    <th>Durum</th>
+                                    <th>Tutar</th>
+                                    <th>Tarih</th>
+                                    <th>İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody">
+                                <tr>
+                                    <td>#ORD-2024-001</td>
+                                    <td>Ahmet Yılmaz</td>
+                                    <td><span class="platform-badge etsy">Etsy</span></td>
+                                    <td><span class="status-badge processing">İşlemde</span></td>
+                                    <td>₺450</td>
+                                    <td>15.01.2024</td>
+                                    <td>
+                                        <button class="action-btn view-order-btn">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn edit-order-btn">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="content-section">
+                <div class="section-header">
+                    <h2>Genel Ayarlar</h2>
+                    <p class="section-subtitle">Site genelindeki ayarları yönetin</p>
+                </div>
+
+                <div class="content-grid">
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Site Ayarları</h3>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Site Başlığı</label>
+                            <input type="text" class="form-input" id="siteTitle" value="ReviewBoost - Tek Panelde E-ticaret Başarısı">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Site Açıklaması</label>
+                            <textarea class="form-textarea" id="siteDescription" rows="3">Etsy, eBay ve Fiverr için profesyonel yorum ve rating hizmetleri. Satışlarınızı artırın, güvenilirliğinizi yükseltin.</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">İletişim Bilgileri</label>
+                            <input type="email" class="form-input" id="contactEmail" value="info@reviewboost.com" placeholder="E-posta">
+                            <input type="tel" class="form-input" id="contactPhone" value="+90 XXX XXX XX XX" placeholder="Telefon">
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Platform Ayarları</h3>
+                        </div>
+                        <div class="platform-settings">
+                            <div class="platform-setting">
+                                <label class="form-label">Etsy Entegrasyonu</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="platform-setting">
+                                <label class="form-label">eBay Entegrasyonu</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="platform-setting">
+                                <label class="form-label">Fiverr Entegrasyonu</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section id="analytics" class="content-section">
+                <div class="section-header">
+                    <h2>Site Analitikleri</h2>
+                    <p class="section-subtitle">Site trafiği ve kullanım istatistikleri</p>
+                </div>
+
+                <div class="analytics-grid">
+                    <div class="chart-card">
+                        <h3>Aylık Ziyaretçiler</h3>
+                        <canvas id="visitorsChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Sipariş Dağılımı</h3>
+                        <canvas id="ordersChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Gelir Analizi</h3>
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Platform Performansı</h3>
+                        <canvas id="platformPerformanceChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="userModalTitle">Kullanıcı Ekle</h3>
+                <button class="modal-close" onclick="closeModal('userModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Ad Soyad</label>
+                    <input type="text" class="form-input" id="userName">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">E-posta</label>
+                    <input type="email" class="form-input" id="userEmail">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Plan</label>
+                    <select class="form-select" id="userPlan">
+                        <option value="basic">Temel Plan</option>
+                        <option value="pro">Pro Plan</option>
+                        <option value="enterprise">Kurumsal Plan</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Durum</label>
+                    <select class="form-select" id="userStatus">
+                        <option value="active">Aktif</option>
+                        <option value="inactive">Pasif</option>
+                        <option value="suspended">Askıya Alınmış</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('userModal')">İptal</button>
+                <button class="btn btn-primary" onclick="saveUser()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>
