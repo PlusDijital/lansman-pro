@@ -9,7 +9,6 @@
     <link rel="stylesheet" href="style.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 </head>
 <body>
     <!-- Header -->
@@ -32,14 +31,6 @@
                 </nav>
 
                 <div class="header-buttons">
-                    <div class="header-controls">
-                        <button class="control-btn" id="themeToggle" onclick="toggleTheme()" title="Tema Değiştir">
-                            <i class="fas fa-moon"></i>
-                        </button>
-                        <button class="control-btn" id="langToggle" onclick="toggleLanguage()" title="Dil Değiştir">
-                            <span id="langText">EN</span>
-                        </button>
-                    </div>
                     <button class="btn btn-outline">Demo Talebi</button>
                     <button class="btn btn-primary">14 Günlük Ücretsiz Deneme</button>
                 </div>
@@ -541,210 +532,8 @@
         </div>
     </section>
 
-    <!-- Contact Form Section -->
-    <section id="iletisim" class="contact-form">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">
-                    Bizimle<br>
-                    <span class="text-primary">İletişime Geçin</span>
-                </h2>
-                <p class="section-description">
-                    Size en uygun paketi önerebilmemiz için bilgilerinizi paylaşın
-                </p>
-            </div>
-
-            <div class="contact-content">
-                <div class="contact-info">
-                    <div class="contact-item">
-                        <div class="contact-icon">
-                            <i class="fas fa-comments"></i>
-                        </div>
-                        <h3>Canlı Destek</h3>
-                        <p>7/24 anlık destek alın</p>
-                        <button class="btn btn-outline" onclick="openLiveChat()">
-                            <i class="fab fa-whatsapp"></i>
-                            WhatsApp
-                        </button>
-                    </div>
-                    
-                    <div class="contact-item">
-                        <div class="contact-icon">
-                            <i class="fas fa-envelope"></i>
-                        </div>
-                        <h3>E-posta</h3>
-                        <p>info@reviewboost.com</p>
-                        <p>Yanıt süresi: 2 saat</p>
-                    </div>
-                    
-                    <div class="contact-item">
-                        <div class="contact-icon">
-                            <i class="fab fa-telegram"></i>
-                        </div>
-                        <h3>Telegram</h3>
-                        <p>@reviewboost</p>
-                        <p>Hızlı mesajlaşma</p>
-                    </div>
-                </div>
-
-                <form class="contact-form-wrapper" id="contactForm">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="name">Ad Soyad *</label>
-                            <input type="text" id="name" name="name" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="email">E-posta *</label>
-                            <input type="email" id="email" name="email" required>
-                        </div>
-                    </div>
-                    
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="platform">Platform *</label>
-                            <select id="platform" name="platform" required>
-                                <option value="">Platform seçin</option>
-                                <option value="etsy">Etsy</option>
-                                <option value="ebay">eBay</option>
-                                <option value="fiverr">Fiverr</option>
-                                <option value="multiple">Birden fazla platform</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="package">İlgilendiğiniz Paket</label>
-                            <select id="package" name="package">
-                                <option value="">Paket seçin</option>
-                                <option value="starter">Başlangıç - ₺299</option>
-                                <option value="professional">Profesyonel - ₺599</option>
-                                <option value="premium">Premium - ₺999</option>
-                                <option value="custom">Özel paket talebi</option>
-                            </select>
-                        </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="message">Mesajınız *</label>
-                        <textarea id="message" name="message" rows="5" placeholder="Projeniz hakkında detayları paylaşın..." required></textarea>
-                    </div>
-                    
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="newsletter" name="newsletter">
-                                <span class="checkmark"></span>
-                                E-posta güncellemelerini almak istiyorum
-                            </label>
-                        </div>
-                        <div class="form-group">
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="terms" name="terms" required>
-                                <span class="checkmark"></span>
-                                Gizlilik politikasını kabul ediyorum *
-                            </label>
-                        </div>
-                    </div>
-                    
-                    <button type="submit" class="btn btn-primary btn-large submit-btn">
-                        <span class="btn-text">Mesaj Gönder</span>
-                        <span class="btn-loading" style="display: none;">
-                            <i class="fas fa-spinner fa-spin"></i>
-                            Gönderiliyor...
-                        </span>
-                    </button>
-                    
-                    <div class="form-success" id="formSuccess" style="display: none;">
-                        <i class="fas fa-check-circle"></i>
-                        Mesajınız başarıyla gönderildi! En kısa sürede size dönüş yapacağız.
-                    </div>
-                    
-                    <div class="form-error" id="formError" style="display: none;">
-                        <i class="fas fa-exclamation-circle"></i>
-                        Bir hata oluştu. Lütfen tekrar deneyin.
-                    </div>
-                </form>
-            </div>
-        </div>
-    </section>
-
-    <!-- FAQ Section -->
-    <section class="faq">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">
-                    Sık Sorulan<br>
-                    <span class="text-primary">Sorular</span>
-                </h2>
-                <p class="section-description">
-                    Merak ettiğiniz her şeyin cevabı burada
-                </p>
-            </div>
-
-            <div class="faq-list">
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <h3>ReviewBoost nasıl çalışır?</h3>
-                        <i class="fas fa-chevron-down"></i>
-                    </div>
-                    <div class="faq-answer">
-                        <p>ReviewBoost, yapay zeka teknolojisi kullanarak doğal ve gerçekçi yorumlar üretir. Platform kurallarına uygun şekilde çalışır ve hesabınızın güvenliğini sağlar.</p>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <h3>Hangi platformları destekliyorsunuz?</h3>
-                        <i class="fas fa-chevron-down"></i>
-                    </div>
-                    <div class="faq-answer">
-                        <p>Şu anda Etsy, eBay ve Fiverr platformlarını destekliyoruz. Diğer platformlar için özel paket talep edebilirsiniz.</p>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <h3>Hesabım güvende mi?</h3>
-                        <i class="fas fa-chevron-down"></i>
-                    </div>
-                    <div class="faq-answer">
-                        <p>Evet, %100 güvenli çalışıyoruz. Platform kurallarına uygun hareket eder, hesap bilgilerinizi korur ve anonim işlemler gerçekleştiririz.</p>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <h3>Ne kadar sürede sonuç alırım?</h3>
-                        <i class="fas fa-chevron-down"></i>
-                    </div>
-                    <div class="faq-answer">
-                        <p>Paketinize göre 3-7 gün arasında teslimat yapıyoruz. Premium paketlerde öncelikli teslimat vardır.</p>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <h3>Para iade garantisi var mı?</h3>
-                        <i class="fas fa-chevron-down"></i>
-                    </div>
-                    <div class="faq-answer">
-                        <p>Evet, 30 gün içinde memnun kalmazsanız %100 para iade garantisi sunuyoruz.</p>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question" onclick="toggleFaq(this)">
-                        <h3>Özel paket talep edebilir miyim?</h3>
-                        <i class="fas fa-chevron-down"></i>
-                    </div>
-                    <div class="faq-answer">
-                        <p>Elbette! Büyük projeler için özel paketler hazırlıyoruz. İletişim formundan talebinizi iletebilirsiniz.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <!-- Footer -->
-    <footer class="footer">
+    <footer id="iletisim" class="footer">
         <div class="container">
             <div class="footer-content">
                 <div class="footer-section">
@@ -795,55 +584,6 @@
             </div>
         </div>
     </footer>
-
-    <!-- Live Chat Widget -->
-    <div class="chat-widget" id="chatWidget">
-        <div class="chat-header" onclick="toggleChat()">
-            <div class="chat-avatar">
-                <i class="fas fa-comments"></i>
-            </div>
-            <div class="chat-info">
-                <div class="chat-title">Canlı Destek</div>
-                <div class="chat-status">
-                    <span class="status-dot"></span>
-                    Çevrimiçi
-                </div>
-            </div>
-            <button class="chat-toggle">
-                <i class="fas fa-chevron-down"></i>
-            </button>
-        </div>
-        
-        <div class="chat-body" id="chatBody">
-            <div class="chat-messages">
-                <div class="message bot-message">
-                    <div class="message-content">
-                        Merhaba! Size nasıl yardımcı olabilirim? 🚀
-                    </div>
-                    <div class="message-time">Az önce</div>
-                </div>
-            </div>
-            
-            <div class="chat-quick-actions">
-                <button class="quick-btn" onclick="sendQuickMessage('Paket bilgisi istiyorum')">
-                    📦 Paket Bilgisi
-                </button>
-                <button class="quick-btn" onclick="sendQuickMessage('Demo talep ediyorum')">
-                    🎯 Demo Talebi
-                </button>
-                <button class="quick-btn" onclick="sendQuickMessage('Fiyat bilgisi')">
-                    💰 Fiyat Bilgisi
-                </button>
-            </div>
-            
-            <div class="chat-input">
-                <input type="text" id="chatMessage" placeholder="Mesajınızı yazın..." onkeypress="handleChatEnter(event)">
-                <button onclick="sendChatMessage()">
-                    <i class="fas fa-paper-plane"></i>
-                </button>
-            </div>
-        </div>
-    </div>
 
     <script src="script.js"></script>
 </body>
