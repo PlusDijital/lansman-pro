@@ -278,22 +278,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // Button click handlers
 document.addEventListener('DOMContentLoaded', function() {
-    // Demo request buttons
-    const demoButtons = document.querySelectorAll('.btn:contains("Demo")');
-    demoButtons.forEach(button => {
-        if (button.textContent.includes('Demo')) {
+    // Login buttons
+    const loginButtons = document.querySelectorAll('.btn');
+    loginButtons.forEach(button => {
+        if (button.textContent.includes('Giriş Yap')) {
             button.addEventListener('click', function() {
-                alert('Demo talebi formu yakında açılacak!');
+                alert('Giriş formu yakında açılacak!');
             });
         }
     });
 
-    // Free trial buttons
-    const trialButtons = document.querySelectorAll('.btn');
-    trialButtons.forEach(button => {
-        if (button.textContent.includes('Deneme') || button.textContent.includes('Ücretsiz')) {
+    // Register buttons
+    const registerButtons = document.querySelectorAll('.btn');
+    registerButtons.forEach(button => {
+        if (button.textContent.includes('Kayıt Ol') || button.textContent.includes('Hemen Kayıt')) {
             button.addEventListener('click', function() {
-                alert('Ücretsiz deneme kaydı yakında açılacak!');
+                alert('Kayıt formu yakında açılacak!');
             });
         }
     });
