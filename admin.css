@@ -897,6 +897,38 @@ body {
     margin-bottom: 12px;
 }
 
+/* Live Stats Management */
+.live-stats-list {
+    margin-bottom: 16px;
+}
+
+.live-stat-item {
+    background: rgba(51, 51, 68, 0.3);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+.live-stat-item .form-group {
+    margin-bottom: 12px;
+}
+
+/* CTA Section Management */
+.cta-stats-list {
+    margin-bottom: 16px;
+}
+
+.cta-stat-item {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 12px;
+    background: rgba(51, 51, 68, 0.3);
+    border-radius: 8px;
+}
+
 /* Pricing Management */
 .pricing-packages {
     margin-bottom: 16px;

@@ -123,6 +123,14 @@ function initializeEventListeners() {
     const addStatBtn = document.querySelector('.add-stat-btn');
     addStatBtn?.addEventListener('click', addNewStat);
 
+    // Add live stat button
+    const addLiveStatBtn = document.querySelector('.add-live-stat-btn');
+    addLiveStatBtn?.addEventListener('click', addNewLiveStat);
+
+    // Add CTA stat button
+    const addCtaStatBtn = document.querySelector('.add-cta-stat-btn');
+    addCtaStatBtn?.addEventListener('click', addNewCtaStat);
+
     // User management buttons
     const addUserBtn = document.querySelector('.add-user-btn');
     addUserBtn?.addEventListener('click', () => openUserModal());
@@ -269,6 +277,18 @@ function collectFormData() {
         contactEmail: document.getElementById('contactEmail')?.value || '',
         contactPhone: document.getElementById('contactPhone')?.value || ''
     };
+
+    // Live Stats
+    data.liveStats = collectLiveStats();
+
+    // CTA Section
+    data.cta = {
+        title: document.getElementById('ctaTitle')?.value || '',
+        description: document.getElementById('ctaDescription')?.value || '',
+        urgency: document.getElementById('ctaUrgency')?.value || '',
+        guarantee: document.getElementById('ctaGuarantee')?.value || '',
+        stats: collectCtaStats()
+    };
     
     return data;
 }
@@ -375,6 +395,48 @@ function collectFooterSections() {
     });
     
     return sections;
+}
+
+function collectLiveStats() {
+    const stats = [];
+    const liveStatItems = document.querySelectorAll('.live-stat-item');
+    
+    liveStatItems.forEach(item => {
+        const titleInput = item.querySelector('input[placeholder="İstatistik Başlığı"]');
+        const valueInput = item.querySelector('input[placeholder="Değer"]');
+        const trendInput = item.querySelector('input[placeholder="Artış Oranı"]');
+        const iconSelect = item.querySelector('select');
+        
+        if (titleInput && valueInput && trendInput && iconSelect) {
+            stats.push({
+                title: titleInput.value,
+                value: valueInput.value,
+                trend: trendInput.value,
+                icon: iconSelect.value
+            });
+        }
+    });
+    
+    return stats;
+}
+
+function collectCtaStats() {
+    const stats = [];
+    const ctaStatItems = document.querySelectorAll('.cta-stat-item');
+    
+    ctaStatItems.forEach(item => {
+        const nameInput = item.querySelector('input[placeholder="İstatistik Adı"]');
+        const valueInput = item.querySelector('input[placeholder="Değer"]');
+        
+        if (nameInput && valueInput) {
+            stats.push({
+                name: nameInput.value,
+                value: valueInput.value
+            });
+        }
+    });
+    
+    return stats;
 }
 
 // Preview changes
@@ -636,6 +698,95 @@ function addNewStat() {
 function removeStat(button) {
     if (confirm('Bu istatistiği silmek istediğinizden emin misiniz?')) {
         button.closest('.stat-item-form').remove();
+        trackChanges();
+    }
+}
+
+// Add new live stat
+function addNewLiveStat() {
+    const liveStatsList = document.querySelector('.live-stats-list');
+    
+    const newLiveStat = document.createElement('div');
+    newLiveStat.className = 'live-stat-item fade-in';
+    
+    newLiveStat.innerHTML = `
+        <div class="form-group">
+            <label class="form-label">İstatistik Başlığı</label>
+            <input type="text" class="form-input" placeholder="İstatistik Başlığı" value="">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Değer</label>
+            <input type="text" class="form-input" placeholder="Değer" value="">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Artış Oranı</label>
+            <input type="text" class="form-input" placeholder="Artış Oranı" value="">
+        </div>
+        <div class="form-group">
+            <label class="form-label">İkon</label>
+            <select class="form-select">
+                <option value="fas fa-users">Kullanıcılar</option>
+                <option value="fas fa-star">Yıldız</option>
+                <option value="fas fa-chart-line">Grafik</option>
+                <option value="fas fa-clock">Saat</option>
+                <option value="fas fa-wallet">Cüzdan</option>
+                <option value="fas fa-comment">Yorum</option>
+            </select>
+        </div>
+        <button class="btn btn-small btn-danger remove-live-stat-btn" onclick="removeLiveStat(this)">
+            <i class="fas fa-trash"></i> Sil
+        </button>
+    `;
+    
+    liveStatsList.appendChild(newLiveStat);
+    
+    // Add event listeners
+    const inputs = newLiveStat.querySelectorAll('.form-input, .form-select');
+    inputs.forEach(input => {
+        input.addEventListener('input', trackChanges);
+    });
+    
+    trackChanges();
+}
+
+// Remove live stat
+function removeLiveStat(button) {
+    if (confirm('Bu istatistiği silmek istediğinizden emin misiniz?')) {
+        button.closest('.live-stat-item').remove();
+        trackChanges();
+    }
+}
+
+// Add new CTA stat
+function addNewCtaStat() {
+    const ctaStatsList = document.querySelector('.cta-stats-list');
+    
+    const newCtaStat = document.createElement('div');
+    newCtaStat.className = 'cta-stat-item fade-in';
+    
+    newCtaStat.innerHTML = `
+        <input type="text" class="form-input" placeholder="İstatistik Adı" value="">
+        <input type="text" class="form-input" placeholder="Değer" value="">
+        <button class="btn btn-small btn-danger remove-cta-stat-btn" onclick="removeCtaStat(this)">
+            <i class="fas fa-trash"></i>
+        </button>
+    `;
+    
+    ctaStatsList.appendChild(newCtaStat);
+    
+    // Add event listeners
+    const inputs = newCtaStat.querySelectorAll('.form-input');
+    inputs.forEach(input => {
+        input.addEventListener('input', trackChanges);
+    });
+    
+    trackChanges();
+}
+
+// Remove CTA stat
+function removeCtaStat(button) {
+    if (confirm('Bu istatistiği silmek istediğinizden emin misiniz?')) {
+        button.closest('.cta-stat-item').remove();
         trackChanges();
     }
 }
@@ -1330,6 +1481,8 @@ window.removeNavItem = removeNavItem;
 window.removeFooterSection = removeFooterSection;
 window.removeDashboardNav = removeDashboardNav;
 window.removeStat = removeStat;
+window.removeLiveStat = removeLiveStat;
+window.removeCtaStat = removeCtaStat;
 window.closeModal = closeModal;
 window.saveUser = saveUser;
 window.editUser = editUser;
