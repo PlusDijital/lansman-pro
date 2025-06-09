@@ -63,69 +63,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // Chart initialization
 function initializeCharts() {
-    // Sales Chart
-    const salesCtx = document.getElementById('salesChart');
-    if (salesCtx) {
-        new Chart(salesCtx, {
-            type: 'line',
-            data: {
-                labels: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem'],
-                datasets: [{
-                    label: 'Satış Artışı (%)',
-                    data: [45, 78, 92, 134, 156, 187, 210],
-                    borderColor: '#00d4aa',
-                    backgroundColor: 'rgba(0, 212, 170, 0.1)',
-                    borderWidth: 3,
-                    fill: true,
-                    tension: 0.4,
-                    pointBackgroundColor: '#00d4aa',
-                    pointBorderColor: '#ffffff',
-                    pointBorderWidth: 2,
-                    pointRadius: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    tooltip: {
-                        backgroundColor: 'rgba(26, 27, 46, 0.9)',
-                        titleColor: '#ffffff',
-                        bodyColor: '#a0a0a0',
-                        borderColor: '#00d4aa',
-                        borderWidth: 1
-                    }
-                },
-                scales: {
-                    x: {
-                        grid: {
-                            color: 'rgba(51, 51, 68, 0.4)',
-                            drawBorder: false
-                        },
-                        ticks: {
-                            color: '#a0a0a0'
-                        }
-                    },
-                    y: {
-                        grid: {
-                            color: 'rgba(51, 51, 68, 0.4)',
-                            drawBorder: false
-                        },
-                        ticks: {
-                            color: '#a0a0a0',
-                            callback: function(value) {
-                                return value + '%';
-                            }
-                        }
-                    }
-                }
-            }
-        });
-    }
-
     // Platform Chart
     const platformCtx = document.getElementById('platformChart');
     if (platformCtx) {
