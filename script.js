@@ -279,14 +279,18 @@ document.addEventListener('DOMContentLoaded', function() {
 // Button click handlers
 document.addEventListener('DOMContentLoaded', function() {
     // Login buttons
-    const allButtons = document.querySelectorAll('.btn');
-    allButtons.forEach(button => {
+    const loginButtons = document.querySelectorAll('.btn');
+    loginButtons.forEach(button => {
         if (button.textContent.includes('Giriş Yap')) {
             button.addEventListener('click', function() {
                 alert('Giriş formu yakında açılacak!');
             });
         }
-        
+    });
+
+    // Register buttons
+    const registerButtons = document.querySelectorAll('.btn');
+    registerButtons.forEach(button => {
         if (button.textContent.includes('Kayıt Ol') || button.textContent.includes('Hemen Kayıt')) {
             button.addEventListener('click', function() {
                 alert('Kayıt formu yakında açılacak!');
