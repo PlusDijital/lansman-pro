@@ -956,11 +956,14 @@ Fiverr Değerlendirmeleri
                                     <td>₺450</td>
                                     <td>15.01.2024</td>
                                     <td>
-                                        <button class="action-btn view-order-btn">
+                                        <button class="action-btn view-order-btn" onclick="viewOrder('#ORD-2024-001')">
                                             <i class="fas fa-eye"></i>
                                         </button>
-                                        <button class="action-btn edit-order-btn">
+                                        <button class="action-btn edit-order-btn" onclick="editOrder('#ORD-2024-001')">
                                             <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="action-btn delete-order-btn" onclick="deleteOrder('#ORD-2024-001')">
+                                            <i class="fas fa-trash"></i>
                                         </button>
                                     </td>
                                 </tr>
@@ -1095,6 +1098,88 @@ Fiverr Değerlendirmeleri
             <div class="modal-footer">
                 <button class="btn btn-outline" onclick="closeModal('userModal')">İptal</button>
                 <button class="btn btn-primary" onclick="saveUser()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Detail Modal -->
+    <div class="modal" id="orderDetailModal">
+        <div class="modal-content order-modal-large">
+            <div class="modal-header">
+                <h3 id="orderDetailModalTitle">Sipariş Detayları</h3>
+                <button class="modal-close" onclick="closeModal('orderDetailModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Content will be dynamically filled -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('orderDetailModal')">Kapat</button>
+                <button class="btn btn-primary" onclick="editOrder(document.getElementById('orderDetailModalTitle').textContent.split(' - ')[1])">
+                    <i class="fas fa-edit"></i>
+                    Düzenle
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Edit Modal -->
+    <div class="modal" id="orderEditModal">
+        <div class="modal-content order-modal-large">
+            <div class="modal-header">
+                <h3 id="orderEditModalTitle">Sipariş Düzenle</h3>
+                <button class="modal-close" onclick="closeModal('orderEditModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="order-edit-content">
+                    <div class="form-group">
+                        <label class="form-label">Sipariş ID</label>
+                        <input type="text" class="form-input" id="editOrderId" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ürün URL *</label>
+                        <input type="url" class="form-input" id="editProductUrl" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ürün Başlığı *</label>
+                        <input type="text" class="form-input" id="editProductTitle" placeholder="Ürün başlığı">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Yorum Sayısı *</label>
+                        <input type="number" class="form-input" id="editCommentCount" min="1" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Özel Yorum</label>
+                        <textarea class="form-textarea" id="editCustomComment" rows="3" placeholder="Müşterinin özel yorumu"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Anahtar Kelimeler</label>
+                        <textarea class="form-textarea" id="editKeywords" rows="2" placeholder="kaliteli, hızlı, mükemmel"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Teslimat Süresi</label>
+                        <input type="text" class="form-input" id="editDeliveryTime" placeholder="3-5 gün">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Sipariş Durumu</label>
+                        <select class="form-select" id="editOrderStatus">
+                            <option value="pending">Beklemede</option>
+                            <option value="processing">İşlemde</option>
+                            <option value="completed">Tamamlandı</option>
+                            <option value="cancelled">İptal Edildi</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('orderEditModal')">İptal</button>
+                <button class="btn btn-primary" onclick="saveOrderEdit()">
+                    <i class="fas fa-save"></i>
+                    Kaydet
+                </button>
             </div>
         </div>
     </div>
