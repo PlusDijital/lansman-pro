@@ -1,4 +1,3 @@
-
 // Mobile menu toggle
 function toggleMobileMenu() {
     const mobileNav = document.getElementById('mobileNav');
@@ -9,14 +8,14 @@ function toggleMobileMenu() {
 function animateCounter(element, target, duration = 2000) {
     let start = 0;
     const increment = target / (duration / 16);
-    
+
     const timer = setInterval(() => {
         start += increment;
         if (start >= target) {
             start = target;
             clearInterval(timer);
         }
-        
+
         if (element.textContent.includes('%')) {
             element.textContent = Math.floor(start) + '%';
         } else if (element.textContent.includes('+')) {
@@ -229,7 +228,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
                 behavior: 'smooth',
                 block: 'start'
             });
-            
+
             // Close mobile menu if open
             const mobileNav = document.getElementById('mobileNav');
             if (mobileNav.classList.contains('active')) {
@@ -267,7 +266,7 @@ const observer = new IntersectionObserver(function(entries) {
 // Observe elements for animation
 document.addEventListener('DOMContentLoaded', function() {
     const animateElements = document.querySelectorAll('.feature-card, .pricing-card, .testimonial-card, .stat-card, .chart-card');
-    
+
     animateElements.forEach(el => {
         el.style.opacity = '0';
         el.style.transform = 'translateY(30px)';
@@ -276,14 +275,233 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-// Button click handlers
+// Email.js Integration
 document.addEventListener('DOMContentLoaded', function() {
+    // Initialize EmailJS
+    emailjs.init("YOUR_PUBLIC_KEY"); // Replace with your EmailJS public key
+
+    // Contact Form Handler
+    const contactForm = document.getElementById('contactForm');
+    if (contactForm) {
+        contactForm.addEventListener('submit', handleContactForm);
+    }
+
+    // Initialize chat widget
+    initializeChatWidget();
+
+    // Initialize theme
+    initializeTheme();
+
+    // Demo and trial button handlers
+    setupButtonHandlers();
+});
+
+// Contact Form Handler
+async function handleContactForm(e) {
+    e.preventDefault();
+
+    const submitBtn = document.querySelector('.submit-btn');
+    const btnText = submitBtn.querySelector('.btn-text');
+    const btnLoading = submitBtn.querySelector('.btn-loading');
+    const successMsg = document.getElementById('formSuccess');
+    const errorMsg = document.getElementById('formError');
+
+    // Show loading state
+    btnText.style.display = 'none';
+    btnLoading.style.display = 'flex';
+    submitBtn.disabled = true;
+
+    // Hide previous messages
+    successMsg.style.display = 'none';
+    errorMsg.style.display = 'none';
+
+    // Get form data
+    const formData = new FormData(e.target);
+    const templateParams = {
+        name: formData.get('name'),
+        email: formData.get('email'),
+        platform: formData.get('platform'),
+        package: formData.get('package'),
+        message: formData.get('message'),
+        newsletter: formData.get('newsletter') ? 'Evet' : 'Hayır'
+    };
+
+    try {
+        // Replace with your EmailJS service ID and template ID
+        await emailjs.send('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', templateParams);
+
+        // Show success message
+        successMsg.style.display = 'flex';
+        contactForm.reset();
+
+        // Track form submission
+        if (typeof gtag !== 'undefined') {
+            gtag('event', 'form_submit', {
+                event_category: 'contact',
+                event_label: templateParams.platform
+            });
+        }
+
+    } catch (error) {
+        console.error('Email sending failed:', error);
+        errorMsg.style.display = 'flex';
+    } finally {
+        // Reset button state
+        btnText.style.display = 'inline';
+        btnLoading.style.display = 'none';
+        submitBtn.disabled = false;
+    }
+}
+
+// Theme Toggle
+function toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+
+    const themeIcon = document.querySelector('#themeToggle i');
+    themeIcon.className = newTheme === 'light' ? 'fas fa-sun' : 'fas fa-moon';
+}
+
+function initializeTheme() {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+
+    const themeIcon = document.querySelector('#themeToggle i');
+    if (themeIcon) {
+        themeIcon.className = savedTheme === 'light' ? 'fas fa-sun' : 'fas fa-moon';
+    }
+}
+
+// Language Toggle
+const translations = {
+    tr: {
+        demo: 'Demo Talebi',
+        trial: '14 Günlük Ücretsiz Deneme',
+        contact: 'İletişim',
+        services: 'Hizmetler',
+        packages: 'Paketler'
+    },
+    en: {
+        demo: 'Request Demo',
+        trial: '14-Day Free Trial',
+        contact: 'Contact',
+        services: 'Services',
+        packages: 'Packages'
+    }
+};
+
+let currentLang = 'tr';
+
+function toggleLanguage() {
+    currentLang = currentLang === 'tr' ? 'en' : 'tr';
+    document.getElementById('langText').textContent = currentLang === 'tr' ? 'EN' : 'TR';
+
+    // Here you would implement full translation
+    // For now, just update the language indicator
+    localStorage.setItem('language', currentLang);
+}
+
+// FAQ Toggle
+function toggleFaq(element) {
+    const faqItem = element.closest('.faq-item');
+    const isActive = faqItem.classList.contains('active');
+
+    // Close all FAQ items
+    document.querySelectorAll('.faq-item').forEach(item => {
+        item.classList.remove('active');
+    });
+
+    // Open clicked item if it wasn't active
+    if (!isActive) {
+        faqItem.classList.add('active');
+    }
+}
+
+// Chat Widget Functions
+function initializeChatWidget() {
+    const chatWidget = document.getElementById('chatWidget');
+    if (chatWidget) {
+        chatWidget.classList.add('minimized');
+    }
+}
+
+function toggleChat() {
+    const chatWidget = document.getElementById('chatWidget');
+    chatWidget.classList.toggle('minimized');
+}
+
+function sendChatMessage() {
+    const input = document.getElementById('chatMessage');
+    const message = input.value.trim();
+
+    if (message) {
+        addChatMessage(message, 'user');
+        input.value = '';
+
+        // Simulate bot response
+        setTimeout(() => {
+            addChatMessage('Mesajınız için teşekkürler! Canlı destek temsilcimiz en kısa sürede size dönüş yapacak. WhatsApp üzerinden daha hızlı iletişim kurabilirsiniz.', 'bot');
+        }, 1000);
+    }
+}
+
+function sendQuickMessage(message) {
+    addChatMessage(message, 'user');
+
+    setTimeout(() => {
+        let response = '';
+        if (message.includes('Paket')) {
+            response = 'Başlangıç (₺299), Profesyonel (₺599) ve Premium (₺999) paketlerimiz var. Hangi platform için hizmet almak istiyorsunuz?';
+        } else if (message.includes('Demo')) {
+            response = 'Demo talebiniz alındı! Size özel bir demo hazırlayalım. WhatsApp üzerinden iletişime geçebilirsiniz: +90 XXX XXX XX XX';
+        } else if (message.includes('Fiyat')) {
+            response = 'Paketlerimiz ₺299 - ₺999 arasında değişiyor. İhtiyacınıza göre özel paket de hazırlayabiliriz.';
+        }
+        addChatMessage(response, 'bot');
+    }, 1000);
+}
+
+function addChatMessage(message, sender) {
+    const messagesContainer = document.querySelector('.chat-messages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${sender}-message`;
+
+    const now = new Date();
+    const time = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+    messageDiv.innerHTML = `
+        <div class="message-content">${message}</div>
+        <div class="message-time">${time}</div>
+    `;
+
+    messagesContainer.appendChild(messageDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function handleChatEnter(event) {
+    if (event.key === 'Enter') {
+        sendChatMessage();
+    }
+}
+
+function openLiveChat() {
+    // Open WhatsApp
+    window.open('https://wa.me/90XXXXXXXXXX?text=Merhaba, ReviewBoost hakkında bilgi almak istiyorum.', '_blank');
+}
+
+// Button Handlers
+function setupButtonHandlers() {
     // Demo request buttons
-    const demoButtons = document.querySelectorAll('.btn:contains("Demo")');
+    const demoButtons = document.querySelectorAll('.btn');
     demoButtons.forEach(button => {
         if (button.textContent.includes('Demo')) {
             button.addEventListener('click', function() {
-                alert('Demo talebi formu yakında açılacak!');
+                document.getElementById('contactForm').scrollIntoView({ behavior: 'smooth' });
+                document.getElementById('package').value = 'custom';
+                document.getElementById('message').value = 'Demo talebi: Projem hakkında detayları paylaşmak ve size uygun çözümü konuşmak istiyorum.';
             });
         }
     });
@@ -293,7 +511,8 @@ document.addEventListener('DOMContentLoaded', function() {
     trialButtons.forEach(button => {
         if (button.textContent.includes('Deneme') || button.textContent.includes('Ücretsiz')) {
             button.addEventListener('click', function() {
-                alert('Ücretsiz deneme kaydı yakında açılacak!');
+                document.getElementById('contactForm').scrollIntoView({ behavior: 'smooth' });
+                document.getElementById('message').value = 'Ücretsiz deneme talebi: 14 günlük ücretsiz deneme başlatmak istiyorum.';
             });
         }
     });
@@ -303,7 +522,16 @@ document.addEventListener('DOMContentLoaded', function() {
     packageButtons.forEach(button => {
         button.addEventListener('click', function() {
             const packageTitle = this.closest('.pricing-card').querySelector('.pricing-title').textContent;
-            alert(`${packageTitle} paketi seçildi! Ödeme sayfası yakında açılacak.`);
+            document.getElementById('contactForm').scrollIntoView({ behavior: 'smooth' });
+
+            const packageMap = {
+                'Başlangıç': 'starter',
+                'Profesyonel': 'professional',
+                'Premium': 'premium'
+            };
+
+            document.getElementById('package').value = packageMap[packageTitle] || 'custom';
+            document.getElementById('message').value = `${packageTitle} paketi hakkında detaylı bilgi almak istiyorum.`;
         });
     });
-});
+}
