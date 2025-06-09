@@ -131,6 +131,19 @@ function initializeEventListeners() {
     const addCtaStatBtn = document.querySelector('.add-cta-stat-btn');
     addCtaStatBtn?.addEventListener('click', addNewCtaStat);
 
+    // Package management buttons
+    const addPackageBtn = document.querySelector('.add-package-btn');
+    addPackageBtn?.addEventListener('click', addNewPackage);
+
+    const savePackageBtn = document.querySelector('.save-package-btn');
+    savePackageBtn?.addEventListener('click', savePackage);
+
+    const clearPackageBtn = document.querySelector('.clear-package-btn');
+    clearPackageBtn?.addEventListener('click', clearPackageForm);
+
+    const addFeatureToPackageBtn = document.querySelector('.add-feature-to-package-btn');
+    addFeatureToPackageBtn?.addEventListener('click', addFeatureToPackage);
+
     // User management buttons
     const addUserBtn = document.querySelector('.add-user-btn');
     addUserBtn?.addEventListener('click', () => openUserModal());
@@ -289,6 +302,9 @@ function collectFormData() {
         guarantee: document.getElementById('ctaGuarantee')?.value || '',
         stats: collectCtaStats()
     };
+
+    // Packages
+    data.packages = collectPackagesData();
     
     return data;
 }
@@ -437,6 +453,289 @@ function collectCtaStats() {
     });
     
     return stats;
+}
+
+function collectPackagesData() {
+    const packages = [];
+    const packageItems = document.querySelectorAll('.package-item');
+    
+    packageItems.forEach(item => {
+        const name = item.querySelector('.package-name')?.textContent || '';
+        const price = item.querySelector('.package-price')?.textContent || '';
+        const featureTags = item.querySelectorAll('.feature-tag');
+        const features = Array.from(featureTags).map(tag => tag.textContent);
+        const statusBadge = item.querySelector('.status-badge');
+        const status = statusBadge?.classList.contains('active') ? 'active' : 
+                      statusBadge?.classList.contains('draft') ? 'draft' : 'inactive';
+        const isPopular = item.classList.contains('popular');
+        
+        packages.push({
+            name,
+            price,
+            features,
+            status,
+            isPopular
+        });
+    });
+    
+    return packages;
+}
+
+// Package Management Functions
+function addNewPackage() {
+    clearPackageForm();
+    showAlert('Yeni paket formu hazır', 'success');
+    
+    // Focus on package name input
+    const packageNameInput = document.getElementById('packageName');
+    if (packageNameInput) {
+        packageNameInput.focus();
+    }
+}
+
+function clearPackageForm() {
+    document.getElementById('packageName').value = '';
+    document.getElementById('packagePrice').value = '';
+    document.getElementById('packageType').value = 'basic';
+    document.getElementById('packageDescription').value = '';
+    document.getElementById('deliveryTime').value = '';
+    document.getElementById('deliveryUnit').value = 'gün';
+    document.getElementById('packageStatus').value = 'active';
+    document.getElementById('packageOrder').value = '';
+    
+    // Clear features list
+    const featuresList = document.getElementById('packageFeaturesList');
+    if (featuresList) {
+        featuresList.innerHTML = '';
+    }
+    
+    // Clear feature input
+    const featureInput = document.querySelector('.feature-input-group .form-input');
+    if (featureInput) {
+        featureInput.value = '';
+    }
+}
+
+function addFeatureToPackage() {
+    const featureInput = document.querySelector('.feature-input-group .form-input');
+    const featuresList = document.getElementById('packageFeaturesList');
+    
+    if (!featureInput || !featuresList) return;
+    
+    const featureText = featureInput.value.trim();
+    if (!featureText) {
+        showAlert('Lütfen özellik adını girin', 'warning');
+        return;
+    }
+    
+    const featureItem = document.createElement('div');
+    featureItem.className = 'feature-item-package fade-in';
+    featureItem.innerHTML = `
+        <span class="feature-text">${featureText}</span>
+        <button class="remove-feature-package-btn" onclick="removeFeatureFromPackage(this)">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    
+    featuresList.appendChild(featureItem);
+    featureInput.value = '';
+    trackChanges();
+}
+
+function removeFeatureFromPackage(button) {
+    button.closest('.feature-item-package').remove();
+    trackChanges();
+}
+
+function savePackage() {
+    const packageName = document.getElementById('packageName').value.trim();
+    const packagePrice = document.getElementById('packagePrice').value.trim();
+    const packageType = document.getElementById('packageType').value;
+    const packageDescription = document.getElementById('packageDescription').value.trim();
+    const deliveryTime = document.getElementById('deliveryTime').value.trim();
+    const deliveryUnit = document.getElementById('deliveryUnit').value;
+    const packageStatus = document.getElementById('packageStatus').value;
+    const packageOrder = document.getElementById('packageOrder').value.trim();
+    
+    if (!packageName || !packagePrice) {
+        showAlert('Paket adı ve fiyatı zorunludur', 'error');
+        return;
+    }
+    
+    const features = [];
+    const featureItems = document.querySelectorAll('.feature-item-package .feature-text');
+    featureItems.forEach(item => {
+        features.push(item.textContent);
+    });
+    
+    const packageData = {
+        name: packageName,
+        price: `₺${packagePrice}`,
+        type: packageType,
+        description: packageDescription,
+        features: features,
+        deliveryTime: deliveryTime ? `${deliveryTime} ${deliveryUnit}` : '',
+        status: packageStatus,
+        order: packageOrder || '1'
+    };
+    
+    // Show loading state
+    const saveBtn = document.querySelector('.save-package-btn');
+    saveBtn.innerHTML = '<i class="spinner"></i> Kaydediliyor...';
+    saveBtn.disabled = true;
+    
+    // Simulate save process
+    setTimeout(() => {
+        // Add package to the list
+        addPackageToList(packageData);
+        
+        // Reset button
+        saveBtn.innerHTML = '<i class="fas fa-save"></i> Paketi Kaydet';
+        saveBtn.disabled = false;
+        
+        // Clear form
+        clearPackageForm();
+        
+        showAlert('Paket başarıyla kaydedildi', 'success');
+        trackChanges();
+    }, 1500);
+}
+
+function addPackageToList(packageData) {
+    const packagesList = document.querySelector('.packages-list');
+    
+    const packageItem = document.createElement('div');
+    packageItem.className = `package-item fade-in ${packageData.type === 'popular' ? 'popular' : ''}`;
+    
+    const popularLabel = packageData.type === 'popular' ? '<div class="popular-label">En Popüler</div>' : '';
+    
+    const featuresHtml = packageData.features.map(feature => 
+        `<span class="feature-tag">${feature}</span>`
+    ).join('');
+    
+    const statusClass = packageData.status === 'active' ? 'active' : 
+                       packageData.status === 'draft' ? 'draft' : 'inactive';
+    const statusText = packageData.status === 'active' ? 'Aktif' : 
+                      packageData.status === 'draft' ? 'Taslak' : 'Pasif';
+    
+    packageItem.innerHTML = `
+        ${popularLabel}
+        <div class="package-info">
+            <h4 class="package-name">${packageData.name}</h4>
+            <div class="package-price">${packageData.price}</div>
+            <div class="package-features">
+                ${featuresHtml}
+            </div>
+            <span class="status-badge ${statusClass}">${statusText}</span>
+        </div>
+        <div class="package-actions">
+            <button class="btn btn-small btn-outline edit-package-btn" onclick="editPackage('${packageData.name.toLowerCase()}')">
+                <i class="fas fa-edit"></i>
+                Düzenle
+            </button>
+            <button class="btn btn-small btn-danger delete-package-btn" onclick="deletePackage('${packageData.name.toLowerCase()}')">
+                <i class="fas fa-trash"></i>
+                Sil
+            </button>
+        </div>
+    `;
+    
+    packagesList.appendChild(packageItem);
+}
+
+function editPackage(packageId) {
+    // Find package data and populate form
+    const packageItems = document.querySelectorAll('.package-item');
+    
+    packageItems.forEach(item => {
+        const name = item.querySelector('.package-name')?.textContent.toLowerCase();
+        if (name === packageId) {
+            const packageName = item.querySelector('.package-name').textContent;
+            const packagePrice = item.querySelector('.package-price').textContent.replace('₺', '');
+            const featureTags = item.querySelectorAll('.feature-tag');
+            const isPopular = item.classList.contains('popular');
+            
+            // Populate form
+            document.getElementById('packageName').value = packageName;
+            document.getElementById('packagePrice').value = packagePrice;
+            document.getElementById('packageType').value = isPopular ? 'popular' : 'basic';
+            
+            // Clear and populate features
+            const featuresList = document.getElementById('packageFeaturesList');
+            featuresList.innerHTML = '';
+            
+            featureTags.forEach(tag => {
+                const featureItem = document.createElement('div');
+                featureItem.className = 'feature-item-package';
+                featureItem.innerHTML = `
+                    <span class="feature-text">${tag.textContent}</span>
+                    <button class="remove-feature-package-btn" onclick="removeFeatureFromPackage(this)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                featuresList.appendChild(featureItem);
+            });
+            
+            showAlert(`${packageName} paketi düzenleme için yüklendi`, 'success');
+            trackChanges();
+        }
+    });
+}
+
+function deletePackage(packageId) {
+    if (confirm('Bu paketi silmek istediğinizden emin misiniz?')) {
+        const packageItems = document.querySelectorAll('.package-item');
+        
+        packageItems.forEach(item => {
+            const name = item.querySelector('.package-name')?.textContent.toLowerCase();
+            if (name === packageId) {
+                item.remove();
+                showAlert('Paket başarıyla silindi', 'success');
+                trackChanges();
+            }
+        });
+    }
+}
+
+// Load section data (update existing function)
+function loadSectionData(section) {
+    switch (section) {
+        case 'content-management':
+            loadDefaultData();
+            break;
+        case 'packages-management':
+            initializePackagesManagement();
+            break;
+        case 'pages-management':
+            initializePagesManagement();
+            break;
+        case 'user-management':
+            loadUserData();
+            break;
+        case 'order-management':
+            loadOrderData();
+            break;
+        case 'analytics':
+            loadAnalyticsData();
+            break;
+        default:
+            break;
+    }
+}
+
+function initializePackagesManagement() {
+    // Load default package settings
+    const defaultCurrency = document.getElementById('defaultCurrency');
+    const taxRate = document.getElementById('taxRate');
+    const enableCoupons = document.getElementById('enableCoupons');
+    const enableComparison = document.getElementById('enableComparison');
+    
+    if (defaultCurrency) defaultCurrency.value = 'TRY';
+    if (taxRate) taxRate.value = '20';
+    if (enableCoupons) enableCoupons.checked = true;
+    if (enableComparison) enableComparison.checked = true;
+    
+    showAlert('Paketler yönetimi bölümü yüklendi', 'success');
 }
 
 // Preview changes
@@ -1483,6 +1782,9 @@ window.removeDashboardNav = removeDashboardNav;
 window.removeStat = removeStat;
 window.removeLiveStat = removeLiveStat;
 window.removeCtaStat = removeCtaStat;
+window.removeFeatureFromPackage = removeFeatureFromPackage;
+window.editPackage = editPackage;
+window.deletePackage = deletePackage;
 window.closeModal = closeModal;
 window.saveUser = saveUser;
 window.editUser = editUser;

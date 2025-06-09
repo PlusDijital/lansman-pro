@@ -46,6 +46,10 @@
                     <i class="fas fa-tachometer-alt"></i>
                     <span>Dashboard Ayarları</span>
                 </a>
+                <a href="#packages-management" class="nav-item" data-section="packages-management">
+                    <i class="fas fa-box"></i>
+                    <span>Paketler Yönetimi</span>
+                </a>
                 <a href="#user-management" class="nav-item" data-section="user-management">
                     <i class="fas fa-users"></i>
                     <span>Kullanıcı Yönetimi</span>
@@ -568,6 +572,216 @@ Fiverr Değerlendirmeleri
                                     <option value="index,nofollow">Index, No Follow</option>
                                     <option value="noindex,nofollow">No Index, No Follow</option>
                                 </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Packages Management Section -->
+            <section id="packages-management" class="content-section">
+                <div class="section-header">
+                    <h2>Paketler Yönetimi</h2>
+                    <p class="section-subtitle">Site paketlerini düzenleyin ve yeni paketler oluşturun</p>
+                </div>
+
+                <div class="content-grid">
+                    <!-- Existing Packages -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Mevcut Paketler</h3>
+                            <button class="btn btn-primary add-package-btn">
+                                <i class="fas fa-plus"></i>
+                                Yeni Paket Ekle
+                            </button>
+                        </div>
+                        <div class="packages-list">
+                            <div class="package-item">
+                                <div class="package-info">
+                                    <h4 class="package-name">Başlangıç</h4>
+                                    <div class="package-price">₺299</div>
+                                    <div class="package-features">
+                                        <span class="feature-tag">10 Yorum/Rating</span>
+                                        <span class="feature-tag">3 Platform Desteği</span>
+                                        <span class="feature-tag">7 Gün Teslimat</span>
+                                    </div>
+                                    <span class="status-badge active">Aktif</span>
+                                </div>
+                                <div class="package-actions">
+                                    <button class="btn btn-small btn-outline edit-package-btn" onclick="editPackage('basic')">
+                                        <i class="fas fa-edit"></i>
+                                        Düzenle
+                                    </button>
+                                    <button class="btn btn-small btn-danger delete-package-btn" onclick="deletePackage('basic')">
+                                        <i class="fas fa-trash"></i>
+                                        Sil
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="package-item popular">
+                                <div class="popular-label">En Popüler</div>
+                                <div class="package-info">
+                                    <h4 class="package-name">Profesyonel</h4>
+                                    <div class="package-price">₺599</div>
+                                    <div class="package-features">
+                                        <span class="feature-tag">25 Yorum/Rating</span>
+                                        <span class="feature-tag">3 Platform Desteği</span>
+                                        <span class="feature-tag">5 Gün Teslimat</span>
+                                        <span class="feature-tag">Fotoğraflı Yorumlar</span>
+                                    </div>
+                                    <span class="status-badge active">Aktif</span>
+                                </div>
+                                <div class="package-actions">
+                                    <button class="btn btn-small btn-outline edit-package-btn" onclick="editPackage('pro')">
+                                        <i class="fas fa-edit"></i>
+                                        Düzenle
+                                    </button>
+                                    <button class="btn btn-small btn-danger delete-package-btn" onclick="deletePackage('pro')">
+                                        <i class="fas fa-trash"></i>
+                                        Sil
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="package-item">
+                                <div class="package-info">
+                                    <h4 class="package-name">Premium</h4>
+                                    <div class="package-price">₺999</div>
+                                    <div class="package-features">
+                                        <span class="feature-tag">50 Yorum/Rating</span>
+                                        <span class="feature-tag">3 Platform Desteği</span>
+                                        <span class="feature-tag">3 Gün Teslimat</span>
+                                        <span class="feature-tag">Fotoğraflı Yorumlar</span>
+                                        <span class="feature-tag">Öncelikli Destek</span>
+                                    </div>
+                                    <span class="status-badge active">Aktif</span>
+                                </div>
+                                <div class="package-actions">
+                                    <button class="btn btn-small btn-outline edit-package-btn" onclick="editPackage('premium')">
+                                        <i class="fas fa-edit"></i>
+                                        Düzenle
+                                    </button>
+                                    <button class="btn btn-small btn-danger delete-package-btn" onclick="deletePackage('premium')">
+                                        <i class="fas fa-trash"></i>
+                                        Sil
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Package Editor -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Paket Düzenleyici</h3>
+                            <div class="package-editor-actions">
+                                <button class="btn btn-outline save-package-btn">
+                                    <i class="fas fa-save"></i>
+                                    Paketi Kaydet
+                                </button>
+                                <button class="btn btn-outline clear-package-btn">
+                                    <i class="fas fa-broom"></i>
+                                    Temizle
+                                </button>
+                            </div>
+                        </div>
+                        <div class="package-editor">
+                            <div class="form-group">
+                                <label class="form-label">Paket Adı</label>
+                                <input type="text" class="form-input" id="packageName" placeholder="Paket adını girin">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Paket Fiyatı</label>
+                                <div class="price-input-group">
+                                    <span class="currency-symbol">₺</span>
+                                    <input type="number" class="form-input" id="packagePrice" placeholder="299" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Paket Türü</label>
+                                <select class="form-select" id="packageType">
+                                    <option value="basic">Temel Paket</option>
+                                    <option value="popular">Popüler Paket</option>
+                                    <option value="premium">Premium Paket</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Paket Açıklaması</label>
+                                <textarea class="form-textarea" id="packageDescription" rows="3" placeholder="Paket hakkında kısa açıklama"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Paket Özellikleri</label>
+                                <div class="package-features-editor">
+                                    <div class="feature-input-group">
+                                        <input type="text" class="form-input" placeholder="Özellik adı (örn: 25 Yorum/Rating)">
+                                        <button class="btn btn-small btn-outline add-feature-to-package-btn">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                    <div class="features-list" id="packageFeaturesList">
+                                        <!-- Features will be added here dynamically -->
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Teslimat Süresi</label>
+                                <div class="delivery-time-group">
+                                    <input type="number" class="form-input" id="deliveryTime" placeholder="7" min="1" max="30">
+                                    <select class="form-select" id="deliveryUnit">
+                                        <option value="gün">Gün</option>
+                                        <option value="saat">Saat</option>
+                                        <option value="hafta">Hafta</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Paket Durumu</label>
+                                <select class="form-select" id="packageStatus">
+                                    <option value="active">Aktif</option>
+                                    <option value="inactive">Pasif</option>
+                                    <option value="draft">Taslak</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Sıralama</label>
+                                <input type="number" class="form-input" id="packageOrder" placeholder="1" min="1">
+                                <small class="form-help">Sitenin hangi sırayla gösterileceğini belirler</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Package Settings -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Paket Ayarları</h3>
+                        </div>
+                        <div class="package-settings">
+                            <div class="form-group">
+                                <label class="form-label">Varsayılan Para Birimi</label>
+                                <select class="form-select" id="defaultCurrency">
+                                    <option value="TRY">₺ Türk Lirası</option>
+                                    <option value="USD">$ Dolar</option>
+                                    <option value="EUR">€ Euro</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">KDV Oranı (%)</label>
+                                <input type="number" class="form-input" id="taxRate" value="20" min="0" max="100">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">İndirim Kuponları</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="enableCoupons" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Paket Karşılaştırması</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="enableComparison" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
                             </div>
                         </div>
                     </div>
