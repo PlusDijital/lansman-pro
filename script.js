@@ -1,4 +1,3 @@
-
 // Mobile menu toggle
 function toggleMobileMenu() {
     const mobileNav = document.getElementById('mobileNav');
@@ -9,14 +8,14 @@ function toggleMobileMenu() {
 function animateCounter(element, target, duration = 2000) {
     let start = 0;
     const increment = target / (duration / 16);
-    
+
     const timer = setInterval(() => {
         start += increment;
         if (start >= target) {
             start = target;
             clearInterval(timer);
         }
-        
+
         if (element.textContent.includes('%')) {
             element.textContent = Math.floor(start) + '%';
         } else if (element.textContent.includes('+')) {
@@ -229,7 +228,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
                 behavior: 'smooth',
                 block: 'start'
             });
-            
+
             // Close mobile menu if open
             const mobileNav = document.getElementById('mobileNav');
             if (mobileNav.classList.contains('active')) {
@@ -267,7 +266,7 @@ const observer = new IntersectionObserver(function(entries) {
 // Observe elements for animation
 document.addEventListener('DOMContentLoaded', function() {
     const animateElements = document.querySelectorAll('.feature-card, .pricing-card, .testimonial-card, .stat-card, .chart-card');
-    
+
     animateElements.forEach(el => {
         el.style.opacity = '0';
         el.style.transform = 'translateY(30px)';
@@ -304,6 +303,330 @@ document.addEventListener('DOMContentLoaded', function() {
         button.addEventListener('click', function() {
             const packageTitle = this.closest('.pricing-card').querySelector('.pricing-title').textContent;
             alert(`${packageTitle} paketi seçildi! Ödeme sayfası yakında açılacak.`);
+        });
+    });
+});
+
+// Load admin data and apply to site
+function loadAdminData() {
+    const adminData = localStorage.getItem('adminData');
+    if (adminData) {
+        try {
+            const data = JSON.parse(adminData);
+            applyAdminData(data);
+        } catch (error) {
+            console.log('Admin data not found or invalid, using defaults');
+        }
+    }
+}
+
+function applyAdminData(data) {
+    // Apply hero section data
+    if (data.hero) {
+        const heroBadge = document.querySelector('.hero-badge');
+        const heroTitle = document.querySelector('.hero h1');
+        const heroDescription = document.querySelector('.hero p');
+        const heroBtn1 = document.querySelector('.hero .cta-buttons .btn-primary');
+        const heroBtn2 = document.querySelector('.hero .cta-buttons .btn-secondary');
+
+        if (heroBadge && data.hero.badge) heroBadge.textContent = data.hero.badge;
+        if (heroTitle && data.hero.title) heroTitle.innerHTML = data.hero.title.replace(/\n/g, '<br>');
+        if (heroDescription && data.hero.description) heroDescription.textContent = data.hero.description;
+        if (heroBtn1 && data.hero.btn1) heroBtn1.textContent = data.hero.btn1;
+        if (heroBtn2 && data.hero.btn2) heroBtn2.textContent = data.hero.btn2;
+    }
+
+    // Apply features section data
+    if (data.features) {
+        const featuresTitle = document.querySelector('.features h2');
+        const featuresDescription = document.querySelector('.features .section-subtitle');
+
+        if (featuresTitle && data.features.title) featuresTitle.innerHTML = data.features.title.replace(/\n/g, '<br>');
+        if (featuresDescription && data.features.description) featuresDescription.textContent = data.features.description;
+
+        // Apply feature items
+        if (data.features.items && data.features.items.length > 0) {
+            updateFeatureItems(data.features.items);
+        }
+    }
+
+    // Apply pricing section data
+    if (data.pricing) {
+        const pricingTitle = document.querySelector('.pricing h2');
+        const pricingDescription = document.querySelector('.pricing .section-subtitle');
+
+        if (pricingTitle && data.pricing.title) pricingTitle.innerHTML = data.pricing.title.replace(/\n/g, '<br>');
+        if (pricingDescription && data.pricing.description) pricingDescription.textContent = data.pricing.description;
+
+        // Apply pricing packages
+        if (data.pricing.packages && data.pricing.packages.length > 0) {
+            updatePricingPackages(data.pricing.packages);
+        }
+    }
+
+    // Apply testimonials section data
+    if (data.testimonials) {
+        const testimonialsTitle = document.querySelector('.testimonials h2');
+
+        if (testimonialsTitle && data.testimonials.title) testimonialsTitle.innerHTML = data.testimonials.title.replace(/\n/g, '<br>');
+
+        // Apply testimonial items
+        if (data.testimonials.items && data.testimonials.items.length > 0) {
+            updateTestimonialItems(data.testimonials.items);
+        }
+    }
+
+    // Apply header data
+    if (data.header) {
+        const logoText = document.querySelector('.logo span');
+        const headerBtn1 = document.querySelector('.auth-buttons .btn-outline');
+        const headerBtn2 = document.querySelector('.auth-buttons .btn-primary');
+
+        if (logoText && data.header.logoText) logoText.textContent = data.header.logoText;
+        if (headerBtn1 && data.header.btn1) headerBtn1.textContent = data.header.btn1;
+        if (headerBtn2 && data.header.btn2) headerBtn2.textContent = data.header.btn2;
+
+        // Apply navigation items
+        if (data.header.navigation && data.header.navigation.length > 0) {
+            updateNavigationItems(data.header.navigation);
+        }
+    }
+
+    // Apply footer data
+    if (data.footer) {
+        const footerDescription = document.querySelector('.footer-content .footer-section:first-child p');
+        const copyrightText = document.querySelector('.footer-bottom p');
+
+        if (footerDescription && data.footer.description) footerDescription.textContent = data.footer.description;
+        if (copyrightText && data.footer.copyright) copyrightText.textContent = data.footer.copyright;
+
+        // Apply footer sections
+        if (data.footer.sections && data.footer.sections.length > 0) {
+            updateFooterSections(data.footer.sections);
+        }
+    }
+
+    // Apply CTA section data
+    if (data.cta) {
+        const ctaTitle = document.querySelector('.final-cta h2');
+        const ctaDescription = document.querySelector('.final-cta .cta-description');
+        const ctaUrgency = document.querySelector('.urgency-text');
+        const ctaGuarantee = document.querySelector('.guarantee-text');
+
+        if (ctaTitle && data.cta.title) ctaTitle.innerHTML = data.cta.title.replace(/\n/g, '<br>');
+        if (ctaDescription && data.cta.description) ctaDescription.textContent = data.cta.description;
+        if (ctaUrgency && data.cta.urgency) ctaUrgency.textContent = data.cta.urgency;
+        if (ctaGuarantee && data.cta.guarantee) ctaGuarantee.textContent = data.cta.guarantee;
+
+        // Apply CTA stats
+        if (data.cta.stats && data.cta.stats.length > 0) {
+            updateCtaStats(data.cta.stats);
+        }
+    }
+
+    // Apply live stats data
+    if (data.liveStats && data.liveStats.length > 0) {
+        updateLiveStatsData(data.liveStats);
+    }
+}
+
+function updateFeatureItems(features) {
+    const featuresGrid = document.querySelector('.features-grid');
+    if (!featuresGrid) return;
+
+    featuresGrid.innerHTML = '';
+
+    features.forEach(feature => {
+        const featureCard = document.createElement('div');
+        featureCard.className = 'feature-card';
+        featureCard.innerHTML = `
+            <div class="feature-icon">
+                <i class="${feature.icon || 'fas fa-star'}"></i>
+            </div>
+            <h3>${feature.title}</h3>
+            <p>${feature.description}</p>
+        `;
+        featuresGrid.appendChild(featureCard);
+    });
+}
+
+function updatePricingPackages(packages) {
+    const pricingCards = document.querySelector('.pricing-cards');
+    if (!pricingCards) return;
+
+    pricingCards.innerHTML = '';
+
+    packages.forEach(pkg => {
+        const pricingCard = document.createElement('div');
+        pricingCard.className = 'pricing-card';
+
+        const featuresHtml = pkg.features.map(feature => `<li>${feature}</li>`).join('');
+
+        pricingCard.innerHTML = `
+            <div class="pricing-header">
+                <h3>${pkg.name}</h3>
+                <div class="price">${pkg.price}</div>
+            </div>
+            <ul class="features-list">
+                ${featuresHtml}
+            </ul>
+            <button class="btn btn-primary">Başla</button>
+        `;
+        pricingCards.appendChild(pricingCard);
+    });
+}
+
+function updateTestimonialItems(testimonials) {
+    const testimonialsGrid = document.querySelector('.testimonials-grid');
+    if (!testimonialsGrid) return;
+
+    testimonialsGrid.innerHTML = '';
+
+    testimonials.forEach(testimonial => {
+        const testimonialCard = document.createElement('div');
+        testimonialCard.className = 'testimonial-card';
+        testimonialCard.innerHTML = `
+            <div class="testimonial-content">
+                <p>"${testimonial.text}"</p>
+            </div>
+            <div class="testimonial-author">
+                <div class="author-info">
+                    <h4>${testimonial.name}</h4>
+                    <span>${testimonial.role}</span>
+                    <div class="platform-badge ${testimonial.platform}">${testimonial.platform.charAt(0).toUpperCase() + testimonial.platform.slice(1)}</div>
+                </div>
+            </div>
+        `;
+        testimonialsGrid.appendChild(testimonialCard);
+    });
+}
+
+function updateNavigationItems(navItems) {
+    const navLinks = document.querySelector('.nav-links');
+    if (!navLinks) return;
+
+    // Keep existing auth buttons, only update navigation items
+    const authButtons = navLinks.querySelector('.auth-buttons');
+    navLinks.innerHTML = '';
+
+    navItems.forEach(item => {
+        const navLink = document.createElement('a');
+        navLink.href = item.link;
+        navLink.textContent = item.name;
+        navLinks.appendChild(navLink);
+    });
+
+    if (authButtons) {
+        navLinks.appendChild(authButtons);
+    }
+}
+
+function updateFooterSections(sections) {
+    const footerContent = document.querySelector('.footer-content');
+    if (!footerContent) return;
+
+    // Keep the first section (company info), update the rest
+    const firstSection = footerContent.querySelector('.footer-section:first-child');
+    footerContent.innerHTML = '';
+
+    if (firstSection) {
+        footerContent.appendChild(firstSection);
+    }
+
+    sections.forEach(section => {
+        const footerSection = document.createElement('div');
+        footerSection.className = 'footer-section';
+
+        const linksHtml = section.links.map(link => {
+            const linkParts = link.split(' - ');
+            const linkText = linkParts[0];
+            const linkUrl = linkParts[1] || '#';
+            return `<li><a href="${linkUrl}">${linkText}</a></li>`;
+        }).join('');
+
+        footerSection.innerHTML = `
+            <h3>${section.title}</h3>
+            <ul>
+                ${linksHtml}
+            </ul>
+        `;
+        footerContent.appendChild(footerSection);
+    });
+}
+
+function updateCtaStats(stats) {
+    const statsContainer = document.querySelector('.cta-stats');
+    if (!statsContainer) return;
+
+    statsContainer.innerHTML = '';
+
+    stats.forEach(stat => {
+        const statItem = document.createElement('div');
+        statItem.className = 'stat-item';
+        statItem.innerHTML = `
+            <div class="stat-number">${stat.value}</div>
+            <div class="stat-label">${stat.name}</div>
+        `;
+        statsContainer.appendChild(statItem);
+    });
+}
+
+function updateLiveStatsData(liveStats) {
+    const statsContainer = document.querySelector('.live-stats .stats-container');
+    if (!statsContainer) return;
+
+    statsContainer.innerHTML = '';
+
+    liveStats.forEach(stat => {
+        const statCard = document.createElement('div');
+        statCard.className = 'stat-card';
+        statCard.innerHTML = `
+            <div class="stat-icon">
+                <i class="${stat.icon || 'fas fa-chart-line'}"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">${stat.value}</div>
+                <div class="stat-label">${stat.title}</div>
+                <div class="stat-trend">${stat.trend}</div>
+            </div>
+        `;
+        statsContainer.appendChild(statCard);
+    });
+}
+
+// Initialize site
+function initializeSite() {
+    console.log('ReviewBoost site initialized');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Load admin data first
+    loadAdminData();
+
+    // Initialize the site
+    initializeSite();
+    initializeHeaderScrollEffect();
+    initializeLiveStats();
+    initializeModalHandlers();
+    initializeFormValidation();
+    initializeAnimations();
+    loadTestimonials();
+
+    // Mobile menu functionality
+    const hamburger = document.querySelector('.hamburger');
+    const navLinks = document.querySelector('.nav-links');
+
+    hamburger?.addEventListener('click', () => {
+        hamburger.classList.toggle('active');
+        navLinks.classList.toggle('active');
+    });
+
+    // Close mobile menu when clicking on a link
+    const navLinkItems = document.querySelectorAll('.nav-links a');
+    navLinkItems.forEach(link => {
+        link.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            navLinks.classList.remove('active');
         });
     });
 });
