@@ -359,14 +359,19 @@ function initializeRatingMaker() {
     // Initialize pricing
     updatePricing();
 
-    // Keywords input - update preview
+    // Custom comment input - update preview
+    const customCommentInput = document.getElementById('customComment');
     const keywordsInput = document.getElementById('keywords');
     const commentText = document.querySelector('.comment-text');
     
-    keywordsInput.addEventListener('input', function() {
-        const keywords = this.value.split(',').map(k => k.trim()).filter(k => k);
+    function updateCommentPreview() {
+        const customComment = customCommentInput.value.trim();
+        const keywords = keywordsInput.value.split(',').map(k => k.trim()).filter(k => k);
         
-        if (keywords.length > 0) {
+        if (customComment) {
+            // Use custom comment as base
+            commentText.textContent = customComment;
+        } else if (keywords.length > 0) {
             // Generate a sample comment with keywords
             const sampleComments = [
                 `Gerçekten çok ${keywords[0] || 'kaliteli'} bir ürün! ${keywords[1] || 'Hızlı teslimat'} ve ${keywords[2] || 'mükemmel'} paketleme. Kesinlikle ${keywords[3] || 'tavsiye ederim'}.`,
@@ -379,17 +384,99 @@ function initializeRatingMaker() {
         } else {
             commentText.textContent = 'Gerçekten çok kaliteli bir ürün! Hızlı teslimat ve mükemmel paketleme. Kesinlikle tavsiye ederim. Satıcı ile iletişim de çok iyiydi.';
         }
+    }
+    
+    customCommentInput.addEventListener('input', updateCommentPreview);
+    keywordsInput.addEventListener('input', updateCommentPreview);
+
+    // Photo upload functionality
+    const photoUploadArea = document.getElementById('photoUploadArea');
+    const photoInput = document.getElementById('photoInput');
+    const uploadedPhotos = document.getElementById('uploadedPhotos');
+    let uploadedFiles = [];
+
+    // Click to upload
+    photoUploadArea.addEventListener('click', () => {
+        photoInput.click();
     });
+
+    // Drag and drop functionality
+    photoUploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        photoUploadArea.classList.add('dragover');
+    });
+
+    photoUploadArea.addEventListener('dragleave', () => {
+        photoUploadArea.classList.remove('dragover');
+    });
+
+    photoUploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        photoUploadArea.classList.remove('dragover');
+        const files = Array.from(e.dataTransfer.files).filter(file => file.type.startsWith('image/'));
+        handleFiles(files);
+    });
+
+    // File input change
+    photoInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files);
+        handleFiles(files);
+    });
+
+    function handleFiles(files) {
+        files.forEach(file => {
+            // Check file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert(`${file.name} dosyası çok büyük. Maksimum 5MB olmalıdır.`);
+                return;
+            }
+
+            // Check if already uploaded
+            if (uploadedFiles.some(f => f.name === file.name && f.size === file.size)) {
+                alert(`${file.name} dosyası zaten yüklenmiş.`);
+                return;
+            }
+
+            uploadedFiles.push(file);
+            displayPhoto(file);
+        });
+    }
+
+    function displayPhoto(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const photoItem = document.createElement('div');
+            photoItem.className = 'photo-item';
+            
+            photoItem.innerHTML = `
+                <img src="${e.target.result}" alt="${file.name}">
+                <button class="photo-remove" onclick="removePhoto('${file.name}', this)">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            uploadedPhotos.appendChild(photoItem);
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Make removePhoto function global
+    window.removePhoto = function(fileName, button) {
+        uploadedFiles = uploadedFiles.filter(f => f.name !== fileName);
+        button.parentElement.remove();
+    };
 
     // Submit button
     const submitBtn = document.querySelector('.rating-submit-btn');
     submitBtn.addEventListener('click', function() {
         const selectedPlatform = document.querySelector('.platform-option.active');
         const productUrl = document.getElementById('productUrl').value;
+        const customComment = document.getElementById('customComment').value;
         const keywords = document.getElementById('keywords').value;
         const commentCount = commentCountSelect.value;
         const selectedDelivery = document.querySelector('input[name="delivery"]:checked').value;
         const selectedRating = document.querySelectorAll('.star-rating i.active').length;
+        const photoCount = uploadedFiles.length;
         
         if (!selectedPlatform) {
             alert('Lütfen bir platform seçin!');
@@ -406,7 +493,17 @@ function initializeRatingMaker() {
         this.disabled = true;
         
         setTimeout(() => {
-            alert(`Siparişiniz başarıyla oluşturuldu!\n\nPlatform: ${selectedPlatform.querySelector('span').textContent}\nYorum Sayısı: ${commentCount}\nRating: ${selectedRating} yıldız\nTeslimat: ${selectedDelivery === '24h' ? '24 Saat' : selectedDelivery === '3days' ? '3 Gün' : '7 Gün'}`);
+            let orderDetails = `Siparişiniz başarıyla oluşturuldu!\n\nPlatform: ${selectedPlatform.querySelector('span').textContent}\nYorum Sayısı: ${commentCount}\nRating: ${selectedRating} yıldız\nTeslimat: ${selectedDelivery === '24h' ? '24 Saat' : selectedDelivery === '3days' ? '3 Gün' : '7 Gün'}`;
+            
+            if (customComment) {
+                orderDetails += `\nÖzel Yorum: Eklendi`;
+            }
+            
+            if (photoCount > 0) {
+                orderDetails += `\nFotoğraf: ${photoCount} adet yüklendi`;
+            }
+            
+            alert(orderDetails);
             
             this.innerHTML = '<i class="fas fa-rocket"></i> Sipariş Oluştur';
             this.disabled = false;
@@ -414,7 +511,10 @@ function initializeRatingMaker() {
             // Reset form
             document.querySelector('.platform-option.active')?.classList.remove('active');
             document.getElementById('productUrl').value = '';
+            document.getElementById('customComment').value = '';
             document.getElementById('keywords').value = '';
+            uploadedFiles = [];
+            uploadedPhotos.innerHTML = '';
             commentText.textContent = 'Gerçekten çok kaliteli bir ürün! Hızlı teslimat ve mükemmel paketleme. Kesinlikle tavsiye ederim. Satıcı ile iletişim de çok iyiydi.';
         }, 2000);
     });
