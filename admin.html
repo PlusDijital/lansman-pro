@@ -4,6 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ReviewBoost Admin Panel - Site Yönetimi</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="E-ticaret başarısı için güvenilir yorum ve rating yönetim paneli">
+    <meta name="theme-color" content="#ff6b35">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ReviewBoost">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- PWA Links -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" sizes="192x192" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iMjQiIGZpbGw9IiNmZjZiMzUiLz4KPHN2ZyB4PSI0OCIgeT0iNDgiIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHN2ZyB4PSI0OCIgeT0iNDgiIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHN2ZyB4PSI0OCIgeT0iNDgiIHdpZHRoPSI5NiIgaGVpZ2h0PSI9NiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHN2ZyB4PSI0OCIgeT0iNDgiIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHN2ZyB4PSI0OCIgeT0iNDgiIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHN2ZyB4PSI0OCIgeT0iNDgiIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHN2ZyB4PSI0OCIgeT0iNDgiIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHN2ZyB4PSI0OCIgeT0iNDgiIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPC9zdmc+">
+    
     <link rel="stylesheet" href="admin.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -101,14 +114,29 @@
                 <h1 class="page-title">İçerik Yönetimi</h1>
             </div>
             <div class="header-right">
+                <div class="theme-language-controls">
+                    <div class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                        <span id="themeText" data-tr="Koyu Tema" data-en="Dark Theme">Koyu Tema</span>
+                    </div>
+                    <div class="language-selector">
+                        <select class="language-dropdown" id="languageSelector">
+                            <option value="tr">🇹🇷 Türkçe</option>
+                            <option value="en">🇺🇸 English</option>
+                            <option value="es">🇪🇸 Español</option>
+                            <option value="fr">🇫🇷 Français</option>
+                            <option value="de">🇩🇪 Deutsch</option>
+                        </select>
+                    </div>
+                </div>
                 <div class="header-actions">
                     <button class="btn btn-primary save-all-btn" id="saveAllBtn">
                         <i class="fas fa-save"></i>
-                        Tümünü Kaydet
+                        <span data-tr="Tümünü Kaydet" data-en="Save All">Tümünü Kaydet</span>
                     </button>
                     <button class="btn btn-outline preview-btn" id="previewBtn">
                         <i class="fas fa-eye"></i>
-                        Önizleme
+                        <span data-tr="Önizleme" data-en="Preview">Önizleme</span>
                     </button>
                 </div>
             </div>
@@ -119,8 +147,25 @@
             <!-- Content Management Section -->
             <section id="content-management" class="content-section active">
                 <div class="section-header">
-                    <h2>Site İçerik Yönetimi</h2>
-                    <p class="section-subtitle">Tüm site metinlerini ve içeriklerini buradan düzenleyebilirsiniz</p>
+                    <h2 data-tr="Site İçerik Yönetimi" data-en="Site Content Management">Site İçerik Yönetimi</h2>
+                    <p class="section-subtitle" data-tr="Tüm site metinlerini ve içeriklerini buradan düzenleyebilirsiniz" data-en="You can edit all site texts and content from here">Tüm site metinlerini ve içeriklerini buradan düzenleyebilirsiniz</p>
+                </div>
+
+                <!-- Profile Picture Upload Section -->
+                <div class="profile-upload-section">
+                    <div class="profile-picture-container">
+                        <div class="profile-picture" id="profilePicture">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="profile-upload-overlay" onclick="document.getElementById('profileImageInput').click()">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <input type="file" id="profileImageInput" class="upload-input" accept="image/*" onchange="handleProfileImageUpload(event)">
+                    </div>
+                    <div class="upload-info">
+                        <h4 data-tr="Profil Fotoğrafı" data-en="Profile Picture">Profil Fotoğrafı</h4>
+                        <p data-tr="Fotoğrafınızı yüklemek için tıklayın (Max 5MB)" data-en="Click to upload your photo (Max 5MB)">Fotoğrafınızı yüklemek için tıklayın (Max 5MB)</p>
+                    </div>
                 </div>
 
                 <div class="content-grid">

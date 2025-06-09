@@ -5,6 +5,10 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeCharts();
     initializeEventListeners();
     loadDefaultData();
+    initializePWA();
+    initializeThemeSystem();
+    initializeLanguageSystem();
+    initializeProfileUpload();
 });
 
 // Global variables
@@ -2025,6 +2029,226 @@ function loadSectionData(section) {
     }
 }
 
+// PWA Initialization
+function initializePWA() {
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js')
+                .then((registration) => {
+                    console.log('SW registered: ', registration);
+                })
+                .catch((registrationError) => {
+                    console.log('SW registration failed: ', registrationError);
+                });
+        });
+    }
+
+    // Handle install prompt
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        showInstallButton();
+    });
+
+    function showInstallButton() {
+        const installBtn = document.createElement('button');
+        installBtn.className = 'btn btn-outline';
+        installBtn.innerHTML = '<i class="fas fa-download"></i> <span data-tr="Uygulamayı Yükle" data-en="Install App">Uygulamayı Yükle</span>';
+        installBtn.onclick = () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        showAlert('Uygulama yükleniyor...', 'success');
+                    }
+                    deferredPrompt = null;
+                    installBtn.remove();
+                });
+            }
+        };
+        
+        const headerActions = document.querySelector('.header-actions');
+        if (headerActions) {
+            headerActions.insertBefore(installBtn, headerActions.firstChild);
+        }
+    }
+}
+
+// Theme System
+function initializeThemeSystem() {
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeText = document.getElementById('themeText');
+    
+    // Load saved theme
+    const savedTheme = localStorage.getItem('admin-theme') || 'dark';
+    applyTheme(savedTheme);
+    
+    themeToggle.addEventListener('click', () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        applyTheme(newTheme);
+        localStorage.setItem('admin-theme', newTheme);
+    });
+    
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        
+        if (theme === 'light') {
+            themeIcon.className = 'fas fa-sun';
+            updateTranslatedText(themeText, 'Açık Tema', 'Light Theme');
+        } else {
+            themeIcon.className = 'fas fa-moon';
+            updateTranslatedText(themeText, 'Koyu Tema', 'Dark Theme');
+        }
+    }
+}
+
+// Language System
+const translations = {
+    tr: {
+        'Site İçerik Yönetimi': 'Site İçerik Yönetimi',
+        'Tüm site metinlerini ve içeriklerini buradan düzenleyebilirsiniz': 'Tüm site metinlerini ve içeriklerini buradan düzenleyebilirsiniz',
+        'Tümünü Kaydet': 'Tümünü Kaydet',
+        'Önizleme': 'Önizleme',
+        'Koyu Tema': 'Koyu Tema',
+        'Açık Tema': 'Açık Tema',
+        'Profil Fotoğrafı': 'Profil Fotoğrafı',
+        'Fotoğrafınızı yüklemek için tıklayın (Max 5MB)': 'Fotoğrafınızı yüklemek için tıklayın (Max 5MB)',
+        'Uygulamayı Yükle': 'Uygulamayı Yükle'
+    },
+    en: {
+        'Site İçerik Yönetimi': 'Site Content Management',
+        'Tüm site metinlerini ve içeriklerini buradan düzenleyebilirsiniz': 'You can edit all site texts and content from here',
+        'Tümünü Kaydet': 'Save All',
+        'Önizleme': 'Preview',
+        'Koyu Tema': 'Dark Theme',
+        'Açık Tema': 'Light Theme',
+        'Profil Fotoğrafı': 'Profile Picture',
+        'Fotoğrafınızı yüklemek için tıklayın (Max 5MB)': 'Click to upload your photo (Max 5MB)',
+        'Uygulamayı Yükle': 'Install App'
+    },
+    es: {
+        'Site İçerik Yönetimi': 'Gestión de Contenido del Sitio',
+        'Tüm site metinlerini ve içeriklerini buradan düzenleyebilirsiniz': 'Puedes editar todos los textos y contenido del sitio desde aquí',
+        'Tümünü Kaydet': 'Guardar Todo',
+        'Önizleme': 'Vista Previa',
+        'Koyu Tema': 'Tema Oscuro',
+        'Açık Tema': 'Tema Claro',
+        'Profil Fotoğrafı': 'Foto de Perfil',
+        'Fotoğrafınızı yüklemek için tıklayın (Max 5MB)': 'Haz clic para subir tu foto (Máx 5MB)',
+        'Uygulamayı Yükle': 'Instalar Aplicación'
+    },
+    fr: {
+        'Site İçerik Yönetimi': 'Gestion du Contenu du Site',
+        'Tüm site metinlerini ve içeriklerini buradan düzenleyebilirsiniz': 'Vous pouvez modifier tous les textes et contenus du site à partir d\'ici',
+        'Tümünü Kaydet': 'Tout Enregistrer',
+        'Önizleme': 'Aperçu',
+        'Koyu Tema': 'Thème Sombre',
+        'Açık Tema': 'Thème Clair',
+        'Profil Fotoğrafı': 'Photo de Profil',
+        'Fotoğrafınızı yüklemek için tıklayın (Max 5MB)': 'Cliquez pour télécharger votre photo (Max 5MB)',
+        'Uygulamayı Yükle': 'Installer l\'Application'
+    },
+    de: {
+        'Site İçerik Yönetimi': 'Site-Content-Management',
+        'Tüm site metinlerini ve içeriklerini buradan düzenleyebilirsiniz': 'Sie können alle Website-Texte und -Inhalte von hier aus bearbeiten',
+        'Tümünü Kaydet': 'Alles Speichern',
+        'Önizleme': 'Vorschau',
+        'Koyu Tema': 'Dunkles Thema',
+        'Açık Tema': 'Helles Thema',
+        'Profil Fotoğrafı': 'Profilbild',
+        'Fotoğrafınızı yüklemek için tıklayın (Max 5MB)': 'Klicken Sie, um Ihr Foto hochzuladen (Max 5MB)',
+        'Uygulamayı Yükle': 'App Installieren'
+    }
+};
+
+function initializeLanguageSystem() {
+    const languageSelector = document.getElementById('languageSelector');
+    const savedLanguage = localStorage.getItem('admin-language') || 'tr';
+    
+    languageSelector.value = savedLanguage;
+    applyLanguage(savedLanguage);
+    
+    languageSelector.addEventListener('change', (e) => {
+        const selectedLanguage = e.target.value;
+        applyLanguage(selectedLanguage);
+        localStorage.setItem('admin-language', selectedLanguage);
+    });
+}
+
+function applyLanguage(language) {
+    const elements = document.querySelectorAll('[data-tr]');
+    elements.forEach(element => {
+        const key = element.getAttribute('data-tr');
+        if (translations[language] && translations[language][key]) {
+            element.textContent = translations[language][key];
+        }
+    });
+    
+    document.documentElement.lang = language;
+}
+
+function updateTranslatedText(element, trText, enText) {
+    const currentLang = localStorage.getItem('admin-language') || 'tr';
+    const key = trText;
+    
+    if (translations[currentLang] && translations[currentLang][key]) {
+        element.textContent = translations[currentLang][key];
+    } else {
+        element.textContent = trText;
+    }
+    
+    element.setAttribute('data-tr', trText);
+    element.setAttribute('data-en', enText);
+}
+
+// Profile Picture Upload
+function initializeProfileUpload() {
+    // Load saved profile picture
+    const savedImage = localStorage.getItem('admin-profile-image');
+    if (savedImage) {
+        const profilePicture = document.getElementById('profilePicture');
+        profilePicture.innerHTML = `<img src="${savedImage}" alt="Profile" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+    }
+}
+
+function handleProfileImageUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    // Validate file size (5MB max)
+    if (file.size > 5 * 1024 * 1024) {
+        showAlert('Dosya boyutu 5MB\'dan büyük olamaz', 'error');
+        return;
+    }
+    
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+        showAlert('Lütfen geçerli bir resim dosyası seçin', 'error');
+        return;
+    }
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const imageData = e.target.result;
+        const profilePicture = document.getElementById('profilePicture');
+        
+        // Update profile picture
+        profilePicture.innerHTML = `<img src="${imageData}" alt="Profile" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+        
+        // Save to localStorage
+        localStorage.setItem('admin-profile-image', imageData);
+        
+        showAlert('Profil fotoğrafı başarıyla güncellendi', 'success');
+        trackChanges();
+    };
+    
+    reader.readAsDataURL(file);
+}
+
 // Global functions for onclick handlers
 window.removeFeature = removeFeature;
 window.removeTestimonial = removeTestimonial;
@@ -2049,3 +2273,4 @@ window.editOrderStatus = editOrderStatus;
 window.saveOrderEdit = saveOrderEdit;
 window.editPage = editPage;
 window.viewPage = viewPage;
+window.handleProfileImageUpload = handleProfileImageUpload;
