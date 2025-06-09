@@ -415,12 +415,19 @@ body {
     border: 1px solid rgba(51, 51, 68, 0.4);
     border-radius: 16px;
     padding: 24px;
-    transition: all 0.3s ease;
+    transition: border-color 0.3s ease;
+    position: relative;
+    overflow: hidden;
 }
 
 .chart-card:hover {
     border-color: rgba(0, 212, 170, 0.5);
-    box-shadow: 0 0 20px rgba(0, 212, 170, 0.2);
+}
+
+.chart-card canvas {
+    position: relative !important;
+    height: 300px !important;
+    width: 100% !important;
 }
 
 .chart-header {

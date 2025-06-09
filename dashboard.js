@@ -66,6 +66,10 @@ function initializeCharts() {
     // Platform Chart
     const platformCtx = document.getElementById('platformChart');
     if (platformCtx) {
+        // Set fixed dimensions
+        platformCtx.style.width = '100%';
+        platformCtx.style.height = '300px';
+        
         new Chart(platformCtx, {
             type: 'doughnut',
             data: {
@@ -74,21 +78,42 @@ function initializeCharts() {
                     data: [45, 35, 20],
                     backgroundColor: ['#ffa500', '#007bff', '#28a745'],
                     borderWidth: 0,
-                    hoverBorderWidth: 2,
-                    hoverBorderColor: '#ffffff'
+                    hoverBorderWidth: 0,
+                    hoverOffset: 0,
+                    cutout: '65%'
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                layout: {
+                    padding: 0
+                },
+                elements: {
+                    arc: {
+                        borderWidth: 0,
+                        hoverBorderWidth: 0
+                    }
+                },
+                animation: {
+                    animateRotate: false,
+                    animateScale: false
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'nearest'
+                },
                 plugins: {
                     legend: {
                         position: 'bottom',
+                        align: 'center',
                         labels: {
                             color: '#a0a0a0',
-                            padding: 20,
+                            padding: 15,
                             usePointStyle: true,
-                            pointStyle: 'circle'
+                            pointStyle: 'circle',
+                            boxWidth: 8,
+                            boxHeight: 8
                         }
                     },
                     tooltip: {
@@ -97,6 +122,7 @@ function initializeCharts() {
                         bodyColor: '#a0a0a0',
                         borderColor: '#00d4aa',
                         borderWidth: 1,
+                        caretPadding: 4,
                         callbacks: {
                             label: function(context) {
                                 return context.label + ': ' + context.parsed + '%';
