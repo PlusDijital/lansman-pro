@@ -55,10 +55,6 @@
                     <i class="fas fa-user"></i>
                     <span>Profil</span>
                 </a>
-                <a href="#billing" class="nav-item" data-section="billing">
-                    <i class="fas fa-credit-card"></i>
-                    <span>Faturalandırma</span>
-                </a>
                 <a href="#support" class="nav-item" data-section="support">
                     <i class="fas fa-headset"></i>
                     <span>Destek</span>
@@ -1069,12 +1065,269 @@
                 </div>
             </section>
 
-            <section id="billing" class="content-section">
-                <h2>Faturalandırma bölümü yapım aşamasında...</h2>
-            </section>
-
             <section id="support" class="content-section">
-                <h2>Destek bölümü yapım aşamasında...</h2>
+                <div class="section-header">
+                    <div>
+                        <h2>Destek Merkezi</h2>
+                        <p class="section-subtitle">Size yardımcı olmaktan mutluluk duyarız</p>
+                    </div>
+                </div>
+
+                <!-- Support Stats -->
+                <div class="support-stats">
+                    <div class="support-stat-card">
+                        <div class="support-stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="support-stat-info">
+                            <h3>< 2 saat</h3>
+                            <p>Ortalama Yanıt Süresi</p>
+                        </div>
+                    </div>
+                    <div class="support-stat-card">
+                        <div class="support-stat-icon">
+                            <i class="fas fa-smile"></i>
+                        </div>
+                        <div class="support-stat-info">
+                            <h3>%98</h3>
+                            <p>Müşteri Memnuniyeti</p>
+                        </div>
+                    </div>
+                    <div class="support-stat-card">
+                        <div class="support-stat-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <div class="support-stat-info">
+                            <h3>7/24</h3>
+                            <p>Destek Hizmeti</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="support-container">
+                    <!-- Quick Actions -->
+                    <div class="support-quick-actions">
+                        <h3>Hızlı Çözümler</h3>
+                        <div class="quick-actions-grid">
+                            <div class="quick-action-card">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-question-circle"></i>
+                                </div>
+                                <h4>Sık Sorulan Sorular</h4>
+                                <p>En yaygın soruların cevaplarını bulun</p>
+                                <button class="btn btn-outline btn-small">Görüntüle</button>
+                            </div>
+                            <div class="quick-action-card">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                                <h4>Kullanım Kılavuzu</h4>
+                                <p>Adım adım kullanım rehberi</p>
+                                <button class="btn btn-outline btn-small">Oku</button>
+                            </div>
+                            <div class="quick-action-card">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-video"></i>
+                                </div>
+                                <h4>Video Eğitimler</h4>
+                                <p>Görsel eğitim videolarımızı izleyin</p>
+                                <button class="btn btn-outline btn-small">İzle</button>
+                            </div>
+                            <div class="quick-action-card">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-tools"></i>
+                                </div>
+                                <h4>Sorun Giderme</h4>
+                                <p>Teknik sorunlar için rehber</p>
+                                <button class="btn btn-outline btn-small">Başla</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Form -->
+                    <div class="support-contact-form">
+                        <h3>Bizimle İletişime Geçin</h3>
+                        <form class="contact-form">
+                            <div class="form-group">
+                                <label class="form-label">Konu</label>
+                                <select class="form-select" required>
+                                    <option value="">Konu seçin...</option>
+                                    <option value="technical">Teknik Destek</option>
+                                    <option value="billing">Faturalandırma</option>
+                                    <option value="order">Sipariş Sorunları</option>
+                                    <option value="account">Hesap Yönetimi</option>
+                                    <option value="feedback">Geri Bildirim</option>
+                                    <option value="other">Diğer</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Öncelik</label>
+                                <div class="priority-options">
+                                    <label class="priority-option">
+                                        <input type="radio" name="priority" value="low" checked>
+                                        <span class="priority-label low">Düşük</span>
+                                    </label>
+                                    <label class="priority-option">
+                                        <input type="radio" name="priority" value="medium">
+                                        <span class="priority-label medium">Orta</span>
+                                    </label>
+                                    <label class="priority-option">
+                                        <input type="radio" name="priority" value="high">
+                                        <span class="priority-label high">Yüksek</span>
+                                    </label>
+                                    <label class="priority-option">
+                                        <input type="radio" name="priority" value="urgent">
+                                        <span class="priority-label urgent">Acil</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Mesajınız</label>
+                                <textarea class="form-textarea" rows="6" placeholder="Sorunuzu veya mesajınızı detaylı olarak açıklayın..." required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Dosya Ekle (İsteğe Bağlı)</label>
+                                <div class="file-upload-area">
+                                    <input type="file" id="supportFile" multiple accept="image/*,.pdf,.doc,.docx,.txt">
+                                    <label for="supportFile" class="file-upload-label">
+                                        <i class="fas fa-paperclip"></i>
+                                        <span>Dosya seçin veya sürükleyin</span>
+                                        <small>PNG, JPG, PDF, DOC (Max 10MB)</small>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-large">
+                                <i class="fas fa-paper-plane"></i>
+                                Mesaj Gönder
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Support Tickets -->
+                <div class="support-tickets">
+                    <div class="tickets-header">
+                        <h3>Destek Taleplerin</h3>
+                        <div class="tickets-filter">
+                            <select class="filter-select">
+                                <option value="all">Tümü</option>
+                                <option value="open">Açık</option>
+                                <option value="pending">Beklemede</option>
+                                <option value="resolved">Çözüldü</option>
+                                <option value="closed">Kapalı</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="tickets-list">
+                        <div class="ticket-card">
+                            <div class="ticket-header">
+                                <div class="ticket-info">
+                                    <h4>#TIC-2024-001</h4>
+                                    <p class="ticket-subject">Sipariş durumu güncellemesi</p>
+                                </div>
+                                <div class="ticket-meta">
+                                    <span class="ticket-status open">Açık</span>
+                                    <span class="ticket-priority medium">Orta</span>
+                                </div>
+                            </div>
+                            <div class="ticket-details">
+                                <p>Merhaba, #ORD-2024-001 numaralı siparişimin durumu hakkında bilgi alabilir miyim?</p>
+                                <div class="ticket-footer">
+                                    <span class="ticket-date">2 saat önce</span>
+                                    <button class="btn btn-outline btn-small">Yanıtla</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ticket-card">
+                            <div class="ticket-header">
+                                <div class="ticket-info">
+                                    <h4>#TIC-2024-002</h4>
+                                    <p class="ticket-subject">Platform bağlantı sorunu</p>
+                                </div>
+                                <div class="ticket-meta">
+                                    <span class="ticket-status resolved">Çözüldü</span>
+                                    <span class="ticket-priority high">Yüksek</span>
+                                </div>
+                            </div>
+                            <div class="ticket-details">
+                                <p>Etsy hesabımı bağlamaya çalışıyorum ancak hata alıyorum.</p>
+                                <div class="ticket-solution">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Çözüm: API anahtarı yenilendi ve bağlantı sağlandı.</span>
+                                </div>
+                                <div class="ticket-footer">
+                                    <span class="ticket-date">1 gün önce</span>
+                                    <button class="btn btn-outline btn-small">Detaylar</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ticket-card">
+                            <div class="ticket-header">
+                                <div class="ticket-info">
+                                    <h4>#TIC-2024-003</h4>
+                                    <p class="ticket-subject">Ödeme işlemi sorunu</p>
+                                </div>
+                                <div class="ticket-meta">
+                                    <span class="ticket-status pending">Beklemede</span>
+                                    <span class="ticket-priority urgent">Acil</span>
+                                </div>
+                            </div>
+                            <div class="ticket-details">
+                                <p>Kredi kartımdan ücret çekildi ancak sipariş oluşmadı.</p>
+                                <div class="ticket-footer">
+                                    <span class="ticket-date">3 gün önce</span>
+                                    <button class="btn btn-outline btn-small">Takip Et</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Methods -->
+                <div class="contact-methods">
+                    <h3>Diğer İletişim Yolları</h3>
+                    <div class="contact-methods-grid">
+                        <div class="contact-method">
+                            <div class="contact-icon">
+                                <i class="fas fa-comments"></i>
+                            </div>
+                            <h4>Canlı Destek</h4>
+                            <p>7/24 anlık yardım alın</p>
+                            <button class="btn btn-primary btn-small">Sohbet Başlat</button>
+                        </div>
+                        <div class="contact-method">
+                            <div class="contact-icon">
+                                <i class="fab fa-whatsapp"></i>
+                            </div>
+                            <h4>WhatsApp</h4>
+                            <p>+90 555 123 45 67</p>
+                            <button class="btn btn-outline btn-small">Mesaj Gönder</button>
+                        </div>
+                        <div class="contact-method">
+                            <div class="contact-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <h4>E-posta</h4>
+                            <p>destek@reviewboost.com</p>
+                            <button class="btn btn-outline btn-small">E-posta Gönder</button>
+                        </div>
+                        <div class="contact-method">
+                            <div class="contact-icon">
+                                <i class="fab fa-telegram"></i>
+                            </div>
+                            <h4>Telegram</h4>
+                            <p>@reviewboost_destek</p>
+                            <button class="btn btn-outline btn-small">Katıl</button>
+                        </div>
+                    </div>
+                </div>
             </section>
         </div>
     </div>
