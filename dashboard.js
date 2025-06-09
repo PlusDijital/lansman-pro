@@ -1,4 +1,3 @@
-
 // Dashboard JavaScript
 document.addEventListener('DOMContentLoaded', function() {
     // Sidebar toggle functionality
@@ -24,22 +23,22 @@ document.addEventListener('DOMContentLoaded', function() {
     navItems.forEach(item => {
         item.addEventListener('click', function(e) {
             e.preventDefault();
-            
+
             // Remove active class from all nav items
             navItems.forEach(nav => nav.classList.remove('active'));
-            
+
             // Add active class to clicked item
             this.classList.add('active');
-            
+
             // Hide all content sections
             contentSections.forEach(section => section.classList.remove('active'));
-            
+
             // Show target section
             const targetSection = this.getAttribute('data-section');
             const targetElement = document.getElementById(targetSection);
             if (targetElement) {
                 targetElement.classList.add('active');
-                
+
                 // Update page title
                 const sectionTitle = this.querySelector('span').textContent;
                 pageTitle.textContent = sectionTitle;
@@ -69,7 +68,7 @@ function initializeCharts() {
         // Set fixed dimensions
         platformCtx.style.width = '100%';
         platformCtx.style.height = '300px';
-        
+
         new Chart(platformCtx, {
             type: 'doughnut',
             data: {
@@ -153,11 +152,11 @@ function updateRandomStat() {
     if (statNumbers.length > 0) {
         const randomIndex = Math.floor(Math.random() * statNumbers.length);
         const statElement = statNumbers[randomIndex];
-        
+
         // Animate the change
         statElement.style.transform = 'scale(1.1)';
         statElement.style.color = '#00d4aa';
-        
+
         setTimeout(() => {
             statElement.style.transform = 'scale(1)';
             statElement.style.color = '#ffffff';
@@ -188,12 +187,12 @@ function addNewActivity() {
     ];
 
     const randomActivity = activities[Math.floor(Math.random() * activities.length)];
-    
+
     const newActivityItem = document.createElement('div');
     newActivityItem.className = 'activity-item';
     newActivityItem.style.opacity = '0';
     newActivityItem.style.transform = 'translateY(-20px)';
-    
+
     newActivityItem.innerHTML = `
         <div class="activity-icon">
             <i class="${randomActivity.icon}"></i>
@@ -221,7 +220,7 @@ function addNewActivity() {
         oldItem.style.transition = 'all 0.3s ease';
         oldItem.style.opacity = '0';
         oldItem.style.transform = 'translateY(20px)';
-        
+
         setTimeout(() => {
             oldItem.remove();
         }, 300);
@@ -273,17 +272,17 @@ function initializeRatingMaker() {
         option.addEventListener('click', function() {
             platformOptions.forEach(opt => opt.classList.remove('active'));
             this.classList.add('active');
-            
+
             const platform = this.dataset.platform;
             const urlInput = document.getElementById('productUrl');
-            
+
             // Update placeholder based on platform
             const placeholders = {
                 'etsy': 'https://www.etsy.com/listing/...',
                 'ebay': 'https://www.ebay.com/itm/...',
                 'fiverr': 'https://www.fiverr.com/...'
             };
-            
+
             urlInput.placeholder = placeholders[platform];
         });
     });
@@ -291,11 +290,11 @@ function initializeRatingMaker() {
     // Star rating functionality
     const stars = document.querySelectorAll('.star-rating i');
     const ratingText = document.querySelector('.rating-text');
-    
+
     stars.forEach((star, index) => {
         star.addEventListener('click', function() {
             const rating = index + 1;
-            
+
             // Update visual stars
             stars.forEach((s, i) => {
                 if (i < rating) {
@@ -304,10 +303,10 @@ function initializeRatingMaker() {
                     s.classList.remove('active');
                 }
             });
-            
+
             // Update rating text
             ratingText.textContent = `${rating} Yıldız`;
-            
+
             // Update preview comment rating
             const previewStars = document.querySelectorAll('.comment-rating i');
             previewStars.forEach((s, i) => {
@@ -333,10 +332,10 @@ function initializeRatingMaker() {
     function updatePricing() {
         const commentCount = parseInt(commentCountSelect.value);
         const selectedDelivery = document.querySelector('input[name="delivery"]:checked').value;
-        
+
         // Base pricing: 30₺ per comment
         const basePriceValue = commentCount * 30;
-        
+
         // Delivery pricing
         let deliveryPriceValue = 0;
         if (selectedDelivery === '24h') {
@@ -344,7 +343,7 @@ function initializeRatingMaker() {
         } else if (selectedDelivery === '7days') {
             deliveryPriceValue = -25;
         }
-        
+
         // Update display
         basePrice.textContent = `₺${basePriceValue}`;
         deliveryPrice.textContent = deliveryPriceValue >= 0 ? `₺${deliveryPriceValue}` : `₺${deliveryPriceValue}`;
@@ -363,11 +362,11 @@ function initializeRatingMaker() {
     const customCommentInput = document.getElementById('customComment');
     const keywordsInput = document.getElementById('keywords');
     const commentText = document.querySelector('.comment-text');
-    
+
     function updateCommentPreview() {
         const customComment = customCommentInput.value.trim();
         const keywords = keywordsInput.value.split(',').map(k => k.trim()).filter(k => k);
-        
+
         if (customComment) {
             // Use custom comment as base
             commentText.textContent = customComment;
@@ -378,14 +377,14 @@ function initializeRatingMaker() {
                 `${keywords[0] || 'Harika'} ürün! Satıcı ile iletişim ${keywords[1] || 'çok iyi'}ydi. ${keywords[2] || 'Kaliteli'} malzeme ve ${keywords[3] || 'hızlı kargo'}.`,
                 `${keywords[0] || 'Mükemmel'} bir alışveriş deneyimi! Ürün ${keywords[1] || 'tam beklediğim gibi'}. ${keywords[2] || 'Kesinlikle tavsiye ederim'}!`
             ];
-            
+
             const randomComment = sampleComments[Math.floor(Math.random() * sampleComments.length)];
             commentText.textContent = randomComment;
         } else {
             commentText.textContent = 'Gerçekten çok kaliteli bir ürün! Hızlı teslimat ve mükemmel paketleme. Kesinlikle tavsiye ederim. Satıcı ile iletişim de çok iyiydi.';
         }
     }
-    
+
     customCommentInput.addEventListener('input', updateCommentPreview);
     keywordsInput.addEventListener('input', updateCommentPreview);
 
@@ -447,14 +446,14 @@ function initializeRatingMaker() {
         reader.onload = (e) => {
             const photoItem = document.createElement('div');
             photoItem.className = 'photo-item';
-            
+
             photoItem.innerHTML = `
                 <img src="${e.target.result}" alt="${file.name}">
                 <button class="photo-remove" onclick="removePhoto('${file.name}', this)">
                     <i class="fas fa-times"></i>
                 </button>
             `;
-            
+
             uploadedPhotos.appendChild(photoItem);
         };
         reader.readAsDataURL(file);
@@ -477,37 +476,37 @@ function initializeRatingMaker() {
         const selectedDelivery = document.querySelector('input[name="delivery"]:checked').value;
         const selectedRating = document.querySelectorAll('.star-rating i.active').length;
         const photoCount = uploadedFiles.length;
-        
+
         if (!selectedPlatform) {
             alert('Lütfen bir platform seçin!');
             return;
         }
-        
+
         if (!productUrl) {
             alert('Lütfen ürün URL\'sini girin!');
             return;
         }
-        
+
         // Simulate order creation
         this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sipariş Oluşturuluyor...';
         this.disabled = true;
-        
+
         setTimeout(() => {
             let orderDetails = `Siparişiniz başarıyla oluşturuldu!\n\nPlatform: ${selectedPlatform.querySelector('span').textContent}\nYorum Sayısı: ${commentCount}\nRating: ${selectedRating} yıldız\nTeslimat: ${selectedDelivery === '24h' ? '24 Saat' : selectedDelivery === '3days' ? '3 Gün' : '7 Gün'}`;
-            
+
             if (customComment) {
                 orderDetails += `\nÖzel Yorum: Eklendi`;
             }
-            
+
             if (photoCount > 0) {
                 orderDetails += `\nFotoğraf: ${photoCount} adet yüklendi`;
             }
-            
+
             alert(orderDetails);
-            
+
             this.innerHTML = '<i class="fas fa-rocket"></i> Sipariş Oluştur';
             this.disabled = false;
-            
+
             // Reset form
             document.querySelector('.platform-option.active')?.classList.remove('active');
             document.getElementById('productUrl').value = '';
@@ -537,7 +536,7 @@ window.addEventListener('resize', function() {
     if (window.innerWidth > 1024) {
         const sidebar = document.getElementById('sidebar');
         const mainContent = document.querySelector('.main-content');
-        
+
         sidebar.classList.remove('collapsed', 'active');
         mainContent.classList.remove('expanded');
     }
@@ -548,11 +547,335 @@ document.addEventListener('click', function(e) {
     if (window.innerWidth <= 1024) {
         const sidebar = document.getElementById('sidebar');
         const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-        
+
         if (!sidebar.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
             sidebar.classList.remove('active');
             sidebar.classList.add('collapsed');
             document.querySelector('.main-content').classList.add('expanded');
         }
+    }
+});
+
+// Orders Section JavaScript
+function initializeOrdersSection() {
+    // Filter tabs functionality
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const orderCards = document.querySelectorAll('.order-card');
+
+    filterTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            // Remove active class from all tabs
+            filterTabs.forEach(t => t.classList.remove('active'));
+            // Add active class to clicked tab
+            this.classList.add('active');
+
+            const status = this.getAttribute('data-status');
+            filterOrdersByStatus(status);
+        });
+    });
+
+    // Platform filter
+    const platformFilter = document.getElementById('platformFilter');
+    if (platformFilter) {
+        platformFilter.addEventListener('change', function() {
+            filterOrdersByPlatform(this.value);
+        });
+    }
+
+    // Time filter
+    const timeFilter = document.getElementById('timeFilter');
+    if (timeFilter) {
+        timeFilter.addEventListener('change', function() {
+            filterOrdersByTime(this.value);
+        });
+    }
+
+    // Search functionality
+    const orderSearch = document.getElementById('orderSearch');
+    if (orderSearch) {
+        orderSearch.addEventListener('input', function() {
+            searchOrders(this.value);
+        });
+    }
+
+    // Order action buttons
+    initializeOrderActions();
+
+    // Pagination
+    initializePagination();
+}
+
+function filterOrdersByStatus(status) {
+    const orderCards = document.querySelectorAll('.order-card');
+
+    orderCards.forEach(card => {
+        if (status === 'all' || card.getAttribute('data-status') === status) {
+            card.style.display = 'block';
+            // Animate in
+            setTimeout(() => {
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 100);
+        } else {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(-20px)';
+            setTimeout(() => {
+                card.style.display = 'none';
+            }, 300);
+        }
+    });
+}
+
+function filterOrdersByPlatform(platform) {
+    const orderCards = document.querySelectorAll('.order-card');
+
+    orderCards.forEach(card => {
+        if (platform === 'all' || card.getAttribute('data-platform') === platform) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+function filterOrdersByTime(timeRange) {
+    // This would typically filter based on actual dates
+    // For demo purposes, we'll just show all orders
+    console.log('Filtering by time range:', timeRange);
+}
+
+function searchOrders(searchTerm) {
+    const orderCards = document.querySelectorAll('.order-card');
+    const searchLower = searchTerm.toLowerCase();
+
+    orderCards.forEach(card => {
+        const orderId = card.querySelector('.order-id').textContent.toLowerCase();
+        const productTitle = card.querySelector('.product-info h4').textContent.toLowerCase();
+        const platform = card.querySelector('.platform-badge').textContent.toLowerCase();
+
+        if (orderId.includes(searchLower) || 
+            productTitle.includes(searchLower) || 
+            platform.includes(searchLower)) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+function initializeOrderActions() {
+    // View order details
+    const viewBtns = document.querySelectorAll('.view-btn');
+    viewBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const orderId = this.closest('.order-card').querySelector('.order-id').textContent;
+            alert(`${orderId} siparişinin detayları gösteriliyor...`);
+            // Here you would typically open a modal or navigate to a detail page
+        });
+    });
+
+    // Message buttons
+    const messageBtns = document.querySelectorAll('.message-btn');
+    messageBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const orderId = this.closest('.order-card').querySelector('.order-id').textContent;
+            alert(`${orderId} siparişi için mesaj gönderme özelliği yakında aktif olacak!`);
+        });
+    });
+
+    // Cancel buttons
+    const cancelBtns = document.querySelectorAll('.cancel-btn');
+    cancelBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const orderId = this.closest('.order-card').querySelector('.order-id').textContent;
+            if (confirm(`${orderId} siparişini iptal etmek istediğinizden emin misiniz?`)) {
+                // Simulate cancellation
+                const orderCard = this.closest('.order-card');
+                const statusBadge = orderCard.querySelector('.status-badge');
+
+                statusBadge.textContent = 'İptal Edildi';
+                statusBadge.className = 'status-badge cancelled';
+                orderCard.setAttribute('data-status', 'cancelled');
+
+                // Update order details to show cancellation
+                const orderDetails = orderCard.querySelector('.order-details');
+                orderDetails.innerHTML = `
+                    <div class="order-cancelled">
+                        <div class="cancelled-info">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <div>
+                                <h4>Sipariş İptal Edildi</h4>
+                                <p>Siparişiniz başarıyla iptal edildi. Para iadesi 3-5 iş günü içinde hesabınıza geçecektir.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // Update actions
+                const actions = orderCard.querySelector('.order-actions');
+                actions.innerHTML = `
+                    <button class="action-btn reorder-btn">
+                        <i class="fas fa-redo"></i>
+                        Tekrar Sipariş
+                    </button>
+                    <button class="action-btn support-btn">
+                        <i class="fas fa-headset"></i>
+                        Destek
+                    </button>
+                `;
+
+                alert('Sipariş başarıyla iptal edildi!');
+            }
+        });
+    });
+
+    // Complete payment buttons
+    const paymentBtns = document.querySelectorAll('.complete-payment-btn');
+    paymentBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const orderId = this.closest('.order-card').querySelector('.order-id').textContent;
+            alert(`${orderId} siparişi için ödeme sayfasına yönlendiriliyorsunuz...`);
+            // Here you would redirect to payment processing
+        });
+    });
+
+    // Download report buttons
+    const downloadBtns = document.querySelectorAll('.download-btn');
+    downloadBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const orderId = this.closest('.order-card').querySelector('.order-id').textContent;
+            alert(`${orderId} siparişinin raporu indiriliyor...`);
+            // Here you would trigger a file download
+        });
+    });
+
+    // Reorder buttons
+    const reorderBtns = document.querySelectorAll('.reorder-btn');
+    reorderBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const orderId = this.closest('.order-card').querySelector('.order-id').textContent;
+            if (confirm(`${orderId} siparişini tekrar vermek istediğinizden emin misiniz?`)) {
+                alert('Sipariş formuna yönlendiriliyorsunuz...');
+                // Here you would navigate to the rating maker with pre-filled data
+            }
+        });
+    });
+
+    // Edit buttons
+    const editBtns = document.querySelectorAll('.edit-btn');
+    editBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const orderId = this.closest('.order-card').querySelector('.order-id').textContent;
+            alert(`${orderId} siparişini düzenleme özelliği yakında aktif olacak!`);
+        });
+    });
+
+    // Support buttons
+    const supportBtns = document.querySelectorAll('.support-btn');
+    supportBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            alert('Destek ekibimizle iletişime geçiliyor...');
+        });
+    });
+}
+
+function initializePagination() {
+    const paginationBtns = document.querySelectorAll('.pagination-btn');
+    const paginationPages = document.querySelectorAll('.pagination-page');
+
+    paginationBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (!this.disabled) {
+                const direction = this.textContent.includes('Sonraki') ? 'next' : 'prev';
+                console.log('Pagination:', direction);
+                // Here you would handle pagination logic
+            }
+        });
+    });
+
+    paginationPages.forEach(page => {
+        page.addEventListener('click', function() {
+            // Remove active from all pages
+            paginationPages.forEach(p => p.classList.remove('active'));
+            // Add active to clicked page
+            this.classList.add('active');
+
+            const pageNumber = this.textContent;
+            console.log('Loading page:', pageNumber);
+            // Here you would load the specific page
+        });
+    });
+}
+
+// Auto-update order progress (simulation)
+function simulateOrderProgress() {
+    const progressBars = document.querySelectorAll('.progress-fill');
+
+    setInterval(() => {
+        progressBars.forEach(bar => {
+            const currentWidth = parseInt(bar.style.width) || 0;
+            if (currentWidth < 100) {
+                const newWidth = Math.min(currentWidth + Math.random() * 5, 100);
+                bar.style.width = newWidth + '%';
+
+                // Update progress text
+                const progressInfo = bar.closest('.order-progress').querySelector('.progress-info span:first-child');
+                const total = 25; // Example total
+                const completed = Math.floor((newWidth / 100) * total);
+                progressInfo.textContent = `${completed}/${total} Yorum Tamamlandı`;
+
+                // If completed, update status
+                if (newWidth >= 100) {
+                    const orderCard = bar.closest('.order-card');
+                    const statusBadge = orderCard.querySelector('.status-badge');
+                    if (statusBadge.textContent === 'İşlemde') {
+                        statusBadge.textContent = 'Tamamlandı';
+                        statusBadge.className = 'status-badge completed';
+                        orderCard.setAttribute('data-status', 'completed');
+
+                        // Update order details to show completion
+                        const orderDetails = orderCard.querySelector('.order-details');
+                        orderDetails.innerHTML = `
+                            <div class="order-completion">
+                                <div class="completion-badge">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Başarıyla Tamamlandı</span>
+                                </div>
+                                <div class="completion-stats">
+                                    <div class="stat">
+                                        <span class="stat-label">Yorum:</span>
+                                        <span class="stat-value">${total}/${total}</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-label">Ortalama Rating:</span>
+                                        <div class="rating-display">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <span>4.9</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+            }
+        });
+    }, 10000); // Update every 10 seconds
+}
+
+// Initialize when orders section is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    const ordersNav = document.querySelector('[data-section="orders"]');
+    if (ordersNav) {
+        ordersNav.addEventListener('click', function() {
+            setTimeout(() => {
+                initializeOrdersSection();
+                simulateOrderProgress();
+            }, 100);
+        });
     }
 });

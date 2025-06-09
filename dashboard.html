@@ -494,7 +494,341 @@
             </section>
 
             <section id="orders" class="content-section">
-                <h2>Siparişler bölümü yapım aşamasında...</h2>
+                <div class="section-header">
+                    <div>
+                        <h2>Siparişlerim</h2>
+                        <p class="section-subtitle">Tüm siparişlerinizi görüntüleyin ve yönetin</p>
+                    </div>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Yeni Sipariş Ver
+                    </button>
+                </div>
+
+                <!-- Order Stats -->
+                <div class="order-stats">
+                    <div class="order-stat-card">
+                        <div class="order-stat-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="order-stat-info">
+                            <h3>24</h3>
+                            <p>Toplam Sipariş</p>
+                        </div>
+                    </div>
+                    <div class="order-stat-card">
+                        <div class="order-stat-icon active">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="order-stat-info">
+                            <h3>3</h3>
+                            <p>İşlemde</p>
+                        </div>
+                    </div>
+                    <div class="order-stat-card">
+                        <div class="order-stat-icon completed">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="order-stat-info">
+                            <h3>19</h3>
+                            <p>Tamamlandı</p>
+                        </div>
+                    </div>
+                    <div class="order-stat-card">
+                        <div class="order-stat-icon cancelled">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div class="order-stat-info">
+                            <h3>2</h3>
+                            <p>İptal Edildi</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Filters -->
+                <div class="order-filters">
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" data-status="all">Tümü</button>
+                        <button class="filter-tab" data-status="pending">Beklemede</button>
+                        <button class="filter-tab" data-status="processing">İşlemde</button>
+                        <button class="filter-tab" data-status="completed">Tamamlandı</button>
+                        <button class="filter-tab" data-status="cancelled">İptal Edildi</button>
+                    </div>
+                    
+                    <div class="filter-controls">
+                        <select class="filter-select" id="platformFilter">
+                            <option value="all">Tüm Platformlar</option>
+                            <option value="etsy">Etsy</option>
+                            <option value="ebay">eBay</option>
+                            <option value="fiverr">Fiverr</option>
+                        </select>
+                        
+                        <select class="filter-select" id="timeFilter">
+                            <option value="all">Tüm Zamanlar</option>
+                            <option value="today">Bugün</option>
+                            <option value="week">Bu Hafta</option>
+                            <option value="month">Bu Ay</option>
+                            <option value="year">Bu Yıl</option>
+                        </select>
+                        
+                        <div class="search-container">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Sipariş ara..." id="orderSearch">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Orders List -->
+                <div class="orders-container">
+                    <div class="order-card" data-status="processing" data-platform="etsy">
+                        <div class="order-header">
+                            <div class="order-info">
+                                <h3 class="order-id">#ORD-2024-001</h3>
+                                <div class="order-meta">
+                                    <span class="order-date">15.01.2024</span>
+                                    <span class="platform-badge etsy">Etsy</span>
+                                    <span class="status-badge processing">İşlemde</span>
+                                </div>
+                            </div>
+                            <div class="order-amount">₺450</div>
+                        </div>
+                        
+                        <div class="order-details">
+                            <div class="order-product">
+                                <div class="product-image">
+                                    <i class="fas fa-shopping-bag"></i>
+                                </div>
+                                <div class="product-info">
+                                    <h4>El Yapımı Takı Seti - Premium Paket</h4>
+                                    <p>25 Yorum + 25 Rating</p>
+                                    <div class="product-url">
+                                        <i class="fas fa-link"></i>
+                                        <span>https://www.etsy.com/listing/1234567890</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="order-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 60%"></div>
+                                </div>
+                                <div class="progress-info">
+                                    <span>15/25 Yorum Tamamlandı</span>
+                                    <span class="estimated-time">Tahmini Tamamlanma: 2 gün</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="order-actions">
+                            <button class="action-btn view-btn">
+                                <i class="fas fa-eye"></i>
+                                Detaylar
+                            </button>
+                            <button class="action-btn message-btn">
+                                <i class="fas fa-message"></i>
+                                Mesaj
+                            </button>
+                            <button class="action-btn cancel-btn">
+                                <i class="fas fa-times"></i>
+                                İptal Et
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="order-card" data-status="completed" data-platform="ebay">
+                        <div class="order-header">
+                            <div class="order-info">
+                                <h3 class="order-id">#ORD-2024-002</h3>
+                                <div class="order-meta">
+                                    <span class="order-date">10.01.2024</span>
+                                    <span class="platform-badge ebay">eBay</span>
+                                    <span class="status-badge completed">Tamamlandı</span>
+                                </div>
+                            </div>
+                            <div class="order-amount">₺299</div>
+                        </div>
+                        
+                        <div class="order-details">
+                            <div class="order-product">
+                                <div class="product-image">
+                                    <i class="fas fa-laptop"></i>
+                                </div>
+                                <div class="product-info">
+                                    <h4>Laptop Aksesuar - Başlangıç Paketi</h4>
+                                    <p>10 Yorum + 10 Rating</p>
+                                    <div class="product-url">
+                                        <i class="fas fa-link"></i>
+                                        <span>https://www.ebay.com/itm/123456789</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="order-completion">
+                                <div class="completion-badge">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Başarıyla Tamamlandı</span>
+                                </div>
+                                <div class="completion-stats">
+                                    <div class="stat">
+                                        <span class="stat-label">Yorum:</span>
+                                        <span class="stat-value">10/10</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-label">Ortalama Rating:</span>
+                                        <div class="rating-display">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <span>4.9</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="order-actions">
+                            <button class="action-btn view-btn">
+                                <i class="fas fa-eye"></i>
+                                Detaylar
+                            </button>
+                            <button class="action-btn download-btn">
+                                <i class="fas fa-download"></i>
+                                Rapor İndir
+                            </button>
+                            <button class="action-btn reorder-btn">
+                                <i class="fas fa-redo"></i>
+                                Tekrar Sipariş
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="order-card" data-status="pending" data-platform="fiverr">
+                        <div class="order-header">
+                            <div class="order-info">
+                                <h3 class="order-id">#ORD-2024-003</h3>
+                                <div class="order-meta">
+                                    <span class="order-date">14.01.2024</span>
+                                    <span class="platform-badge fiverr">Fiverr</span>
+                                    <span class="status-badge pending">Beklemede</span>
+                                </div>
+                            </div>
+                            <div class="order-amount">₺750</div>
+                        </div>
+                        
+                        <div class="order-details">
+                            <div class="order-product">
+                                <div class="product-image">
+                                    <i class="fas fa-palette"></i>
+                                </div>
+                                <div class="product-info">
+                                    <h4>Grafik Tasarım Hizmeti - Premium Paket</h4>
+                                    <p>35 Yorum + 35 Rating + Fotoğraflı Yorumlar</p>
+                                    <div class="product-url">
+                                        <i class="fas fa-link"></i>
+                                        <span>https://www.fiverr.com/username/service</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="order-pending">
+                                <div class="pending-info">
+                                    <i class="fas fa-hourglass-half"></i>
+                                    <div>
+                                        <h4>Ödeme Onayı Bekleniyor</h4>
+                                        <p>Siparişiniz ödeme onayından sonra işleme alınacaktır.</p>
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary complete-payment-btn">
+                                    <i class="fas fa-credit-card"></i>
+                                    Ödemeyi Tamamla
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="order-actions">
+                            <button class="action-btn edit-btn">
+                                <i class="fas fa-edit"></i>
+                                Düzenle
+                            </button>
+                            <button class="action-btn cancel-btn">
+                                <i class="fas fa-times"></i>
+                                İptal Et
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="order-card" data-status="cancelled" data-platform="etsy">
+                        <div class="order-header">
+                            <div class="order-info">
+                                <h3 class="order-id">#ORD-2024-004</h3>
+                                <div class="order-meta">
+                                    <span class="order-date">08.01.2024</span>
+                                    <span class="platform-badge etsy">Etsy</span>
+                                    <span class="status-badge cancelled">İptal Edildi</span>
+                                </div>
+                            </div>
+                            <div class="order-amount">₺350</div>
+                        </div>
+                        
+                        <div class="order-details">
+                            <div class="order-product">
+                                <div class="product-image">
+                                    <i class="fas fa-tshirt"></i>
+                                </div>
+                                <div class="product-info">
+                                    <h4>Vintage T-Shirt - Profesyonel Paket</h4>
+                                    <p>20 Yorum + 20 Rating</p>
+                                    <div class="product-url">
+                                        <i class="fas fa-link"></i>
+                                        <span>https://www.etsy.com/listing/9876543210</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="order-cancelled">
+                                <div class="cancelled-info">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <div>
+                                        <h4>Sipariş İptal Edildi</h4>
+                                        <p>Müşteri talebi üzerine iptal edildi. Para iadesi 3-5 iş günü içinde hesabınıza geçecektir.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="order-actions">
+                            <button class="action-btn reorder-btn">
+                                <i class="fas fa-redo"></i>
+                                Tekrar Sipariş
+                            </button>
+                            <button class="action-btn support-btn">
+                                <i class="fas fa-headset"></i>
+                                Destek
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <button class="pagination-btn" disabled>
+                        <i class="fas fa-chevron-left"></i>
+                        Önceki
+                    </button>
+                    <div class="pagination-pages">
+                        <button class="pagination-page active">1</button>
+                        <button class="pagination-page">2</button>
+                        <button class="pagination-page">3</button>
+                        <span class="pagination-dots">...</span>
+                        <button class="pagination-page">8</button>
+                    </div>
+                    <button class="pagination-btn">
+                        Sonraki
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
             </section>
 
             <section id="packages" class="content-section">
