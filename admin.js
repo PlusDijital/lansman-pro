@@ -1341,57 +1341,97 @@ function deleteUser(userId) {
 
 // Order management functions
 function loadOrderData() {
-    // Simulate loading order data
+    // Simulate loading order data with detailed information
     const orders = [
         {
             id: '#ORD-2024-001',
             user: 'Ahmet Yılmaz',
+            email: 'ahmet@email.com',
             platform: 'etsy',
             status: 'processing',
             amount: '₺450',
-            date: '15.01.2024'
+            date: '15.01.2024',
+            productUrl: 'https://www.etsy.com/listing/1234567890',
+            productTitle: 'El Yapımı Takı Seti - Premium Paket',
+            commentCount: 25,
+            completedComments: 15,
+            customComment: 'Gerçekten çok kaliteli bir ürün! Hızlı teslimat ve mükemmel paketleme.',
+            keywords: 'kaliteli, hızlı, mükemmel, tavsiye ederim',
+            deliveryTime: '3-5 gün',
+            totalRatings: 25,
+            avgRating: 4.9,
+            photos: 3
         },
         {
             id: '#ORD-2024-002',
             user: 'Ayşe Demir',
+            email: 'ayse@email.com',
             platform: 'ebay',
             status: 'completed',
             amount: '₺299',
-            date: '14.01.2024'
+            date: '14.01.2024',
+            productUrl: 'https://www.ebay.com/itm/123456789',
+            productTitle: 'Laptop Aksesuar - Başlangıç Paketi',
+            commentCount: 10,
+            completedComments: 10,
+            customComment: 'Mükemmel bir alışveriş deneyimi!',
+            keywords: 'harika, kaliteli, hızlı kargo',
+            deliveryTime: '7 gün',
+            totalRatings: 10,
+            avgRating: 4.8,
+            photos: 2
         },
         {
             id: '#ORD-2024-003',
             user: 'Mehmet Kaya',
+            email: 'mehmet@email.com',
             platform: 'fiverr',
             status: 'pending',
             amount: '₺750',
-            date: '13.01.2024'
+            date: '13.01.2024',
+            productUrl: 'https://www.fiverr.com/username/service',
+            productTitle: 'Grafik Tasarım Hizmeti - Premium Paket',
+            commentCount: 35,
+            completedComments: 0,
+            customComment: 'Profesyonel tasarım hizmeti çok başarılı!',
+            keywords: 'profesyonel, kreatif, başarılı',
+            deliveryTime: '5 gün',
+            totalRatings: 35,
+            avgRating: 0,
+            photos: 5
         }
     ];
 
+    window.ordersList = orders; // Store globally for modal access
+
     const tableBody = document.getElementById('ordersTableBody');
     if (tableBody) {
-        tableBody.innerHTML = orders.map(order => `
-            <tr data-order-id="${order.id}">
-                <td>${order.id}</td>
-                <td>${order.user}</td>
-                <td><span class="platform-badge ${order.platform}">${order.platform.charAt(0).toUpperCase() + order.platform.slice(1)}</span></td>
-                <td><span class="status-badge ${order.status}">${getStatusText(order.status)}</span></td>
-                <td>${order.amount}</td>
-                <td>${order.date}</td>
-                <td>
-                        <button class="action-btn view-order-btn" onclick="viewOrder('${order.id}')">
+        tableBody.innerHTML = orders.map(order => {
+            const progress = order.status === 'completed' ? 100 : 
+                           order.status === 'processing' ? (order.completedComments / order.commentCount) * 100 : 0;
+            
+            return `
+                <tr data-order-id="${order.id}">
+                    <td>${order.id}</td>
+                    <td>${order.user}</td>
+                    <td><span class="platform-badge ${order.platform}">${order.platform.charAt(0).toUpperCase() + order.platform.slice(1)}</span></td>
+                    <td><span class="status-badge ${order.status}">${getStatusText(order.status)}</span></td>
+                    <td>${order.amount}</td>
+                    <td>${order.date}</td>
+                    <td>
+                        <button class="action-btn view-order-btn" onclick="viewOrderDetails('${order.id}')">
                             <i class="fas fa-eye"></i>
                         </button>
-                        <button class="action-btn edit-order-btn" onclick="editOrder('${order.id}')">
+                        <button class="action-btn edit-order-btn" onclick="editOrderStatus('${order.id}')">
                             <i class="fas fa-edit"></i>
                         </button>
                         <button class="action-btn delete-order-btn" onclick="deleteOrder('${order.id}')">
                             <i class="fas fa-trash"></i>
                         </button>
                     </td>
-            </tr>
-        `).join('');
+                </tr>
+            `;
+        }).join('');
     }
 }
 
@@ -1437,12 +1477,188 @@ function filterOrders() {
     });
 }
 
-function viewOrder(orderId) {
-    alert(`${orderId} siparişinin detayları görüntüleniyor...`);
+function viewOrderDetails(orderId) {
+    const order = window.ordersList.find(o => o.id === orderId);
+    if (!order) return;
+
+    const modal = document.getElementById('orderDetailModal');
+    const modalTitle = document.getElementById('orderDetailModalTitle');
+    const modalBody = modal.querySelector('.modal-body');
+
+    modalTitle.textContent = `Sipariş Detayları - ${orderId}`;
+
+    const progress = order.status === 'completed' ? 100 : 
+                    order.status === 'processing' ? (order.completedComments / order.commentCount) * 100 : 0;
+
+    modalBody.innerHTML = `
+        <div class="order-detail-content">
+            <div class="detail-section">
+                <h4>Müşteri Bilgileri</h4>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="detail-label">Ad Soyad</span>
+                        <span class="detail-value">${order.user}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">E-posta</span>
+                        <span class="detail-value">${order.email}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Sipariş Tarihi</span>
+                        <span class="detail-value">${order.date}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Tutar</span>
+                        <span class="detail-value">${order.amount}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h4>Ürün/Hizmet Bilgileri</h4>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="detail-label">Platform</span>
+                        <span class="detail-value">
+                            <span class="platform-badge ${order.platform}">${order.platform.charAt(0).toUpperCase() + order.platform.slice(1)}</span>
+                        </span>
+                    </div>
+                    <div class="detail-item full-width">
+                        <span class="detail-label">Ürün Başlığı</span>
+                        <span class="detail-value">${order.productTitle}</span>
+                    </div>
+                    <div class="detail-item full-width">
+                        <span class="detail-label">Ürün URL'si</span>
+                        <span class="detail-value"><a href="${order.productUrl}" target="_blank">${order.productUrl}</a></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h4>Sipariş Detayları</h4>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="detail-label">Yorum Sayısı</span>
+                        <span class="detail-value">${order.commentCount}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Tamamlanan</span>
+                        <span class="detail-value">${order.completedComments}/${order.commentCount}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Ortalama Rating</span>
+                        <span class="detail-value">${order.avgRating > 0 ? order.avgRating + ' ⭐' : 'Henüz yok'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Fotoğraf Sayısı</span>
+                        <span class="detail-value">${order.photos}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Teslimat Süresi</span>
+                        <span class="detail-value">${order.deliveryTime}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Durum</span>
+                        <span class="detail-value">
+                            <span class="status-badge ${order.status}">${getStatusText(order.status)}</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h4>İçerik Bilgileri</h4>
+                <div class="detail-grid">
+                    <div class="detail-item full-width">
+                        <span class="detail-label">Özel Yorum</span>
+                        <span class="detail-value">${order.customComment}</span>
+                    </div>
+                    <div class="detail-item full-width">
+                        <span class="detail-label">Anahtar Kelimeler</span>
+                        <span class="detail-value">${order.keywords}</span>
+                    </div>
+                </div>
+            </div>
+
+            ${order.status === 'processing' ? `
+                <div class="detail-section">
+                    <h4>İlerleme Durumu</h4>
+                    <div class="order-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progress}%"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span>${order.completedComments}/${order.commentCount} Yorum Tamamlandı</span>
+                            <span class="estimated-time">%${Math.round(progress)} tamamlandı</span>
+                        </div>
+                    </div>
+                </div>
+            ` : ''}
+        </div>
+    `;
+
+    modal.classList.add('active');
 }
 
-function editOrder(orderId) {
-    alert(`${orderId} siparişi düzenleniyor...`);
+function editOrderStatus(orderId) {
+    const order = window.ordersList.find(o => o.id === orderId);
+    if (!order) return;
+
+    const modal = document.getElementById('orderEditModal');
+    const modalTitle = document.getElementById('orderEditModalTitle');
+    const modalBody = modal.querySelector('.modal-body');
+
+    modalTitle.textContent = `Sipariş Düzenle - ${orderId}`;
+
+    // Populate edit form
+    document.getElementById('editOrderId').value = orderId;
+    document.getElementById('editProductUrl').value = order.productUrl;
+    document.getElementById('editProductTitle').value = order.productTitle;
+    document.getElementById('editCommentCount').value = order.commentCount;
+    document.getElementById('editCustomComment').value = order.customComment;
+    document.getElementById('editKeywords').value = order.keywords;
+    document.getElementById('editDeliveryTime').value = order.deliveryTime;
+    document.getElementById('editOrderStatus').value = order.status;
+
+    modal.classList.add('active');
+}
+
+function saveOrderEdit() {
+    const orderId = document.getElementById('editOrderId').value;
+    const newStatus = document.getElementById('editOrderStatus').value;
+    const productUrl = document.getElementById('editProductUrl').value;
+    const productTitle = document.getElementById('editProductTitle').value;
+    const commentCount = document.getElementById('editCommentCount').value;
+    const customComment = document.getElementById('editCustomComment').value;
+    const keywords = document.getElementById('editKeywords').value;
+    const deliveryTime = document.getElementById('editDeliveryTime').value;
+
+    // Find and update order in the list
+    const orderIndex = window.ordersList.findIndex(o => o.id === orderId);
+    if (orderIndex !== -1) {
+        window.ordersList[orderIndex] = {
+            ...window.ordersList[orderIndex],
+            status: newStatus,
+            productUrl,
+            productTitle,
+            commentCount: parseInt(commentCount),
+            customComment,
+            keywords,
+            deliveryTime
+        };
+
+        // Update the table row
+        const row = document.querySelector(`tr[data-order-id="${orderId}"]`);
+        if (row) {
+            const statusCell = row.querySelector('.status-badge');
+            statusCell.className = `status-badge ${newStatus}`;
+            statusCell.textContent = getStatusText(newStatus);
+        }
+
+        closeModal('orderEditModal');
+        showAlert('Sipariş başarıyla güncellendi', 'success');
+        trackChanges();
+    }
 }
 
 function deleteOrder(orderId) {
@@ -1828,5 +2044,8 @@ window.deleteUser = deleteUser;
 window.viewOrder = viewOrder;
 window.editOrder = editOrder;
 window.deleteOrder = deleteOrder;
+window.viewOrderDetails = viewOrderDetails;
+window.editOrderStatus = editOrderStatus;
+window.saveOrderEdit = saveOrderEdit;
 window.editPage = editPage;
 window.viewPage = viewPage;

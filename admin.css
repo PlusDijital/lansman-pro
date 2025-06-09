@@ -1479,6 +1479,43 @@ background: rgba(51, 51, 68, 0.3);
     color: #6c757d;
 }
 
+/* Order Progress */
+.order-progress {
+    margin-top: 16px;
+}
+
+.progress-bar {
+    background: rgba(51, 51, 68, 0.4);
+    border-radius: 8px;
+    height: 8px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.progress-fill {
+    background: linear-gradient(90deg, #ff6b35, #00d4aa);
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.3s ease;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+}
+
+.progress-info span:first-child {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.estimated-time {
+    color: #a0a0a0;
+    font-size: 13px;
+}
+
 /* Loading States */
 .loading {
     opacity: 0.6;
