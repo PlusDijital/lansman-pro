@@ -1176,6 +1176,153 @@ function initializeAnalyticsCharts() {
     }
 }
 
+// Pages Management functions
+function editPage(pageId) {
+    const pageTitle = document.getElementById('pageTitle');
+    const pageSlug = document.getElementById('pageSlug');
+    const pageContent = document.getElementById('pageContent');
+    const pageStatus = document.getElementById('pageStatus');
+    const pageMetaDescription = document.getElementById('pageMetaDescription');
+
+    // Load page data based on pageId
+    switch(pageId) {
+        case 'index':
+            pageTitle.value = 'Ana Sayfa';
+            pageSlug.value = '/';
+            pageMetaDescription.value = 'ReviewBoost - E-ticaret başarısı için güvenilir yorum hizmetleri';
+            pageContent.value = '<!-- Ana sayfa HTML içeriği -->\n<section class="hero">\n  <h1>Ana Sayfa Başlık</h1>\n  <p>Ana sayfa açıklaması</p>\n</section>';
+            pageStatus.value = 'active';
+            break;
+        case 'dashboard':
+            pageTitle.value = 'Dashboard';
+            pageSlug.value = '/dashboard';
+            pageMetaDescription.value = 'Kullanıcı dashboard paneli';
+            pageContent.value = '<!-- Dashboard HTML içeriği -->\n<div class="dashboard">\n  <h1>Dashboard</h1>\n</div>';
+            pageStatus.value = 'active';
+            break;
+        case 'admin':
+            pageTitle.value = 'Admin Panel';
+            pageSlug.value = '/admin';
+            pageMetaDescription.value = 'Site yönetim paneli';
+            pageContent.value = '<!-- Admin panel HTML içeriği -->\n<div class="admin-panel">\n  <h1>Admin Panel</h1>\n</div>';
+            pageStatus.value = 'active';
+            break;
+    }
+
+    showAlert(`${pageTitle.value} sayfası düzenleme için yüklendi`, 'success');
+    trackChanges();
+}
+
+function viewPage(fileName) {
+    // Open page in new tab
+    window.open(fileName, '_blank');
+    showAlert(`${fileName} sayfası yeni sekmede açıldı`, 'success');
+}
+
+function savePage() {
+    const pageTitle = document.getElementById('pageTitle').value;
+    const pageSlug = document.getElementById('pageSlug').value;
+    const pageContent = document.getElementById('pageContent').value;
+
+    if (!pageTitle || !pageSlug || !pageContent) {
+        showAlert('Lütfen tüm alanları doldurun', 'error');
+        return;
+    }
+
+    // Simulate saving page
+    setTimeout(() => {
+        showAlert('Sayfa başarıyla kaydedildi', 'success');
+        unsavedChanges = false;
+    }, 1000);
+}
+
+function previewPage() {
+    const pageContent = document.getElementById('pageContent').value;
+    
+    if (!pageContent) {
+        showAlert('Önizleme için sayfa içeriği gerekli', 'warning');
+        return;
+    }
+
+    // Create preview window
+    const previewWindow = window.open('', '_blank');
+    previewWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Sayfa Önizlemesi</title>
+            <link rel="stylesheet" href="style.css">
+        </head>
+        <body>
+            ${pageContent}
+        </body>
+        </html>
+    `);
+    previewWindow.document.close();
+    
+    showAlert('Sayfa önizlemesi yeni sekmede açıldı', 'success');
+}
+
+function addNewPage() {
+    // Clear form for new page
+    document.getElementById('pageTitle').value = '';
+    document.getElementById('pageSlug').value = '';
+    document.getElementById('pageContent').value = '';
+    document.getElementById('pageStatus').value = 'draft';
+    document.getElementById('pageMetaDescription').value = '';
+    document.getElementById('pageKeywords').value = '';
+    document.getElementById('ogTitle').value = '';
+    document.getElementById('ogDescription').value = '';
+    document.getElementById('canonicalUrl').value = '';
+    document.getElementById('robotsMeta').value = 'index,follow';
+    
+    showAlert('Yeni sayfa formu hazır', 'success');
+}
+
+// Initialize pages management
+function initializePagesManagement() {
+    // Add page button
+    const addPageBtn = document.querySelector('.add-page-btn');
+    addPageBtn?.addEventListener('click', addNewPage);
+
+    // Save page button
+    const savePageBtn = document.querySelector('.save-page-btn');
+    savePageBtn?.addEventListener('click', savePage);
+
+    // Preview page button
+    const previewPageBtn = document.querySelector('.preview-page-btn');
+    previewPageBtn?.addEventListener('click', previewPage);
+
+    // Add event listeners for page form inputs
+    const pageInputs = document.querySelectorAll('#pageTitle, #pageSlug, #pageContent, #pageStatus, #pageMetaDescription, #pageKeywords, #ogTitle, #ogDescription, #canonicalUrl, #robotsMeta');
+    pageInputs.forEach(input => {
+        input.addEventListener('input', trackChanges);
+    });
+}
+
+// Load section data (update existing function)
+function loadSectionData(section) {
+    switch (section) {
+        case 'content-management':
+            loadDefaultData();
+            break;
+        case 'pages-management':
+            initializePagesManagement();
+            break;
+        case 'user-management':
+            loadUserData();
+            break;
+        case 'order-management':
+            loadOrderData();
+            break;
+        case 'analytics':
+            loadAnalyticsData();
+            break;
+        default:
+            break;
+    }
+}
+
 // Global functions for onclick handlers
 window.removeFeature = removeFeature;
 window.removeTestimonial = removeTestimonial;
@@ -1189,3 +1336,5 @@ window.editUser = editUser;
 window.deleteUser = deleteUser;
 window.viewOrder = viewOrder;
 window.editOrder = editOrder;
+window.editPage = editPage;
+window.viewPage = viewPage;
