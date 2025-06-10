@@ -20,36 +20,46 @@ document.addEventListener('DOMContentLoaded', function() {
     const contentSections = document.querySelectorAll('.content-section');
     const pageTitle = document.querySelector('.page-title');
 
-    navItems.forEach(item => {
+    // Navigation functionality for both sidebar and mobile bottom nav
+    const allNavItems = document.querySelectorAll('.nav-item, .mobile-nav-item');
+    
+    function handleNavigation(clickedItem) {
+        // Remove active class from all nav items
+        allNavItems.forEach(nav => nav.classList.remove('active'));
+
+        // Add active class to clicked item and corresponding item in other nav
+        const targetSection = clickedItem.getAttribute('data-section');
+        allNavItems.forEach(nav => {
+            if (nav.getAttribute('data-section') === targetSection) {
+                nav.classList.add('active');
+            }
+        });
+
+        // Hide all content sections
+        contentSections.forEach(section => section.classList.remove('active'));
+
+        // Show target section
+        const targetElement = document.getElementById(targetSection);
+        if (targetElement) {
+            targetElement.classList.add('active');
+
+            // Update page title
+            const sectionTitle = clickedItem.querySelector('span').textContent;
+            pageTitle.textContent = sectionTitle;
+        }
+
+        // Close sidebar on mobile after navigation
+        if (window.innerWidth <= 1024) {
+            sidebar.classList.remove('active');
+            sidebar.classList.add('collapsed');
+            mainContent.classList.add('expanded');
+        }
+    }
+
+    allNavItems.forEach(item => {
         item.addEventListener('click', function(e) {
             e.preventDefault();
-
-            // Remove active class from all nav items
-            navItems.forEach(nav => nav.classList.remove('active'));
-
-            // Add active class to clicked item
-            this.classList.add('active');
-
-            // Hide all content sections
-            contentSections.forEach(section => section.classList.remove('active'));
-
-            // Show target section
-            const targetSection = this.getAttribute('data-section');
-            const targetElement = document.getElementById(targetSection);
-            if (targetElement) {
-                targetElement.classList.add('active');
-
-                // Update page title
-                const sectionTitle = this.querySelector('span').textContent;
-                pageTitle.textContent = sectionTitle;
-            }
-
-            // Close sidebar on mobile after navigation
-            if (window.innerWidth <= 1024) {
-                sidebar.classList.remove('active');
-                sidebar.classList.add('collapsed');
-                mainContent.classList.add('expanded');
-            }
+            handleNavigation(this);
         });
     });
 
