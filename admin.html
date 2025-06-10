@@ -1043,6 +1043,102 @@ Fiverr Değerlendirmeleri
 
                     <div class="content-card">
                         <div class="card-header">
+                            <h3>Kod Enjeksiyonu</h3>
+                            <small style="color: #a0a0a0;">Google Analytics, Facebook Pixel ve diğer tracking kodlarını ekleyin</small>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Head Bölümü Kodları</label>
+                            <small class="form-help">Bu kodlar &lt;head&gt; tagı içerisine eklenir (Google Analytics, Meta Pixel, vb.)</small>
+                            <textarea class="form-textarea code-textarea" id="headCodes" rows="8" placeholder="<!-- Google Analytics -->
+<script async src=&quot;https://www.googletagmanager.com/gtag/js?id=GA_MEASUREMENT_ID&quot;></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'GA_MEASUREMENT_ID');
+</script>
+
+<!-- Facebook Pixel -->
+<script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', 'YOUR_PIXEL_ID');
+  fbq('track', 'PageView');
+</script>"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Footer Bölümü Kodları</label>
+                            <small class="form-help">Bu kodlar &lt;/body&gt; tagından önce eklenir (Chatbot, Tracking kodları, vb.)</small>
+                            <textarea class="form-textarea code-textarea" id="footerCodes" rows="8" placeholder="<!-- Tawk.to Live Chat -->
+<script type=&quot;text/javascript&quot;>
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement(&quot;script&quot;),s0=document.getElementsByTagName(&quot;script&quot;)[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/YOUR_TAWK_ID/default';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
+</script>
+
+<!-- Custom Scripts -->
+<script>
+  // Özel JavaScript kodlarınızı buraya ekleyebilirsiniz
+</script>"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CSS Kodları</label>
+                            <small class="form-help">Özel CSS stillerinizi buraya ekleyebilirsiniz</small>
+                            <textarea class="form-textarea code-textarea" id="customCSS" rows="6" placeholder="<style>
+/* Özel CSS stillerinizi buraya ekleyebilirsiniz */
+.custom-class {
+    color: #ff6b35;
+    font-weight: bold;
+}
+
+/* Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+body {
+    font-family: 'Poppins', sans-serif;
+}
+</style>"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Kod Durumu</label>
+                            <div class="platform-setting">
+                                <label class="form-label">Head Kodları Aktif</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="enableHeadCodes" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="platform-setting">
+                                <label class="form-label">Footer Kodları Aktif</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="enableFooterCodes" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="platform-setting">
+                                <label class="form-label">CSS Kodları Aktif</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="enableCustomCSS" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="card-header">
                             <h3>Platform Ayarları</h3>
                         </div>
                         <div class="platform-settings">

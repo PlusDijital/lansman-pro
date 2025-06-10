@@ -1530,3 +1530,26 @@ background: rgba(51, 51, 68, 0.3);
         transform: rotate(360deg);
     }
 }
+
+/* Code Injection Styles */
+.code-textarea {
+    font-family: 'Courier New', Monaco, monospace;
+    font-size: 13px;
+    line-height: 1.4;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(51, 51, 68, 0.6);
+    color: #ffffff;
+    resize: vertical;
+    min-height: 120px;
+}
+
+.code-textarea:focus {
+    border-color: #ff6b35;
+    box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.code-textarea::placeholder {
+    color: #6c6c80;
+    font-size: 12px;
+}
