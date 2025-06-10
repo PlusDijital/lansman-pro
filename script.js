@@ -366,7 +366,7 @@ function applyAdminData(data) {
 
     // Apply testimonials section data
     if (data.testimonials) {
-        const testimonialsTitle = document.querySelector('.testimonials h2');
+        const testimonialsTitle = document.querySelector('.testimonials .section-title');
 
         if (testimonialsTitle && data.testimonials.title) testimonialsTitle.innerHTML = data.testimonials.title.replace(/\n/g, '<br>');
 
@@ -486,15 +486,22 @@ function updateTestimonialItems(testimonials) {
         const testimonialCard = document.createElement('div');
         testimonialCard.className = 'testimonial-card';
         testimonialCard.innerHTML = `
-            <div class="testimonial-content">
-                <p>"${testimonial.text}"</p>
+            <div class="testimonial-rating">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
             </div>
+            <p class="testimonial-text">
+                "${testimonial.text}"
+            </p>
             <div class="testimonial-author">
                 <div class="author-info">
-                    <h4>${testimonial.name}</h4>
-                    <span>${testimonial.role}</span>
-                    <div class="platform-badge ${testimonial.platform}">${testimonial.platform.charAt(0).toUpperCase() + testimonial.platform.slice(1)}</div>
+                    <div class="author-name">${testimonial.name}</div>
+                    <div class="author-role">${testimonial.role}</div>
                 </div>
+                <span class="platform-badge ${testimonial.platform}">${testimonial.platform.charAt(0).toUpperCase() + testimonial.platform.slice(1)}</span>
             </div>
         `;
         testimonialsGrid.appendChild(testimonialCard);
