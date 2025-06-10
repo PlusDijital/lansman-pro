@@ -1,0 +1,327 @@
+
+// Auth Tab Switching
+document.addEventListener('DOMContentLoaded', function() {
+    const authTabs = document.querySelectorAll('.auth-tab');
+    const authForms = document.querySelectorAll('.auth-form');
+
+    authTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            const targetTab = this.getAttribute('data-tab');
+            
+            // Remove active class from all tabs and forms
+            authTabs.forEach(t => t.classList.remove('active'));
+            authForms.forEach(f => f.classList.remove('active'));
+            
+            // Add active class to clicked tab and corresponding form
+            this.classList.add('active');
+            document.getElementById(targetTab + '-form').classList.add('active');
+        });
+    });
+
+    // Form submissions
+    const loginForm = document.querySelector('.login-form');
+    const registerForm = document.querySelector('.register-form');
+
+    loginForm.addEventListener('submit', handleLogin);
+    registerForm.addEventListener('submit', handleRegister);
+
+    // Password strength checker
+    const passwordInput = document.getElementById('register-password');
+    if (passwordInput) {
+        passwordInput.addEventListener('input', checkPasswordStrength);
+    }
+
+    // Password confirmation checker
+    const confirmPasswordInput = document.getElementById('register-confirm-password');
+    if (confirmPasswordInput) {
+        confirmPasswordInput.addEventListener('input', checkPasswordMatch);
+    }
+});
+
+// Toggle Password Visibility
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const toggle = input.nextElementSibling;
+    const icon = toggle.querySelector('i');
+
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+// Password Strength Checker
+function checkPasswordStrength() {
+    const password = document.getElementById('register-password').value;
+    const strengthBar = document.querySelector('.strength-fill');
+    const strengthText = document.querySelector('.strength-text');
+    
+    let strength = 0;
+    let feedback = '';
+
+    // Check password criteria
+    if (password.length >= 8) strength += 25;
+    if (/[a-z]/.test(password)) strength += 25;
+    if (/[A-Z]/.test(password)) strength += 25;
+    if (/[0-9]/.test(password)) strength += 25;
+
+    // Update strength bar
+    strengthBar.style.width = strength + '%';
+
+    // Update feedback text
+    if (strength === 0) {
+        feedback = 'Güçlü şifre oluşturun';
+        strengthBar.style.background = '#dc3545';
+    } else if (strength <= 25) {
+        feedback = 'Çok zayıf';
+        strengthBar.style.background = '#dc3545';
+    } else if (strength <= 50) {
+        feedback = 'Zayıf';
+        strengthBar.style.background = '#ffc107';
+    } else if (strength <= 75) {
+        feedback = 'Orta';
+        strengthBar.style.background = '#fd7e14';
+    } else {
+        feedback = 'Güçlü';
+        strengthBar.style.background = '#28a745';
+    }
+
+    strengthText.textContent = feedback;
+}
+
+// Password Match Checker
+function checkPasswordMatch() {
+    const password = document.getElementById('register-password').value;
+    const confirmPassword = document.getElementById('register-confirm-password').value;
+    const confirmInput = document.getElementById('register-confirm-password');
+    const wrapper = confirmInput.parentElement;
+
+    if (confirmPassword && password !== confirmPassword) {
+        wrapper.classList.add('error');
+        showError(confirmInput, 'Şifreler eşleşmiyor');
+    } else {
+        wrapper.classList.remove('error');
+        hideError(confirmInput);
+    }
+}
+
+// Handle Login
+function handleLogin(e) {
+    e.preventDefault();
+    
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+    const rememberMe = document.getElementById('remember-me').checked;
+
+    // Basic validation
+    if (!validateEmail(email)) {
+        showError(document.getElementById('login-email'), 'Geçerli bir e-posta adresi girin');
+        return;
+    }
+
+    if (password.length < 6) {
+        showError(document.getElementById('login-password'), 'Şifre en az 6 karakter olmalıdır');
+        return;
+    }
+
+    // Show loading state
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Giriş yapılıyor...';
+    submitBtn.disabled = true;
+
+    // Simulate API call
+    setTimeout(() => {
+        // Reset button
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+
+        // Check credentials (demo purposes)
+        if (email === 'demo@trustreviewz.com' && password === '123456') {
+            showSuccessMessage();
+            setTimeout(() => {
+                window.location.href = 'user-dashboard.html';
+            }, 2000);
+        } else {
+            showError(document.getElementById('login-password'), 'E-posta veya şifre hatalı');
+        }
+    }, 1500);
+}
+
+// Handle Register
+function handleRegister(e) {
+    e.preventDefault();
+    
+    const firstName = document.getElementById('register-firstname').value;
+    const lastName = document.getElementById('register-lastname').value;
+    const email = document.getElementById('register-email').value;
+    const phone = document.getElementById('register-phone').value;
+    const password = document.getElementById('register-password').value;
+    const confirmPassword = document.getElementById('register-confirm-password').value;
+    const acceptTerms = document.getElementById('accept-terms').checked;
+
+    // Validation
+    let isValid = true;
+
+    if (firstName.length < 2) {
+        showError(document.getElementById('register-firstname'), 'Ad en az 2 karakter olmalıdır');
+        isValid = false;
+    }
+
+    if (lastName.length < 2) {
+        showError(document.getElementById('register-lastname'), 'Soyad en az 2 karakter olmalıdır');
+        isValid = false;
+    }
+
+    if (!validateEmail(email)) {
+        showError(document.getElementById('register-email'), 'Geçerli bir e-posta adresi girin');
+        isValid = false;
+    }
+
+    if (!validatePhone(phone)) {
+        showError(document.getElementById('register-phone'), 'Geçerli bir telefon numarası girin');
+        isValid = false;
+    }
+
+    if (password.length < 8) {
+        showError(document.getElementById('register-password'), 'Şifre en az 8 karakter olmalıdır');
+        isValid = false;
+    }
+
+    if (password !== confirmPassword) {
+        showError(document.getElementById('register-confirm-password'), 'Şifreler eşleşmiyor');
+        isValid = false;
+    }
+
+    if (!acceptTerms) {
+        alert('Kullanım şartlarını kabul etmelisiniz');
+        isValid = false;
+    }
+
+    if (!isValid) return;
+
+    // Show loading state
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Hesap oluşturuluyor...';
+    submitBtn.disabled = true;
+
+    // Simulate API call
+    setTimeout(() => {
+        // Reset button
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+
+        showSuccessMessage();
+        setTimeout(() => {
+            window.location.href = 'user-dashboard.html';
+        }, 2000);
+    }, 2000);
+}
+
+// Show Success Message
+function showSuccessMessage() {
+    const successOverlay = document.getElementById('success-message');
+    successOverlay.classList.add('active');
+}
+
+// Validation Functions
+function validateEmail(email) {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+}
+
+function validatePhone(phone) {
+    const re = /^[\+]?[0-9\s\-\(\)]{10,}$/;
+    return re.test(phone);
+}
+
+// Error Handling
+function showError(input, message) {
+    const wrapper = input.parentElement;
+    wrapper.classList.add('error');
+    
+    // Remove existing error message
+    const existingError = wrapper.parentElement.querySelector('.error-message');
+    if (existingError) {
+        existingError.remove();
+    }
+    
+    // Add error message
+    const errorDiv = document.createElement('div');
+    errorDiv.className = 'error-message show';
+    errorDiv.textContent = message;
+    wrapper.parentElement.appendChild(errorDiv);
+}
+
+function hideError(input) {
+    const wrapper = input.parentElement;
+    wrapper.classList.remove('error');
+    
+    const errorMessage = wrapper.parentElement.querySelector('.error-message');
+    if (errorMessage) {
+        errorMessage.remove();
+    }
+}
+
+// Social Login Functions
+document.addEventListener('DOMContentLoaded', function() {
+    const googleBtns = document.querySelectorAll('.btn-social.google');
+    const facebookBtns = document.querySelectorAll('.btn-social.facebook');
+
+    googleBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            alert('Google ile giriş özelliği yakında aktif olacak!');
+        });
+    });
+
+    facebookBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            alert('Facebook ile giriş özelliği yakında aktif olacak!');
+        });
+    });
+});
+
+// Auto-fill demo credentials
+document.addEventListener('DOMContentLoaded', function() {
+    const loginEmailInput = document.getElementById('login-email');
+    const loginPasswordInput = document.getElementById('login-password');
+    
+    // Add demo button for testing
+    setTimeout(() => {
+        const demoBtn = document.createElement('button');
+        demoBtn.type = 'button';
+        demoBtn.className = 'btn btn-outline';
+        demoBtn.style.marginTop = '12px';
+        demoBtn.innerHTML = '<i class="fas fa-magic"></i> Demo Hesabı Kullan';
+        demoBtn.addEventListener('click', function() {
+            loginEmailInput.value = 'demo@trustreviewz.com';
+            loginPasswordInput.value = '123456';
+        });
+        
+        const loginForm = document.querySelector('.login-form');
+        loginForm.appendChild(demoBtn);
+    }, 1000);
+});
+
+// Smooth transitions
+document.addEventListener('DOMContentLoaded', function() {
+    const inputs = document.querySelectorAll('input');
+    
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.classList.add('focused');
+        });
+        
+        input.addEventListener('blur', function() {
+            if (!this.value) {
+                this.parentElement.classList.remove('focused');
+            }
+        });
+    });
+});
