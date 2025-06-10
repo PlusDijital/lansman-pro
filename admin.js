@@ -19,13 +19,13 @@ let originalData = {};
 // Initialize admin panel
 function initializeAdminPanel() {
     console.log('Initializing admin panel...'); // Debug log
-    
+
     // Sidebar toggle functionality
     const sidebarToggle = document.getElementById('sidebarToggle');
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
     const sidebar = document.querySelector('.admin-sidebar');
     const mainContent = document.querySelector('.admin-main-content');
-    
+
     console.log('Sidebar elements found:', {
         sidebarToggle: !!sidebarToggle,
         mobileMenuBtn: !!mobileMenuBtn,
@@ -46,13 +46,13 @@ function initializeAdminPanel() {
     const navItems = document.querySelectorAll('.nav-item');
     const contentSections = document.querySelectorAll('.content-section');
     const pageTitle = document.querySelector('.page-title');
-    
+
     console.log('Navigation elements found:', {
         navItems: navItems.length,
         contentSections: contentSections.length,
         pageTitle: !!pageTitle
     });
-    
+
     // Check if all required sections exist
     const requiredSections = [
         'content-management',
@@ -66,7 +66,7 @@ function initializeAdminPanel() {
         'live-chat-management',
         'settings'
     ];
-    
+
     requiredSections.forEach(sectionId => {
         const section = document.getElementById(sectionId);
         if (!section) {
@@ -77,7 +77,7 @@ function initializeAdminPanel() {
     navItems.forEach(item => {
         item.addEventListener('click', function(e) {
             e.preventDefault();
-            
+
             console.log('Nav item clicked:', this.getAttribute('data-section')); // Debug log
 
             // Check for unsaved changes
@@ -99,10 +99,10 @@ function initializeAdminPanel() {
             // Show target section
             const targetSection = this.getAttribute('data-section');
             console.log('Target section:', targetSection); // Debug log
-            
+
             const targetElement = document.getElementById(targetSection);
             console.log('Target element found:', !!targetElement); // Debug log
-            
+
             if (targetElement) {
                 targetElement.classList.add('active');
                 currentSection = targetSection;
@@ -788,7 +788,7 @@ function deletePackage(packageId) {
 // Load section data (update existing function)
 function loadSectionData(section) {
     console.log('Loading section data for:', section); // Debug log
-    
+
     switch (section) {
         case 'content-management':
             loadDefaultData();
@@ -1062,7 +1062,7 @@ function addNewDashboardNav() {
             <option value="fas fa-comment">Yorum</option>
             <option value="fas fa-star">Yıldız        </select>
 Code injection handling added to the save functionality.
-```javascript
+\`\`\`javascript
         <input type="text" class="form-input" placeholder="Bölüm ID" value="">
         <button class="btn btn-small btn-danger remove-dashboard-nav-btn" onclick="removeDashboardNav(this)">
             <i class="fas fa-trash"></i>
@@ -2223,7 +2223,7 @@ function initializeLiveChatManagement() {
     loadLiveChats();
     updateLiveChatStats();
     initializeLiveChatFilters();
-    
+
     // Live chat toggle
     const liveChatToggle = document.getElementById('liveChatEnabled');
     if (liveChatToggle) {
@@ -2232,7 +2232,7 @@ function initializeLiveChatManagement() {
             showAlert(`Canlı destek sistemi ${status}`, this.checked ? 'success' : 'warning');
         });
     }
-    
+
     showAlert('Canlı destek yönetimi bölümü yüklendi', 'success');
 }
 
@@ -2371,7 +2371,7 @@ function calculateChatDuration(startTime) {
     const now = new Date();
     const diffMs = now - start;
     const diffMins = Math.floor(diffMs / 60000);
-    
+
     if (diffMins < 60) {
         return `${diffMins} dk`;
     } else {
@@ -2384,7 +2384,7 @@ function updateLiveChatStats() {
     const activeChats = liveChats.filter(chat => chat.status === 'active').length;
     const waitingChats = liveChats.filter(chat => chat.status === 'waiting').length;
     const todayChats = liveChats.length; // Simplified for demo
-    
+
     document.getElementById('activeChatCount').textContent = activeChats;
     document.getElementById('waitingChatCount').textContent = waitingChats;
     document.getElementById('todayChatCount').textContent = todayChats;
@@ -2402,7 +2402,7 @@ function initializeLiveChatFilters() {
 
 function filterChatsByStatus(status) {
     const chatItems = document.querySelectorAll('.live-chat-item');
-    
+
     chatItems.forEach(item => {
         if (status === 'all' || item.classList.contains(status)) {
             item.style.display = 'block';
@@ -2417,7 +2417,7 @@ function openLiveChatDetail(chatId) {
     if (!chat) return;
 
     const modal = document.getElementById('liveChatDetailModal');
-    
+
     // Fill chat information
     document.getElementById('chatCustomerName').textContent = chat.customerName;
     document.getElementById('chatCustomerEmail').textContent = chat.customerEmail;
@@ -2441,12 +2441,12 @@ function openLiveChatDetail(chatId) {
 
     // Mark as read
     chat.unread = false;
-    
+
     // Store current chat ID for replies
     modal.dataset.currentChatId = chatId;
 
     modal.classList.add('active');
-    
+
     // Refresh the chat list to remove unread indicator
     loadLiveChats();
     updateLiveChatStats();
@@ -2477,7 +2477,7 @@ function sendAdminReply() {
         chat.messages.push(newMessage);
         chat.messageCount++;
         chat.lastMessage = `Admin: ${message}`;
-        
+
         if (endChat) {
             chat.status = 'closed';
         } else {
@@ -2509,7 +2509,7 @@ function sendAdminReply() {
         updateLiveChatStats();
 
         showAlert('Mesaj gönderildi', 'success');
-        
+
         if (endChat) {
             showAlert('Sohbet sonlandırıldı', 'info');
         }
@@ -2720,7 +2720,7 @@ function renderTickets() {
 function toggleTicketDetails(ticketId) {
     const ticketCard = document.querySelector(`[data-ticket-id="${ticketId}"]`);
     const toggleBtn = ticketCard.querySelector('.ticket-toggle-btn i');
-    
+
     ticketCard.classList.toggle('collapsed');
     toggleBtn.classList.toggle('rotated');
 }
@@ -2730,7 +2730,7 @@ function openTicketDetail(ticketId) {
     if (!ticket) return;
 
     const modal = document.getElementById('ticketDetailModal');
-    
+
     // Fill ticket information
     document.getElementById('ticketId').textContent = ticket.id;
     document.getElementById('ticketCustomer').textContent = ticket.customer;
@@ -2838,7 +2838,7 @@ function sendReply() {
 
         ticket.messages.push(newMessage);
         ticket.updated = new Date().toLocaleString('tr-TR');
-        
+
         if (closeAfterReply) {
             ticket.status = 'resolved';
         } else {
@@ -3044,11 +3044,12 @@ function getCategoryText(category) {
 // Create missing section function
 function createMissingSection(sectionId, sectionTitle) {
     const adminContent = document.querySelector('.admin-content');
-    
+
     const newSection = document.createElement('section');
     newSection.id = sectionId;
     newSection.className = 'content-section active';
-    
+    newSection.style.display = 'block';
+
     newSection.innerHTML = `
         <div class="section-header">
             <h2>${sectionTitle}</h2>
@@ -3066,18 +3067,20 @@ function createMissingSection(sectionId, sectionTitle) {
             </div>
         </div>
     `;
-    
+
     adminContent.appendChild(newSection);
-    
+
     // Hide other sections
     const allSections = document.querySelectorAll('.content-section');
     allSections.forEach(section => {
         if (section.id !== sectionId) {
             section.classList.remove('active');
+            section.style.display = 'none';
         }
     });
-    
+
     showAlert(`${sectionTitle} bölümü yüklendi`, 'info');
+    return newSection;
 }
 
 // Global functions for onclick handlers
