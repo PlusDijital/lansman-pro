@@ -2593,6 +2593,13 @@ td {
     box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
 }
 
+/* Show mobile bottom nav on mobile devices */
+@media (max-width: 768px) {
+    .mobile-bottom-nav {
+        display: block;
+    }
+}
+
 .mobile-nav-container {
     display: flex;
     justify-content: space-around;
