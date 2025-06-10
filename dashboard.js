@@ -531,30 +531,37 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-// Window resize handler
-window.addEventListener('resize', function() {
-    if (window.innerWidth > 1024) {
+// Close sidebar when clicking outside on mobile
+    document.addEventListener('click', function(e) {
+        if (window.innerWidth <= 768) {
+            const sidebar = document.getElementById('sidebar');
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+
+            if (sidebar && !sidebar.contains(e.target) && 
+                !mobileMenuBtn?.contains(e.target) && 
+                !sidebarToggle?.contains(e.target)) {
+                sidebar.classList.remove('active');
+                sidebar.classList.add('collapsed');
+                document.querySelector('.main-content')?.classList.add('expanded');
+            }
+        }
+    });
+
+    // Prevent sidebar from staying open when resizing
+    window.addEventListener('resize', function() {
         const sidebar = document.getElementById('sidebar');
         const mainContent = document.querySelector('.main-content');
 
-        sidebar.classList.remove('collapsed', 'active');
-        mainContent.classList.remove('expanded');
-    }
-});
-
-// Close sidebar when clicking outside on mobile
-document.addEventListener('click', function(e) {
-    if (window.innerWidth <= 1024) {
-        const sidebar = document.getElementById('sidebar');
-        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-
-        if (!sidebar.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
-            sidebar.classList.remove('active');
-            sidebar.classList.add('collapsed');
-            document.querySelector('.main-content').classList.add('expanded');
+        if (window.innerWidth <= 768) {
+            sidebar?.classList.add('collapsed');
+            sidebar?.classList.remove('active');
+            mainContent?.classList.add('expanded');
+        } else {
+            sidebar?.classList.remove('collapsed', 'active');
+            mainContent?.classList.remove('expanded');
         }
-    }
-});
+    });
 
 // Orders Section JavaScript
 function initializeOrdersSection() {

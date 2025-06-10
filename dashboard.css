@@ -1959,16 +1959,22 @@ td {
 
     /* Sidebar mobil optimizasyonu */
     .sidebar {
-        width: 100vw;
+        width: 85vw;
+        max-width: 300px;
         height: 100vh;
         z-index: 9999;
         position: fixed;
         top: 0;
         left: 0;
+        transform: translateX(-100%);
     }
 
     .sidebar.active {
         transform: translateX(0);
+    }
+
+    .sidebar.collapsed {
+        transform: translateX(-100%);
     }
 
     /* Main content mobil optimizasyonu */
@@ -2148,40 +2154,104 @@ td {
     .rating-maker-container {
         grid-template-columns: 1fr;
         gap: 16px;
+        width: 100%;
+        max-width: 100%;
     }
 
     .platform-selector {
         grid-template-columns: 1fr;
-        gap: 8px;
+        gap: 12px;
+        width: 100%;
     }
 
     .platform-option {
         flex-direction: row;
-        justify-content: center;
-        padding: 12px;
+        justify-content: flex-start;
+        text-align: left;
+        padding: 16px;
+        width: 100%;
+        box-sizing: border-box;
     }
 
     .platform-icon {
-        width: 32px;
-        height: 32px;
-        font-size: 16px;
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+        margin-right: 12px;
+        flex-shrink: 0;
     }
 
     .rating-form-card,
     .rating-preview-card {
         padding: 16px;
+        width: 100%;
+        box-sizing: border-box;
+        max-width: 100%;
+    }
+
+    .rating-form-card h3,
+    .rating-preview-card h3 {
+        font-size: 18px;
+        margin-bottom: 16px;
     }
 
     .form-group {
         margin-bottom: 16px;
     }
 
+    /* Star rating mobil optimizasyonu */
+    .rating-selector {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .star-rating {
+        justify-content: flex-start;
+    }
+
+    .star-rating i {
+        font-size: 28px;
+        padding: 4px;
+    }
+
+    .rating-text {
+        font-size: 16px;
+    }
+
+    /* Delivery options mobil optimizasyonu */
     .delivery-options {
         gap: 8px;
     }
 
     .delivery-option {
-        padding: 8px;
+        padding: 12px;
+        flex-wrap: wrap;
+    }
+
+    .delivery-option label {
+        flex: 1;
+        min-width: 120px;
+    }
+
+    .delivery-price {
+        margin-left: auto;
+        font-size: 14px;
+    }
+
+    /* Price summary mobil optimizasyonu */
+    .price-summary {
+        padding: 16px;
+        margin-bottom: 16px;
+    }
+
+    .price-row {
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .price-row.total {
+        font-size: 16px;
     }
 
     /* Orders section mobil optimizasyonu */
@@ -2347,15 +2417,62 @@ td {
     }
 
     /* Form optimizasyonları */
+    .form-group {
+        margin-bottom: 16px;
+        width: 100%;
+    }
+
     .form-input,
     .form-textarea,
     .form-select {
         font-size: 16px; /* iOS zoom önleme */
-        padding: 10px;
+        padding: 12px;
+        width: 100%;
+        box-sizing: border-box;
+        max-width: 100%;
     }
 
     .form-textarea {
-        min-height: 80px;
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .form-label {
+        font-size: 14px;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    /* Photo upload mobil optimizasyonu */
+    .photo-upload-area {
+        padding: 20px 16px;
+        min-height: 120px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .upload-placeholder {
+        gap: 12px;
+    }
+
+    .upload-placeholder i {
+        font-size: 24px;
+    }
+
+    .upload-placeholder span {
+        font-size: 14px;
+        text-align: center;
+    }
+
+    .upload-placeholder small {
+        font-size: 11px;
+        text-align: center;
+    }
+
+    .uploaded-photos {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 12px;
     }
 }
 
@@ -2416,9 +2533,43 @@ td {
         padding: 12px;
     }
 
+    /* Preview card mobil optimizasyonu */
+    .preview-comment {
+        padding: 16px;
+        margin-bottom: 16px;
+    }
+
+    .comment-header {
+        margin-bottom: 12px;
+    }
+
+    .comment-text {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .preview-features ul {
+        padding-left: 0;
+    }
+
+    .preview-features li {
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    /* Button optimizasyonları */
     .btn {
-        padding: 6px 12px;
-        font-size: 12px;
+        padding: 12px 16px;
+        font-size: 14px;
+        width: 100%;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+
+    .rating-submit-btn {
+        font-size: 16px;
+        padding: 16px;
+        margin-top: 16px;
     }
 }
 
