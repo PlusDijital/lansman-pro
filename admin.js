@@ -298,9 +298,9 @@ function collectFormData() {
     };
 
     // Code Injection
-    data.codeInjection = {
-        headCodes: document.getElementById('headCodes')?.value || '',
-        footerCodes: document.getElementById('footerCodes')?.value || '',
+    data.codes = {
+        headCode: document.getElementById('headCodes')?.value || '',
+        footerCode: document.getElementById('footerCodes')?.value || '',
         customCSS: document.getElementById('customCSS')?.value || '',
         enableHeadCodes: document.getElementById('enableHeadCodes')?.checked || false,
         enableFooterCodes: document.getElementById('enableFooterCodes')?.checked || false,

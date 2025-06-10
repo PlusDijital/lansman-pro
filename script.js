@@ -437,28 +437,27 @@ function applyAdminData(data) {
             if (existingHeadCode) {
                 existingHeadCode.remove();
             }
-            
+
             // Add new head code
             const headCodeDiv = document.createElement('div');
             headCodeDiv.id = 'custom-head-code';
             headCodeDiv.innerHTML = data.codes.headCode;
             document.head.appendChild(headCodeDiv);
         }
-        
+
         if (data.codes.footerCode) {
             // Remove existing custom footer code
             const existingFooterCode = document.getElementById('custom-footer-code');
             if (existingFooterCode) {
                 existingFooterCode.remove();
             }
-            
+
             // Add new footer code before closing body tag
             const footerCodeDiv = document.createElement('div');
             footerCodeDiv.id = 'custom-footer-code';
             footerCodeDiv.innerHTML = data.codes.footerCode;
             document.body.appendChild(footerCodeDiv);
         }
-    }eLiveStatsData(data.liveStats);
     }
 }
 
@@ -577,10 +576,8 @@ function updateFooterSections(sections) {
         footerSection.className = 'footer-section';
 
         const linksHtml = section.links.map(link => {
-            const linkParts = link.split(' - ');
-            const linkText = linkParts[0];
-            const linkUrl = linkParts[1] || '#';
-            return `<li><a href="${linkUrl}">${linkText}</a></li>`;
+            const linkText = link.trim();
+            return `<li>${linkText}</li>`;
         }).join('');
 
         footerSection.innerHTML = `
@@ -590,8 +587,6 @@ function updateFooterSections(sections) {
             </ul>
         `;
         footerContent.appendChild(footerSection);
-    });
-}nt.appendChild(footerSection);
     });
 }
 
