@@ -804,6 +804,7 @@ h1, h2, h3, h4, h5, h6 {
     color: #a0a0a0;
     line-height: 1.6;
     margin-bottom: 16px;
+    font-size: 14px;
 }
 
 .footer-title {
@@ -831,13 +832,17 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .footer-links a {
-    color: #a0a0a0;
+    color: #a0a0a0 !important;
     text-decoration: none;
     transition: color 0.3s ease;
 }
 
 .footer-links a:hover {
-    color: #00d4aa;
+    color: #00d4aa !important;
+}
+
+.footer-links a:visited {
+    color: #a0a0a0 !important;
 }
 
 .footer-bottom {
