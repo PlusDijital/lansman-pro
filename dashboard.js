@@ -1210,6 +1210,156 @@ function resetUserStats() {
     }
 }
 
+// Support System JavaScript
+function startLiveChat() {
+    toggleChat();
+}
+
+function toggleChat() {
+    const chatWindow = document.getElementById('chatWindow');
+    chatWindow.classList.toggle('active');
+    
+    if (chatWindow.classList.contains('active')) {
+        document.getElementById('chatInput').focus();
+    }
+}
+
+function sendChatMessage() {
+    const chatInput = document.getElementById('chatInput');
+    const chatMessages = document.getElementById('chatMessages');
+    const message = chatInput.value.trim();
+    
+    if (message) {
+        // Add user message
+        const userMessage = document.createElement('div');
+        userMessage.className = 'chat-message user';
+        userMessage.textContent = message;
+        chatMessages.appendChild(userMessage);
+        
+        // Clear input
+        chatInput.value = '';
+        
+        // Scroll to bottom
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        
+        // Simulate support response
+        setTimeout(() => {
+            const supportMessage = document.createElement('div');
+            supportMessage.className = 'chat-message support';
+            
+            const responses = [
+                'Mesajınızı aldım, size yardımcı olmaya çalışayım.',
+                'Bu konuda daha detaylı bilgi verebilir misiniz?',
+                'Sorununuzu anlıyorum, çözüm üretiyorum.',
+                'Bir uzmanımızı size bağlıyorum, lütfen bekleyin.',
+                'Bu durumu araştırıp size geri dönüş yapacağım.'
+            ];
+            
+            supportMessage.textContent = responses[Math.floor(Math.random() * responses.length)];
+            chatMessages.appendChild(supportMessage);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }, 1000 + Math.random() * 2000);
+    }
+}
+
+function handleChatKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendChatMessage();
+    }
+}
+
+function openNewTicket() {
+    document.getElementById('supportModal').classList.add('active');
+}
+
+function closeSupportModal() {
+    document.getElementById('supportModal').classList.remove('active');
+    document.getElementById('supportForm').reset();
+}
+
+function submitSupportRequest() {
+    const subject = document.getElementById('supportSubject').value;
+    const category = document.getElementById('supportCategory').value;
+    const priority = document.getElementById('supportPriority').value;
+    const message = document.getElementById('supportMessage').value;
+    
+    if (!subject || !category || !message) {
+        alert('Lütfen tüm zorunlu alanları doldurun!');
+        return;
+    }
+    
+    // Simulate ticket creation
+    const ticketId = 'TKT-2024-' + String(Math.floor(Math.random() * 1000)).padStart(3, '0');
+    
+    // Add new ticket to the list
+    const ticketsContainer = document.querySelector('.tickets-container');
+    const newTicket = document.createElement('div');
+    newTicket.className = 'ticket-card';
+    newTicket.setAttribute('data-status', 'open');
+    
+    const priorityClass = priority === 'urgent' ? 'high' : priority === 'high' ? 'high' : priority === 'medium' ? 'medium' : 'low';
+    const statusText = 'Açık';
+    
+    newTicket.innerHTML = `
+        <div class="ticket-header">
+            <div class="ticket-info">
+                <h4 class="ticket-id">#${ticketId}</h4>
+                <div class="ticket-meta">
+                    <span class="ticket-date">${new Date().toLocaleDateString('tr-TR')}</span>
+                    <span class="status-badge pending">${statusText}</span>
+                    <span class="priority-badge ${priorityClass}">${priority === 'urgent' ? 'Acil' : priority === 'high' ? 'Yüksek' : priority === 'medium' ? 'Orta' : 'Düşük'}</span>
+                </div>
+            </div>
+            <div class="ticket-actions">
+                <button class="action-btn" onclick="viewTicket('${ticketId}')">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+        </div>
+        <div class="ticket-content">
+            <h5 class="ticket-subject">${subject}</h5>
+            <p class="ticket-preview">${message.substring(0, 100)}${message.length > 100 ? '...' : ''}</p>
+            <div class="ticket-stats">
+                <span><i class="fas fa-comment"></i> 1 Mesaj</span>
+                <span><i class="fas fa-clock"></i> Şimdi</span>
+            </div>
+        </div>
+    `;
+    
+    ticketsContainer.insertBefore(newTicket, ticketsContainer.firstChild);
+    
+    closeSupportModal();
+    alert(`Destek talebiniz oluşturuldu!\nTicket ID: #${ticketId}\n\nEn kısa sürede size dönüş yapacağız.`);
+}
+
+function viewTicket(ticketId) {
+    alert(`${ticketId} numaralı ticket detayları görüntüleniyor...`);
+}
+
+function openFAQ() {
+    const faqSection = document.getElementById('faqSection');
+    faqSection.style.display = faqSection.style.display === 'none' ? 'block' : 'none';
+}
+
+function toggleFAQ(element) {
+    const answer = element.nextElementSibling;
+    const icon = element.querySelector('i');
+    
+    element.classList.toggle('active');
+    answer.classList.toggle('active');
+}
+
+function openVideoGuides() {
+    alert('Video rehberler sayfası yakında açılacak!');
+}
+
+function openWhatsApp() {
+    const phoneNumber = '905XXXXXXXXX'; // Gerçek WhatsApp numaranızı buraya ekleyin
+    const message = 'Merhaba, ReviewBoost hakkında yardım almak istiyorum.';
+    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, '_blank');
+}
+
 // Initialize when orders section is loaded
 document.addEventListener('DOMContentLoaded', function() {
     const ordersNav = document.querySelector('[data-section="orders"]');
@@ -1230,5 +1380,57 @@ document.addEventListener('DOMContentLoaded', function() {
                 initializeProfileSection();
             }, 100);
         });
+    }
+
+    // Initialize support section
+    const supportNav = document.querySelector('[data-section="support"]');
+    if (supportNav) {
+        supportNav.addEventListener('click', function() {
+            setTimeout(() => {
+                initializeSupportSection();
+            }, 100);
+        });
+    }
+});
+
+function initializeSupportSection() {
+    // Ticket filter functionality
+    const ticketStatusFilter = document.getElementById('ticketStatusFilter');
+    if (ticketStatusFilter) {
+        ticketStatusFilter.addEventListener('change', function() {
+            filterTicketsByStatus(this.value);
+        });
+    }
+}
+
+function filterTicketsByStatus(status) {
+    const ticketCards = document.querySelectorAll('.ticket-card');
+    
+    ticketCards.forEach(card => {
+        if (status === 'all' || card.getAttribute('data-status') === status) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+// Close modal when clicking outside
+document.addEventListener('click', function(e) {
+    const modal = document.getElementById('supportModal');
+    if (e.target === modal) {
+        closeSupportModal();
+    }
+});
+
+// Close chat when clicking outside
+document.addEventListener('click', function(e) {
+    const chatWidget = document.getElementById('liveChatWidget');
+    const chatWindow = document.getElementById('chatWindow');
+    
+    if (chatWindow.classList.contains('active') && 
+        !chatWidget.contains(e.target) && 
+        !e.target.closest('.chat-window')) {
+        chatWindow.classList.remove('active');
     }
 });

@@ -1075,7 +1075,149 @@
             </section>
 
             <section id="support" class="content-section">
-                <h2>Destek bölümü yapım aşamasında...</h2>
+                <div class="section-header">
+                    <div>
+                        <h2>Destek Merkezi</h2>
+                        <p class="section-subtitle">Size yardımcı olmak için buradayız</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openNewTicket()">
+                        <i class="fas fa-plus"></i>
+                        Yeni Ticket Oluştur
+                    </button>
+                </div>
+
+                <!-- Support Quick Actions -->
+                <div class="support-quick-actions">
+                    <div class="quick-support-card" onclick="startLiveChat()">
+                        <div class="support-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h3>Canlı Destek</h3>
+                        <p>Anında yardım alın</p>
+                        <span class="status-badge active">Online</span>
+                    </div>
+
+                    <div class="quick-support-card" onclick="openFAQ()">
+                        <div class="support-icon">
+                            <i class="fas fa-question-circle"></i>
+                        </div>
+                        <h3>Sık Sorulan Sorular</h3>
+                        <p>Hızlı çözümler bulun</p>
+                    </div>
+
+                    <div class="quick-support-card" onclick="openVideoGuides()">
+                        <div class="support-icon">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <h3>Video Rehberler</h3>
+                        <p>Adım adım kılavuzlar</p>
+                    </div>
+
+                    <div class="quick-support-card" onclick="openWhatsApp()">
+                        <div class="support-icon">
+                            <i class="fab fa-whatsapp"></i>
+                        </div>
+                        <h3>WhatsApp Destek</h3>
+                        <p>Mobil destek hattı</p>
+                        <span class="status-badge active">24/7</span>
+                    </div>
+                </div>
+
+                <!-- Support Tickets -->
+                <div class="support-tickets-section">
+                    <div class="tickets-header">
+                        <h3>Destek Biletleriniz</h3>
+                        <div class="tickets-filter">
+                            <select class="filter-select" id="ticketStatusFilter">
+                                <option value="all">Tümü</option>
+                                <option value="open">Açık</option>
+                                <option value="pending">Bekliyor</option>
+                                <option value="resolved">Çözülmüş</option>
+                                <option value="closed">Kapalı</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="tickets-container">
+                        <div class="ticket-card" data-status="pending">
+                            <div class="ticket-header">
+                                <div class="ticket-info">
+                                    <h4 class="ticket-id">#TKT-2024-001</h4>
+                                    <div class="ticket-meta">
+                                        <span class="ticket-date">15.01.2024</span>
+                                        <span class="status-badge pending">Bekliyor</span>
+                                        <span class="priority-badge medium">Orta</span>
+                                    </div>
+                                </div>
+                                <div class="ticket-actions">
+                                    <button class="action-btn" onclick="viewTicket('TKT-2024-001')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="ticket-content">
+                                <h5 class="ticket-subject">Sipariş teslim süresi hakkında soru</h5>
+                                <p class="ticket-preview">Merhaba, verdiğim siparişin teslim süresi ne kadar sürecek? Acil bir projede kullanacağım...</p>
+                                <div class="ticket-stats">
+                                    <span><i class="fas fa-comment"></i> 3 Mesaj</span>
+                                    <span><i class="fas fa-clock"></i> 2 saat önce</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ticket-card" data-status="resolved">
+                            <div class="ticket-header">
+                                <div class="ticket-info">
+                                    <h4 class="ticket-id">#TKT-2024-002</h4>
+                                    <div class="ticket-meta">
+                                        <span class="ticket-date">12.01.2024</span>
+                                        <span class="status-badge completed">Çözülmüş</span>
+                                        <span class="priority-badge low">Düşük</span>
+                                    </div>
+                                </div>
+                                <div class="ticket-actions">
+                                    <button class="action-btn" onclick="viewTicket('TKT-2024-002')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="ticket-content">
+                                <h5 class="ticket-subject">Platform entegrasyonu yardım</h5>
+                                <p class="ticket-preview">eBay hesabımı bağlamakta sorun yaşıyorum. Adımları takip ettim ama...</p>
+                                <div class="ticket-stats">
+                                    <span><i class="fas fa-comment"></i> 5 Mesaj</span>
+                                    <span><i class="fas fa-check"></i> Çözülmüş</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Section -->
+                <div class="faq-section" id="faqSection" style="display: none;">
+                    <h3>Sık Sorulan Sorular</h3>
+                    <div class="faq-list">
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                <span>Siparişim ne kadar sürede teslim edilir?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Siparişleriniz seçtiğiniz teslimat seçeneğine göre 24 saat ile 7 gün arasında teslim edilir. Express teslimat 24 saat, standart teslimat 3 gün, ekonomik teslimat 7 gün sürmektedir.</p>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                <span>Platform hesabımı nasıl bağlarım?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Profil → Platform Bağlantıları bölümünden ilgili platforma tıklayarak OAuth ile güvenli şekilde hesabınızı bağlayabilirsiniz. Şifrenizi paylaşmanıza gerek yoktur.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </section>
         </div>
     </div>
@@ -1104,6 +1246,89 @@
                 <i class="fas fa-user"></i>
                 <span>Profil</span>
             </a>
+        </div>
+    </div>
+
+    <!-- Live Chat Widget -->
+    <div class="live-chat-widget" id="liveChatWidget">
+        <button class="chat-button" onclick="toggleChat()">
+            <i class="fas fa-comments"></i>
+        </button>
+        
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header">
+                <div>
+                    <h4>Canlı Destek</h4>
+                    <div class="chat-status">Online</div>
+                </div>
+                <button class="chat-close" onclick="toggleChat()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-message support">
+                    Merhaba! Size nasıl yardımcı olabilirim? 👋
+                </div>
+            </div>
+            
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Mesajınızı yazın..." onkeypress="handleChatKeyPress(event)">
+                <button class="chat-send" onclick="sendChatMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Support Modal -->
+    <div class="modal" id="supportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Yeni Destek Talebi</h3>
+                <button class="modal-close" onclick="closeSupportModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="supportForm">
+                    <div class="form-group">
+                        <label class="form-label">Konu</label>
+                        <input type="text" class="form-input" id="supportSubject" placeholder="Sorun hakkında kısa başlık">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Kategori</label>
+                        <select class="form-select" id="supportCategory">
+                            <option value="">Kategori seçin</option>
+                            <option value="technical">Teknik Sorun</option>
+                            <option value="billing">Fatura/Ödeme</option>
+                            <option value="order">Sipariş Sorunu</option>
+                            <option value="account">Hesap Ayarları</option>
+                            <option value="general">Genel Sorular</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Öncelik</label>
+                        <select class="form-select" id="supportPriority">
+                            <option value="low">Düşük</option>
+                            <option value="medium" selected>Orta</option>
+                            <option value="high">Yüksek</option>
+                            <option value="urgent">Acil</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Mesaj</label>
+                        <textarea class="form-textarea" id="supportMessage" rows="6" placeholder="Sorununuzu detaylı bir şekilde açıklayın..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeSupportModal()">İptal</button>
+                <button class="btn btn-primary" onclick="submitSupportRequest()">Ticket Oluştur</button>
+            </div>
         </div>
     </div>
 
