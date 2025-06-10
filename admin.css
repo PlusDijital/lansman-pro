@@ -214,11 +214,12 @@ body {
 /* Main Content */
 .main-content {
     margin-left: 280px;
-    width: calc(100% - 280px);
+    flex: 1;
     min-height: 100vh;
-    transition: margin-left 0.3s ease, width 0.3s ease;
+    transition: margin-left 0.3s ease;
     display: flex;
     flex-direction: column;
+    width: calc(100% - 280px);
 }
 
 .main-content.expanded {
@@ -342,6 +343,8 @@ body {
 .content-area {
     flex: 1;
     padding: var(--spacing-lg);
+    width: 100%;
+    max-width: 100%;
 }
 
 .content-section {
@@ -373,6 +376,7 @@ body {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
     gap: var(--spacing-lg);
+    width: 100%;
 }
 
 .card {
@@ -381,6 +385,8 @@ body {
     box-shadow: var(--shadow-md);
     border: 1px solid var(--border-color);
     overflow: hidden;
+    width: 100%;
+    max-width: 100%;
 }
 
 .card-header {
