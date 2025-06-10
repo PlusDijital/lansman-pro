@@ -117,6 +117,8 @@ function initializeAdminPanel() {
                 loadSectionData(targetSection);
             } else {
                 console.error('Target section not found:', targetSection);
+                // Create missing section if it doesn't exist
+                createMissingSection(targetSection, this.querySelector('span').textContent);
             }
 
             // Close sidebar on mobile after navigation
@@ -803,8 +805,7 @@ function loadSectionData(section) {
             initializePagesManagement();
             break;
         case 'dashboard-config':
-            console.log('Dashboard config loaded');
-            showAlert('Dashboard ayarları bölümü yüklendi', 'success');
+            initializeDashboardConfig();
             break;
         case 'user-management':
             loadUserData();
@@ -824,6 +825,7 @@ function loadSectionData(section) {
             break;
         default:
             console.log('Unknown section:', section);
+            showAlert(`${section} bölümü henüz hazır değil`, 'info');
             break;
     }
 }
@@ -841,6 +843,28 @@ function initializePackagesManagement() {
     if (enableComparison) enableComparison.checked = true;
 
     showAlert('Paketler yönetimi bölümü yüklendi', 'success');
+}
+
+function initializeDashboardConfig() {
+    // Dashboard navigation management
+    const dashboardNavItems = document.querySelectorAll('.dashboard-nav-item');
+    dashboardNavItems.forEach(item => {
+        const inputs = item.querySelectorAll('input, select');
+        inputs.forEach(input => {
+            input.addEventListener('input', trackChanges);
+        });
+    });
+
+    // Dashboard stats management
+    const statItems = document.querySelectorAll('.stat-item-form');
+    statItems.forEach(item => {
+        const inputs = item.querySelectorAll('input, select');
+        inputs.forEach(input => {
+            input.addEventListener('input', trackChanges);
+        });
+    });
+
+    showAlert('Dashboard ayarları bölümü yüklendi', 'success');
 }
 
 // Preview changes
@@ -3015,6 +3039,45 @@ function getCategoryText(category) {
         'feedback': 'Geri Bildirim'
     };
     return categoryTexts[category] || category;
+}
+
+// Create missing section function
+function createMissingSection(sectionId, sectionTitle) {
+    const adminContent = document.querySelector('.admin-content');
+    
+    const newSection = document.createElement('section');
+    newSection.id = sectionId;
+    newSection.className = 'content-section active';
+    
+    newSection.innerHTML = `
+        <div class="section-header">
+            <h2>${sectionTitle}</h2>
+            <p class="section-subtitle">Bu bölüm yakında aktif olacak</p>
+        </div>
+        <div class="content-grid">
+            <div class="content-card">
+                <div class="card-header">
+                    <h3>${sectionTitle} İçeriği</h3>
+                </div>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    Bu bölüm henüz geliştirilme aşamasında. Yakında kullanıma sunulacak.
+                </div>
+            </div>
+        </div>
+    `;
+    
+    adminContent.appendChild(newSection);
+    
+    // Hide other sections
+    const allSections = document.querySelectorAll('.content-section');
+    allSections.forEach(section => {
+        if (section.id !== sectionId) {
+            section.classList.remove('active');
+        }
+    });
+    
+    showAlert(`${sectionTitle} bölümü yüklendi`, 'info');
 }
 
 // Global functions for onclick handlers
