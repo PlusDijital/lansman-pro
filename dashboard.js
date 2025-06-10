@@ -2,7 +2,6 @@
 let userStats = {
     totalComments: 0,
     averageRating: 0,
-    salesIncrease: 0,
     monthlyRevenue: 0,
     totalOrders: 0,
     ordersInProgress: 0,
@@ -27,7 +26,6 @@ function loadUserStats() {
         userStats = {
             totalComments: 0,
             averageRating: 0,
-            salesIncrease: 0,
             monthlyRevenue: 0,
             totalOrders: 0,
             ordersInProgress: 0,
@@ -49,7 +47,7 @@ function updateStatsDisplay() {
     try {
         // Ana dashboard istatistikleri
         const statNumbers = document.querySelectorAll('.stat-number');
-        
+
         if (statNumbers.length >= 4) {
             statNumbers[0].textContent = userStats.totalComments.toLocaleString();
             statNumbers[1].textContent = userStats.averageRating > 0 ? userStats.averageRating.toFixed(1) : '0.0';
@@ -92,7 +90,7 @@ function completeOrder(commentCount, rating) {
     userStats.ordersInProgress = Math.max(0, userStats.ordersInProgress - 1);
     userStats.completedOrders++;
     userStats.totalComments += parseInt(commentCount) || 0;
-    
+
     // Ortalama rating hesapla
     if (userStats.totalComments > 0) {
         const totalRatingPoints = (userStats.averageRating * (userStats.totalComments - commentCount)) + (rating * commentCount);
@@ -100,10 +98,9 @@ function completeOrder(commentCount, rating) {
     } else {
         userStats.averageRating = rating;
     }
-    
-    // Satış artışını simüle et
-    userStats.salesIncrease = Math.min(300, userStats.salesIncrease + Math.random() * 15);
-    
+
+    // Satış artışı kaldırıldı
+
     saveUserStats();
     updateStatsDisplay();
 }
@@ -126,25 +123,25 @@ document.addEventListener('DOMContentLoaded', function() {
         // Tüm nav item'lardan active class'ını kaldır
         const allNavItems = document.querySelectorAll('.nav-item, .mobile-nav-item');
         allNavItems.forEach(nav => nav.classList.remove('active'));
-        
+
         // Tüm content section'lardan active class'ını kaldır
         const contentSections = document.querySelectorAll('.content-section');
         contentSections.forEach(section => section.classList.remove('active'));
-        
+
         // Rating maker bölümünü aktif yap
         const ratingMakerSection = document.getElementById('rating-maker');
         const ratingMakerNavItems = document.querySelectorAll('[data-section="rating-maker"]');
-        
+
         if (ratingMakerSection) {
             ratingMakerSection.classList.add('active');
             ratingMakerNavItems.forEach(nav => nav.classList.add('active'));
-            
+
             // Sayfa başlığını güncelle
             const pageTitle = document.querySelector('.page-title');
             if (pageTitle) {
                 pageTitle.textContent = 'Yorum & Rating Yap';
             }
-            
+
             // Rating maker'ı başlat
             setTimeout(() => {
                 initializeRatingMaker();
@@ -174,7 +171,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Navigation functionality for both sidebar and mobile bottom nav
     const allNavItems = document.querySelectorAll('.nav-item, .mobile-nav-item');
-    
+
     function handleNavigation(clickedItem) {
         // Remove active class from all nav items
         allNavItems.forEach(nav => nav.classList.remove('active'));
@@ -914,7 +911,7 @@ function initializeOrderActions() {
 
                 // Kullanıcı istatistiklerini güncelle
                 cancelOrder();
-                
+
                 alert('Sipariş başarıyla iptal edildi!');
             }
         });
@@ -1197,7 +1194,6 @@ function resetUserStats() {
         userStats = {
             totalComments: 0,
             averageRating: 0,
-            salesIncrease: 0,
             monthlyRevenue: 0,
             totalOrders: 0,
             ordersInProgress: 0,
@@ -1218,7 +1214,7 @@ function startLiveChat() {
 function toggleChat() {
     const chatWindow = document.getElementById('chatWindow');
     chatWindow.classList.toggle('active');
-    
+
     if (chatWindow.classList.contains('active')) {
         document.getElementById('chatInput').focus();
     }
@@ -1228,33 +1224,33 @@ function sendChatMessage() {
     const chatInput = document.getElementById('chatInput');
     const chatMessages = document.getElementById('chatMessages');
     const message = chatInput.value.trim();
-    
+
     if (message) {
         // Add user message
         const userMessage = document.createElement('div');
         userMessage.className = 'chat-message user';
         userMessage.textContent = message;
         chatMessages.appendChild(userMessage);
-        
+
         // Clear input
         chatInput.value = '';
-        
+
         // Scroll to bottom
         chatMessages.scrollTop = chatMessages.scrollHeight;
-        
+
         // Save message to admin panel (simulate sending to backend)
         const currentUser = {
             name: 'Ahmet Yılmaz', // Bu normalde oturum açmış kullanıcıdan gelir
             email: 'ahmet@email.com'
         };
-        
+
         saveChatMessageToAdmin(currentUser, message);
-        
+
         // Simulate support response
         setTimeout(() => {
             const supportMessage = document.createElement('div');
             supportMessage.className = 'chat-message support';
-            
+
             const responses = [
                 'Mesajınızı aldım, size yardımcı olmaya çalışayım.',
                 'Bu konuda daha detaylı bilgi verebilir misiniz?',
@@ -1262,7 +1258,7 @@ function sendChatMessage() {
                 'Bir uzmanımızı size bağlıyorum, lütfen bekleyin.',
                 'Bu durumu araştırıp size geri dönüş yapacağım.'
             ];
-            
+
             supportMessage.textContent = responses[Math.floor(Math.random() * responses.length)];
             chatMessages.appendChild(supportMessage);
             chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -1280,13 +1276,13 @@ function saveChatMessageToAdmin(user, message) {
         timestamp: new Date().toLocaleString('tr-TR'),
         status: 'waiting' // Yeni mesaj olduğu için beklemede
     };
-    
+
     // LocalStorage'a kaydet (gerçek uygulamada bu API call olur)
     let adminChats = JSON.parse(localStorage.getItem('adminLiveChats') || '[]');
-    
+
     // Mevcut sohbet var mı kontrol et
     let existingChat = adminChats.find(chat => chat.userEmail === user.email);
-    
+
     if (existingChat) {
         // Mevcut sohbete mesaj ekle
         if (!existingChat.messages) existingChat.messages = [];
@@ -1322,9 +1318,9 @@ function saveChatMessageToAdmin(user, message) {
         };
         adminChats.push(newChat);
     }
-    
+
     localStorage.setItem('adminLiveChats', JSON.stringify(adminChats));
-    
+
     // Admin panele bildirim gönder (eğer açıksa)
     if (window.parent && window.parent !== window) {
         window.parent.postMessage({
@@ -1358,24 +1354,24 @@ function submitSupportRequest() {
     const category = document.getElementById('supportCategory').value;
     const priority = document.getElementById('supportPriority').value;
     const message = document.getElementById('supportMessage').value;
-    
+
     if (!subject || !category || !message) {
         alert('Lütfen tüm zorunlu alanları doldurun!');
         return;
     }
-    
+
     // Simulate ticket creation
     const ticketId = 'TKT-2024-' + String(Math.floor(Math.random() * 1000)).padStart(3, '0');
-    
+
     // Add new ticket to the list
     const ticketsContainer = document.querySelector('.tickets-container');
     const newTicket = document.createElement('div');
     newTicket.className = 'ticket-card';
     newTicket.setAttribute('data-status', 'open');
-    
+
     const priorityClass = priority === 'urgent' ? 'high' : priority === 'high' ? 'high' : priority === 'medium' ? 'medium' : 'low';
     const statusText = 'Açık';
-    
+
     newTicket.innerHTML = `
         <div class="ticket-header">
             <div class="ticket-info">
@@ -1401,9 +1397,9 @@ function submitSupportRequest() {
             </div>
         </div>
     `;
-    
+
     ticketsContainer.insertBefore(newTicket, ticketsContainer.firstChild);
-    
+
     closeSupportModal();
     alert(`Destek talebiniz oluşturuldu!\nTicket ID: #${ticketId}\n\nEn kısa sürede size dönüş yapacağız.`);
 }
@@ -1420,7 +1416,7 @@ function openFAQ() {
 function toggleFAQ(element) {
     const answer = element.nextElementSibling;
     const icon = element.querySelector('i');
-    
+
     element.classList.toggle('active');
     answer.classList.toggle('active');
 }
@@ -1481,7 +1477,7 @@ function initializeSupportSection() {
 
 function filterTicketsByStatus(status) {
     const ticketCards = document.querySelectorAll('.ticket-card');
-    
+
     ticketCards.forEach(card => {
         if (status === 'all' || card.getAttribute('data-status') === status) {
             card.style.display = 'block';
@@ -1503,7 +1499,7 @@ document.addEventListener('click', function(e) {
 document.addEventListener('click', function(e) {
     const chatWidget = document.getElementById('liveChatWidget');
     const chatWindow = document.getElementById('chatWindow');
-    
+
     if (chatWindow.classList.contains('active') && 
         !chatWidget.contains(e.target) && 
         !e.target.closest('.chat-window')) {
