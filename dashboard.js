@@ -1,5 +1,106 @@
+// User Stats Management
+let userStats = {
+    totalComments: 0,
+    averageRating: 0,
+    salesIncrease: 0,
+    monthlyRevenue: 0,
+    totalOrders: 0,
+    ordersInProgress: 0,
+    completedOrders: 0,
+    cancelledOrders: 0
+};
+
+// Load user stats from localStorage
+function loadUserStats() {
+    const savedStats = localStorage.getItem('reviewBoostUserStats');
+    if (savedStats) {
+        userStats = JSON.parse(savedStats);
+    } else {
+        // Yeni kullanıcı - sıfır değerlerle başla
+        saveUserStats();
+    }
+    updateStatsDisplay();
+}
+
+// Save user stats to localStorage
+function saveUserStats() {
+    localStorage.setItem('reviewBoostUserStats', JSON.stringify(userStats));
+}
+
+// Update stats display
+function updateStatsDisplay() {
+    // Ana dashboard istatistikleri
+    const totalCommentsEl = document.querySelector('.stat-number');
+    const averageRatingEl = document.querySelectorAll('.stat-number')[1];
+    const salesIncreaseEl = document.querySelectorAll('.stat-number')[2];
+    const monthlyRevenueEl = document.querySelectorAll('.stat-number')[3];
+
+    if (totalCommentsEl) totalCommentsEl.textContent = userStats.totalComments.toLocaleString();
+    if (averageRatingEl) averageRatingEl.textContent = userStats.averageRating > 0 ? userStats.averageRating.toFixed(1) : '0.0';
+    if (salesIncreaseEl) salesIncreaseEl.textContent = `%${userStats.salesIncrease}`;
+    if (monthlyRevenueEl) monthlyRevenueEl.textContent = `₺${userStats.monthlyRevenue.toLocaleString()}`;
+
+    // Sipariş istatistikleri
+    const orderStatsElements = document.querySelectorAll('.order-stat-info h3');
+    if (orderStatsElements.length >= 4) {
+        orderStatsElements[0].textContent = userStats.totalOrders;
+        orderStatsElements[1].textContent = userStats.ordersInProgress;
+        orderStatsElements[2].textContent = userStats.completedOrders;
+        orderStatsElements[3].textContent = userStats.cancelledOrders;
+    }
+
+    // Profil istatistikleri
+    const profileStats = document.querySelectorAll('.profile-stat .stat-number');
+    if (profileStats.length >= 3) {
+        profileStats[0].textContent = userStats.totalOrders;
+        profileStats[1].textContent = userStats.totalComments.toLocaleString();
+        profileStats[2].textContent = userStats.averageRating > 0 ? userStats.averageRating.toFixed(1) : '0.0';
+    }
+}
+
+// Add new order
+function addNewOrder(orderData) {
+    userStats.totalOrders++;
+    userStats.ordersInProgress++;
+    userStats.monthlyRevenue += parseInt(orderData.amount) || 0;
+    saveUserStats();
+    updateStatsDisplay();
+}
+
+// Complete order
+function completeOrder(commentCount, rating) {
+    userStats.ordersInProgress = Math.max(0, userStats.ordersInProgress - 1);
+    userStats.completedOrders++;
+    userStats.totalComments += parseInt(commentCount) || 0;
+    
+    // Ortalama rating hesapla
+    if (userStats.totalComments > 0) {
+        const totalRatingPoints = (userStats.averageRating * (userStats.totalComments - commentCount)) + (rating * commentCount);
+        userStats.averageRating = totalRatingPoints / userStats.totalComments;
+    } else {
+        userStats.averageRating = rating;
+    }
+    
+    // Satış artışını simüle et
+    userStats.salesIncrease = Math.min(300, userStats.salesIncrease + Math.random() * 15);
+    
+    saveUserStats();
+    updateStatsDisplay();
+}
+
+// Cancel order
+function cancelOrder() {
+    userStats.ordersInProgress = Math.max(0, userStats.ordersInProgress - 1);
+    userStats.cancelledOrders++;
+    saveUserStats();
+    updateStatsDisplay();
+}
+
 // Dashboard JavaScript
 document.addEventListener('DOMContentLoaded', function() {
+    // Load user stats on page load
+    loadUserStats();
+
     // Mobil cihazlarda varsayılan olarak rating-maker bölümünü aktif yap
     if (window.innerWidth <= 768) {
         // Tüm nav item'lardan active class'ını kaldır
@@ -533,7 +634,22 @@ function initializeRatingMaker() {
         this.disabled = true;
 
         setTimeout(() => {
-            let orderDetails = `Siparişiniz başarıyla oluşturuldu!\n\nPlatform: ${selectedPlatform.querySelector('span').textContent}\nYorum Sayısı: ${commentCount}\nRating: ${selectedRating} yıldız\nTeslimat: ${selectedDelivery === '24h' ? '24 Saat' : selectedDelivery === '3days' ? '3 Gün' : '7 Gün'}`;
+            // Sipariş verilerini oluştur
+            const orderData = {
+                platform: selectedPlatform.querySelector('span').textContent,
+                commentCount: parseInt(commentCount),
+                rating: selectedRating,
+                delivery: selectedDelivery === '24h' ? '24 Saat' : selectedDelivery === '3days' ? '3 Gün' : '7 Gün',
+                amount: document.getElementById('totalPrice').textContent.replace('₺', '').replace(',', ''),
+                hasCustomComment: !!customComment,
+                photoCount: photoCount,
+                productUrl: productUrl
+            };
+
+            // Kullanıcı istatistiklerini güncelle
+            addNewOrder(orderData);
+
+            let orderDetails = `Siparişiniz başarıyla oluşturuldu!\n\nPlatform: ${orderData.platform}\nYorum Sayısı: ${orderData.commentCount}\nRating: ${orderData.rating} yıldız\nTeslimat: ${orderData.delivery}`;
 
             if (customComment) {
                 orderDetails += `\nÖzel Yorum: Eklendi`;
@@ -772,6 +888,9 @@ function initializeOrderActions() {
                     </button>
                 `;
 
+                // Kullanıcı istatistiklerini güncelle
+                cancelOrder();
+                
                 alert('Sipariş başarıyla iptal edildi!');
             }
         });
@@ -881,6 +1000,10 @@ function simulateOrderProgress() {
                         statusBadge.className = 'status-badge completed';
                         orderCard.setAttribute('data-status', 'completed');
 
+                        // Kullanıcı istatistiklerini güncelle
+                        const randomRating = 4.5 + Math.random() * 0.5; // 4.5-5.0 arası rating
+                        completeOrder(total, randomRating);
+
                         // Update order details to show completion
                         const orderDetails = orderCard.querySelector('.order-details');
                         orderDetails.innerHTML = `
@@ -902,7 +1025,7 @@ function simulateOrderProgress() {
                                             <i class="fas fa-star"></i>
                                             <i class="fas fa-star"></i>
                                             <i class="fas fa-star"></i>
-                                            <span>4.9</span>
+                                            <span>${randomRating.toFixed(1)}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -1042,6 +1165,25 @@ function initializeProfileSection() {
             }
         }
     });
+}
+
+// Reset user stats (for testing purposes)
+function resetUserStats() {
+    if (confirm('Tüm istatistikleri sıfırlamak istediğinizden emin misiniz?')) {
+        userStats = {
+            totalComments: 0,
+            averageRating: 0,
+            salesIncrease: 0,
+            monthlyRevenue: 0,
+            totalOrders: 0,
+            ordersInProgress: 0,
+            completedOrders: 0,
+            cancelledOrders: 0
+        };
+        saveUserStats();
+        updateStatsDisplay();
+        alert('İstatistikler sıfırlandı!');
+    }
 }
 
 // Initialize when orders section is loaded
