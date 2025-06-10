@@ -71,6 +71,10 @@
                     <i class="fas fa-shopping-cart"></i>
                     <span>Sipariş Yönetimi</span>
                 </a>
+                <a href="#support-management" class="nav-item" data-section="support-management">
+                    <i class="fas fa-headset"></i>
+                    <span>Destek Yönetimi</span>
+                </a>
             </div>
 
             <div class="nav-section">
@@ -1026,6 +1030,141 @@ Fiverr Değerlendirmeleri
                 </div>
             </section>
 
+            <!-- Support Management Section -->
+            <section id="support-management" class="content-section">
+                <div class="section-header">
+                    <h2>Destek Yönetimi</h2>
+                    <p class="section-subtitle">Müşteri destek ticketlarını yönetin ve cevaplayın</p>
+                </div>
+
+                <div class="content-grid">
+                    <!-- Support Statistics -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Destek İstatistikleri</h3>
+                        </div>
+                        <div class="support-stats-grid">
+                            <div class="support-stat-item">
+                                <div class="support-stat-icon pending">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="support-stat-info">
+                                    <h4 id="pendingTicketsCount">12</h4>
+                                    <p>Bekleyen Ticketlar</p>
+                                </div>
+                            </div>
+                            <div class="support-stat-item">
+                                <div class="support-stat-icon active">
+                                    <i class="fas fa-spinner"></i>
+                                </div>
+                                <div class="support-stat-info">
+                                    <h4 id="activeTicketsCount">8</h4>
+                                    <p>Aktif Ticketlar</p>
+                                </div>
+                            </div>
+                            <div class="support-stat-item">
+                                <div class="support-stat-icon resolved">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="support-stat-info">
+                                    <h4 id="resolvedTicketsCount">156</h4>
+                                    <p>Çözülmüş</p>
+                                </div>
+                            </div>
+                            <div class="support-stat-item">
+                                <div class="support-stat-icon urgent">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="support-stat-info">
+                                    <h4 id="urgentTicketsCount">3</h4>
+                                    <p>Acil Ticketlar</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Hızlı İşlemler</h3>
+                        </div>
+                        <div class="quick-actions-grid">
+                            <button class="quick-action-card" onclick="filterTicketsByStatus('pending')">
+                                <i class="fas fa-clock"></i>
+                                <span>Bekleyen Ticketlar</span>
+                            </button>
+                            <button class="quick-action-card" onclick="filterTicketsByPriority('urgent')">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>Acil Ticketlar</span>
+                            </button>
+                            <button class="quick-action-card" onclick="showUnassignedTickets()">
+                                <i class="fas fa-user-slash"></i>
+                                <span>Atanmamış</span>
+                            </button>
+                            <button class="quick-action-card" onclick="showMyTickets()">
+                                <i class="fas fa-user"></i>
+                                <span>Benim Ticketlarım</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tickets Management -->
+                <div class="support-tickets-management">
+                    <div class="tickets-filters">
+                        <div class="filters-left">
+                            <select class="form-select" id="supportStatusFilter">
+                                <option value="all">Tüm Durumlar</option>
+                                <option value="pending">Bekleyen</option>
+                                <option value="open">Açık</option>
+                                <option value="in-progress">İşlemde</option>
+                                <option value="resolved">Çözülmüş</option>
+                                <option value="closed">Kapalı</option>
+                            </select>
+                            <select class="form-select" id="supportPriorityFilter">
+                                <option value="all">Tüm Öncelikler</option>
+                                <option value="urgent">Acil</option>
+                                <option value="high">Yüksek</option>
+                                <option value="medium">Orta</option>
+                                <option value="low">Düşük</option>
+                            </select>
+                            <select class="form-select" id="supportCategoryFilter">
+                                <option value="all">Tüm Kategoriler</option>
+                                <option value="technical">Teknik Destek</option>
+                                <option value="billing">Faturalandırma</option>
+                                <option value="general">Genel Sorular</option>
+                                <option value="feedback">Geri Bildirim</option>
+                            </select>
+                        </div>
+                        <div class="filters-right">
+                            <div class="search-container">
+                                <i class="fas fa-search"></i>
+                                <input type="text" placeholder="Ticket ara..." id="supportTicketSearch">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tickets-list" id="adminTicketsList">
+                        <!-- Tickets will be loaded here -->
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="tickets-pagination">
+                        <button class="pagination-btn" id="prevPageBtn" onclick="changePage(-1)">
+                            <i class="fas fa-chevron-left"></i>
+                            Önceki
+                        </button>
+                        <div class="pagination-info">
+                            <span id="currentPageInfo">Sayfa 1 / 5</span>
+                        </div>
+                        <button class="pagination-btn" id="nextPageBtn" onclick="changePage(1)">
+                            Sonraki
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
             <!-- Settings Section -->
             <section id="settings" class="content-section">
                 <div class="section-header">
@@ -1245,6 +1384,159 @@ body {
                 <button class="btn btn-primary" onclick="editOrder(document.getElementById('orderDetailModalTitle').textContent.split(' - ')[1])">
                     <i class="fas fa-edit"></i>
                     Düzenle
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Detail Modal -->
+    <div class="modal" id="ticketDetailModal">
+        <div class="modal-content ticket-modal-large">
+            <div class="modal-header">
+                <h3 id="ticketDetailModalTitle">Ticket Detayları</h3>
+                <button class="modal-close" onclick="closeModal('ticketDetailModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="ticket-detail-content">
+                    <div class="ticket-info-section">
+                        <div class="ticket-meta-info">
+                            <div class="meta-item">
+                                <span class="meta-label">Ticket ID:</span>
+                                <span class="meta-value" id="ticketId"></span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Müşteri:</span>
+                                <span class="meta-value" id="ticketCustomer"></span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">E-posta:</span>
+                                <span class="meta-value" id="ticketEmail"></span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Kategori:</span>
+                                <span class="meta-value" id="ticketCategory"></span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Öncelik:</span>
+                                <span class="meta-value" id="ticketPriority"></span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Durum:</span>
+                                <span class="meta-value" id="ticketStatus"></span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Oluşturulma:</span>
+                                <span class="meta-value" id="ticketCreated"></span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Son Güncelleme:</span>
+                                <span class="meta-value" id="ticketUpdated"></span>
+                            </div>
+                        </div>
+                        <div class="ticket-actions-panel">
+                            <select class="form-select" id="ticketStatusUpdate">
+                                <option value="pending">Bekleyen</option>
+                                <option value="open">Açık</option>
+                                <option value="in-progress">İşlemde</option>
+                                <option value="resolved">Çözülmüş</option>
+                                <option value="closed">Kapalı</option>
+                            </select>
+                            <select class="form-select" id="ticketPriorityUpdate">
+                                <option value="low">Düşük</option>
+                                <option value="medium">Orta</option>
+                                <option value="high">Yüksek</option>
+                                <option value="urgent">Acil</option>
+                            </select>
+                            <button class="btn btn-primary btn-small" onclick="updateTicketStatus()">
+                                <i class="fas fa-save"></i>
+                                Güncelle
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="ticket-messages-section">
+                        <h4>Mesaj Geçmişi</h4>
+                        <div class="ticket-messages" id="ticketMessages">
+                            <!-- Messages will be loaded here -->
+                        </div>
+                        
+                        <div class="reply-section">
+                            <h5>Cevap Yaz</h5>
+                            <div class="reply-form">
+                                <textarea class="form-textarea" id="replyMessage" rows="4" placeholder="Cevabınızı buraya yazın..."></textarea>
+                                <div class="reply-actions">
+                                    <div class="reply-options">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="sendEmailNotification" checked>
+                                            <span>E-posta bildirimi gönder</span>
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="closeTicketAfterReply">
+                                            <span>Cevapladıktan sonra ticket'ı kapat</span>
+                                        </label>
+                                    </div>
+                                    <div class="reply-buttons">
+                                        <button class="btn btn-outline" onclick="saveReplyDraft()">
+                                            <i class="fas fa-save"></i>
+                                            Taslak Kaydet
+                                        </button>
+                                        <button class="btn btn-primary" onclick="sendReply()">
+                                            <i class="fas fa-paper-plane"></i>
+                                            Cevap Gönder
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Reply Modal -->
+    <div class="modal" id="quickReplyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Hızlı Cevap</h3>
+                <button class="modal-close" onclick="closeModal('quickReplyModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="quick-reply-templates">
+                    <h4>Hazır Şablonlar</h4>
+                    <div class="template-buttons">
+                        <button class="template-btn" onclick="useTemplate('greeting')">
+                            <i class="fas fa-hand-wave"></i>
+                            Selamlama
+                        </button>
+                        <button class="template-btn" onclick="useTemplate('investigating')">
+                            <i class="fas fa-search"></i>
+                            İnceliyoruz
+                        </button>
+                        <button class="template-btn" onclick="useTemplate('resolved')">
+                            <i class="fas fa-check"></i>
+                            Çözüldü
+                        </button>
+                        <button class="template-btn" onclick="useTemplate('need-info')">
+                            <i class="fas fa-question"></i>
+                            Bilgi Gerekli
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mesaj</label>
+                    <textarea class="form-textarea" id="quickReplyMessage" rows="5"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('quickReplyModal')">İptal</button>
+                <button class="btn btn-primary" onclick="sendQuickReply()">
+                    <i class="fas fa-paper-plane"></i>
+                    Gönder
                 </button>
             </div>
         </div>

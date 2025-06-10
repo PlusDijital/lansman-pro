@@ -755,6 +755,9 @@ function loadSectionData(section) {
         case 'order-management':
             loadOrderData();
             break;
+        case 'support-management':
+            initializeSupportManagement();
+            break;
         default:
             break;
     }
@@ -2126,6 +2129,527 @@ function applyCodeInjections() {
     }));
 }
 
+// Support Management Functions
+function initializeSupportManagement() {
+    loadSupportTickets();
+    updateSupportStats();
+    initializeSupportFilters();
+    showAlert('Destek yönetimi bölümü yüklendi', 'success');
+}
+
+let supportTickets = [
+    {
+        id: 'TKT-2024-001',
+        customer: 'Ahmet Yılmaz',
+        email: 'ahmet@email.com',
+        subject: 'Sipariş teslim süresi hakkında soru',
+        category: 'general',
+        priority: 'medium',
+        status: 'pending',
+        created: '15.01.2024 10:30',
+        updated: '15.01.2024 14:20',
+        assignedTo: null,
+        messages: [
+            {
+                id: 1,
+                author: 'Ahmet Yılmaz',
+                type: 'customer',
+                content: 'Merhaba, verdiğim siparişin teslim süresi ne kadar sürecek? Acil bir projede kullanacağım için bilgi almak istiyorum.',
+                timestamp: '15.01.2024 10:30'
+            }
+        ]
+    },
+    {
+        id: 'TKT-2024-002',
+        customer: 'Ayşe Demir',
+        email: 'ayse@email.com',
+        subject: 'Platform entegrasyonu yardım',
+        category: 'technical',
+        priority: 'high',
+        status: 'in-progress',
+        created: '12.01.2024 16:45',
+        updated: '14.01.2024 09:15',
+        assignedTo: 'Admin',
+        messages: [
+            {
+                id: 1,
+                author: 'Ayşe Demir',
+                type: 'customer',
+                content: 'eBay hesabımı bağlamakta sorun yaşıyorum. Adımları takip ettim ama bağlantı gerçekleşmiyor.',
+                timestamp: '12.01.2024 16:45'
+            },
+            {
+                id: 2,
+                author: 'Admin',
+                type: 'admin',
+                content: 'Merhaba Ayşe Hanım, sorununuzla ilgileniyoruz. eBay hesap ayarlarınızı kontrol edip size özel bir bağlantı linki göndereceğiz.',
+                timestamp: '13.01.2024 09:30'
+            }
+        ]
+    },
+    {
+        id: 'TKT-2024-003',
+        customer: 'Mehmet Kaya',
+        email: 'mehmet@email.com',
+        subject: 'Fatura sorunu',
+        category: 'billing',
+        priority: 'urgent',
+        status: 'open',
+        created: '10.01.2024 14:20',
+        updated: '11.01.2024 11:30',
+        assignedTo: 'Admin',
+        messages: [
+            {
+                id: 1,
+                author: 'Mehmet Kaya',
+                type: 'customer',
+                content: 'Geçen ay aldığım paket için fatura kesilmedi. Muhasebe bölümümüz faturayı bekliyor, acil yardım gerekiyor.',
+                timestamp: '10.01.2024 14:20'
+            }
+        ]
+    },
+    {
+        id: 'TKT-2024-004',
+        customer: 'Fatma Özkan',
+        email: 'fatma@email.com',
+        subject: 'Yeni özellik önerisi',
+        category: 'feedback',
+        priority: 'low',
+        status: 'resolved',
+        created: '08.01.2024 12:00',
+        updated: '09.01.2024 16:45',
+        assignedTo: 'Admin',
+        messages: [
+            {
+                id: 1,
+                author: 'Fatma Özkan',
+                type: 'customer',
+                content: 'Merhaba, platformda otomatik yorum programlama özelliği olsa çok güzel olur. Bu konuda çalışmanız var mı?',
+                timestamp: '08.01.2024 12:00'
+            },
+            {
+                id: 2,
+                author: 'Admin',
+                type: 'admin',
+                content: 'Merhaba Fatma Hanım, öneriniz için teşekkürler. Bu özelliği geliştirme ekibimizle paylaştık ve önümüzdeki güncellemede yer alması için değerlendiriliyor.',
+                timestamp: '09.01.2024 16:45'
+            }
+        ]
+    }
+];
+
+let currentPage = 1;
+const ticketsPerPage = 5;
+let filteredTickets = [...supportTickets];
+
+function loadSupportTickets() {
+    applyFilters();
+    renderTickets();
+    updatePagination();
+}
+
+function renderTickets() {
+    const ticketsList = document.getElementById('adminTicketsList');
+    if (!ticketsList) return;
+
+    const startIndex = (currentPage - 1) * ticketsPerPage;
+    const endIndex = startIndex + ticketsPerPage;
+    const pageTickets = filteredTickets.slice(startIndex, endIndex);
+
+    ticketsList.innerHTML = pageTickets.map(ticket => {
+        const priorityClass = ticket.priority;
+        const statusClass = ticket.status;
+        const lastMessage = ticket.messages[ticket.messages.length - 1];
+
+        return `
+            <div class="admin-ticket-card collapsed" data-ticket-id="${ticket.id}" data-status="${ticket.status}" data-priority="${ticket.priority}" data-category="${ticket.category}">
+                <div class="admin-ticket-header" onclick="toggleTicketDetails('${ticket.id}')">
+                    <div class="ticket-header-left">
+                        <div class="ticket-customer-info">
+                            <span class="ticket-customer-name">${ticket.customer}</span>
+                            <span class="ticket-customer-email">${ticket.email}</span>
+                        </div>
+                        <span class="ticket-subject-admin">${ticket.subject}</span>
+                    </div>
+                    <div class="ticket-header-right">
+                        <span class="status-badge ${statusClass}">${getStatusText(ticket.status)}</span>
+                        <span class="priority-badge ${priorityClass}">${getPriorityText(ticket.priority)}</span>
+                        <div class="ticket-actions-admin">
+                            <button class="ticket-action-btn" onclick="event.stopPropagation(); openQuickReply('${ticket.id}')">
+                                <i class="fas fa-reply"></i>
+                                Hızlı Cevap
+                            </button>
+                            <button class="ticket-action-btn primary" onclick="event.stopPropagation(); openTicketDetail('${ticket.id}')">
+                                <i class="fas fa-eye"></i>
+                                Detay
+                            </button>
+                        </div>
+                        <button class="ticket-toggle-btn">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="ticket-details">
+                    <div class="ticket-meta-grid">
+                        <div class="ticket-meta-item">
+                            <span class="ticket-meta-label">Ticket ID</span>
+                            <span class="ticket-meta-value">${ticket.id}</span>
+                        </div>
+                        <div class="ticket-meta-item">
+                            <span class="ticket-meta-label">Kategori</span>
+                            <span class="ticket-meta-value">${getCategoryText(ticket.category)}</span>
+                        </div>
+                        <div class="ticket-meta-item">
+                            <span class="ticket-meta-label">Oluşturulma</span>
+                            <span class="ticket-meta-value">${ticket.created}</span>
+                        </div>
+                        <div class="ticket-meta-item">
+                            <span class="ticket-meta-label">Son Güncelleme</span>
+                            <span class="ticket-meta-value">${ticket.updated}</span>
+                        </div>
+                        <div class="ticket-meta-item">
+                            <span class="ticket-meta-label">Atanan</span>
+                            <span class="ticket-meta-value">${ticket.assignedTo || 'Atanmamış'}</span>
+                        </div>
+                        <div class="ticket-meta-item">
+                            <span class="ticket-meta-label">Mesaj Sayısı</span>
+                            <span class="ticket-meta-value">${ticket.messages.length}</span>
+                        </div>
+                    </div>
+                    <div class="ticket-message-preview">
+                        <h5>Son Mesaj:</h5>
+                        <p><strong>${lastMessage.author}:</strong> ${lastMessage.content}</p>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function toggleTicketDetails(ticketId) {
+    const ticketCard = document.querySelector(`[data-ticket-id="${ticketId}"]`);
+    const toggleBtn = ticketCard.querySelector('.ticket-toggle-btn i');
+    
+    ticketCard.classList.toggle('collapsed');
+    toggleBtn.classList.toggle('rotated');
+}
+
+function openTicketDetail(ticketId) {
+    const ticket = supportTickets.find(t => t.id === ticketId);
+    if (!ticket) return;
+
+    const modal = document.getElementById('ticketDetailModal');
+    
+    // Fill ticket information
+    document.getElementById('ticketId').textContent = ticket.id;
+    document.getElementById('ticketCustomer').textContent = ticket.customer;
+    document.getElementById('ticketEmail').textContent = ticket.email;
+    document.getElementById('ticketCategory').textContent = getCategoryText(ticket.category);
+    document.getElementById('ticketPriority').textContent = getPriorityText(ticket.priority);
+    document.getElementById('ticketStatus').textContent = getStatusText(ticket.status);
+    document.getElementById('ticketCreated').textContent = ticket.created;
+    document.getElementById('ticketUpdated').textContent = ticket.updated;
+
+    // Set current values in dropdowns
+    document.getElementById('ticketStatusUpdate').value = ticket.status;
+    document.getElementById('ticketPriorityUpdate').value = ticket.priority;
+
+    // Load messages
+    const messagesContainer = document.getElementById('ticketMessages');
+    messagesContainer.innerHTML = ticket.messages.map(message => `
+        <div class="ticket-message ${message.type}">
+            <div class="message-header">
+                <span class="message-author">${message.author}</span>
+                <span class="message-time">${message.timestamp}</span>
+            </div>
+            <div class="message-content">${message.content}</div>
+        </div>
+    `).join('');
+
+    // Store current ticket ID for updates
+    modal.dataset.currentTicketId = ticketId;
+
+    modal.classList.add('active');
+}
+
+function openQuickReply(ticketId) {
+    const modal = document.getElementById('quickReplyModal');
+    modal.dataset.currentTicketId = ticketId;
+    document.getElementById('quickReplyMessage').value = '';
+    modal.classList.add('active');
+}
+
+function useTemplate(templateType) {
+    const templates = {
+        greeting: 'Merhaba,\n\nSorununuzla ilgilendiğimiz için teşekkür ederiz. Size en kısa sürede yardımcı olmaya çalışacağız.\n\nSaygılarımızla,\nReviewBoost Destek Ekibi',
+        investigating: 'Merhaba,\n\nSorununuzu aldık ve ekibimiz konuyu inceliyor. 24 saat içerisinde size geri dönüş yapacağız.\n\nSaygılarımızla,\nReviewBoost Destek Ekibi',
+        resolved: 'Merhaba,\n\nSorununuz başarıyla çözülmüştür. Herhangi bir başka sorunuz olursa lütfen bizimle iletişime geçmekten çekinmeyin.\n\nSaygılarımızla,\nReviewBoost Destek Ekibi',
+        'need-info': 'Merhaba,\n\nSorununuzu çözebilmemiz için bazı ek bilgilere ihtiyacımız var. Lütfen aşağıdaki detayları paylaşır mısınız?\n\n- \n- \n\nSaygılarımızla,\nReviewBoost Destek Ekibi'
+    };
+
+    document.getElementById('quickReplyMessage').value = templates[templateType] || '';
+}
+
+function sendQuickReply() {
+    const modal = document.getElementById('quickReplyModal');
+    const ticketId = modal.dataset.currentTicketId;
+    const message = document.getElementById('quickReplyMessage').value.trim();
+
+    if (!message) {
+        showAlert('Lütfen bir mesaj yazın', 'error');
+        return;
+    }
+
+    // Find ticket and add reply
+    const ticket = supportTickets.find(t => t.id === ticketId);
+    if (ticket) {
+        const newMessage = {
+            id: ticket.messages.length + 1,
+            author: 'Admin',
+            type: 'admin',
+            content: message,
+            timestamp: new Date().toLocaleString('tr-TR')
+        };
+
+        ticket.messages.push(newMessage);
+        ticket.updated = new Date().toLocaleString('tr-TR');
+        ticket.status = 'in-progress';
+
+        loadSupportTickets();
+        updateSupportStats();
+        showAlert('Cevap başarıyla gönderildi', 'success');
+    }
+
+    closeModal('quickReplyModal');
+}
+
+function sendReply() {
+    const modal = document.getElementById('ticketDetailModal');
+    const ticketId = modal.dataset.currentTicketId;
+    const message = document.getElementById('replyMessage').value.trim();
+    const closeAfterReply = document.getElementById('closeTicketAfterReply').checked;
+
+    if (!message) {
+        showAlert('Lütfen bir cevap yazın', 'error');
+        return;
+    }
+
+    // Find ticket and add reply
+    const ticket = supportTickets.find(t => t.id === ticketId);
+    if (ticket) {
+        const newMessage = {
+            id: ticket.messages.length + 1,
+            author: 'Admin',
+            type: 'admin',
+            content: message,
+            timestamp: new Date().toLocaleString('tr-TR')
+        };
+
+        ticket.messages.push(newMessage);
+        ticket.updated = new Date().toLocaleString('tr-TR');
+        
+        if (closeAfterReply) {
+            ticket.status = 'resolved';
+        } else {
+            ticket.status = 'in-progress';
+        }
+
+        // Refresh messages in modal
+        const messagesContainer = document.getElementById('ticketMessages');
+        messagesContainer.innerHTML = ticket.messages.map(msg => `
+            <div class="ticket-message ${msg.type}">
+                <div class="message-header">
+                    <span class="message-author">${msg.author}</span>
+                    <span class="message-time">${msg.timestamp}</span>
+                </div>
+                <div class="message-content">${msg.content}</div>
+            </div>
+        `).join('');
+
+        // Clear reply form
+        document.getElementById('replyMessage').value = '';
+        document.getElementById('closeTicketAfterReply').checked = false;
+
+        loadSupportTickets();
+        updateSupportStats();
+        showAlert('Cevap başarıyla gönderildi', 'success');
+    }
+}
+
+function saveReplyDraft() {
+    const message = document.getElementById('replyMessage').value.trim();
+    if (!message) {
+        showAlert('Taslak kaydetmek için bir mesaj yazın', 'error');
+        return;
+    }
+
+    // Save to localStorage or backend
+    showAlert('Taslak kaydedildi', 'success');
+}
+
+function updateTicketStatus() {
+    const modal = document.getElementById('ticketDetailModal');
+    const ticketId = modal.dataset.currentTicketId;
+    const newStatus = document.getElementById('ticketStatusUpdate').value;
+    const newPriority = document.getElementById('ticketPriorityUpdate').value;
+
+    const ticket = supportTickets.find(t => t.id === ticketId);
+    if (ticket) {
+        ticket.status = newStatus;
+        ticket.priority = newPriority;
+        ticket.updated = new Date().toLocaleString('tr-TR');
+
+        // Update modal display
+        document.getElementById('ticketStatus').textContent = getStatusText(newStatus);
+        document.getElementById('ticketPriority').textContent = getPriorityText(newPriority);
+        document.getElementById('ticketUpdated').textContent = ticket.updated;
+
+        loadSupportTickets();
+        updateSupportStats();
+        showAlert('Ticket başarıyla güncellendi', 'success');
+    }
+}
+
+function updateSupportStats() {
+    const pendingCount = supportTickets.filter(t => t.status === 'pending').length;
+    const activeCount = supportTickets.filter(t => t.status === 'in-progress' || t.status === 'open').length;
+    const resolvedCount = supportTickets.filter(t => t.status === 'resolved').length;
+    const urgentCount = supportTickets.filter(t => t.priority === 'urgent').length;
+
+    const pendingEl = document.getElementById('pendingTicketsCount');
+    const activeEl = document.getElementById('activeTicketsCount');
+    const resolvedEl = document.getElementById('resolvedTicketsCount');
+    const urgentEl = document.getElementById('urgentTicketsCount');
+
+    if (pendingEl) pendingEl.textContent = pendingCount;
+    if (activeEl) activeEl.textContent = activeCount;
+    if (resolvedEl) resolvedEl.textContent = resolvedCount;
+    if (urgentEl) urgentEl.textContent = urgentCount;
+}
+
+function initializeSupportFilters() {
+    const statusFilter = document.getElementById('supportStatusFilter');
+    const priorityFilter = document.getElementById('supportPriorityFilter');
+    const categoryFilter = document.getElementById('supportCategoryFilter');
+    const searchInput = document.getElementById('supportTicketSearch');
+
+    statusFilter?.addEventListener('change', applyFilters);
+    priorityFilter?.addEventListener('change', applyFilters);
+    categoryFilter?.addEventListener('change', applyFilters);
+    searchInput?.addEventListener('input', applyFilters);
+}
+
+function applyFilters() {
+    const statusFilter = document.getElementById('supportStatusFilter')?.value || 'all';
+    const priorityFilter = document.getElementById('supportPriorityFilter')?.value || 'all';
+    const categoryFilter = document.getElementById('supportCategoryFilter')?.value || 'all';
+    const searchTerm = document.getElementById('supportTicketSearch')?.value.toLowerCase() || '';
+
+    filteredTickets = supportTickets.filter(ticket => {
+        const matchesStatus = statusFilter === 'all' || ticket.status === statusFilter;
+        const matchesPriority = priorityFilter === 'all' || ticket.priority === priorityFilter;
+        const matchesCategory = categoryFilter === 'all' || ticket.category === categoryFilter;
+        const matchesSearch = !searchTerm || 
+            ticket.customer.toLowerCase().includes(searchTerm) ||
+            ticket.email.toLowerCase().includes(searchTerm) ||
+            ticket.subject.toLowerCase().includes(searchTerm) ||
+            ticket.id.toLowerCase().includes(searchTerm);
+
+        return matchesStatus && matchesPriority && matchesCategory && matchesSearch;
+    });
+
+    currentPage = 1;
+    renderTickets();
+    updatePagination();
+}
+
+function filterTicketsByStatus(status) {
+    document.getElementById('supportStatusFilter').value = status;
+    applyFilters();
+}
+
+function filterTicketsByPriority(priority) {
+    document.getElementById('supportPriorityFilter').value = priority;
+    applyFilters();
+}
+
+function showUnassignedTickets() {
+    // Custom filter for unassigned tickets
+    filteredTickets = supportTickets.filter(ticket => !ticket.assignedTo);
+    currentPage = 1;
+    renderTickets();
+    updatePagination();
+}
+
+function showMyTickets() {
+    // Custom filter for tickets assigned to current admin
+    filteredTickets = supportTickets.filter(ticket => ticket.assignedTo === 'Admin');
+    currentPage = 1;
+    renderTickets();
+    updatePagination();
+}
+
+function changePage(direction) {
+    const totalPages = Math.ceil(filteredTickets.length / ticketsPerPage);
+    const newPage = currentPage + direction;
+
+    if (newPage >= 1 && newPage <= totalPages) {
+        currentPage = newPage;
+        renderTickets();
+        updatePagination();
+    }
+}
+
+function updatePagination() {
+    const totalPages = Math.ceil(filteredTickets.length / ticketsPerPage);
+    const currentPageInfo = document.getElementById('currentPageInfo');
+    const prevBtn = document.getElementById('prevPageBtn');
+    const nextBtn = document.getElementById('nextPageBtn');
+
+    if (currentPageInfo) {
+        currentPageInfo.textContent = `Sayfa ${currentPage} / ${totalPages}`;
+    }
+
+    if (prevBtn) {
+        prevBtn.disabled = currentPage <= 1;
+    }
+
+    if (nextBtn) {
+        nextBtn.disabled = currentPage >= totalPages;
+    }
+}
+
+function getStatusText(status) {
+    const statusTexts = {
+        'pending': 'Bekleyen',
+        'open': 'Açık',
+        'in-progress': 'İşlemde',
+        'resolved': 'Çözülmüş',
+        'closed': 'Kapalı'
+    };
+    return statusTexts[status] || status;
+}
+
+function getPriorityText(priority) {
+    const priorityTexts = {
+        'low': 'Düşük',
+        'medium': 'Orta',
+        'high': 'Yüksek',
+        'urgent': 'Acil'
+    };
+    return priorityTexts[priority] || priority;
+}
+
+function getCategoryText(category) {
+    const categoryTexts = {
+        'technical': 'Teknik Destek',
+        'billing': 'Faturalandırma',
+        'general': 'Genel Sorular',
+        'feedback': 'Geri Bildirim'
+    };
+    return categoryTexts[category] || category;
+}
+
 // Global functions for onclick handlers
 window.removeFeature = removeFeature;
 window.removeTestimonial = removeTestimonial;
@@ -2151,3 +2675,16 @@ window.saveOrderEdit = saveOrderEdit;
 window.editPage = editPage;
 window.viewPage = viewPage;
 window.handleProfileImageUpload = handleProfileImageUpload;
+window.toggleTicketDetails = toggleTicketDetails;
+window.openTicketDetail = openTicketDetail;
+window.openQuickReply = openQuickReply;
+window.useTemplate = useTemplate;
+window.sendQuickReply = sendQuickReply;
+window.sendReply = sendReply;
+window.saveReplyDraft = saveReplyDraft;
+window.updateTicketStatus = updateTicketStatus;
+window.filterTicketsByStatus = filterTicketsByStatus;
+window.filterTicketsByPriority = filterTicketsByPriority;
+window.showUnassignedTickets = showUnassignedTickets;
+window.showMyTickets = showMyTickets;
+window.changePage = changePage;
