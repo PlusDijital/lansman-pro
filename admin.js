@@ -18,11 +18,20 @@ let originalData = {};
 
 // Initialize admin panel
 function initializeAdminPanel() {
+    console.log('Initializing admin panel...'); // Debug log
+    
     // Sidebar toggle functionality
     const sidebarToggle = document.getElementById('sidebarToggle');
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
     const sidebar = document.querySelector('.admin-sidebar');
     const mainContent = document.querySelector('.admin-main-content');
+    
+    console.log('Sidebar elements found:', {
+        sidebarToggle: !!sidebarToggle,
+        mobileMenuBtn: !!mobileMenuBtn,
+        sidebar: !!sidebar,
+        mainContent: !!mainContent
+    });
 
     function toggleSidebar() {
         sidebar.classList.toggle('collapsed');
@@ -37,10 +46,39 @@ function initializeAdminPanel() {
     const navItems = document.querySelectorAll('.nav-item');
     const contentSections = document.querySelectorAll('.content-section');
     const pageTitle = document.querySelector('.page-title');
+    
+    console.log('Navigation elements found:', {
+        navItems: navItems.length,
+        contentSections: contentSections.length,
+        pageTitle: !!pageTitle
+    });
+    
+    // Check if all required sections exist
+    const requiredSections = [
+        'content-management',
+        'header-footer', 
+        'pages-management',
+        'dashboard-config',
+        'packages-management',
+        'user-management',
+        'order-management',
+        'support-management',
+        'live-chat-management',
+        'settings'
+    ];
+    
+    requiredSections.forEach(sectionId => {
+        const section = document.getElementById(sectionId);
+        if (!section) {
+            console.warn('Missing section:', sectionId);
+        }
+    });
 
     navItems.forEach(item => {
         item.addEventListener('click', function(e) {
             e.preventDefault();
+            
+            console.log('Nav item clicked:', this.getAttribute('data-section')); // Debug log
 
             // Check for unsaved changes
             if (unsavedChanges) {
@@ -60,17 +98,25 @@ function initializeAdminPanel() {
 
             // Show target section
             const targetSection = this.getAttribute('data-section');
+            console.log('Target section:', targetSection); // Debug log
+            
             const targetElement = document.getElementById(targetSection);
+            console.log('Target element found:', !!targetElement); // Debug log
+            
             if (targetElement) {
                 targetElement.classList.add('active');
                 currentSection = targetSection;
 
                 // Update page title
                 const sectionTitle = this.querySelector('span').textContent;
-                pageTitle.textContent = sectionTitle;
+                if (pageTitle) {
+                    pageTitle.textContent = sectionTitle;
+                }
 
                 // Load section-specific data
                 loadSectionData(targetSection);
+            } else {
+                console.error('Target section not found:', targetSection);
             }
 
             // Close sidebar on mobile after navigation
@@ -739,15 +785,26 @@ function deletePackage(packageId) {
 
 // Load section data (update existing function)
 function loadSectionData(section) {
+    console.log('Loading section data for:', section); // Debug log
+    
     switch (section) {
         case 'content-management':
             loadDefaultData();
+            console.log('Content management loaded');
+            break;
+        case 'header-footer':
+            console.log('Header-footer section loaded');
+            showAlert('Header & Footer bölümü yüklendi', 'success');
             break;
         case 'packages-management':
             initializePackagesManagement();
             break;
         case 'pages-management':
             initializePagesManagement();
+            break;
+        case 'dashboard-config':
+            console.log('Dashboard config loaded');
+            showAlert('Dashboard ayarları bölümü yüklendi', 'success');
             break;
         case 'user-management':
             loadUserData();
@@ -761,7 +818,12 @@ function loadSectionData(section) {
         case 'live-chat-management':
             initializeLiveChatManagement();
             break;
+        case 'settings':
+            console.log('Settings section loaded');
+            showAlert('Genel ayarlar bölümü yüklendi', 'success');
+            break;
         default:
+            console.log('Unknown section:', section);
             break;
     }
 }
