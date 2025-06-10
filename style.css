@@ -12,12 +12,16 @@ body {
     color: #ffffff;
     background: linear-gradient(135deg, #0a0b1e 0%, #1a1b2e 50%, #0a0b1e 100%);
     overflow-x: hidden;
+    width: 100%;
+    max-width: 100vw;
 }
 
 .container {
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 20px;
+    width: 100%;
+    overflow-x: hidden;
 }
 
 /* Typography */
@@ -425,18 +429,31 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Sections */
 .features, .testimonials {
-    padding: 80px 0;
+    padding: 60px 0;
     background: #0a0b1e;
+    width: 100%;
+    overflow-x: hidden;
 }
 
 .pricing, .cta-enhanced {
-    padding: 80px 0;
+    padding: 60px 0;
     background: linear-gradient(135deg, #0a0b1e 0%, #1a1b2e 50%, #0a0b1e 100%);
+    width: 100%;
+    overflow-x: hidden;
 }
 
 .analytics-dashboard {
-    padding: 80px 0;
+    padding: 60px 0;
     background: #0a0b1e;
+    width: 100%;
+    overflow-x: hidden;
+}
+
+.live-stats {
+    padding: 60px 0;
+    background: #0a0b1e;
+    width: 100%;
+    overflow-x: hidden;
 }
 
 .section-header {
@@ -459,8 +476,10 @@ h1, h2, h3, h4, h5, h6 {
 /* Features Grid */
 .features-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 32px;
+    width: 100%;
+    overflow-x: hidden;
 }
 
 /* Features Section */
@@ -479,16 +498,10 @@ h1, h2, h3, h4, h5, h6 {
 
 .features-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 1rem;
     width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
-
-.features-row::-webkit-scrollbar {
-    display: none;
+    overflow-x: hidden;
 }
 
 .feature-chart {
@@ -1638,42 +1651,50 @@ h1, h2, h3, h4, h5, h6 {
 /* Responsive Design */
 @media (max-width: 1024px) {
     .container {
-        padding: 0 20px;
+        padding: 0 16px;
+        max-width: 100%;
     }
     
     .stats-grid {
         grid-template-columns: repeat(2, 1fr);
-        gap: 20px;
+        gap: 16px;
     }
     
     .features-grid,
     .pricing-grid,
     .testimonials-grid,
     .analytics-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 24px;
+        grid-template-columns: 1fr;
+        gap: 20px;
     }
     
     .features-row {
-        display: flex;
-        overflow-x: auto;
-        gap: 1.5rem;
-        padding-bottom: 1rem;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-    }
-    
-    .features-row::-webkit-scrollbar {
-        display: none;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        width: 100%;
+        overflow-x: hidden;
     }
     
     .feature-card {
-        min-width: 320px;
-        flex-shrink: 0;
+        width: 100%;
+        min-width: unset;
+        max-width: 100%;
     }
 }
 
 @media (max-width: 768px) {
+    * {
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    body {
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+    }
+
     .nav-desktop,
     .header-buttons {
         display: none;
@@ -1684,28 +1705,36 @@ h1, h2, h3, h4, h5, h6 {
     }
     
     .container {
-        padding: 0 16px;
+        padding: 0 12px;
+        max-width: 100%;
+        overflow-x: hidden;
     }
 
     .nav-wrapper {
         padding: 12px 0;
+        width: 100%;
+        overflow-x: hidden;
     }
 
     .hero {
-        padding: 100px 0 60px;
+        padding: 100px 0 40px;
         text-align: center;
+        width: 100%;
+        overflow-x: hidden;
     }
 
     .hero-title {
-        font-size: 2.5rem;
+        font-size: 2rem;
         line-height: 1.2;
-        margin-bottom: 20px;
+        margin-bottom: 16px;
+        padding: 0 8px;
     }
 
     .hero-description {
-        font-size: 16px;
-        margin-bottom: 24px;
-        padding: 0 10px;
+        font-size: 15px;
+        margin-bottom: 20px;
+        padding: 0 8px;
+        line-height: 1.5;
     }
 
     .hero-buttons,
@@ -1714,33 +1743,36 @@ h1, h2, h3, h4, h5, h6 {
         align-items: center;
         gap: 12px;
         width: 100%;
+        padding: 0 8px;
     }
 
     .btn {
         width: 100%;
-        max-width: 280px;
+        max-width: 100%;
         justify-content: center;
-        padding: 14px 24px;
-        font-size: 16px;
+        padding: 12px 20px;
+        font-size: 15px;
     }
 
     .dashboard-content {
         grid-template-columns: 1fr;
-        gap: 20px;
+        gap: 16px;
     }
 
     .dashboard-card {
-        padding: 20px;
-        margin: 0 10px;
+        padding: 16px;
+        margin: 0;
+        width: 100%;
+        overflow-x: hidden;
     }
 
     .dashboard-sidebar h3 {
-        font-size: 16px;
-        margin-bottom: 12px;
+        font-size: 15px;
+        margin-bottom: 10px;
     }
 
     .menu-item {
-        font-size: 13px;
+        font-size: 12px;
         gap: 6px;
     }
 
@@ -1751,21 +1783,23 @@ h1, h2, h3, h4, h5, h6 {
     }
 
     .stat-value {
-        font-size: 20px;
+        font-size: 18px;
     }
 
     .platform-badges {
         flex-direction: column;
         align-items: center;
-        gap: 12px;
+        gap: 8px;
+        width: 100%;
+        padding: 0 8px;
     }
 
     .platform-badge {
         width: 100%;
-        max-width: 200px;
+        max-width: 180px;
         text-align: center;
-        padding: 10px 20px;
-        font-size: 14px;
+        padding: 8px 16px;
+        font-size: 13px;
     }
 
     .features-grid,
@@ -1773,35 +1807,41 @@ h1, h2, h3, h4, h5, h6 {
     .testimonials-grid,
     .analytics-grid {
         grid-template-columns: 1fr;
-        gap: 20px;
+        gap: 16px;
+        width: 100%;
+        overflow-x: hidden;
     }
 
     .features-section {
         margin: 1rem 0;
+        padding: 0;
+        width: 100%;
+        overflow-x: hidden;
     }
 
     .features-container {
         gap: 1rem;
+        width: 100%;
+        overflow-x: hidden;
     }
 
     .features-row {
-        display: flex;
-        overflow-x: auto;
+        display: grid;
+        grid-template-columns: 1fr;
         gap: 1rem;
-        padding: 0 0 1rem 0;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-    }
-
-    .features-row::-webkit-scrollbar {
-        display: none;
+        width: 100%;
+        overflow-x: hidden;
+        padding: 0;
     }
 
     .feature-card {
-        min-width: 260px;
-        height: 280px;
+        width: 100%;
+        min-width: unset;
+        max-width: 100%;
+        height: auto;
+        min-height: 240px;
         padding: 1rem;
-        flex-shrink: 0;
+        overflow-x: hidden;
     }
     
     .feature-chart {
@@ -1967,46 +2007,66 @@ h1, h2, h3, h4, h5, h6 {
     .cta-enhanced,
     .live-stats,
     .analytics-dashboard {
-        padding: 60px 0;
+        padding: 40px 0;
+        width: 100%;
+        overflow-x: hidden;
     }
 }
 
 @media (max-width: 480px) {
+    * {
+        max-width: 100%;
+    }
+
+    body {
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+    }
+
     .container {
-        padding: 0 12px;
+        padding: 0 8px;
+        max-width: 100%;
+        overflow-x: hidden;
     }
 
     .hero {
-        padding: 90px 0 50px;
+        padding: 80px 0 30px;
+        width: 100%;
+        overflow-x: hidden;
     }
 
     .hero-title {
-        font-size: 2rem;
+        font-size: 1.8rem;
         line-height: 1.1;
-        margin-bottom: 16px;
+        margin-bottom: 12px;
+        padding: 0 4px;
     }
 
     .hero-description {
-        font-size: 15px;
-        line-height: 1.5;
-        margin-bottom: 20px;
+        font-size: 14px;
+        line-height: 1.4;
+        margin-bottom: 16px;
+        padding: 0 4px;
     }
 
     .badge {
-        font-size: 12px;
-        padding: 6px 12px;
-        margin-bottom: 20px;
+        font-size: 11px;
+        padding: 4px 8px;
+        margin-bottom: 16px;
     }
 
     .btn {
+        width: 100%;
         max-width: 100%;
-        padding: 12px 20px;
-        font-size: 15px;
+        padding: 10px 16px;
+        font-size: 14px;
+        overflow-x: hidden;
     }
 
     .btn-large {
-        padding: 14px 24px;
-        font-size: 16px;
+        padding: 12px 20px;
+        font-size: 15px;
     }
 
     .dashboard-card {
