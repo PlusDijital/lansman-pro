@@ -2088,23 +2088,40 @@ function applyCodeInjections() {
     const enableCustomCSS = adminData.codeInjection?.enableCustomCSS || false;
 
     // Head codes
-    if (enableHeadCodes) {
-        const headElement = document.head;
-        headElement.insertAdjacentHTML('beforeend', headCodes);
+    if (enableHeadCodes && headCodes) {
+        try {
+            const headElement = document.head;
+            headElement.insertAdjacentHTML('beforeend', headCodes);
+        } catch (error) {
+            console.error('Error applying head codes:', error);
+        }
     }
 
     // Footer codes
-    if (enableFooterCodes) {
-        const bodyElement = document.body;
-        bodyElement.insertAdjacentHTML('beforeend', footerCodes);
+    if (enableFooterCodes && footerCodes) {
+        try {
+            const bodyElement = document.body;
+            bodyElement.insertAdjacentHTML('beforeend', footerCodes);
+        } catch (error) {
+            console.error('Error applying footer codes:', error);
+        }
     }
 
     // Custom CSS
-    if (enableCustomCSS) {
-        const style = document.createElement('style');
-        style.textContent = customCSS;
-        document.head.appendChild(style);
+    if (enableCustomCSS && customCSS) {
+        try {
+            const style = document.createElement('style');
+            style.textContent = customCSS;
+            document.head.appendChild(style);
+        } catch (error) {
+            console.error('Error applying custom CSS:', error);
+        }
     }
+
+    // Trigger a custom event to notify index.html that admin data has been updated
+    window.dispatchEvent(new CustomEvent('adminDataUpdated', { 
+        detail: adminData 
+    }));
 }
 
 // Global functions for onclick handlers

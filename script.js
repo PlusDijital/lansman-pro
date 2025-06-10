@@ -594,6 +594,56 @@ function updateLiveStatsData(liveStats) {
     });
 }
 
+// Initialize header scroll effect
+function initializeHeaderScrollEffect() {
+    const header = document.querySelector('.header');
+    if (header) {
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 100) {
+                header.style.background = 'rgba(10, 11, 30, 0.95)';
+            } else {
+                header.style.background = 'rgba(10, 11, 30, 0.8)';
+            }
+        });
+    }
+}
+
+// Initialize live stats
+function initializeLiveStats() {
+    // Live stats are already initialized with counter animations
+    console.log('Live stats initialized');
+}
+
+// Initialize modal handlers
+function initializeModalHandlers() {
+    // Modal functionality will be added here
+    console.log('Modal handlers initialized');
+}
+
+// Initialize form validation
+function initializeFormValidation() {
+    // Form validation will be added here
+    console.log('Form validation initialized');
+}
+
+// Initialize animations
+function initializeAnimations() {
+    // Animation functionality already exists in Intersection Observer section
+    console.log('Animations initialized');
+}
+
+// Load testimonials
+function loadTestimonials() {
+    // Testimonials are loaded from admin data
+    console.log('Testimonials loaded');
+}
+
+// View order function for admin panel
+function viewOrder(orderId) {
+    console.log('Viewing order:', orderId);
+    // This function will be called from admin panel
+}
+
 // Initialize site
 function initializeSite() {
     console.log('ReviewBoost site initialized');
@@ -611,6 +661,19 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeFormValidation();
     initializeAnimations();
     loadTestimonials();
+
+    // Listen for admin data updates
+    window.addEventListener('adminDataUpdated', function(event) {
+        console.log('Admin data updated, applying changes to site...');
+        applyAdminData(event.detail);
+    });
+
+    // Auto-refresh admin data every 5 seconds if on index page
+    if (window.location.pathname === '/' || window.location.pathname.includes('index.html')) {
+        setInterval(() => {
+            loadAdminData();
+        }, 5000);
+    }
 
     // Mobile menu functionality
     const hamburger = document.querySelector('.hamburger');
