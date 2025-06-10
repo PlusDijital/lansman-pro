@@ -225,6 +225,8 @@ body {
     min-height: 100vh;
     width: calc(100% - 280px);
     transition: margin-left 0.3s ease, width 0.3s ease;
+    display: flex;
+    flex-direction: column;
 }
 
 .admin-main-content.expanded {
@@ -339,19 +341,25 @@ body {
 /* Content */
 .admin-content {
     padding: 24px;
+    min-height: calc(100vh - 80px);
+    display: flex;
+    flex-direction: column;
 }
 
 .content-section {
-    display: none !important;
+    display: none;
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.3s ease, visibility 0.3s ease;
+    min-height: auto;
+    padding: 0;
 }
 
 .content-section.active {
     display: block !important;
     opacity: 1;
     visibility: visible;
+    min-height: auto;
 }
 
 .section-header {
