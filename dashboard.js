@@ -12,14 +12,31 @@ let userStats = {
 
 // Load user stats from localStorage
 function loadUserStats() {
-    const savedStats = localStorage.getItem('reviewBoostUserStats');
-    if (savedStats) {
-        userStats = JSON.parse(savedStats);
-    } else {
-        // Yeni kullanıcı - sıfır değerlerle başla
+    try {
+        const savedStats = localStorage.getItem('reviewBoostUserStats');
+        if (savedStats) {
+            userStats = JSON.parse(savedStats);
+        } else {
+            // Yeni kullanıcı - sıfır değerlerle başla
+            saveUserStats();
+        }
+        updateStatsDisplay();
+    } catch (error) {
+        console.log('İstatistik yükleme hatası:', error);
+        // Hata durumunda varsayılan değerleri kullan
+        userStats = {
+            totalComments: 0,
+            averageRating: 0,
+            salesIncrease: 0,
+            monthlyRevenue: 0,
+            totalOrders: 0,
+            ordersInProgress: 0,
+            completedOrders: 0,
+            cancelledOrders: 0
+        };
         saveUserStats();
+        updateStatsDisplay();
     }
-    updateStatsDisplay();
 }
 
 // Save user stats to localStorage
@@ -29,32 +46,35 @@ function saveUserStats() {
 
 // Update stats display
 function updateStatsDisplay() {
-    // Ana dashboard istatistikleri
-    const totalCommentsEl = document.querySelector('.stat-number');
-    const averageRatingEl = document.querySelectorAll('.stat-number')[1];
-    const salesIncreaseEl = document.querySelectorAll('.stat-number')[2];
-    const monthlyRevenueEl = document.querySelectorAll('.stat-number')[3];
-
-    if (totalCommentsEl) totalCommentsEl.textContent = userStats.totalComments.toLocaleString();
-    if (averageRatingEl) averageRatingEl.textContent = userStats.averageRating > 0 ? userStats.averageRating.toFixed(1) : '0.0';
-    if (salesIncreaseEl) salesIncreaseEl.textContent = `%${userStats.salesIncrease}`;
-    if (monthlyRevenueEl) monthlyRevenueEl.textContent = `₺${userStats.monthlyRevenue.toLocaleString()}`;
+    try {
+        // Ana dashboard istatistikleri
+        const statNumbers = document.querySelectorAll('.stat-number');
+        
+        if (statNumbers.length >= 4) {
+            statNumbers[0].textContent = userStats.totalComments.toLocaleString();
+            statNumbers[1].textContent = userStats.averageRating > 0 ? userStats.averageRating.toFixed(1) : '0.0';
+            statNumbers[2].textContent = `%${userStats.salesIncrease}`;
+            statNumbers[3].textContent = `₺${userStats.monthlyRevenue.toLocaleString()}`;
+        }
 
     // Sipariş istatistikleri
-    const orderStatsElements = document.querySelectorAll('.order-stat-info h3');
-    if (orderStatsElements.length >= 4) {
-        orderStatsElements[0].textContent = userStats.totalOrders;
-        orderStatsElements[1].textContent = userStats.ordersInProgress;
-        orderStatsElements[2].textContent = userStats.completedOrders;
-        orderStatsElements[3].textContent = userStats.cancelledOrders;
-    }
+        const orderStatsElements = document.querySelectorAll('.order-stat-info h3');
+        if (orderStatsElements.length >= 4) {
+            orderStatsElements[0].textContent = userStats.totalOrders;
+            orderStatsElements[1].textContent = userStats.ordersInProgress;
+            orderStatsElements[2].textContent = userStats.completedOrders;
+            orderStatsElements[3].textContent = userStats.cancelledOrders;
+        }
 
-    // Profil istatistikleri
-    const profileStats = document.querySelectorAll('.profile-stat .stat-number');
-    if (profileStats.length >= 3) {
-        profileStats[0].textContent = userStats.totalOrders;
-        profileStats[1].textContent = userStats.totalComments.toLocaleString();
-        profileStats[2].textContent = userStats.averageRating > 0 ? userStats.averageRating.toFixed(1) : '0.0';
+        // Profil istatistikleri
+        const profileStats = document.querySelectorAll('.profile-stat .stat-number');
+        if (profileStats.length >= 3) {
+            profileStats[0].textContent = userStats.totalOrders;
+            profileStats[1].textContent = userStats.totalComments.toLocaleString();
+            profileStats[2].textContent = userStats.averageRating > 0 ? userStats.averageRating.toFixed(1) : '0.0';
+        }
+    } catch (error) {
+        console.log('İstatistik görüntüleme hatası:', error);
     }
 }
 
@@ -204,14 +224,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // Chart initialization
 function initializeCharts() {
-    // Platform Chart
-    const platformCtx = document.getElementById('platformChart');
-    if (platformCtx) {
-        // Set fixed dimensions
-        platformCtx.style.width = '100%';
-        platformCtx.style.height = '300px';
+    try {
+        // Platform Chart
+        const platformCtx = document.getElementById('platformChart');
+        if (platformCtx && typeof Chart !== 'undefined') {
+            // Set fixed dimensions
+            platformCtx.style.width = '100%';
+            platformCtx.style.height = '300px';
 
-        new Chart(platformCtx, {
+            new Chart(platformCtx, {
             type: 'doughnut',
             data: {
                 labels: ['Etsy', 'eBay', 'Fiverr'],
@@ -273,6 +294,9 @@ function initializeCharts() {
                 }
             }
         });
+        }
+    } catch (error) {
+        console.log('Chart başlatma hatası:', error);
     }
 }
 
