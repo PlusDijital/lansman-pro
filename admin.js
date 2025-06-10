@@ -969,6 +969,8 @@ function addNewDashboardNav() {
             <option value="fas fa-tachometer-alt">Dashboard</option>
             <option value="fas fa-comment">Yorum</option>
             <option value="fas fa-star">Yıldız        </select>
+Code injection handling added to the save functionality.
+```javascript
         <input type="text" class="form-input" placeholder="Bölüm ID" value="">
         <button class="btn btn-small btn-danger remove-dashboard-nav-btn" onclick="removeDashboardNav(this)">
             <i class="fas fa-trash"></i>

@@ -450,7 +450,19 @@ Bugün Başlasın</textarea>
                             <h4>Footer Bölümleri</h4>
                             <div class="footer-section-item">
                                 <input type="text" class="form-input" placeholder="Bölüm Başlığı" value="Hizmetler">
-                                <textarea class="form-textarea" placeholder="Linkler (Her satıra bir link)" rows="4">Etsy Yorumları
+                                <textarea class="form-textarea" placeholder="Linkler (Her satıra bir link yazın)" rows="4">Etsy Yorumları
+eBay Ratings
+Fiverr Değerlendirmeleri
+Özel Paketler</textarea>
+                                <button class="btn btn-small btn-danger remove-footer-section-btn" onclick="removeFooterSection(this)">
+                                    <i class="fas fa-trash"></i> Sil
+                                </button>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline add-footer-section-btn" onclick="addNewFooterSection()">
+                            <i class="fas fa-plus"></i>
+                            Footer Bölümü Ekle
+                        </button>r link)" rows="4">Etsy Yorumları
 eBay Ratings
 Fiverr Değerlendirmeleri
 Özel Paketler</textarea>
@@ -1075,7 +1087,9 @@ Fiverr Değerlendirmeleri
                         <div class="form-group">
                             <label class="form-label">Footer Bölümü Kodları</label>
                             <small class="form-help">Bu kodlar &lt;/body&gt; tagından önce eklenir (Chatbot, Tracking kodları, vb.)</small>
-                            <textarea class="form-textarea code-textarea" id="footerCodes" rows="8" placeholder="<!-- Tawk.to Live Chat -->
+                            <textarea class="form-textarea" id="footerCode" rows="8" placeholder="<!-- Footer kodlarınızı buraya yazın -->
+<!-- Örnek: Chatbot, Analytics, vb. -->"></textarea>
+                        </div>textarea class="form-textarea code-textarea" id="footerCodes" rows="8" placeholder="<!-- Tawk.to Live Chat -->
 <script type=&quot;text/javascript&quot;>
 var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
 (function(){
