@@ -1,5 +1,36 @@
 // Dashboard JavaScript
 document.addEventListener('DOMContentLoaded', function() {
+    // Mobil cihazlarda varsayılan olarak rating-maker bölümünü aktif yap
+    if (window.innerWidth <= 768) {
+        // Tüm nav item'lardan active class'ını kaldır
+        const allNavItems = document.querySelectorAll('.nav-item, .mobile-nav-item');
+        allNavItems.forEach(nav => nav.classList.remove('active'));
+        
+        // Tüm content section'lardan active class'ını kaldır
+        const contentSections = document.querySelectorAll('.content-section');
+        contentSections.forEach(section => section.classList.remove('active'));
+        
+        // Rating maker bölümünü aktif yap
+        const ratingMakerSection = document.getElementById('rating-maker');
+        const ratingMakerNavItems = document.querySelectorAll('[data-section="rating-maker"]');
+        
+        if (ratingMakerSection) {
+            ratingMakerSection.classList.add('active');
+            ratingMakerNavItems.forEach(nav => nav.classList.add('active'));
+            
+            // Sayfa başlığını güncelle
+            const pageTitle = document.querySelector('.page-title');
+            if (pageTitle) {
+                pageTitle.textContent = 'Yorum & Rating Yap';
+            }
+            
+            // Rating maker'ı başlat
+            setTimeout(() => {
+                initializeRatingMaker();
+            }, 100);
+        }
+    }
+
     // Sidebar toggle functionality
     const sidebarToggle = document.getElementById('sidebarToggle');
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
