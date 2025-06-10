@@ -1242,6 +1242,14 @@ function sendChatMessage() {
         // Scroll to bottom
         chatMessages.scrollTop = chatMessages.scrollHeight;
         
+        // Save message to admin panel (simulate sending to backend)
+        const currentUser = {
+            name: 'Ahmet Yılmaz', // Bu normalde oturum açmış kullanıcıdan gelir
+            email: 'ahmet@email.com'
+        };
+        
+        saveChatMessageToAdmin(currentUser, message);
+        
         // Simulate support response
         setTimeout(() => {
             const supportMessage = document.createElement('div');
@@ -1259,6 +1267,70 @@ function sendChatMessage() {
             chatMessages.appendChild(supportMessage);
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }, 1000 + Math.random() * 2000);
+    }
+}
+
+function saveChatMessageToAdmin(user, message) {
+    // Bu fonksiyon müşteri mesajlarını admin panelde görünür hale getirir
+    const chatData = {
+        userId: user.email,
+        userName: user.name,
+        userEmail: user.email,
+        message: message,
+        timestamp: new Date().toLocaleString('tr-TR'),
+        status: 'waiting' // Yeni mesaj olduğu için beklemede
+    };
+    
+    // LocalStorage'a kaydet (gerçek uygulamada bu API call olur)
+    let adminChats = JSON.parse(localStorage.getItem('adminLiveChats') || '[]');
+    
+    // Mevcut sohbet var mı kontrol et
+    let existingChat = adminChats.find(chat => chat.userEmail === user.email);
+    
+    if (existingChat) {
+        // Mevcut sohbete mesaj ekle
+        if (!existingChat.messages) existingChat.messages = [];
+        existingChat.messages.push({
+            id: existingChat.messages.length + 1,
+            author: user.name,
+            type: 'customer',
+            content: message,
+            timestamp: chatData.timestamp
+        });
+        existingChat.lastMessage = message;
+        existingChat.messageCount = existingChat.messages.length;
+        existingChat.unread = true;
+        existingChat.status = 'waiting';
+    } else {
+        // Yeni sohbet oluştur
+        const newChat = {
+            id: 'chat-' + Date.now(),
+            customerName: user.name,
+            customerEmail: user.email,
+            status: 'waiting',
+            startTime: chatData.timestamp,
+            lastMessage: message,
+            messageCount: 1,
+            unread: true,
+            messages: [{
+                id: 1,
+                author: user.name,
+                type: 'customer',
+                content: message,
+                timestamp: chatData.timestamp
+            }]
+        };
+        adminChats.push(newChat);
+    }
+    
+    localStorage.setItem('adminLiveChats', JSON.stringify(adminChats));
+    
+    // Admin panele bildirim gönder (eğer açıksa)
+    if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+            type: 'NEW_CHAT_MESSAGE',
+            data: chatData
+        }, '*');
     }
 }
 

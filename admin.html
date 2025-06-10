@@ -75,6 +75,10 @@
                     <i class="fas fa-headset"></i>
                     <span>Destek Yönetimi</span>
                 </a>
+                <a href="#live-chat-management" class="nav-item" data-section="live-chat-management">
+                    <i class="fas fa-comments"></i>
+                    <span>Canlı Destek İstekleri</span>
+                </a>
             </div>
 
             <div class="nav-section">
@@ -1165,6 +1169,88 @@ Fiverr Değerlendirmeleri
                 </div>
             </section>
 
+            <!-- Live Chat Management Section -->
+            <section id="live-chat-management" class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Canlı Destek İstekleri</h2>
+                        <p class="section-subtitle">Müşteri canlı destek mesajlarını yönetin</p>
+                    </div>
+                    <div class="live-chat-controls">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="liveChatEnabled" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span>Canlı Destek Aktif</span>
+                    </div>
+                </div>
+
+                <div class="content-grid">
+                    <!-- Live Chat Statistics -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3>Canlı Destek İstatistikleri</h3>
+                        </div>
+                        <div class="live-chat-stats-grid">
+                            <div class="live-chat-stat-item">
+                                <div class="live-chat-stat-icon active">
+                                    <i class="fas fa-comments"></i>
+                                </div>
+                                <div class="live-chat-stat-info">
+                                    <h4 id="activeChatCount">3</h4>
+                                    <p>Aktif Sohbetler</p>
+                                </div>
+                            </div>
+                            <div class="live-chat-stat-item">
+                                <div class="live-chat-stat-icon waiting">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="live-chat-stat-info">
+                                    <h4 id="waitingChatCount">2</h4>
+                                    <p>Bekleyen</p>
+                                </div>
+                            </div>
+                            <div class="live-chat-stat-item">
+                                <div class="live-chat-stat-icon today">
+                                    <i class="fas fa-calendar-day"></i>
+                                </div>
+                                <div class="live-chat-stat-info">
+                                    <h4 id="todayChatCount">15</h4>
+                                    <p>Bugün Toplam</p>
+                                </div>
+                            </div>
+                            <div class="live-chat-stat-item">
+                                <div class="live-chat-stat-icon response">
+                                    <i class="fas fa-tachometer-alt"></i>
+                                </div>
+                                <div class="live-chat-stat-info">
+                                    <h4 id="avgResponseTime">2.3dk</h4>
+                                    <p>Ort. Yanıt</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Chats -->
+                    <div class="content-card full-width">
+                        <div class="card-header">
+                            <h3>Aktif Canlı Destek Sohbetleri</h3>
+                            <div class="chat-filters">
+                                <select class="form-select" id="chatStatusFilter">
+                                    <option value="all">Tümü</option>
+                                    <option value="active">Aktif</option>
+                                    <option value="waiting">Bekleyen</option>
+                                    <option value="closed">Kapalı</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="live-chats-container" id="liveChatsContainer">
+                            <!-- Chat items will be dynamically loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <!-- Settings Section -->
             <section id="settings" class="content-section">
                 <div class="section-header">
@@ -1485,6 +1571,78 @@ body {
                                         <button class="btn btn-primary" onclick="sendReply()">
                                             <i class="fas fa-paper-plane"></i>
                                             Cevap Gönder
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Chat Detail Modal -->
+    <div class="modal" id="liveChatDetailModal">
+        <div class="modal-content live-chat-modal-large">
+            <div class="modal-header">
+                <h3 id="liveChatDetailModalTitle">Canlı Destek Sohbeti</h3>
+                <button class="modal-close" onclick="closeModal('liveChatDetailModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="live-chat-detail-content">
+                    <div class="chat-info-section">
+                        <div class="chat-customer-info">
+                            <div class="customer-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="customer-details">
+                                <h4 id="chatCustomerName">Müşteri Adı</h4>
+                                <p id="chatCustomerEmail">email@example.com</p>
+                                <span class="chat-status-badge" id="chatStatusBadge">Aktif</span>
+                            </div>
+                        </div>
+                        <div class="chat-meta-info">
+                            <div class="chat-meta-item">
+                                <span class="meta-label">Başlangıç:</span>
+                                <span class="meta-value" id="chatStartTime">--</span>
+                            </div>
+                            <div class="chat-meta-item">
+                                <span class="meta-label">Süre:</span>
+                                <span class="meta-value" id="chatDuration">--</span>
+                            </div>
+                            <div class="chat-meta-item">
+                                <span class="meta-label">Mesaj Sayısı:</span>
+                                <span class="meta-value" id="chatMessageCount">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chat-messages-section">
+                        <div class="chat-messages-container" id="adminChatMessages">
+                            <!-- Chat messages will be loaded here -->
+                        </div>
+                        
+                        <div class="admin-chat-input-section">
+                            <div class="admin-reply-form">
+                                <textarea class="form-textarea" id="adminReplyMessage" rows="3" placeholder="Müşteriye cevabınızı yazın..."></textarea>
+                                <div class="admin-reply-actions">
+                                    <div class="reply-options">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="endChatAfterReply">
+                                            <span>Cevapladıktan sonra sohbeti sonlandır</span>
+                                        </label>
+                                    </div>
+                                    <div class="reply-buttons">
+                                        <button class="btn btn-outline" onclick="transferChat()">
+                                            <i class="fas fa-share"></i>
+                                            Transfer Et
+                                        </button>
+                                        <button class="btn btn-primary" onclick="sendAdminReply()">
+                                            <i class="fas fa-paper-plane"></i>
+                                            Gönder
                                         </button>
                                     </div>
                                 </div>

@@ -758,6 +758,9 @@ function loadSectionData(section) {
         case 'support-management':
             initializeSupportManagement();
             break;
+        case 'live-chat-management':
+            initializeLiveChatManagement();
+            break;
         default:
             break;
     }
@@ -2127,6 +2130,308 @@ function applyCodeInjections() {
     window.dispatchEvent(new CustomEvent('adminDataUpdated', { 
         detail: adminData 
     }));
+}
+
+// Live Chat Management Functions
+function initializeLiveChatManagement() {
+    loadLiveChats();
+    updateLiveChatStats();
+    initializeLiveChatFilters();
+    
+    // Live chat toggle
+    const liveChatToggle = document.getElementById('liveChatEnabled');
+    if (liveChatToggle) {
+        liveChatToggle.addEventListener('change', function() {
+            const status = this.checked ? 'etkinleştirildi' : 'devre dışı bırakıldı';
+            showAlert(`Canlı destek sistemi ${status}`, this.checked ? 'success' : 'warning');
+        });
+    }
+    
+    showAlert('Canlı destek yönetimi bölümü yüklendi', 'success');
+}
+
+let liveChats = [
+    {
+        id: 'chat-001',
+        customerName: 'Ahmet Yılmaz',
+        customerEmail: 'ahmet@email.com',
+        status: 'active',
+        startTime: '15.01.2024 14:30',
+        lastMessage: 'Merhaba, sipariş durumu hakkında bilgi alabilir miyim?',
+        messageCount: 5,
+        unread: true,
+        messages: [
+            {
+                id: 1,
+                author: 'Ahmet Yılmaz',
+                type: 'customer',
+                content: 'Merhaba, yardım alabilir miyim?',
+                timestamp: '15.01.2024 14:30'
+            },
+            {
+                id: 2,
+                author: 'Admin',
+                type: 'admin',
+                content: 'Tabii ki! Size nasıl yardımcı olabilirim?',
+                timestamp: '15.01.2024 14:31'
+            },
+            {
+                id: 3,
+                author: 'Ahmet Yılmaz',
+                type: 'customer',
+                content: 'Sipariş durumu hakkında bilgi alabilir miyim?',
+                timestamp: '15.01.2024 14:32'
+            }
+        ]
+    },
+    {
+        id: 'chat-002',
+        customerName: 'Ayşe Demir',
+        customerEmail: 'ayse@email.com',
+        status: 'waiting',
+        startTime: '15.01.2024 15:15',
+        lastMessage: 'Platform entegrasyonu konusunda sorunum var',
+        messageCount: 2,
+        unread: true,
+        messages: [
+            {
+                id: 1,
+                author: 'Ayşe Demir',
+                type: 'customer',
+                content: 'Merhaba',
+                timestamp: '15.01.2024 15:15'
+            },
+            {
+                id: 2,
+                author: 'Ayşe Demir',
+                type: 'customer',
+                content: 'Platform entegrasyonu konusunda sorunum var',
+                timestamp: '15.01.2024 15:16'
+            }
+        ]
+    },
+    {
+        id: 'chat-003',
+        customerName: 'Mehmet Kaya',
+        customerEmail: 'mehmet@email.com',
+        status: 'active',
+        startTime: '15.01.2024 13:45',
+        lastMessage: 'Teşekkürler, sorunu çözdük',
+        messageCount: 8,
+        unread: false,
+        messages: [
+            {
+                id: 1,
+                author: 'Mehmet Kaya',
+                type: 'customer',
+                content: 'Paket fiyatlandırması hakkında bilgi almak istiyorum',
+                timestamp: '15.01.2024 13:45'
+            },
+            {
+                id: 2,
+                author: 'Admin',
+                type: 'admin',
+                content: 'Merhaba Mehmet Bey, paketlerimiz hakkında detaylı bilgi verebilirim.',
+                timestamp: '15.01.2024 13:46'
+            },
+            {
+                id: 3,
+                author: 'Mehmet Kaya',
+                type: 'customer',
+                content: 'Teşekkürler, sorunu çözdük',
+                timestamp: '15.01.2024 13:50'
+            }
+        ]
+    }
+];
+
+function loadLiveChats() {
+    const chatsContainer = document.getElementById('liveChatsContainer');
+    if (!chatsContainer) return;
+
+    chatsContainer.innerHTML = liveChats.map(chat => {
+        const duration = calculateChatDuration(chat.startTime);
+        const statusClass = chat.status;
+        const unreadClass = chat.unread ? 'unread' : '';
+
+        return `
+            <div class="live-chat-item ${statusClass} ${unreadClass}" onclick="openLiveChatDetail('${chat.id}')">
+                <div class="chat-item-header">
+                    <div class="chat-customer-summary">
+                        <div class="chat-customer-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div>
+                            <h4 class="chat-customer-name">${chat.customerName}</h4>
+                            <p class="chat-customer-email">${chat.customerEmail}</p>
+                        </div>
+                    </div>
+                    <div class="chat-item-meta">
+                        <span class="chat-status-badge ${statusClass}">${getStatusText(chat.status)}</span>
+                        <span class="chat-time">${duration}</span>
+                        ${chat.unread ? '<div class="unread-indicator"></div>' : ''}
+                    </div>
+                </div>
+                <div class="chat-preview">
+                    <p class="chat-last-message">${chat.lastMessage}</p>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function calculateChatDuration(startTime) {
+    const start = new Date(startTime.replace(/(\d{2})\.(\d{2})\.(\d{4}) (\d{2}):(\d{2})/, '$3-$2-$1T$4:$5'));
+    const now = new Date();
+    const diffMs = now - start;
+    const diffMins = Math.floor(diffMs / 60000);
+    
+    if (diffMins < 60) {
+        return `${diffMins} dk`;
+    } else {
+        const hours = Math.floor(diffMins / 60);
+        return `${hours} sa`;
+    }
+}
+
+function updateLiveChatStats() {
+    const activeChats = liveChats.filter(chat => chat.status === 'active').length;
+    const waitingChats = liveChats.filter(chat => chat.status === 'waiting').length;
+    const todayChats = liveChats.length; // Simplified for demo
+    
+    document.getElementById('activeChatCount').textContent = activeChats;
+    document.getElementById('waitingChatCount').textContent = waitingChats;
+    document.getElementById('todayChatCount').textContent = todayChats;
+    document.getElementById('avgResponseTime').textContent = '2.3dk';
+}
+
+function initializeLiveChatFilters() {
+    const statusFilter = document.getElementById('chatStatusFilter');
+    if (statusFilter) {
+        statusFilter.addEventListener('change', function() {
+            filterChatsByStatus(this.value);
+        });
+    }
+}
+
+function filterChatsByStatus(status) {
+    const chatItems = document.querySelectorAll('.live-chat-item');
+    
+    chatItems.forEach(item => {
+        if (status === 'all' || item.classList.contains(status)) {
+            item.style.display = 'block';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+}
+
+function openLiveChatDetail(chatId) {
+    const chat = liveChats.find(c => c.id === chatId);
+    if (!chat) return;
+
+    const modal = document.getElementById('liveChatDetailModal');
+    
+    // Fill chat information
+    document.getElementById('chatCustomerName').textContent = chat.customerName;
+    document.getElementById('chatCustomerEmail').textContent = chat.customerEmail;
+    document.getElementById('chatStatusBadge').textContent = getStatusText(chat.status);
+    document.getElementById('chatStatusBadge').className = `chat-status-badge ${chat.status}`;
+    document.getElementById('chatStartTime').textContent = chat.startTime;
+    document.getElementById('chatDuration').textContent = calculateChatDuration(chat.startTime);
+    document.getElementById('chatMessageCount').textContent = chat.messageCount;
+
+    // Load messages
+    const messagesContainer = document.getElementById('adminChatMessages');
+    messagesContainer.innerHTML = chat.messages.map(message => `
+        <div class="admin-chat-message ${message.type}">
+            <div class="message-content">${message.content}</div>
+            <div class="message-time">${message.timestamp}</div>
+        </div>
+    `).join('');
+
+    // Scroll to bottom
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+    // Mark as read
+    chat.unread = false;
+    
+    // Store current chat ID for replies
+    modal.dataset.currentChatId = chatId;
+
+    modal.classList.add('active');
+    
+    // Refresh the chat list to remove unread indicator
+    loadLiveChats();
+    updateLiveChatStats();
+}
+
+function sendAdminReply() {
+    const modal = document.getElementById('liveChatDetailModal');
+    const chatId = modal.dataset.currentChatId;
+    const message = document.getElementById('adminReplyMessage').value.trim();
+    const endChat = document.getElementById('endChatAfterReply').checked;
+
+    if (!message) {
+        showAlert('Lütfen bir mesaj yazın', 'error');
+        return;
+    }
+
+    // Find chat and add reply
+    const chat = liveChats.find(c => c.id === chatId);
+    if (chat) {
+        const newMessage = {
+            id: chat.messages.length + 1,
+            author: 'Admin',
+            type: 'admin',
+            content: message,
+            timestamp: new Date().toLocaleString('tr-TR')
+        };
+
+        chat.messages.push(newMessage);
+        chat.messageCount++;
+        chat.lastMessage = `Admin: ${message}`;
+        
+        if (endChat) {
+            chat.status = 'closed';
+        } else {
+            chat.status = 'active';
+        }
+
+        // Refresh messages in modal
+        const messagesContainer = document.getElementById('adminChatMessages');
+        messagesContainer.innerHTML = chat.messages.map(msg => `
+            <div class="admin-chat-message ${msg.type}">
+                <div class="message-content">${msg.content}</div>
+                <div class="message-time">${msg.timestamp}</div>
+            </div>
+        `).join('');
+
+        // Scroll to bottom
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        // Clear input
+        document.getElementById('adminReplyMessage').value = '';
+        document.getElementById('endChatAfterReply').checked = false;
+
+        // Update status badge
+        document.getElementById('chatStatusBadge').textContent = getStatusText(chat.status);
+        document.getElementById('chatStatusBadge').className = `chat-status-badge ${chat.status}`;
+
+        // Refresh chat list and stats
+        loadLiveChats();
+        updateLiveChatStats();
+
+        showAlert('Mesaj gönderildi', 'success');
+        
+        if (endChat) {
+            showAlert('Sohbet sonlandırıldı', 'info');
+        }
+    }
+}
+
+function transferChat() {
+    showAlert('Chat transfer özelliği yakında aktif olacak', 'info');
 }
 
 // Support Management Functions
