@@ -1344,6 +1344,10 @@ function openNewTicket() {
     document.getElementById('supportModal').classList.add('active');
 }
 
+function openNewTicket() {
+    document.getElementById('supportModal').classList.add('active');
+}
+
 function closeSupportModal() {
     document.getElementById('supportModal').classList.remove('active');
     document.getElementById('supportForm').reset();
