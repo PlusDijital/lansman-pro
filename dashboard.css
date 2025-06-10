@@ -2349,17 +2349,24 @@ td {
     }
 
     .order-stat-card {
-        padding: 12px;
+        padding: 16px 12px;
         flex-direction: column;
         text-align: center;
-        gap: 8px;
+        gap: 12px;
+        align-items: center;
+        justify-content: center;
+        min-height: 100px;
     }
 
     .order-stat-icon {
-        width: 32px;
-        height: 32px;
-        font-size: 16px;
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
         margin: 0 auto;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .order-stat-info h3 {
@@ -2605,12 +2612,28 @@ td {
 
     .order-stats {
         grid-template-columns: 1fr;
+        gap: 8px;
     }
 
     .order-stat-card {
         padding: 16px;
         flex-direction: row;
         text-align: left;
+        align-items: center;
+        gap: 16px;
+        min-height: auto;
+    }
+
+    .order-stat-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 20px;
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    .order-stat-info {
+        flex: 1;
     }
 
     .order-card {
