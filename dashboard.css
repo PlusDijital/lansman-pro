@@ -1951,95 +1951,510 @@ td {
 }
 
 @media (max-width: 768px) {
+    /* Body ve temel layout düzenlemeleri */
+    body {
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Sidebar mobil optimizasyonu */
+    .sidebar {
+        width: 100vw;
+        height: 100vh;
+        z-index: 9999;
+        position: fixed;
+        top: 0;
+        left: 0;
+    }
+
+    .sidebar.active {
+        transform: translateX(0);
+    }
+
+    /* Main content mobil optimizasyonu */
+    .main-content {
+        margin-left: 0;
+        width: 100%;
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    /* Header mobil optimizasyonu */
     .dashboard-header {
-        padding: 12px 16px;
+        padding: 8px 12px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        width: 100%;
+        box-sizing: border-box;
     }
 
-    .dashboard-content {
-        padding: 16px;
+    .header-left {
+        flex: 1;
+        min-width: 0;
     }
 
-    .stats-grid {
-        grid-template-columns: 1fr;
-        gap: 16px;
+    .page-title {
+        font-size: 18px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .header-right {
+        flex-shrink: 0;
     }
 
     .search-box {
         display: none;
     }
 
-    .filter-group {
-        flex-direction: column;
-    }
-
-    .section-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 16px;
-    }
-
-    table {
-        font-size: 14px;
-    }
-
-    th,
-    td {
-        padding: 12px 8px;
-    }
-
-    .rating-maker-container {
-        grid-template-columns: 1fr;
-        gap: 24px;
-    }
-
-    .platform-selector {
-        grid-template-columns: 1fr;
-    }
-
-    .rating-form-card,
-    .rating-preview-card {
-        padding: 20px;
-    }
-
-    .profile-header-card {
-        flex-direction: column;
-        text-align: center;
-        gap: 24px;
-    }
-
-    .profile-stats {
-        grid-template-columns: 1fr;
-        gap: 16px;
-    }
-
-    .profile-content-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .setting-item,
-    .security-item,
-    .platform-connection-item {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-    }
-
-    .plan-actions {
-        flex-direction: column;
-    }
-}
-
-@media (max-width: 480px) {
-    .sidebar {
+    /* Dashboard content mobil optimizasyonu */
+    .dashboard-content {
+        padding: 12px;
         width: 100%;
+        box-sizing: border-box;
+        overflow-x: hidden;
+    }
+
+    /* Stats grid mobil optimizasyonu */
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-bottom: 24px;
     }
 
     .stat-card {
         padding: 16px;
+        min-height: auto;
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .stat-number {
+        font-size: 20px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+    }
+
+    /* Charts mobil optimizasyonu */
+    .charts-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .chart-card {
+        padding: 16px;
+        overflow: hidden;
+    }
+
+    .chart-card canvas {
+        max-width: 100% !important;
+        height: 250px !important;
+    }
+
+    /* Activity section mobil optimizasyonu */
+    .activity-section {
+        grid-template-columns: 1fr;
+        gap: 16px;
     }
 
     .activity-card,
     .quick-actions-card {
         padding: 16px;
+    }
+
+    .activity-item {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .activity-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+
+    .activity-info {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .activity-info p {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    /* Section headers mobil optimizasyonu */
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .section-header h2 {
+        font-size: 20px;
+    }
+
+    .section-subtitle {
+        font-size: 14px;
+    }
+
+    /* Filters mobil optimizasyonu */
+    .filter-group {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .filter-select,
+    .filter-date {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Table mobil optimizasyonu */
+    .reviews-table {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        font-size: 12px;
+        min-width: 600px;
+    }
+
+    th,
+    td {
+        padding: 8px;
+        white-space: nowrap;
+    }
+
+    .product-info {
+        min-width: 150px;
+    }
+
+    /* Rating maker mobil optimizasyonu */
+    .rating-maker-container {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .platform-selector {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .platform-option {
+        flex-direction: row;
+        justify-content: center;
+        padding: 12px;
+    }
+
+    .platform-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+    }
+
+    .rating-form-card,
+    .rating-preview-card {
+        padding: 16px;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .delivery-options {
+        gap: 8px;
+    }
+
+    .delivery-option {
+        padding: 8px;
+    }
+
+    /* Orders section mobil optimizasyonu */
+    .order-stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .order-stat-card {
+        padding: 12px;
+        flex-direction: column;
+        text-align: center;
+        gap: 8px;
+    }
+
+    .order-stat-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+        margin: 0 auto;
+    }
+
+    .order-stat-info h3 {
+        font-size: 18px;
+    }
+
+    .order-filters {
+        padding: 16px;
+    }
+
+    .filter-tabs {
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+
+    .filter-tab {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+
+    .filter-controls {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .search-container input {
+        width: 100%;
+    }
+
+    .order-card {
+        padding: 16px;
+    }
+
+    .order-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .order-meta {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .order-amount {
+        font-size: 18px;
+    }
+
+    .order-product {
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+    }
+
+    .product-image {
+        align-self: center;
+    }
+
+    .order-actions {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .action-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+
+    /* Profile mobil optimizasyonu */
+    .profile-header-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 16px;
+        padding: 20px;
+    }
+
+    .profile-avatar-large {
+        width: 80px;
+        height: 80px;
+        font-size: 32px;
+    }
+
+    .profile-header-info h3 {
+        font-size: 20px;
+    }
+
+    .profile-stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .profile-content-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .profile-section-card {
+        padding: 16px;
+    }
+
+    .setting-item,
+    .security-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .plan-actions {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    /* Pagination mobil optimizasyonu */
+    .pagination {
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    .pagination-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+
+    .pagination-page {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+    }
+
+    /* Button optimizasyonları */
+    .btn {
+        padding: 8px 16px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .btn-small {
+        padding: 4px 8px;
+        font-size: 11px;
+    }
+
+    /* Form optimizasyonları */
+    .form-input,
+    .form-textarea,
+    .form-select {
+        font-size: 16px; /* iOS zoom önleme */
+        padding: 10px;
+    }
+
+    .form-textarea {
+        min-height: 80px;
+    }
+}
+
+@media (max-width: 480px) {
+    /* Çok küçük ekranlar için ek optimizasyonlar */
+    .sidebar {
+        width: 100vw;
+    }
+
+    .dashboard-header {
+        padding: 6px 8px;
+    }
+
+    .dashboard-content {
+        padding: 8px;
+    }
+
+    .page-title {
+        font-size: 16px;
+    }
+
+    .stat-card {
+        padding: 12px;
+    }
+
+    .stat-number {
+        font-size: 18px;
+    }
+
+    .chart-card {
+        padding: 12px;
+    }
+
+    .chart-card canvas {
+        height: 200px !important;
+    }
+
+    .activity-card,
+    .quick-actions-card {
+        padding: 12px;
+    }
+
+    .order-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .order-stat-card {
+        padding: 16px;
+        flex-direction: row;
+        text-align: left;
+    }
+
+    .order-card {
+        padding: 12px;
+    }
+
+    .profile-section-card {
+        padding: 12px;
+    }
+
+    .btn {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+}
+
+/* Touch optimizasyonları */
+@media (hover: none) and (pointer: coarse) {
+    .action-btn,
+    .quick-action-btn,
+    .filter-tab,
+    .pagination-btn,
+    .pagination-page {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    .nav-item {
+        min-height: 48px;
+        padding: 12px 20px;
+    }
+
+    .btn {
+        min-height: 44px;
+    }
+}
+
+/* Landscape mobil optimizasyonu */
+@media (max-width: 768px) and (orientation: landscape) {
+    .profile-header-card {
+        flex-direction: row;
+        text-align: left;
+    }
+
+    .profile-stats {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .order-stats {
+        grid-template-columns: repeat(4, 1fr);
     }
 }
