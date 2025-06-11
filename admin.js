@@ -1,4 +1,3 @@
-
 // Admin Panel JavaScript - Tamamen yeniden yazılmış
 document.addEventListener('DOMContentLoaded', function() {
     console.log('🚀 Admin panel başlatılıyor...');
@@ -11,24 +10,24 @@ function initializeAdmin() {
     try {
         // Navigation sistemi
         setupNavigation();
-        
+
         // Mobile menu
         setupMobileMenu();
-        
+
         // Save işlevselliği
         setupSaveFunction();
-        
+
         // Admin verilerini yükle
         loadAdminData();
-        
+
         // Auto-save özelliği
         setupAutoSave();
-        
+
         console.log('✅ Admin panel başarıyla yüklendi!');
-        
+
         // İlk bölümü göster
         showSection('dashboard');
-        
+
     } catch (error) {
         console.error('❌ Admin panel başlatma hatası:', error);
         showAlert('Admin panel başlatılırken bir hata oluştu!', 'error');
@@ -48,10 +47,10 @@ function setupNavigation() {
     navLinks.forEach((link, index) => {
         link.addEventListener('click', function(e) {
             e.preventDefault();
-            
+
             const targetSection = this.getAttribute('data-section');
             console.log(`🔄 Bölüm değiştiriliyor: ${currentSection} → ${targetSection}`);
-            
+
             if (!targetSection) {
                 console.error('❌ data-section bulunamadı:', this);
                 return;
@@ -59,13 +58,13 @@ function setupNavigation() {
 
             // Tüm nav linklerinden active sınıfını kaldır
             navLinks.forEach(nav => nav.classList.remove('active'));
-            
+
             // Tüm content section'lardan active sınıfını kaldır
             sections.forEach(section => section.classList.remove('active'));
 
             // Yeni linki aktif et
             this.classList.add('active');
-            
+
             // Yeni section'ı göster
             const targetElement = document.getElementById(targetSection);
             if (targetElement) {
@@ -84,7 +83,7 @@ function setupNavigation() {
 
             // Mevcut bölümü güncelle
             currentSection = targetSection;
-            
+
             // Mobile menüyü kapat
             const sidebar = document.querySelector('.sidebar');
             if (sidebar) {
@@ -104,21 +103,21 @@ function showSection(sectionName) {
     const sections = document.querySelectorAll('.content-section');
     const navLinks = document.querySelectorAll('.nav-link');
     const pageTitle = document.getElementById('page-title');
-    
+
     console.log('📱 Bölüm gösteriliyor:', sectionName);
-    
+
     // Tüm bölümleri gizle
     sections.forEach(section => section.classList.remove('active'));
-    
+
     // Tüm nav linklerini pasif et
     navLinks.forEach(link => link.classList.remove('active'));
-    
+
     // Hedef bölümü göster
     const targetSection = document.getElementById(sectionName);
     if (targetSection) {
         targetSection.classList.add('active');
     }
-    
+
     // İlgili nav linki aktif et
     const targetLink = document.querySelector(`[data-section="${sectionName}"]`);
     if (targetLink) {
@@ -127,7 +126,7 @@ function showSection(sectionName) {
             pageTitle.textContent = targetLink.textContent.trim();
         }
     }
-    
+
     currentSection = sectionName;
 }
 
@@ -137,7 +136,7 @@ function setupMobileMenu() {
 
     if (mobileMenuBtn && sidebar) {
         console.log('📱 Mobile menu kuruluyor...');
-        
+
         mobileMenuBtn.addEventListener('click', function(e) {
             e.stopPropagation();
             sidebar.classList.toggle('active');
@@ -167,7 +166,7 @@ function setupSaveFunction() {
 
     if (saveBtn) {
         console.log('💾 Save fonksiyonu kuruluyor...');
-        
+
         saveBtn.addEventListener('click', function(e) {
             e.preventDefault();
             saveAdminData();
@@ -177,7 +176,7 @@ function setupSaveFunction() {
 
 function saveAdminData() {
     const saveBtn = document.getElementById('save-btn');
-    
+
     if (!saveBtn) return;
 
     console.log('💾 Veriler kaydediliyor...');
@@ -275,7 +274,7 @@ function saveAdminData() {
 
 function loadAdminData() {
     console.log('📂 Admin verileri yükleniyor...');
-    
+
     try {
         const savedData = localStorage.getItem('reviewboost-admin-data');
 
@@ -331,7 +330,7 @@ function loadAdminData() {
 
             markAsSaved();
             console.log('✅ Admin verileri başarıyla yüklendi');
-            
+
         } else {
             console.log('📝 Kaydedilmiş veri bulunamadı, varsayılan veriler yükleniyor...');
             loadDefaultData();
@@ -345,7 +344,7 @@ function loadAdminData() {
 
 function loadDefaultData() {
     console.log('🔄 Varsayılan veriler yükleniyor...');
-    
+
     const defaultData = {
         'hero-title': 'Yapay Zeka ile Tek Tıkla\nE-ticaret Başarısı',
         'hero-description': 'ReviewBoost ile Etsy, eBay ve Fiverr\'da satışlarınızı artırın!',
@@ -392,7 +391,7 @@ function initializeDashboardManagement() {
 
     // Live chat verilerini yükle
     loadLiveChatData();
-    
+
     // Live chat verilerini her 5 saniyede bir güncelle
     setInterval(loadLiveChatData, 5000);
 }
@@ -401,9 +400,9 @@ function validatePercentages() {
     const etsy = parseInt(getValue('etsy-percentage')) || 0;
     const ebay = parseInt(getValue('ebay-percentage')) || 0;
     const fiverr = parseInt(getValue('fiverr-percentage')) || 0;
-    
+
     const total = etsy + ebay + fiverr;
-    
+
     const hint = document.querySelector('.form-hint');
     if (hint) {
         if (total !== 100) {
@@ -424,7 +423,7 @@ function loadLiveChatData() {
         const totalChats = document.getElementById('total-chats');
         const todayChats = document.getElementById('today-chats');
         const pendingChats = document.getElementById('pending-chats');
-        
+
         if (!container) return;
 
         if (chatData.length === 0) {
@@ -458,11 +457,11 @@ function loadLiveChatData() {
         // Update stats
         if (chatCount) chatCount.textContent = chatData.length;
         if (totalChats) totalChats.textContent = chatData.length;
-        
+
         const today = new Date().toLocaleDateString('tr-TR');
         const todayCount = chatData.filter(chat => chat.startTime.includes(today)).length;
         if (todayChats) todayChats.textContent = todayCount;
-        
+
         const pendingCount = chatData.filter(chat => chat.status === 'waiting').length;
         if (pendingChats) pendingChats.textContent = pendingCount;
 
@@ -477,10 +476,10 @@ function respondToChat(chatId) {
         try {
             let chatData = JSON.parse(localStorage.getItem('adminLiveChats') || '[]');
             const chatIndex = chatData.findIndex(chat => chat.id === chatId);
-            
+
             if (chatIndex !== -1) {
                 if (!chatData[chatIndex].messages) chatData[chatIndex].messages = [];
-                
+
                 chatData[chatIndex].messages.push({
                     id: chatData[chatIndex].messages.length + 1,
                     author: 'Destek Ekibi',
@@ -488,14 +487,14 @@ function respondToChat(chatId) {
                     content: response.trim(),
                     timestamp: new Date().toLocaleString('tr-TR')
                 });
-                
+
                 chatData[chatIndex].lastMessage = response.trim();
                 chatData[chatIndex].status = 'active';
                 chatData[chatIndex].unread = false;
-                
+
                 localStorage.setItem('adminLiveChats', JSON.stringify(chatData));
                 loadLiveChatData();
-                
+
                 showAlert('Cevabınız başarıyla gönderildi!', 'success');
             }
         } catch (error) {
@@ -586,22 +585,369 @@ function showAlert(message, type = 'success') {
     const contentArea = document.querySelector('.content-area');
     if (contentArea) {
         contentArea.insertBefore(alert, contentArea.firstChild);
-        
+
         // 5 saniye sonra otomatik kaldır
         setTimeout(() => {
             if (alert.parentNode) {
                 alert.remove();
             }
         }, 5000);
-        
+
         console.log(`📢 Alert gösterildi: ${type} - ${message}`);
     }
 }
 
+// Security buttons
+    const securityBtns = document.querySelectorAll('.security-item button');
+    securityBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const actionText = this.textContent;
+            alert(`${actionText} özelliği yakında aktif olacak!`);
+        });
+    });
+}
+
+// Users Section Functions
+function initializeUsersSection() {
+    // Add new user button
+    const addUserBtn = document.querySelector('#users .btn-primary');
+    if (addUserBtn) {
+        addUserBtn.addEventListener('click', function() {
+            showAddUserModal();
+        });
+    }
+
+    // Edit user buttons
+    const editBtns = document.querySelectorAll('#users .btn-icon .fa-edit');
+    editBtns.forEach(btn => {
+        btn.parentElement.addEventListener('click', function() {
+            const row = this.closest('tr');
+            const userData = {
+                name: row.cells[0].textContent,
+                email: row.cells[1].textContent,
+                plan: row.cells[2].textContent,
+                status: row.cells[4].textContent
+            };
+            editUser(userData, row);
+        });
+    });
+
+    // Delete user buttons
+    const deleteBtns = document.querySelectorAll('#users .btn-icon .fa-trash');
+    deleteBtns.forEach(btn => {
+        btn.parentElement.addEventListener('click', function() {
+            const row = this.closest('tr');
+            const userName = row.cells[0].textContent;
+            const userEmail = row.cells[1].textContent;
+            deleteUser(userName, userEmail, row);
+        });
+    });
+}
+
+function showAddUserModal() {
+    const modalHTML = `
+        <div class="user-modal-overlay" id="userModalOverlay">
+            <div class="user-modal">
+                <div class="modal-header">
+                    <h3>Yeni Kullanıcı Ekle</h3>
+                    <button class="modal-close" onclick="closeUserModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Ad Soyad</label>
+                        <input type="text" id="userFullName" class="form-control" placeholder="Kullanıcının tam adı">
+                    </div>
+                    <div class="form-group">
+                        <label>E-posta</label>
+                        <input type="email" id="userEmail" class="form-control" placeholder="kullanici@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Plan</label>
+                        <select id="userPlan" class="form-control">
+                            <option value="Basic">Basic</option>
+                            <option value="Pro">Pro</option>
+                            <option value="Premium">Premium</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Durum</label>
+                        <select id="userStatus" class="form-control">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Pasif">Pasif</option>
+                            <option value="Askıda">Askıda</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closeUserModal()">İptal</button>
+                    <button class="btn btn-primary" onclick="saveNewUser()">Kullanıcı Ekle</button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function editUser(userData, row) {
+    const modalHTML = `
+        <div class="user-modal-overlay" id="userModalOverlay">
+            <div class="user-modal">
+                <div class="modal-header">
+                    <h3>Kullanıcı Düzenle</h3>
+                    <button class="modal-close" onclick="closeUserModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Ad Soyad</label>
+                        <input type="text" id="userFullName" class="form-control" value="${userData.name}">
+                    </div>
+                    <div class="form-group">
+                        <label>E-posta</label>
+                        <input type="email" id="userEmail" class="form-control" value="${userData.email}">
+                    </div>
+                    <div class="form-group">
+                        <label>Plan</label>
+                        <select id="userPlan" class="form-control">
+                            <option value="Basic" ${userData.plan === 'Basic' ? 'selected' : ''}>Basic</option>
+                            <option value="Pro" ${userData.plan === 'Pro' ? 'selected' : ''}>Pro</option>
+                            <option value="Premium" ${userData.plan === 'Premium' ? 'selected' : ''}>Premium</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Durum</label>
+                        <select id="userStatus" class="form-control">
+                            <option value="Aktif" ${userData.status === 'Aktif' ? 'selected' : ''}>Aktif</option>
+                            <option value="Pasif" ${userData.status === 'Pasif' ? 'selected' : ''}>Pasif</option>
+                            <option value="Askıda" ${userData.status === 'Askıda' ? 'selected' : ''}>Askıda</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closeUserModal()">İptal</button>
+                    <button class="btn btn-primary" onclick="updateUser('${userData.email}')">Güncelle</button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function deleteUser(userName, userEmail, row) {
+    if (confirm(`${userName} kullanıcısını silmek istediğinizden emin misiniz?\n\nE-posta: ${userEmail}\n\nBu işlem geri alınamaz!`)) {
+        // Animate row removal
+        row.style.transition = 'all 0.3s ease';
+        row.style.opacity = '0';
+        row.style.transform = 'translateX(-100%)';
+
+        setTimeout(() => {
+            row.remove();
+            showAlert(`${userName} kullanıcısı başarıyla silindi!`, 'success');
+
+            // Update user count in dashboard if available
+            const totalUsersElement = document.getElementById('total-users');
+            if (totalUsersElement) {
+                const currentCount = parseInt(totalUsersElement.value) || 0;
+                totalUsersElement.value = Math.max(0, currentCount - 1);
+            }
+        }, 300);
+    }
+}
+
+function saveNewUser() {
+    const fullName = document.getElementById('userFullName').value.trim();
+    const email = document.getElementById('userEmail').value.trim();
+    const plan = document.getElementById('userPlan').value;
+    const status = document.getElementById('userStatus').value;
+
+    // Validation
+    if (!fullName) {
+        alert('Lütfen kullanıcının tam adını girin!');
+        return;
+    }
+
+    if (!email || !isValidEmail(email)) {
+        alert('Lütfen geçerli bir e-posta adresi girin!');
+        return;
+    }
+
+    // Check if email already exists
+    const existingEmails = Array.from(document.querySelectorAll('#users tbody tr')).map(row => row.cells[1].textContent);
+    if (existingEmails.includes(email)) {
+        alert('Bu e-posta adresi zaten kullanılıyor!');
+        return;
+    }
+
+    // Add new user to table
+    const usersTable = document.querySelector('#users tbody');
+    const newRow = document.createElement('tr');
+    newRow.style.opacity = '0';
+    newRow.style.transform = 'translateY(-20px)';
+
+    const planClass = plan.toLowerCase();
+    const statusClass = status === 'Aktif' ? 'active' : status === 'Askıda' ? 'pending' : 'inactive';
+    const currentDate = new Date().toLocaleDateString('tr-TR');
+
+    newRow.innerHTML = `
+        <td>${fullName}</td>
+        <td>${email}</td>
+        <td><span class="plan ${planClass}">${plan}</span></td>
+        <td>${currentDate}</td>
+        <td><span class="status ${statusClass}">${status}</span></td>
+        <td>
+            <button class="btn-icon edit-user-btn">
+                <i class="fas fa-edit"></i>
+            </button>
+            <button class="btn-icon delete-user-btn">
+                <i class="fas fa-trash"></i>
+            </button>
+        </td>
+    `;
+
+    usersTable.appendChild(newRow);
+
+    // Add event listeners to new buttons
+    const editBtn = newRow.querySelector('.edit-user-btn');
+    const deleteBtn = newRow.querySelector('.delete-user-btn');
+
+    editBtn.addEventListener('click', function() {
+        const userData = {
+            name: fullName,
+            email: email,
+            plan: plan,
+            status: status
+        };
+        editUser(userData, newRow);
+    });
+
+    deleteBtn.addEventListener('click', function() {
+        deleteUser(fullName, email, newRow);
+    });
+
+    // Animate in
+    setTimeout(() => {
+        newRow.style.transition = 'all 0.3s ease';
+        newRow.style.opacity = '1';
+        newRow.style.transform = 'translateY(0)';
+    }, 100);
+
+    closeUserModal();
+    showAlert(`${fullName} kullanıcısı başarıyla eklendi!`, 'success');
+
+    // Update user count in dashboard if available
+    const totalUsersElement = document.getElementById('total-users');
+    if (totalUsersElement) {
+        const currentCount = parseInt(totalUsersElement.value) || 0;
+        totalUsersElement.value = currentCount + 1;
+    }
+}
+
+function updateUser(originalEmail) {
+    const fullName = document.getElementById('userFullName').value.trim();
+    const email = document.getElementById('userEmail').value.trim();
+    const plan = document.getElementById('userPlan').value;
+    const status = document.getElementById('userStatus').value;
+
+    // Validation
+    if (!fullName) {
+        alert('Lütfen kullanıcının tam adını girin!');
+        return;
+    }
+
+    if (!email || !isValidEmail(email)) {
+        alert('Lütfen geçerli bir e-posta adresi girin!');
+        return;
+    }
+
+    // Find the user row to update
+    const userRows = document.querySelectorAll('#users tbody tr');
+    let targetRow = null;
+
+    userRows.forEach(row => {
+        if (row.cells[1].textContent === originalEmail) {
+            targetRow = row;
+        }
+    });
+
+    if (targetRow) {
+        const planClass = plan.toLowerCase();
+        const statusClass = status === 'Aktif' ? 'active' : status === 'Askıda' ? 'pending' : 'inactive';
+
+        // Update row data
+        targetRow.cells[0].textContent = fullName;
+        targetRow.cells[1].textContent = email;
+        targetRow.cells[2].innerHTML = `<span class="plan ${planClass}">${plan}</span>`;
+        targetRow.cells[4].innerHTML = `<span class="status ${statusClass}">${status}</span>`;
+
+        // Update event listeners
+        const editBtn = targetRow.querySelector('.btn-icon .fa-edit').parentElement;
+        const deleteBtn = targetRow.querySelector('.btn-icon .fa-trash').parentElement;
+
+        // Remove old listeners and add new ones
+        editBtn.replaceWith(editBtn.cloneNode(true));
+        deleteBtn.replaceWith(deleteBtn.cloneNode(true));
+
+        const newEditBtn = targetRow.querySelector('.btn-icon .fa-edit').parentElement;
+        const newDeleteBtn = targetRow.querySelector('.btn-icon .fa-trash').parentElement;
+
+        newEditBtn.addEventListener('click', function() {
+            const userData = {
+                name: fullName,
+                email: email,
+                plan: plan,
+                status: status
+            };
+            editUser(userData, targetRow);
+        });
+
+        newDeleteBtn.addEventListener('click', function() {
+            deleteUser(fullName, email, targetRow);
+        });
+
+        // Highlight updated row
+        targetRow.style.background = 'rgba(0, 212, 170, 0.1)';
+        setTimeout(() => {
+            targetRow.style.background = '';
+        }, 2000);
+
+        closeUserModal();
+        showAlert(`${fullName} kullanıcısı başarıyla güncellendi!`, 'success');
+    }
+}
+
+function closeUserModal() {
+    const modal = document.getElementById('userModalOverlay');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function isValidEmail(email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+}
+
+// Users section navigation event listener
+document.addEventListener('DOMContentLoaded', function() {
+    const usersNav = document.querySelector('[data-section="users"]');
+    if (usersNav) {
+        usersNav.addEventListener('click', function() {
+            setTimeout(() => {
+                initializeUsersSection();
+            }, 100);
+        });
+    }
+});
+
 // Window resize handler
 window.addEventListener('resize', function() {
     const sidebar = document.querySelector('.sidebar');
-    
+
     if (window.innerWidth > 1024 && sidebar) {
         sidebar.classList.remove('active');
     }
@@ -614,7 +960,7 @@ document.addEventListener('keydown', function(e) {
         e.preventDefault();
         saveAdminData();
     }
-    
+
     // Ctrl+Shift+D ile dashboard'a git
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'D') {
         e.preventDefault();
