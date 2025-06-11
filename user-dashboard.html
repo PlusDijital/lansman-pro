@@ -1,0 +1,475 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReviewBoost Dashboard - Kullanıcı Paneli</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <span class="logo-text">ReviewBoost</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <h3 class="nav-section-title">Ana Panel</h3>
+                <a href="#rating-maker" class="nav-item" data-section="rating-maker">
+                    <i class="fas fa-star-half-alt"></i>
+                    <span>Yorum & Rating Yap</span>
+                </a>
+                <a href="#reviews" class="nav-item" data-section="reviews">
+                    <i class="fas fa-comment"></i>
+                    <span>Yorum Yönetimi</span>
+                </a>
+                <a href="#dashboard" class="nav-item active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Ana Sayfa</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <h3 class="nav-section-title">Hizmetler</h3>
+                <a href="#orders" class="nav-item" data-section="orders">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Siparişlerim</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <h3 class="nav-section-title">Hesap</h3>
+                <a href="#profile" class="nav-item" data-section="profile">
+                    <i class="fas fa-user"></i>
+                    <span>Profil</span>
+                </a>
+                <a href="#billing" class="nav-item" data-section="billing">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Faturalandırma</span>
+                </a>
+                <a href="#support" class="nav-item" data-section="support">
+                    <i class="fas fa-headset"></i>
+                    <span>Destek</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-details">
+                    <span class="user-name">Kullanıcı</span>
+                    <span class="user-plan">Ücretsiz Plan</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title">Kullanıcı Dashboard</h1>
+            </div>
+            <div class="header-right">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Ara...">
+                </div>
+                <div class="header-actions">
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <div class="user-menu">
+                        <button class="user-menu-btn">
+                            <div class="user-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section active">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-comment"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 class="stat-number">0</h3>
+                            <p class="stat-label">Toplam Yorumlar</p>
+                            <span class="stat-change positive">Yeni başlangıç</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 class="stat-number">0.0</h3>
+                            <p class="stat-label">Ortalama Rating</p>
+                            <span class="stat-change positive">İlk siparişinizi verin</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 class="stat-number">₺0</h3>
+                            <p class="stat-label">Bu Ay Harcama</p>
+                            <span class="stat-change positive">Henüz sipariş yok</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Welcome Section -->
+                <div class="activity-section">
+                    <div class="activity-card">
+                        <h3>Hoş Geldiniz! 🎉</h3>
+                        <div class="activity-list">
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-rocket"></i>
+                                </div>
+                                <div class="activity-info">
+                                    <p><strong>ReviewBoost'a hoş geldiniz!</strong> - İlk siparişinizi vermek için hazır mısınız?</p>
+                                    <span class="activity-time">Şimdi başlayın</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <div class="activity-info">
+                                    <p><strong>İlk adım</strong> - Platform seçin ve ürününüzü ekleyin</p>
+                                    <span class="activity-time">Kolay başlangıç</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                                <div class="activity-info">
+                                    <p><strong>Sonuçları görün</strong> - Siparişlerinizi takip edin</p>
+                                    <span class="activity-time">Gerçek zamanlı</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions-card">
+                        <h3>Hızlı İşlemler</h3>
+                        <div class="quick-actions">
+                            <button class="quick-action-btn" onclick="navigateToSection('rating-maker')">
+                                <i class="fas fa-plus"></i>
+                                <span>İlk Siparişim</span>
+                            </button>
+                            <button class="quick-action-btn" onclick="navigateToSection('orders')">
+                                <i class="fas fa-shopping-cart"></i>
+                                <span>Siparişlerim</span>
+                            </button>
+                            <button class="quick-action-btn" onclick="navigateToSection('support')">
+                                <i class="fas fa-headset"></i>
+                                <span>Yardım Al</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Diğer sections'lar dashboard.html'den alınacak -->
+            <!-- Yorum & Rating Maker bölümü -->
+            <section id="rating-maker" class="content-section">
+                <div class="section-header">
+                    <h2>İlk Siparişinizi Verin</h2>
+                    <p class="section-subtitle">Hemen başlamak için platform seçin ve ürün bilgilerinizi girin</p>
+                </div>
+                
+                <div class="rating-maker-container">
+                    <div class="rating-form-card">
+                        <h3>Sipariş Detayları</h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Platform Seçin</label>
+                            <div class="platform-selector">
+                                <div class="platform-option" data-platform="etsy">
+                                    <div class="platform-icon etsy">
+                                        <i class="fas fa-shopping-bag"></i>
+                                    </div>
+                                    <span>Etsy</span>
+                                </div>
+                                <div class="platform-option" data-platform="ebay">
+                                    <div class="platform-icon ebay">
+                                        <i class="fas fa-gavel"></i>
+                                    </div>
+                                    <span>eBay</span>
+                                </div>
+                                <div class="platform-option" data-platform="fiverr">
+                                    <div class="platform-icon fiverr">
+                                        <i class="fas fa-briefcase"></i>
+                                    </div>
+                                    <span>Fiverr</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Ürün/Hizmet URL'si</label>
+                            <input type="url" class="form-input" placeholder="Ürününüzün linkini buraya yapıştırın..." id="productUrl">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Yorum Sayısı</label>
+                            <select class="form-select" id="commentCount">
+                                <option value="5">5 Yorum (Başlangıç)</option>
+                                <option value="10">10 Yorum (Önerilen)</option>
+                                <option value="15">15 Yorum (Popüler)</option>
+                                <option value="25">25 Yorum (Premium)</option>
+                            </select>
+                        </div>
+
+                        <div class="price-summary">
+                            <div class="price-row">
+                                <span>Yorum Ücreti</span>
+                                <span id="basePrice">₺150</span>
+                            </div>
+                            <div class="price-row total">
+                                <span>Toplam</span>
+                                <span id="totalPrice">₺150</span>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary rating-submit-btn">
+                            <i class="fas fa-rocket"></i>
+                            Siparişi Başlat
+                        </button>
+                    </div>
+
+                    <div class="rating-preview-card">
+                        <h3>Ne Alacaksınız?</h3>
+                        <div class="preview-features">
+                            <ul>
+                                <li><i class="fas fa-check"></i> Doğal ve gerçekçi yorumlar</li>
+                                <li><i class="fas fa-check"></i> 4-5 yıldız rating'ler</li>
+                                <li><i class="fas fa-check"></i> Farklı profiller</li>
+                                <li><i class="fas fa-check"></i> Zamanlı dağıtım</li>
+                                <li><i class="fas fa-check"></i> 24/7 destek</li>
+                                <li><i class="fas fa-check"></i> Para iade garantisi</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Siparişlerim bölümü -->
+            <section id="orders" class="content-section">
+                <div class="section-header">
+                    <h2>Siparişlerim</h2>
+                    <p class="section-subtitle">Henüz sipariş vermediniz</p>
+                </div>
+
+                <div class="empty-state">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h3>Henüz siparişiniz bulunmuyor</h3>
+                    <p>İlk siparişinizi vermek için "Yorum & Rating Yap" bölümünü ziyaret edin.</p>
+                    <button class="btn btn-primary" onclick="navigateToSection('rating-maker')">
+                        <i class="fas fa-plus"></i>
+                        İlk Siparişimi Ver
+                    </button>
+                </div>
+            </section>
+
+            <!-- Profil bölümü -->
+            <section id="profile" class="content-section">
+                <div class="section-header">
+                    <h2>Profil Ayarları</h2>
+                    <p class="section-subtitle">Hesap bilgilerinizi yönetin</p>
+                </div>
+
+                <div class="profile-container">
+                    <div class="profile-header-card">
+                        <div class="profile-avatar-section">
+                            <div class="profile-avatar-large">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        </div>
+                        <div class="profile-header-info">
+                            <h3>Yeni Kullanıcı</h3>
+                            <p class="profile-email">email@domain.com</p>
+                            <div class="profile-badges">
+                                <span class="profile-badge">Ücretsiz Plan</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Destek bölümü -->
+            <section id="support" class="content-section">
+                <div class="section-header">
+                    <h2>Destek Merkezi</h2>
+                    <p class="section-subtitle">Size yardımcı olmak için buradayız</p>
+                </div>
+
+                <div class="support-quick-actions">
+                    <div class="quick-support-card">
+                        <div class="support-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h3>Canlı Destek</h3>
+                        <p>7/24 canlı destek</p>
+                        <span class="status-badge active">Online</span>
+                    </div>
+
+                    <div class="quick-support-card">
+                        <div class="support-icon">
+                            <i class="fas fa-question-circle"></i>
+                        </div>
+                        <h3>Sık Sorulan Sorular</h3>
+                        <p>Hızlı cevaplar</p>
+                    </div>
+
+                    <div class="quick-support-card">
+                        <div class="support-icon">
+                            <i class="fab fa-whatsapp"></i>
+                        </div>
+                        <h3>WhatsApp</h3>
+                        <p>Mobil destek</p>
+                    </div>
+
+                    <div class="quick-support-card">
+                        <div class="support-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <h3>E-posta</h3>
+                        <p>info@reviewboost.com</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // Basit navigation fonksiyonu
+        function navigateToSection(sectionId) {
+            // Tüm bölümleri gizle
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Tüm nav item'lardan active class'ını kaldır
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Hedef bölümü göster
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+            
+            // Nav item'ı aktif yap
+            const navItem = document.querySelector(`[data-section="${sectionId}"]`);
+            if (navItem) {
+                navItem.classList.add('active');
+            }
+            
+            // Sayfa başlığını güncelle
+            const pageTitle = document.querySelector('.page-title');
+            if (pageTitle) {
+                const sectionNames = {
+                    'dashboard': 'Kullanıcı Dashboard',
+                    'rating-maker': 'Yorum & Rating Yap',
+                    'orders': 'Siparişlerim',
+                    'profile': 'Profil',
+                    'support': 'Destek'
+                };
+                pageTitle.textContent = sectionNames[sectionId] || 'Dashboard';
+            }
+        }
+
+        // Navigation event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Nav item click handlers
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const sectionId = this.getAttribute('data-section');
+                    navigateToSection(sectionId);
+                });
+            });
+
+            // Mobile menu
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const sidebar = document.getElementById('sidebar');
+            
+            if (mobileMenuBtn && sidebar) {
+                mobileMenuBtn.addEventListener('click', function() {
+                    sidebar.classList.toggle('active');
+                });
+            }
+
+            // Platform selection
+            document.querySelectorAll('.platform-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.platform-option').forEach(opt => {
+                        opt.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                });
+            });
+
+            // Comment count pricing
+            const commentCountSelect = document.getElementById('commentCount');
+            const basePrice = document.getElementById('basePrice');
+            const totalPrice = document.getElementById('totalPrice');
+            
+            if (commentCountSelect && basePrice && totalPrice) {
+                commentCountSelect.addEventListener('change', function() {
+                    const count = parseInt(this.value);
+                    const price = count * 30; // 30₺ per comment
+                    basePrice.textContent = `₺${price}`;
+                    totalPrice.textContent = `₺${price}`;
+                });
+            }
+
+            // Submit button
+            const submitBtn = document.querySelector('.rating-submit-btn');
+            if (submitBtn) {
+                submitBtn.addEventListener('click', function() {
+                    alert('Siparişiniz başarıyla oluşturuldu! Kısa süre sonra işleme alınacaktır.');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
