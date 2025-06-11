@@ -597,7 +597,8 @@ function showAlert(message, type = 'success') {
     }
 }
 
-// Security buttons
+function initializeSecuritySection() {
+    // Security buttons
     const securityBtns = document.querySelectorAll('.security-item button');
     securityBtns.forEach(btn => {
         btn.addEventListener('click', function() {
