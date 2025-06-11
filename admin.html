@@ -29,6 +29,12 @@
                     <li><a href="#orders" class="nav-link" data-section="orders">
                         <i class="fas fa-shopping-cart"></i> Siparişler
                     </a></li>
+                    <li><a href="#dashboard-management" class="nav-link" data-section="dashboard-management">
+                        <i class="fas fa-chart-bar"></i> Dashboard Yönetimi
+                    </a></li>
+                    <li><a href="#live-chat" class="nav-link" data-section="live-chat">
+                        <i class="fas fa-comments"></i> Canlı Destek
+                    </a></li>
                     <li><a href="#settings" class="nav-link" data-section="settings">
                         <i class="fas fa-cogs"></i> Ayarlar
                     </a></li>
@@ -265,6 +271,134 @@ E-ticaret Başarısı</textarea>
                                 </tr>
                             </tbody>
                         </table>
+                    </div>
+                </section>
+
+                <!-- Dashboard Management Section -->
+                <section id="dashboard-management" class="content-section">
+                    <div class="content-cards">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Kullanıcı İstatistikleri Yönetimi</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Toplam Kullanıcı Sayısı</label>
+                                    <input type="number" id="total-users" class="form-control" value="1247">
+                                </div>
+                                <div class="form-group">
+                                    <label>Toplam Sipariş Sayısı</label>
+                                    <input type="number" id="total-orders" class="form-control" value="856">
+                                </div>
+                                <div class="form-group">
+                                    <label>Toplam Gelir (₺)</label>
+                                    <input type="number" id="total-revenue" class="form-control" value="45230">
+                                </div>
+                                <div class="form-group">
+                                    <label>Aktif Yorumlar</label>
+                                    <input type="number" id="active-comments" class="form-control" value="3421">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Platform Dağılımı (%)</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Etsy Yüzdesi</label>
+                                    <input type="number" id="etsy-percentage" class="form-control" value="45" min="0" max="100">
+                                </div>
+                                <div class="form-group">
+                                    <label>eBay Yüzdesi</label>
+                                    <input type="number" id="ebay-percentage" class="form-control" value="35" min="0" max="100">
+                                </div>
+                                <div class="form-group">
+                                    <label>Fiverr Yüzdesi</label>
+                                    <input type="number" id="fiverr-percentage" class="form-control" value="20" min="0" max="100">
+                                </div>
+                                <small class="form-hint">Toplam yüzde 100 olmalıdır</small>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Fiyatlandırma Ayarları</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Yorum Başına Fiyat (₺)</label>
+                                    <input type="number" id="price-per-comment" class="form-control" value="30">
+                                </div>
+                                <div class="form-group">
+                                    <label>24 Saat Teslimat Ek Ücreti (₺)</label>
+                                    <input type="number" id="express-delivery-fee" class="form-control" value="50">
+                                </div>
+                                <div class="form-group">
+                                    <label>7 Gün Teslimat İndirimi (₺)</label>
+                                    <input type="number" id="economy-delivery-discount" class="form-control" value="25">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Sistem Mesajları</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Hoş Geldin Mesajı</label>
+                                    <textarea id="welcome-message" class="form-control" rows="3">Merhaba! Size nasıl yardımcı olabilirim? 👋</textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label>Sipariş Başarı Mesajı</label>
+                                    <textarea id="order-success-message" class="form-control" rows="3">Siparişiniz başarıyla oluşturuldu! En kısa sürede işleme alınacaktır.</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Live Chat Management Section -->
+                <section id="live-chat" class="content-section">
+                    <div class="content-cards">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Aktif Canlı Sohbetler</h3>
+                                <span class="notification-badge" id="chat-count">0</span>
+                            </div>
+                            <div class="card-body">
+                                <div id="active-chats-container">
+                                    <div class="empty-state">
+                                        <i class="fas fa-comments"></i>
+                                        <p>Henüz aktif sohbet bulunmuyor</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Sohbet İstatistikleri</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="stats-row">
+                                    <div class="stat-item">
+                                        <span class="stat-label">Toplam Sohbet</span>
+                                        <span class="stat-value" id="total-chats">0</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-label">Bugün</span>
+                                        <span class="stat-value" id="today-chats">0</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-label">Bekleyen</span>
+                                        <span class="stat-value" id="pending-chats">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </section>
 

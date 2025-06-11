@@ -205,8 +205,30 @@ function saveAdminData() {
             contactEmail: getValue('contact-email'),
             contactPhone: getValue('contact-phone')
         },
+        dashboard: {
+            stats: {
+                totalUsers: getValue('total-users'),
+                totalOrders: getValue('total-orders'),
+                totalRevenue: getValue('total-revenue'),
+                activeComments: getValue('active-comments')
+            },
+            platforms: {
+                etsy: getValue('etsy-percentage'),
+                ebay: getValue('ebay-percentage'),
+                fiverr: getValue('fiverr-percentage')
+            },
+            pricing: {
+                pricePerComment: getValue('price-per-comment'),
+                expressDeliveryFee: getValue('express-delivery-fee'),
+                economyDeliveryDiscount: getValue('economy-delivery-discount')
+            },
+            messages: {
+                welcome: getValue('welcome-message'),
+                orderSuccess: getValue('order-success-message')
+            }
+        },
         lastUpdated: new Date().toISOString(),
-        version: '2.0'
+        version: '2.1'
     };
 
     console.log('📝 Kaydedilecek veriler:', adminData);
@@ -283,6 +305,30 @@ function loadAdminData() {
                 setValue('contact-phone', data.site.contactPhone);
             }
 
+            // Dashboard verilerini yükle
+            if (data.dashboard) {
+                if (data.dashboard.stats) {
+                    setValue('total-users', data.dashboard.stats.totalUsers);
+                    setValue('total-orders', data.dashboard.stats.totalOrders);
+                    setValue('total-revenue', data.dashboard.stats.totalRevenue);
+                    setValue('active-comments', data.dashboard.stats.activeComments);
+                }
+                if (data.dashboard.platforms) {
+                    setValue('etsy-percentage', data.dashboard.platforms.etsy);
+                    setValue('ebay-percentage', data.dashboard.platforms.ebay);
+                    setValue('fiverr-percentage', data.dashboard.platforms.fiverr);
+                }
+                if (data.dashboard.pricing) {
+                    setValue('price-per-comment', data.dashboard.pricing.pricePerComment);
+                    setValue('express-delivery-fee', data.dashboard.pricing.expressDeliveryFee);
+                    setValue('economy-delivery-discount', data.dashboard.pricing.economyDeliveryDiscount);
+                }
+                if (data.dashboard.messages) {
+                    setValue('welcome-message', data.dashboard.messages.welcome);
+                    setValue('order-success-message', data.dashboard.messages.orderSuccess);
+                }
+            }
+
             markAsSaved();
             console.log('✅ Admin verileri başarıyla yüklendi');
             
@@ -310,7 +356,19 @@ function loadDefaultData() {
         'site-title': 'ReviewBoost',
         'site-description': 'E-ticaret başarısı için güvenilir yorum hizmetleri',
         'contact-email': 'info@reviewboost.com',
-        'contact-phone': '+90 XXX XXX XX XX'
+        'contact-phone': '+90 XXX XXX XX XX',
+        'total-users': '1247',
+        'total-orders': '856',
+        'total-revenue': '45230',
+        'active-comments': '3421',
+        'etsy-percentage': '45',
+        'ebay-percentage': '35',
+        'fiverr-percentage': '20',
+        'price-per-comment': '30',
+        'express-delivery-fee': '50',
+        'economy-delivery-discount': '25',
+        'welcome-message': 'Merhaba! Size nasıl yardımcı olabilirim? 👋',
+        'order-success-message': 'Siparişiniz başarıyla oluşturuldu! En kısa sürede işleme alınacaktır.'
     };
 
     Object.keys(defaultData).forEach(key => {
@@ -320,6 +378,144 @@ function loadDefaultData() {
     markAsSaved();
     console.log('✅ Varsayılan veriler yüklendi');
 }
+
+// Dashboard Management Functions
+function initializeDashboardManagement() {
+    // Platform yüzde doğrulama
+    const percentageInputs = ['etsy-percentage', 'ebay-percentage', 'fiverr-percentage'];
+    percentageInputs.forEach(id => {
+        const input = document.getElementById(id);
+        if (input) {
+            input.addEventListener('input', validatePercentages);
+        }
+    });
+
+    // Live chat verilerini yükle
+    loadLiveChatData();
+    
+    // Live chat verilerini her 5 saniyede bir güncelle
+    setInterval(loadLiveChatData, 5000);
+}
+
+function validatePercentages() {
+    const etsy = parseInt(getValue('etsy-percentage')) || 0;
+    const ebay = parseInt(getValue('ebay-percentage')) || 0;
+    const fiverr = parseInt(getValue('fiverr-percentage')) || 0;
+    
+    const total = etsy + ebay + fiverr;
+    
+    const hint = document.querySelector('.form-hint');
+    if (hint) {
+        if (total !== 100) {
+            hint.textContent = `Toplam: ${total}% (100 olmalıdır)`;
+            hint.style.color = '#dc3545';
+        } else {
+            hint.textContent = 'Toplam yüzde 100 olmalıdır';
+            hint.style.color = '';
+        }
+    }
+}
+
+function loadLiveChatData() {
+    try {
+        const chatData = JSON.parse(localStorage.getItem('adminLiveChats') || '[]');
+        const container = document.getElementById('active-chats-container');
+        const chatCount = document.getElementById('chat-count');
+        const totalChats = document.getElementById('total-chats');
+        const todayChats = document.getElementById('today-chats');
+        const pendingChats = document.getElementById('pending-chats');
+        
+        if (!container) return;
+
+        if (chatData.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-comments"></i>
+                    <p>Henüz aktif sohbet bulunmuyor</p>
+                </div>
+            `;
+            if (chatCount) chatCount.textContent = '0';
+            return;
+        }
+
+        // Active chats render
+        container.innerHTML = chatData.map(chat => `
+            <div class="chat-item">
+                <div class="chat-info">
+                    <div class="chat-user">${chat.customerName}</div>
+                    <div class="chat-message">${chat.lastMessage}</div>
+                    <div class="chat-time">${chat.startTime}</div>
+                </div>
+                <div class="chat-actions">
+                    <span class="chat-status ${chat.status}">${chat.status === 'waiting' ? 'Bekliyor' : 'Aktif'}</span>
+                    <button class="btn-icon" onclick="respondToChat('${chat.id}')">
+                        <i class="fas fa-reply"></i>
+                    </button>
+                </div>
+            </div>
+        `).join('');
+
+        // Update stats
+        if (chatCount) chatCount.textContent = chatData.length;
+        if (totalChats) totalChats.textContent = chatData.length;
+        
+        const today = new Date().toLocaleDateString('tr-TR');
+        const todayCount = chatData.filter(chat => chat.startTime.includes(today)).length;
+        if (todayChats) todayChats.textContent = todayCount;
+        
+        const pendingCount = chatData.filter(chat => chat.status === 'waiting').length;
+        if (pendingChats) pendingChats.textContent = pendingCount;
+
+    } catch (error) {
+        console.error('Live chat verisi yüklenirken hata:', error);
+    }
+}
+
+function respondToChat(chatId) {
+    const response = prompt('Müşteriye cevabınızı yazın:');
+    if (response && response.trim()) {
+        try {
+            let chatData = JSON.parse(localStorage.getItem('adminLiveChats') || '[]');
+            const chatIndex = chatData.findIndex(chat => chat.id === chatId);
+            
+            if (chatIndex !== -1) {
+                if (!chatData[chatIndex].messages) chatData[chatIndex].messages = [];
+                
+                chatData[chatIndex].messages.push({
+                    id: chatData[chatIndex].messages.length + 1,
+                    author: 'Destek Ekibi',
+                    type: 'support',
+                    content: response.trim(),
+                    timestamp: new Date().toLocaleString('tr-TR')
+                });
+                
+                chatData[chatIndex].lastMessage = response.trim();
+                chatData[chatIndex].status = 'active';
+                chatData[chatIndex].unread = false;
+                
+                localStorage.setItem('adminLiveChats', JSON.stringify(chatData));
+                loadLiveChatData();
+                
+                showAlert('Cevabınız başarıyla gönderildi!', 'success');
+            }
+        } catch (error) {
+            console.error('Cevap gönderilirken hata:', error);
+            showAlert('Cevap gönderilirken bir hata oluştu!', 'error');
+        }
+    }
+}
+
+// Navigation event listener'ı güncelle
+document.addEventListener('DOMContentLoaded', function() {
+    const dashboardManagementNav = document.querySelector('[data-section="dashboard-management"]');
+    if (dashboardManagementNav) {
+        dashboardManagementNav.addEventListener('click', function() {
+            setTimeout(() => {
+                initializeDashboardManagement();
+            }, 100);
+        });
+    }
+});
 
 function setupAutoSave() {
     const inputs = document.querySelectorAll('.form-control');
