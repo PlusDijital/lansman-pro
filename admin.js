@@ -945,6 +945,130 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
+// Initialize when orders section is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    const ordersNav = document.querySelector('[data-section="orders"]');
+    if (ordersNav) {
+        ordersNav.addEventListener('click', function() {
+            setTimeout(() => {
+                initializeOrdersManagement();
+            }, 100);
+        });
+    }
+}
+);
+
+// Function to initialize the orders management section
+function initializeOrdersManagement() {
+    // Fetch orders data
+    fetchOrdersData();
+}
+
+// Function to fetch orders data (placeholder)
+function fetchOrdersData() {
+    // Simulate fetching data from an API
+    setTimeout(() => {
+        const orders = [
+            {
+                id: 1,
+                customer: 'Ahmet Yılmaz',
+                date: '2024-07-20',
+                amount: 150,
+                status: 'Hazırlanıyor'
+            },
+            {
+                id: 2,
+                customer: 'Ayşe Demir',
+                date: '2024-07-21',
+                amount: 200,
+                status: 'Kargoya Verildi'
+            },
+            {
+                id: 3,
+                customer: 'Mehmet Can',
+                date: '2024-07-22',
+                amount: 100,
+                status: 'Teslim Edildi'
+            }
+        ];
+
+        // Display orders data
+        displayOrders(orders);
+    }, 500);
+}
+
+// Function to display orders data (placeholder)
+function displayOrders(orders) {
+    const ordersTable = document.getElementById('orders-table');
+    if (ordersTable) {
+        // Clear existing table rows
+        ordersTable.innerHTML = '';
+
+        // Create table header
+        const tableHeader = `
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Müşteri</th>
+                    <th>Tarih</th>
+                    <th>Tutar</th>
+                    <th>Durum</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+        `;
+        ordersTable.innerHTML = tableHeader;
+
+        // Create table body
+        const tableBody = document.createElement('tbody');
+        orders.forEach(order => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${order.id}</td>
+                <td>${order.customer}</td>
+                <td>${order.date}</td>
+                <td>${order.amount}</td>
+                <td>${order.status}</td>
+                <td>
+                    <button class="btn-icon edit-order-btn">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn-icon delete-order-btn">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            tableBody.appendChild(row);
+
+            // Add event listeners to new buttons
+            const editBtn = row.querySelector('.edit-order-btn');
+            const deleteBtn = row.querySelector('.delete-order-btn');
+
+            editBtn.addEventListener('click', function() {
+                editOrder(order);
+            });
+
+            deleteBtn.addEventListener('click', function() {
+                deleteOrder(order);
+            });
+        });
+
+        ordersTable.appendChild(tableBody);
+    }
+}
+
+// Function to edit order (placeholder)
+function editOrder(order) {
+    // Implement edit order functionality
+    alert(`Edit order ${order.id}`);
+}
+
+// Function to delete order (placeholder)
+function deleteOrder(order) {
+    // Implement delete order functionality
+    alert(`Delete order ${order.id}`);
+}
+
 // Window resize handler
 window.addEventListener('resize', function() {
     const sidebar = document.querySelector('.sidebar');
