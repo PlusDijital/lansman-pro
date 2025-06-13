@@ -165,46 +165,6 @@ function handleRegister(e) {
     const confirmPassword = document.getElementById('register-confirm-password').value;
     const acceptTerms = document.getElementById('accept-terms').checked;
 
-    // Validation
-    let isValid = true;
-
-    if (firstName.length < 2) {
-        showError(document.getElementById('register-firstname'), 'Ad en az 2 karakter olmalıdır');
-        isValid = false;
-    }
-
-    if (lastName.length < 2) {
-        showError(document.getElementById('register-lastname'), 'Soyad en az 2 karakter olmalıdır');
-        isValid = false;
-    }
-
-    if (!validateEmail(email)) {
-        showError(document.getElementById('register-email'), 'Geçerli bir e-posta adresi girin');
-        isValid = false;
-    }
-
-    if (!validatePhone(phone)) {
-        showError(document.getElementById('register-phone'), 'Geçerli bir telefon numarası girin');
-        isValid = false;
-    }
-
-    if (password.length < 8) {
-        showError(document.getElementById('register-password'), 'Şifre en az 8 karakter olmalıdır');
-        isValid = false;
-    }
-
-    if (password !== confirmPassword) {
-        showError(document.getElementById('register-confirm-password'), 'Şifreler eşleşmiyor');
-        isValid = false;
-    }
-
-    if (!acceptTerms) {
-        alert('Kullanım şartlarını kabul etmelisiniz');
-        isValid = false;
-    }
-
-    if (!isValid) return;
-
     // Show loading state
     const submitBtn = e.target.querySelector('button[type="submit"]');
     const originalText = submitBtn.innerHTML;
