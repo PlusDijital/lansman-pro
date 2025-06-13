@@ -622,6 +622,211 @@ Toplam Tutar: {AMOUNT}
                         </div>
                     </div>
                 </section>
+                <!-- Packages Management Section -->
+                <section id="packages" class="content-section">
+                    <!-- Package Stats -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Toplam Paket</h3>
+                                <div class="stat-number">6</div>
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i> +2 bu ay
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Popüler Paket</h3>
+                                <div class="stat-number">Pro</div>
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i> %35 satış
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Aylık Gelir</h3>
+                                <div class="stat-number">₺45,650</div>
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i> +15%
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Aktif Aboneler</h3>
+                                <div class="stat-number">1,247</div>
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i> +89 bu hafta
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-cards">
+                        <!-- Add New Package Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Yeni Paket Ekle</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="add-package-form">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>Paket Adı</label>
+                                            <input type="text" id="package-name" class="form-control" placeholder="Örn: Premium Paket" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Fiyat (₺)</label>
+                                            <input type="number" id="package-price" class="form-control" placeholder="299" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>Yorum Sayısı</label>
+                                            <input type="number" id="package-comments" class="form-control" placeholder="50" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Teslimat Süresi</label>
+                                            <select id="package-delivery" class="form-control" required>
+                                                <option value="">Seçiniz</option>
+                                                <option value="24h">24 Saat</option>
+                                                <option value="3days">3 Gün</option>
+                                                <option value="7days">7 Gün</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Açıklama</label>
+                                        <textarea id="package-description" class="form-control" rows="3" placeholder="Paket açıklaması..."></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Özellikler (Her satıra bir özellik)</label>
+                                        <textarea id="package-features" class="form-control" rows="4" placeholder="✓ Hızlı teslimat&#10;✓ 24/7 destek&#10;✓ Garantili sonuç"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> Paket Ekle
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Existing Packages -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Mevcut Paketler</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-container">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Paket Adı</th>
+                                                <th>Fiyat</th>
+                                                <th>Yorum Sayısı</th>
+                                                <th>Teslimat</th>
+                                                <th>Satış</th>
+                                                <th>Durum</th>
+                                                <th>İşlemler</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="packages-table-body">
+                                            <tr>
+                                                <td><strong>Başlangıç Paketi</strong></td>
+                                                <td>₺149</td>
+                                                <td>25 yorum</td>
+                                                <td><span class="status processing">7 Gün</span></td>
+                                                <td>45</td>
+                                                <td><span class="status active">Aktif</span></td>
+                                                <td>
+                                                    <button class="btn-icon edit-package" data-id="1" title="Düzenle">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn-icon delete-package" data-id="1" title="Sil">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                    <button class="btn-icon toggle-package" data-id="1" data-active="true" title="Durumu Değiştir">
+                                                        <i class="fas fa-toggle-on"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Pro Paket</strong></td>
+                                                <td>₺299</td>
+                                                <td>50 yorum</td>
+                                                <td><span class="status pending">3 Gün</span></td>
+                                                <td>128</td>
+                                                <td><span class="status active">Aktif</span></td>
+                                                <td>
+                                                    <button class="btn-icon edit-package" data-id="2" title="Düzenle">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn-icon delete-package" data-id="2" title="Sil">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                    <button class="btn-icon toggle-package" data-id="2" data-active="true" title="Durumu Değiştir">
+                                                        <i class="fas fa-toggle-on"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Premium Paket</strong></td>
+                                                <td>₺499</td>
+                                                <td>100 yorum</td>
+                                                <td><span class="status completed">24 Saat</span></td>
+                                                <td>89</td>
+                                                <td><span class="status active">Aktif</span></td>
+                                                <td>
+                                                    <button class="btn-icon edit-package" data-id="3" title="Düzenle">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn-icon delete-package" data-id="3" title="Sil">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                    <button class="btn-icon toggle-package" data-id="3" data-active="true" title="Durumu Değiştir">
+                                                        <i class="fas fa-toggle-on"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Enterprise Paket</strong></td>
+                                                <td>₺999</td>
+                                                <td>250 yorum</td>
+                                                <td><span class="status completed">24 Saat</span></td>
+                                                <td>34</td>
+                                                <td><span class="status inactive">Pasif</span></td>
+                                                <td>
+                                                    <button class="btn-icon edit-package" data-id="4" title="Düzenle">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn-icon delete-package" data-id="4" title="Sil">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                    <button class="btn-icon toggle-package" data-id="4" data-active="false" title="Durumu Değiştir">
+                                                        <i class="fas fa-toggle-off"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </div>
         </main>
     </div>

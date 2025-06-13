@@ -1102,3 +1102,295 @@ document.addEventListener('visibilitychange', function() {
 });
 
 console.log('📦 Admin.js tamamen yüklendi ve hazır!');
+
+// The following code initializes different sections of the admin panel
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize all sections
+    // initializeDashboard();
+    // initializeUsersSection();
+    // initializeOrdersSection();
+    // initializePackagesSection();
+});
+
+// Packages Section Functions
+function initializePackagesSection() {
+    // Add new package button
+    const addPackageBtn = document.querySelector('#packages .btn-primary');
+    if (addPackageBtn) {
+        addPackageBtn.addEventListener('click', function() {
+            showAddPackageModal();
+        });
+    }
+
+    // Edit package buttons
+    const editBtns = document.querySelectorAll('#packages .btn-icon .fa-edit');
+    editBtns.forEach(btn => {
+        btn.parentElement.addEventListener('click', function() {
+            const row = this.closest('tr');
+            const packageData = {
+                name: row.cells[0].textContent,
+                description: row.cells[1].textContent,
+                price: row.cells[2].textContent,
+            };
+            editPackage(packageData, row);
+        });
+    });
+
+    // Delete package buttons
+    const deleteBtns = document.querySelectorAll('#packages .btn-icon .fa-trash');
+    deleteBtns.forEach(btn => {
+        btn.parentElement.addEventListener('click', function() {
+            const row = this.closest('tr');
+            const packageName = row.cells[0].textContent;
+            deletePackage(packageName, row);
+        });
+    });
+}
+
+function showAddPackageModal() {
+    const modalHTML = `
+        <div class="package-modal-overlay" id="packageModalOverlay">
+            <div class="package-modal">
+                <div class="modal-header">
+                    <h3>Yeni Paket Ekle</h3>
+                    <button class="modal-close" onclick="closePackageModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Paket Adı</label>
+                        <input type="text" id="packageName" class="form-control" placeholder="Paket Adı">
+                    </div>
+                    <div class="form-group">
+                        <label>Açıklama</label>
+                        <textarea id="packageDescription" class="form-control" placeholder="Paket Açıklaması"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Fiyat</label>
+                        <input type="number" id="packagePrice" class="form-control" placeholder="Fiyat">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closePackageModal()">İptal</button>
+                    <button class="btn btn-primary" onclick="saveNewPackage()">Paket Ekle</button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function editPackage(packageData, row) {
+    const modalHTML = `
+        <div class="package-modal-overlay" id="packageModalOverlay">
+            <div class="package-modal">
+                <div class="modal-header">
+                    <h3>Paket Düzenle</h3>
+                    <button class="modal-close" onclick="closePackageModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Paket Adı</label>
+                        <input type="text" id="packageName" class="form-control" value="${packageData.name}">
+                    </div>
+                    <div class="form-group">
+                        <label>Açıklama</label>
+                        <textarea id="packageDescription" class="form-control">${packageData.description}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Fiyat</label>
+                        <input type="number" id="packagePrice" class="form-control" value="${packageData.price}">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="closePackageModal()">İptal</button>
+                    <button class="btn btn-primary" onclick="updatePackage('${packageData.name}')">Güncelle</button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function deletePackage(packageName, row) {
+    if (confirm(`${packageName} paketini silmek istediğinizden emin misiniz?\n\nBu işlem geri alınamaz!`)) {
+        // Animate row removal
+        row.style.transition = 'all 0.3s ease';
+        row.style.opacity = '0';
+        row.style.transform = 'translateX(-100%)';
+
+        setTimeout(() => {
+            row.remove();
+            showAlert(`${packageName} paketi başarıyla silindi!`, 'success');
+
+        }, 300);
+    }
+}
+
+function saveNewPackage() {
+    const packageName = document.getElementById('packageName').value.trim();
+    const packageDescription = document.getElementById('packageDescription').value.trim();
+    const packagePrice = document.getElementById('packagePrice').value;
+
+    // Validation
+    if (!packageName) {
+        alert('Lütfen paket adını girin!');
+        return;
+    }
+
+    if (!packageDescription) {
+        alert('Lütfen paket açıklamasını girin!');
+        return;
+    }
+
+    if (!packagePrice) {
+        alert('Lütfen paket fiyatını girin!');
+        return;
+    }
+
+    // Add new package to table
+    const packagesTable = document.querySelector('#packages tbody');
+    const newRow = document.createElement('tr');
+    newRow.style.opacity = '0';
+    newRow.style.transform = 'translateY(-20px)';
+
+    newRow.innerHTML = `
+        <td>${packageName}</td>
+        <td>${packageDescription}</td>
+        <td>${packagePrice}</td>
+        <td>
+            <button class="btn-icon edit-package-btn">
+                <i class="fas fa-edit"></i>
+            </button>
+            <button class="btn-icon delete-package-btn">
+                <i class="fas fa-trash"></i>
+            </button>
+        </td>
+    `;
+
+    packagesTable.appendChild(newRow);
+
+    // Add event listeners to new buttons
+    const editBtn = newRow.querySelector('.edit-package-btn');
+    const deleteBtn = newRow.querySelector('.delete-package-btn');
+
+    editBtn.addEventListener('click', function() {
+        const packageData = {
+            name: packageName,
+            description: packageDescription,
+            price: packagePrice,
+        };
+        editPackage(packageData, newRow);
+    });
+
+    deleteBtn.addEventListener('click', function() {
+        deletePackage(packageName, newRow);
+    });
+
+    // Animate in
+    setTimeout(() => {
+        newRow.style.transition = 'all 0.3s ease';
+        newRow.style.opacity = '1';
+        newRow.style.transform = 'translateY(0)';
+    }, 100);
+
+    closePackageModal();
+    showAlert(`${packageName} paketi başarıyla eklendi!`, 'success');
+}
+
+function updatePackage(originalName) {
+    const packageName = document.getElementById('packageName').value.trim();
+    const packageDescription = document.getElementById('packageDescription').value.trim();
+    const packagePrice = document.getElementById('packagePrice').value;
+
+    // Validation
+    if (!packageName) {
+        alert('Lütfen paket adını girin!');
+        return;
+    }
+
+    if (!packageDescription) {
+        alert('Lütfen paket açıklamasını girin!');
+        return;
+    }
+
+    if (!packagePrice) {
+        alert('Lütfen paket fiyatını girin!');
+        return;
+    }
+
+    // Find the package row to update
+    const packageRows = document.querySelectorAll('#packages tbody tr');
+    let targetRow = null;
+
+    packageRows.forEach(row => {
+        if (row.cells[0].textContent === originalName) {
+            targetRow = row;
+        }
+    });
+
+    if (targetRow) {
+
+        // Update row data
+        targetRow.cells[0].textContent = packageName;
+        targetRow.cells[1].textContent = packageDescription;
+        targetRow.cells[2].textContent = packagePrice;
+
+        // Update event listeners
+        const editBtn = targetRow.querySelector('.btn-icon .fa-edit').parentElement;
+        const deleteBtn = targetRow.querySelector('.btn-icon .fa-trash').parentElement;
+
+        // Remove old listeners and add new ones
+        editBtn.replaceWith(editBtn.cloneNode(true));
+        deleteBtn.replaceWith(deleteBtn.cloneNode(true));
+
+        const newEditBtn = targetRow.querySelector('.btn-icon .fa-edit').parentElement;
+        const newDeleteBtn = targetRow.querySelector('.btn-icon .fa-trash').parentElement;
+
+        newEditBtn.addEventListener('click', function() {
+            const packageData = {
+                name: packageName,
+                description: packageDescription,
+                price: packagePrice,
+            };
+            editPackage(packageData, targetRow);
+        });
+
+        newDeleteBtn.addEventListener('click', function() {
+            deletePackage(packageName, targetRow);
+        });
+
+        // Highlight updated row
+        targetRow.style.background = 'rgba(0, 212, 170, 0.1)';
+        setTimeout(() => {
+            targetRow.style.background = '';
+        }, 2000);
+
+        closePackageModal();
+        showAlert(`${packageName} paketi başarıyla güncellendi!`, 'success');
+    }
+}
+
+function closePackageModal() {
+    const modal = document.getElementById('packageModalOverlay');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+// Packages section navigation event listener
+document.addEventListener('DOMContentLoaded', function() {
+    const packagesNav = document.querySelector('[data-section="packages"]');
+    if (packagesNav) {
+        packagesNav.addEventListener('click', function() {
+            setTimeout(() => {
+                initializePackagesSection();
+            }, 100);
+        });
+    }
+});
