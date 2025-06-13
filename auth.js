@@ -145,7 +145,7 @@ function handleLogin(e) {
         if (email === 'demo@trustreviewz.com' && password === '123456') {
             showSuccessMessage();
             setTimeout(() => {
-                window.location.href = 'user-dashboard.html';
+                window.location.href = 'dashboard.html';
             }, 2000);
         } else {
             showError(document.getElementById('login-password'), 'E-posta veya şifre hatalı');
@@ -219,7 +219,7 @@ function handleRegister(e) {
 
         showSuccessMessage();
         setTimeout(() => {
-            window.location.href = 'user-dashboard.html';
+            window.location.href = 'dashboard.html';
         }, 2000);
     }, 2000);
 }
