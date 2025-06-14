@@ -367,7 +367,31 @@ function loadDefaultData() {
         'express-delivery-fee': '50',
         'economy-delivery-discount': '25',
         'welcome-message': 'Merhaba! Size nasıl yardımcı olabilirim? 👋',
-        'order-success-message': 'Siparişiniz başarıyla oluşturuldu! En kısa sürede işleme alınacaktır.'
+        'order-success-message': 'Siparişiniz başarıyla oluşturuldu! En kısa sürede işleme alınacaktır.',
+        // SEO Ayarları
+        'meta-title': 'ReviewBoost - E-ticaret Başarısı İçin Güvenilir Yorum Hizmetleri',
+        'meta-description': 'Etsy, eBay ve Fiverr\'da satışlarınızı artırın! Yapay zeka destekli yorum sistemiyle e-ticaret başarısı.',
+        'meta-keywords': 'e-ticaret, yorum hizmetleri, etsy, ebay, fiverr, yapay zeka, satış artışı',
+        'canonical-url': 'https://reviewboost.com',
+        'og-title': 'ReviewBoost - E-ticaret Başarısı',
+        'og-description': 'Yapay zeka ile e-ticaret satışlarınızı artırın',
+        'og-image': 'https://reviewboost.com/og-image.jpg',
+        // Logo Ayarları
+        'main-logo': 'https://reviewboost.com/logo.png',
+        'white-logo': 'https://reviewboost.com/logo-white.png',
+        'favicon-url': 'https://reviewboost.com/favicon.ico',
+        'apple-icon': 'https://reviewboost.com/apple-touch-icon.png',
+        'logo-alt': 'ReviewBoost Logo',
+        // Teknik SEO
+        'ga-tracking-id': '',
+        'gtm-id': '',
+        'fb-pixel-id': '',
+        'robots-content': 'User-agent: *\nAllow: /\nSitemap: https://reviewboost.com/sitemap.xml',
+        'schema-json': '{"@context": "https://schema.org", "@type": "Organization", "name": "ReviewBoost"}',
+        // Kod Alanları
+        'head-code': '',
+        'footer-code': '',
+        'custom-css': ''
     };
 
     Object.keys(defaultData).forEach(key => {
@@ -1393,4 +1417,132 @@ document.addEventListener('DOMContentLoaded', function() {
             }, 100);
         });
     }
+
+    // SEO section navigation event listener
+    const seoNav = document.querySelector('[data-section="seo-settings"]');
+    if (seoNav) {
+        seoNav.addEventListener('click', function() {
+            setTimeout(() => {
+                initializeSeoSection();
+            }, 100);
+        });
+    }
 });
+
+// SEO Section Functions
+function initializeSeoSection() {
+    console.log('🔍 SEO bölümü başlatılıyor...');
+    
+    // SEO önizleme güncellemeleri için event listener'lar
+    const seoInputs = [
+        'meta-title', 'meta-description', 'og-title', 'og-description', 'og-image', 'canonical-url'
+    ];
+    
+    seoInputs.forEach(inputId => {
+        const input = document.getElementById(inputId);
+        if (input) {
+            input.addEventListener('input', updateSeoPreview);
+        }
+    });
+    
+    // İlk yükleme için önizlemeyi güncelle
+    updateSeoPreview();
+}
+
+function updateSeoPreview() {
+    console.log('🔍 SEO önizleme güncelleniyor...');
+    
+    // Google Search Preview
+    const previewTitle = document.getElementById('preview-title');
+    const previewDescription = document.getElementById('preview-description');
+    const previewUrl = document.getElementById('preview-url');
+    
+    // Social Media Preview
+    const previewOgTitle = document.getElementById('preview-og-title');
+    const previewOgDescription = document.getElementById('preview-og-description');
+    const previewOgImage = document.getElementById('preview-og-image');
+    
+    // Değerleri al
+    const metaTitle = getValue('meta-title') || 'ReviewBoost - E-ticaret Başarısı';
+    const metaDescription = getValue('meta-description') || 'Yapay zeka ile e-ticaret satışlarınızı artırın...';
+    const canonicalUrl = getValue('canonical-url') || 'reviewboost.com';
+    const ogTitle = getValue('og-title') || metaTitle;
+    const ogDescription = getValue('og-description') || metaDescription;
+    const ogImage = getValue('og-image');
+    
+    // Google Preview güncellemesi
+    if (previewTitle) {
+        previewTitle.textContent = truncateText(metaTitle, 60);
+        previewTitle.style.color = metaTitle.length > 60 ? '#ea4335' : '#1a0dab';
+    }
+    
+    if (previewDescription) {
+        previewDescription.textContent = truncateText(metaDescription, 160);
+        previewDescription.style.color = metaDescription.length > 160 ? '#ea4335' : '#545454';
+    }
+    
+    if (previewUrl) {
+        const cleanUrl = canonicalUrl.replace(/^https?:\/\//, '');
+        previewUrl.textContent = cleanUrl;
+    }
+    
+    // Social Media Preview güncellemesi
+    if (previewOgTitle) {
+        previewOgTitle.textContent = truncateText(ogTitle, 40);
+    }
+    
+    if (previewOgDescription) {
+        previewOgDescription.textContent = truncateText(ogDescription, 60);
+    }
+    
+    if (previewOgImage) {
+        if (ogImage && ogImage.trim()) {
+            previewOgImage.innerHTML = `<img src="${ogImage}" alt="OG Image" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.innerHTML='🖼️'">`;
+        } else {
+            previewOgImage.innerHTML = '🖼️';
+        }
+    }
+}
+
+function truncateText(text, maxLength) {
+    if (text.length <= maxLength) {
+        return text;
+    }
+    return text.substring(0, maxLength - 3) + '...';
+}
+
+function generateMetaTags() {
+    const seoData = {
+        title: getValue('meta-title'),
+        description: getValue('meta-description'),
+        keywords: getValue('meta-keywords'),
+        canonical: getValue('canonical-url'),
+        ogTitle: getValue('og-title'),
+        ogDescription: getValue('og-description'),
+        ogImage: getValue('og-image'),
+        favicon: getValue('favicon-url'),
+        appleIcon: getValue('apple-icon'),
+        gaId: getValue('ga-tracking-id'),
+        gtmId: getValue('gtm-id'),
+        fbPixelId: getValue('fb-pixel-id'),
+        headCode: getValue('head-code'),
+        footerCode: getValue('footer-code'),
+        customCss: getValue('custom-css')
+    };
+    
+    console.log('📝 Meta etiketler oluşturuluyor:', seoData);
+    
+    // Bu veriler ana sayfaya uygulanabilir
+    localStorage.setItem('reviewboost-seo-data', JSON.stringify(seoData));
+    showAlert('SEO ayarları kaydedildi! Ana sayfaya uygulanması için sayfayı yenileyin.', 'success');
+}
+
+// SEO verilerini kaydetme fonksiyonunu save işlemine dahil et
+const originalSaveFunction = saveAdminData;
+saveAdminData = function() {
+    // Önce orijinal save işlemini yap
+    originalSaveFunction();
+    
+    // Sonra SEO verilerini de kaydet
+    generateMetaTags();
+};

@@ -35,6 +35,9 @@
                     <li><a href="#live-chat" class="nav-link" data-section="live-chat">
                         <i class="fas fa-comments"></i> Canlı Destek
                     </a></li>
+                    <li><a href="#seo-settings" class="nav-link" data-section="seo-settings">
+                        <i class="fas fa-search"></i> SEO & Logo
+                    </a></li>
                     <li><a href="#settings" class="nav-link" data-section="settings">
                         <i class="fas fa-cogs"></i> Ayarlar
                     </a></li>
@@ -592,8 +595,172 @@ Toplam Tutar: {AMOUNT}
                     </div>
                 </section>
 
+                <!-- SEO & Logo Settings Section -->
+                <section id="seo-settings" class="content-section">
+                    <div class="content-cards">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Meta ve SEO Ayarları</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Site Meta Title</label>
+                                    <input type="text" id="meta-title" class="form-control" placeholder="ReviewBoost - E-ticaret Başarısı İçin Güvenilir Yorum Hizmetleri">
+                                    <small class="form-hint">Ana sayfa için meta title (55-60 karakter önerilir)</small>
+                                </div>
+                                <div class="form-group">
+                                    <label>Meta Description</label>
+                                    <textarea id="meta-description" class="form-control" rows="3" placeholder="Etsy, eBay ve Fiverr'da satışlarınızı artırın! Yapay zeka destekli yorum sistemiyle e-ticaret başarısı."></textarea>
+                                    <small class="form-hint">Ana sayfa için meta description (150-160 karakter önerilir)</small>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Meta Keywords</label>
+                                        <input type="text" id="meta-keywords" class="form-control" placeholder="e-ticaret, yorum hizmetleri, etsy, ebay, fiverr">
+                                        <small class="form-hint">Virgülle ayrılmış anahtar kelimeler</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Canonical URL</label>
+                                        <input type="url" id="canonical-url" class="form-control" placeholder="https://reviewboost.com">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Open Graph Title</label>
+                                        <input type="text" id="og-title" class="form-control" placeholder="ReviewBoost - E-ticaret Başarısı">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Open Graph Description</label>
+                                        <input type="text" id="og-description" class="form-control" placeholder="Yapay zeka ile e-ticaret satışlarınızı artırın">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Open Graph Image URL</label>
+                                    <input type="url" id="og-image" class="form-control" placeholder="https://reviewboost.com/og-image.jpg">
+                                    <small class="form-hint">1200x630 piksel önerilir</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Logo ve Favicon Ayarları</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Ana Logo URL</label>
+                                    <input type="url" id="main-logo" class="form-control" placeholder="https://reviewboost.com/logo.png">
+                                    <small class="form-hint">Ana sayfa ve header için logo</small>
+                                </div>
+                                <div class="form-group">
+                                    <label>Beyaz Logo URL (Koyu temalar için)</label>
+                                    <input type="url" id="white-logo" class="form-control" placeholder="https://reviewboost.com/logo-white.png">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Favicon URL</label>
+                                        <input type="url" id="favicon-url" class="form-control" placeholder="https://reviewboost.com/favicon.ico">
+                                        <small class="form-hint">32x32 piksel ICO formatı</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Apple Touch Icon URL</label>
+                                        <input type="url" id="apple-icon" class="form-control" placeholder="https://reviewboost.com/apple-touch-icon.png">
+                                        <small class="form-hint">180x180 piksel PNG formatı</small>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Logo Alt Text</label>
+                                    <input type="text" id="logo-alt" class="form-control" placeholder="ReviewBoost Logo">
+                                    <small class="form-hint">SEO için önemli: Logo açıklaması</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Teknik SEO Ayarları</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Google Analytics Tracking ID</label>
+                                    <input type="text" id="ga-tracking-id" class="form-control" placeholder="GA-XXXXXXXXX-X">
+                                </div>
+                                <div class="form-group">
+                                    <label>Google Tag Manager ID</label>
+                                    <input type="text" id="gtm-id" class="form-control" placeholder="GTM-XXXXXXX">
+                                </div>
+                                <div class="form-group">
+                                    <label>Facebook Pixel ID</label>
+                                    <input type="text" id="fb-pixel-id" class="form-control" placeholder="XXXXXXXXXXXXXXXXX">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Robots.txt İçeriği</label>
+                                        <textarea id="robots-content" class="form-control" rows="4" placeholder="User-agent: *&#10;Allow: /&#10;Sitemap: https://reviewboost.com/sitemap.xml"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Schema.org JSON-LD</label>
+                                        <textarea id="schema-json" class="form-control" rows="4" placeholder='{"@context": "https://schema.org", "@type": "Organization"}'></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Head ve Footer Kod Alanları</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Head Kodu (Analytics, Meta Tags vb.)</label>
+                                    <textarea id="head-code" class="form-control" rows="8" placeholder="<!-- Google Analytics, Facebook Pixel ve diğer head kodları buraya -->&#10;<script>&#10;  // Özel JavaScript kodları&#10;</script>"></textarea>
+                                    <small class="form-hint">Bu kod &lt;head&gt; bölümünün sonuna eklenecek</small>
+                                </div>
+                                <div class="form-group">
+                                    <label>Footer Kodu (Chat Widget, Tracking vb.)</label>
+                                    <textarea id="footer-code" class="form-control" rows="8" placeholder="<!-- Canlı destek widget, additional tracking kodları -->&#10;<script>&#10;  // Footer JavaScript kodları&#10;</script>"></textarea>
+                                    <small class="form-hint">Bu kod &lt;/body&gt; kapanış etiketinden önce eklenecek</small>
+                                </div>
+                                <div class="form-group">
+                                    <label>CSS Özelleştirmeleri</label>
+                                    <textarea id="custom-css" class="form-control" rows="6" placeholder="/* Özel CSS kodları */&#10;.custom-style {&#10;  color: #ff6b35;&#10;}"></textarea>
+                                    <small class="form-hint">Bu CSS kodları head bölümüne &lt;style&gt; etiketi içinde eklenecek</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>SEO Önizleme</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="seo-preview">
+                                    <div class="seo-preview-google">
+                                        <h4>Google Arama Sonucu Önizlemesi</h4>
+                                        <div class="google-result">
+                                            <div class="google-url" id="preview-url">reviewboost.com</div>
+                                            <div class="google-title" id="preview-title">ReviewBoost - E-ticaret Başarısı</div>
+                                            <div class="google-description" id="preview-description">Yapay zeka ile e-ticaret satışlarınızı artırın...</div>
+                                        </div>
+                                    </div>
+                                    <div class="seo-preview-social">
+                                        <h4>Sosyal Medya Paylaşım Önizlemesi</h4>
+                                        <div class="social-card">
+                                            <div class="social-image" id="preview-og-image">🖼️</div>
+                                            <div class="social-content">
+                                                <div class="social-title" id="preview-og-title">ReviewBoost</div>
+                                                <div class="social-description" id="preview-og-description">E-ticaret başarısı...</div>
+                                                <div class="social-url">reviewboost.com</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
                 <!-- Settings Section -->
-                <section id="settings" class="content-section">
                     <div class="content-cards">
                         <div class="card">
                             <div class="card-header">
