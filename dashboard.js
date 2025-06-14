@@ -882,8 +882,7 @@ function initializeOrderActions() {
     viewBtns.forEach(btn => {
         btn.addEventListener('click', function() {
             const orderId = this.closest('.order-card').querySelector('.order-id').textContent;
-            alert(`${orderId} siparişinin detayları gösteriliyor...`);
-            // Here you would typically open a modal or navigate to a detail page
+            viewOrderDetails(orderId);
         });
     });
 
@@ -1557,3 +1556,177 @@ document.addEventListener('click', function(e) {
         chatWindow.classList.remove('active');
     }
 });
+
+// Order details viewing functions
+function viewOrderDetails(orderId) {
+    try {
+        const customerOrders = JSON.parse(localStorage.getItem('reviewboost-admin-orders') || '[]');
+        const order = customerOrders.find(o => o.id === orderId);
+
+        if (!order) {
+            alert('Sipariş bulunamadı!');
+            return;
+        }
+
+        const photoSection = order.photos && order.photos.length > 0 ? `
+            <div class="order-detail-section" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(0, 212, 170, 0.05); border-radius: 8px;">
+                <h4>📸 Müşteri Fotoğrafları (${order.photos.length} adet)</h4>
+                <div class="photos-preview" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-top: 10px;">
+                    ${order.photos.slice(0, 4).map(photo => `
+                        <img src="${photo.data}" alt="${photo.name}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px; cursor: pointer;" onclick="viewOrderPhotos('${orderId}')">
+                    `).join('')}
+                    ${order.photos.length > 4 ? `<div style="width: 100px; height: 100px; background: rgba(0, 212, 170, 0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #00d4aa; cursor: pointer;" onclick="viewOrderPhotos('${orderId}')">+${order.photos.length - 4}</div>` : ''}
+                </div>
+                <button class="btn btn-primary" onclick="viewOrderPhotos('${orderId}')" style="margin-top: 10px; background: #00d4aa; border: none; padding: 8px 16px; border-radius: 6px; color: white; cursor: pointer;">
+                    <i class="fas fa-images"></i> Tüm Fotoğrafları Görüntüle
+                </button>
+            </div>
+        ` : '<p>Bu siparişte fotoğraf bulunmuyor.</p>';
+
+        const modalHTML = `
+            <div class="order-details-modal-overlay" id="orderDetailsModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000;">
+                <div class="order-details-modal" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 2px solid rgba(0, 212, 170, 0.3); border-radius: 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 600px; max-height: 90vh; overflow: auto;">
+                    <div class="modal-header" style="padding: 2rem; border-bottom: 2px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between; background: rgba(0, 212, 170, 0.05);">
+                        <h3 style="color: #ffffff; margin: 0;">Sipariş Detayları - ${order.id}</h3>
+                        <button onclick="closeOrderDetailsModal()" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer; padding: 0.5rem; border-radius: 6px; transition: all 0.3s ease;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body" style="padding: 2rem; color: #ffffff;">
+                        <div class="order-detail-section" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(0, 212, 170, 0.05); border-radius: 8px;">
+                            <h4>📋 Genel Bilgiler</h4>
+                            <p><strong>Müşteri:</strong> ${order.customerName}</p>
+                            <p><strong>E-posta:</strong> ${order.customerEmail}</p>
+                            <p><strong>Platform:</strong> ${order.platform}</p>
+                            <p><strong>Tarih:</strong> ${order.date}</p>
+                            <p><strong>Durum:</strong> ${getStatusText(order.status)}</p>
+                            <p><strong>Tutar:</strong> ₺${order.amount}</p>
+                        </div>
+
+                        <div class="order-detail-section" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(0, 212, 170, 0.05); border-radius: 8px;">
+                            <h4>🎯 Sipariş İçeriği</h4>
+                            <p><strong>Yorum Sayısı:</strong> ${order.commentCount}</p>
+                            <p><strong>Rating:</strong> ${order.rating} ⭐</p>
+                            <p><strong>Teslimat:</strong> ${order.delivery}</p>
+                            <p><strong>Ürün URL:</strong> <a href="${order.productUrl}" target="_blank" style="color: #00d4aa; text-decoration: underline;">${order.productUrl}</a></p>
+                        </div>
+
+                        ${order.customComment ? `
+                            <div class="order-detail-section" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(0, 212, 170, 0.05); border-radius: 8px;">
+                                <h4>💬 Özel Yorum</h4>
+                                <p style="background: rgba(51, 51, 68, 0.3); padding: 1rem; border-radius: 6px; margin: 0;">${order.customComment}</p>
+                            </div>
+                        ` : ''}
+
+                        ${order.keywords ? `
+                            <div class="order-detail-section" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(0, 212, 170, 0.05); border-radius: 8px;">
+                                <h4>🔑 Anahtar Kelimeler</h4>
+                                <p>${order.keywords}</p>
+                            </div>
+                        ` : ''}
+
+                        <div class="order-detail-section" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(0, 212, 170, 0.05); border-radius: 8px;">
+                            ${photoSection}
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="padding: 1.5rem 2rem; border-top: 2px solid rgba(51, 51, 68, 0.4); display: flex; gap: 1rem; justify-content: flex-end; background: rgba(0, 212, 170, 0.02);">
+                        <button onclick="closeOrderDetailsModal()" style="background: transparent; border: 2px solid rgba(51, 51, 68, 0.4); color: #a0a0a0; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; transition: all 0.3s ease;">
+                            Kapat
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+        // Add click outside to close
+        document.getElementById('orderDetailsModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeOrderDetailsModal();
+            }
+        });
+
+    } catch (error) {
+        console.error('Sipariş detayları yükleme hatası:', error);
+        alert('Sipariş detayları yüklenirken bir hata oluştu.');
+    }
+}
+
+function closeOrderDetailsModal() {
+    const modal = document.getElementById('orderDetailsModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function viewOrderPhotos(orderId) {
+    try {
+        const customerOrders = JSON.parse(localStorage.getItem('reviewboost-admin-orders') || '[]');
+        const order = customerOrders.find(o => o.id === orderId);
+
+        if (!order || !order.photos || order.photos.length === 0) {
+            alert('Bu siparişte fotoğraf bulunmuyor!');
+            return;
+        }
+
+        const photosHTML = order.photos.map((photo, index) => `
+            <div class="photo-item" style="margin-bottom: 20px;">
+                <img src="${photo.data}" alt="${photo.name}" style="width: 100%; max-width: 400px; height: auto; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);">
+                <p style="margin-top: 10px; color: #a0a0a0; font-size: 14px;">${photo.name} (${(photo.size / 1024).toFixed(1)} KB)</p>
+            </div>
+        `).join('');
+
+        const photosModalHTML = `
+            <div class="photos-modal-overlay" id="photosModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.9); display: flex; align-items: center; justify-content: center; z-index: 10001;">
+                <div class="photos-modal" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 2px solid rgba(0, 212, 170, 0.3); border-radius: 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 800px; max-height: 90vh; overflow: auto;">
+                    <div class="modal-header" style="padding: 1.5rem 2rem; border-bottom: 2px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between; background: rgba(0, 212, 170, 0.05);">
+                        <h3 style="color: #ffffff; margin: 0;">Müşteri Fotoğrafları - ${order.id}</h3>
+                        <button onclick="closePhotosModal()" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer; padding: 0.5rem; border-radius: 6px;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body" style="padding: 2rem; text-align: center;">
+                        ${photosHTML}
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.body.insertAdjacentHTML('beforeend', photosModalHTML);
+
+        // Add click outside to close
+        document.getElementById('photosModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePhotosModal();
+            }
+        });
+
+    } catch (error) {
+        console.error('Fotoğraf görüntüleme hatası:', error);
+        alert('Fotoğraflar yüklenirken bir hata oluştu.');
+    }
+}
+
+function closePhotosModal() {
+    const modal = document.getElementById('photosModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function getStatusText(status) {
+    const statusTexts = {
+        'pending': 'Beklemede',
+        'processing': 'İşlemde',
+        'completed': 'Tamamlandı',
+        'cancelled': 'İptal Edildi'
+    };
+    return statusTexts[status] || status;
+}
+
+// Make functions global for onclick handlers
+window.viewOrderDetails = viewOrderDetails;
+window.closeOrderDetailsModal = closeOrderDetailsModal;
+window.viewOrderPhotos = viewOrderPhotos;
+window.closePhotosModal = closePhotosModal;
