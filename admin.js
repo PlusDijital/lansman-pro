@@ -890,7 +890,8 @@ function updateUser(originalEmail) {
     }
 
     // Find the user row to update
-    const userRows = document.querySelectorAll('#users tbody tr');
+    const userRows =Updating the viewOrderDetails function to display order details with customer photos in a modal.```text
+document.querySelectorAll('#users tbody tr');
     let targetRow = null;
 
     userRows.forEach(row => {
@@ -1093,6 +1094,99 @@ function deleteOrder(order) {
     alert(`Delete order ${order.id}`);
 }
 
+function viewOrderDetails(orderId) {
+    try {
+        const customerOrders = JSON.parse(localStorage.getItem('reviewboost-admin-orders') || '[]');
+        const order = customerOrders.find(o => o.id === orderId);
+
+        if (!order) {
+            showAlert('Sipariş bulunamadı!', 'error');
+            return;
+        }
+
+        const photoSection = order.photos && order.photos.length > 0 ? `
+            <div class="order-detail-section">
+                <h4>📸 Müşteri Fotoğrafları (${order.photos.length} adet)</h4>
+                <div class="photos-preview" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-top: 10px;">
+                    ${order.photos.slice(0, 4).map(photo => `
+                        <img src="${photo.data}" alt="${photo.name}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px; cursor: pointer;" onclick="viewOrderPhotos('${orderId}')">
+                    `).join('')}
+                    ${order.photos.length > 4 ? `<div style="width: 100px; height: 100px; background: rgba(255, 107, 53, 0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--primary-color); cursor: pointer;" onclick="viewOrderPhotos('${orderId}')">+${order.photos.length - 4}</div>` : ''}
+                </div>
+                <button class="btn btn-outline" onclick="viewOrderPhotos('${orderId}')" style="margin-top: 10px;">
+                    <i class="fas fa-images"></i> Tüm Fotoğrafları Görüntüle
+                </button>
+            </div>
+        ` : '<p>Bu siparişte fotoğraf bulunmuyor.</p>';
+
+        const modalHTML = `
+            <div class="order-details-modal-overlay" id="orderDetailsModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000;">
+                <div class="order-details-modal" style="background: linear-gradient(135deg, var(--card-bg), rgba(37, 38, 64, 0.95)); border: 2px solid var(--border-color); border-radius: var(--border-radius); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 600px; max-height: 90vh; overflow: auto;">
+                    <div class="modal-header" style="padding: 2rem; border-bottom: 2px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; background: rgba(255, 107, 53, 0.05);">
+                        <h3 style="color: var(--text-primary); margin: 0;">Sipariş Detayları - ${order.id}</h3>
+                        <button onclick="closeOrderDetailsModal()" style="background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body" style="padding: 2rem; color: var(--text-primary);">
+                        <div class="order-detail-section" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(255, 107, 53, 0.05); border-radius: 8px;">
+                            <h4>📋 Genel Bilgiler</h4>
+                            <p><strong>Müşteri:</strong> ${order.customerName}</p>
+                            <p><strong>E-posta:</strong> ${order.customerEmail}</p>
+                            <p><strong>Platform:</strong> ${order.platform}</p>
+                            <p><strong>Tarih:</strong> ${order.date}</p>
+                            <p><strong>Durum:</strong> ${getStatusText(order.status)}</p>
+                            <p><strong>Tutar:</strong> ₺${order.amount}</p>
+                        </div>
+
+                        <div class="order-detail-section" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(255, 107, 53, 0.05); border-radius: 8px;">
+                            <h4>🎯 Sipariş İçeriği</h4>
+                            <p><strong>Yorum Sayısı:</strong> ${order.commentCount}</p>
+                            <p><strong>Rating:</strong> ${order.rating} ⭐</p>
+                            <p><strong>Teslimat:</strong> ${order.delivery}</p>
+                            <p><strong>Ürün URL:</strong> <a href="${order.productUrl}" target="_blank" style="color: var(--primary-color);">${order.productUrl}</a></p>
+                        </div>
+
+                        ${order.customComment ? `
+                            <div class="order-detail-section" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(255, 107, 53, 0.05); border-radius: 8px;">
+                                <h4>💬 Özel Yorum</h4>
+                                <p style="background: rgba(51, 51, 68, 0.3); padding: 1rem; border-radius: 6px; margin: 0;">${order.customComment}</p>
+                            </div>
+                        ` : ''}
+
+                        ${order.keywords ? `
+                            <div class="order-detail-section" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(255, 107, 53, 0.05); border-radius: 8px;">
+                                <h4>🔑 Anahtar Kelimeler</h4>
+                                <p>${order.keywords}</p>
+                            </div>
+                        ` : ''}
+
+                        <div class="order-detail-section" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(255, 107, 53, 0.05); border-radius: 8px;">
+                            ${photoSection}
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="padding: 1.5rem 2rem; border-top: 2px solid var(--border-color); display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button class="btn btn-primary" onclick="closeOrderDetailsModal()">Kapat</button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    } catch (error) {
+        console.error('❌ Sipariş detay görüntüleme hatası:', error);
+        showAlert('Sipariş detayları görüntülenirken bir hata oluştu!', 'error');
+    }
+}
+
+function closeOrderDetailsModal() {
+    const modal = document.getElementById('orderDetailsModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
 // Window resize handler
 window.addEventListener('resize', function() {
     const sidebar = document.querySelector('.sidebar');
@@ -1139,7 +1233,7 @@ document.addEventListener('DOMContentLoaded', function() {
 // Packages Section Functions
 function initializePackagesSection() {
     console.log('📦 Paketler bölümü başlatılıyor...');
-    
+
     // Add package form submit handler
     const addPackageForm = document.getElementById('add-package-form');
     if (addPackageForm) {
@@ -1210,7 +1304,7 @@ function addNewPackage() {
     const tableBody = document.getElementById('packages-table-body');
     if (tableBody) {
         const newRow = document.createElement('tr');
-        
+
         // Generate delivery status
         let deliveryStatus = '';
         let deliveryClass = '';
@@ -1465,15 +1559,15 @@ function editPackage(packageId) {
     const row = document.querySelector(`[data-id="${packageId}"]`).closest('tr');
     const packageName = row.cells[0].textContent.replace('<strong>', '').replace('</strong>', '');
     const packagePrice = row.cells[1].textContent.replace('₺', '');
-    
+
     // Simple edit - prompt for new values
     const newName = prompt('Yeni paket adı:', packageName);
     const newPrice = prompt('Yeni fiyat (₺):', packagePrice);
-    
+
     if (newName && newPrice && !isNaN(newPrice)) {
         row.cells[0].innerHTML = `<strong>${newName}</strong>`;
         row.cells[1].textContent = `₺${newPrice}`;
-        
+
         showAlert(`${newName} paketi güncellendi!`, 'success');
     }
 }
@@ -1484,7 +1578,7 @@ function deletePackage(packageId, packageName) {
         row.style.transition = 'all 0.3s ease';
         row.style.opacity = '0';
         row.style.transform = 'translateX(-100%)';
-        
+
         setTimeout(() => {
             row.remove();
             showAlert(`${packageName} paketi silindi!`, 'success');
@@ -1496,7 +1590,7 @@ function togglePackageStatus(packageId, isActive) {
     const row = document.querySelector(`[data-id="${packageId}"]`).closest('tr');
     const statusCell = row.cells[5];
     const toggleBtn = document.querySelector(`[data-id="${packageId}"].toggle-package`);
-    
+
     if (isActive) {
         // Pasif yap
         statusCell.innerHTML = '<span class="status inactive">Pasif</span>';
@@ -1522,7 +1616,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }, 100);
         });
     }
-    
+
     // Initialize packages section immediately if it's active
     if (document.getElementById('packages')) {
         initializePackagesSection();
@@ -1552,36 +1646,36 @@ document.addEventListener('DOMContentLoaded', function() {
 // SEO Section Functions
 function initializeSeoSection() {
     console.log('🔍 SEO bölümü başlatılıyor...');
-    
+
     // SEO önizleme güncellemeleri için event listener'lar
     const seoInputs = [
         'meta-title', 'meta-description', 'og-title', 'og-description', 'og-image', 'canonical-url'
     ];
-    
+
     seoInputs.forEach(inputId => {
         const input = document.getElementById(inputId);
         if (input) {
             input.addEventListener('input', updateSeoPreview);
         }
     });
-    
+
     // İlk yükleme için önizlemeyi güncelle
     updateSeoPreview();
 }
 
 function updateSeoPreview() {
     console.log('🔍 SEO önizleme güncelleniyor...');
-    
+
     // Google Search Preview
     const previewTitle = document.getElementById('preview-title');
     const previewDescription = document.getElementById('preview-description');
     const previewUrl = document.getElementById('preview-url');
-    
+
     // Social Media Preview
     const previewOgTitle = document.getElementById('preview-og-title');
     const previewOgDescription = document.getElementById('preview-og-description');
     const previewOgImage = document.getElementById('preview-og-image');
-    
+
     // Değerleri al
     const metaTitle = getValue('meta-title') || 'ReviewBoost - E-ticaret Başarısı';
     const metaDescription = getValue('meta-description') || 'Yapay zeka ile e-ticaret satışlarınızı artırın...';
@@ -1589,32 +1683,32 @@ function updateSeoPreview() {
     const ogTitle = getValue('og-title') || metaTitle;
     const ogDescription = getValue('og-description') || metaDescription;
     const ogImage = getValue('og-image');
-    
+
     // Google Preview güncellemesi
     if (previewTitle) {
         previewTitle.textContent = truncateText(metaTitle, 60);
         previewTitle.style.color = metaTitle.length > 60 ? '#ea4335' : '#1a0dab';
     }
-    
+
     if (previewDescription) {
         previewDescription.textContent = truncateText(metaDescription, 160);
         previewDescription.style.color = metaDescription.length > 160 ? '#ea4335' : '#545454';
     }
-    
+
     if (previewUrl) {
         const cleanUrl = canonicalUrl.replace(/^https?:\/\//, '');
         previewUrl.textContent = cleanUrl;
     }
-    
+
     // Social Media Preview güncellemesi
     if (previewOgTitle) {
         previewOgTitle.textContent = truncateText(ogTitle, 40);
     }
-    
+
     if (previewOgDescription) {
         previewOgDescription.textContent = truncateText(ogDescription, 60);
     }
-    
+
     if (previewOgImage) {
         if (ogImage && ogImage.trim()) {
             previewOgImage.innerHTML = `<img src="${ogImage}" alt="OG Image" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.innerHTML='🖼️'">`;
@@ -1649,9 +1743,9 @@ function generateMetaTags() {
         footerCode: getValue('footer-code'),
         customCss: getValue('custom-css')
     };
-    
+
     console.log('📝 Meta etiketler oluşturuluyor:', seoData);
-    
+
     // Bu veriler ana sayfaya uygulanabilir
     localStorage.setItem('reviewboost-seo-data', JSON.stringify(seoData));
     showAlert('SEO ayarları kaydedildi! Ana sayfaya uygulanması için sayfayı yenileyin.', 'success');
@@ -1662,7 +1756,7 @@ const originalSaveFunction = saveAdminData;
 saveAdminData = function() {
     // Önce orijinal save işlemini yap
     originalSaveFunction();
-    
+
     // Sonra SEO verilerini de kaydet
     generateMetaTags();
 };
@@ -1673,13 +1767,13 @@ let pagesData = {};
 
 function initializePageManagement() {
     console.log('📄 Sayfa yönetimi başlatılıyor...');
-    
+
     // Load pages data
     loadPagesData();
-    
+
     // Setup event listeners
     setupPageManagementEvents();
-    
+
     // Update pages table
     updatePagesTable();
 }
@@ -1689,35 +1783,35 @@ function setupPageManagementEvents() {
     const savePageBtn = document.getElementById('save-page-btn');
     const cancelEditBtn = document.getElementById('cancel-edit-btn');
     const closePreviewBtn = document.getElementById('close-preview-btn');
-    
+
     if (addNewPageBtn) {
         addNewPageBtn.addEventListener('click', function() {
             showPageEditor();
         });
     }
-    
+
     if (savePageBtn) {
         savePageBtn.addEventListener('click', function() {
             savePage();
         });
     }
-    
+
     if (cancelEditBtn) {
         cancelEditBtn.addEventListener('click', function() {
             hidePageEditor();
         });
     }
-    
+
     if (closePreviewBtn) {
         closePreviewBtn.addEventListener('click', function() {
             hidePagePreview();
         });
     }
-    
+
     // Real-time URL generation
     const pageNameInput = document.getElementById('page-name');
     const pageUrlInput = document.getElementById('page-url');
-    
+
     if (pageNameInput && pageUrlInput) {
         pageNameInput.addEventListener('input', function() {
             if (!currentEditingPage) {
@@ -1781,15 +1875,15 @@ function savePagesData() {
 function updatePagesTable() {
     const tableBody = document.getElementById('pages-table-body');
     if (!tableBody) return;
-    
+
     tableBody.innerHTML = '';
-    
+
     Object.keys(pagesData).forEach(url => {
         const page = pagesData[url];
         const row = document.createElement('tr');
-        
+
         const statusClass = page.status === 'active' ? 'active' : page.status === 'draft' ? 'pending' : 'inactive';
-        
+
         row.innerHTML = `
             <td><strong>${page.name}</strong></td>
             <td>/${url}</td>
@@ -1812,7 +1906,7 @@ function updatePagesTable() {
                 ` : ''}
             </td>
         `;
-        
+
         tableBody.appendChild(row);
     });
 }
@@ -1820,16 +1914,16 @@ function updatePagesTable() {
 function showPageEditor(pageUrl = null) {
     const editor = document.getElementById('page-editor');
     const title = document.getElementById('page-editor-title');
-    
+
     if (!editor) return;
-    
+
     currentEditingPage = pageUrl;
-    
+
     if (pageUrl && pagesData[pageUrl]) {
         // Edit existing page
         const page = pagesData[pageUrl];
         title.textContent = `"${page.name}" Sayfasını Düzenle`;
-        
+
         setValue('page-name', page.name);
         setValue('page-url', pageUrl);
         setValue('page-title', page.title);
@@ -1839,7 +1933,7 @@ function showPageEditor(pageUrl = null) {
         setValue('page-custom-js', page.customJS);
         setValue('page-status', page.status);
         setValue('page-show-in-menu', page.showInMenu);
-        
+
         // Disable URL editing for system pages
         const urlInput = document.getElementById('page-url');
         if (urlInput) {
@@ -1848,7 +1942,7 @@ function showPageEditor(pageUrl = null) {
     } else {
         // Create new page
         title.textContent = 'Yeni Sayfa Oluştur';
-        
+
         setValue('page-name', '');
         setValue('page-url', '');
         setValue('page-title', '');
@@ -1858,13 +1952,13 @@ function showPageEditor(pageUrl = null) {
         setValue('page-custom-js', '');
         setValue('page-status', 'active');
         setValue('page-show-in-menu', 'no');
-        
+
         const urlInput = document.getElementById('page-url');
         if (urlInput) {
             urlInput.disabled = false;
         }
     }
-    
+
     editor.style.display = 'block';
     editor.scrollIntoView({ behavior: 'smooth' });
 }
@@ -1887,39 +1981,39 @@ function savePage() {
     const pageCustomJS = getValue('page-custom-js');
     const pageStatus = getValue('page-status');
     const pageShowInMenu = getValue('page-show-in-menu');
-    
+
     // Validation
     if (!pageName) {
         showAlert('Sayfa adı boş olamaz!', 'error');
         return;
     }
-    
+
     if (!pageUrl) {
         showAlert('URL boş olamaz!', 'error');
         return;
     }
-    
+
     if (!pageUrl.endsWith('.html')) {
         showAlert('URL .html ile bitmelidir!', 'error');
         return;
     }
-    
+
     if (!pageTitle) {
         showAlert('Sayfa başlığı boş olamaz!', 'error');
         return;
     }
-    
+
     if (!pageContent) {
         showAlert('Sayfa içeriği boş olamaz!', 'error');
         return;
     }
-    
+
     // Check if URL already exists (for new pages)
     if (!currentEditingPage && pagesData[pageUrl]) {
         showAlert('Bu URL zaten kullanılıyor!', 'error');
         return;
     }
-    
+
     // Save page data
     const pageData = {
         name: pageName,
@@ -1932,21 +2026,21 @@ function savePage() {
         showInMenu: pageShowInMenu,
         lastUpdated: new Date().toLocaleDateString('tr-TR')
     };
-    
+
     // If editing and URL changed, remove old entry
     if (currentEditingPage && currentEditingPage !== pageUrl) {
         delete pagesData[currentEditingPage];
     }
-    
+
     pagesData[pageUrl] = pageData;
     savePagesData();
-    
+
     // Generate actual HTML file
     generateHtmlFile(pageUrl, pageData);
-    
+
     updatePagesTable();
     hidePageEditor();
-    
+
     showAlert(`"${pageName}" sayfası başarıyla kaydedildi!`, 'success');
 }
 
@@ -1964,12 +2058,12 @@ function generateHtmlFile(url, pageData) {
 </head>
 <body>
     ${pageData.content}
-    
+
     <script src="script.js"></script>
     ${pageData.customJS ? `<script>\n${pageData.customJS}\n</script>` : ''}
 </body>
 </html>`;
-    
+
     // Save to localStorage for demo (in real app, would save to server)
     localStorage.setItem(`reviewboost-page-${url}`, htmlContent);
     console.log(`📄 ${url} dosyası oluşturuldu`);
@@ -1978,12 +2072,12 @@ function generateHtmlFile(url, pageData) {
 function previewPage(url) {
     const page = pagesData[url];
     if (!page) return;
-    
+
     const preview = document.getElementById('page-preview');
     const frame = document.getElementById('page-preview-frame');
-    
+
     if (!preview || !frame) return;
-    
+
     // Generate preview HTML
     const previewHtml = `<!DOCTYPE html>
 <html lang="tr">
@@ -1998,16 +2092,16 @@ function previewPage(url) {
 </head>
 <body>
     ${page.content}
-    
+
     <script src="script.js"></script>
     ${page.customJS ? `<script>\n${page.customJS}\n</script>` : ''}
 </body>
 </html>`;
-    
+
     // Create blob URL for iframe
     const blob = new Blob([previewHtml], { type: 'text/html' });
     const blobUrl = URL.createObjectURL(blob);
-    
+
     frame.src = blobUrl;
     preview.style.display = 'block';
     preview.scrollIntoView({ behavior: 'smooth' });
@@ -2026,10 +2120,10 @@ function downloadPage(url) {
         showAlert('Sayfa dosyası bulunamadı!', 'error');
         return;
     }
-    
+
     const blob = new Blob([savedHtml], { type: 'text/html' });
     const downloadUrl = URL.createObjectURL(blob);
-    
+
     const a = document.createElement('a');
     a.href = downloadUrl;
     a.download = url;
@@ -2037,7 +2131,7 @@ function downloadPage(url) {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(downloadUrl);
-    
+
     showAlert(`${url} dosyası indirildi!`, 'success');
 }
 
@@ -2046,10 +2140,10 @@ function deletePage(url) {
         showAlert('Sistem sayfaları silinemez!', 'error');
         return;
     }
-    
+
     const page = pagesData[url];
     if (!page) return;
-    
+
     if (confirm(`"${page.name}" sayfasını silmek istediğinizden emin misiniz?\n\nBu işlem geri alınamaz!`)) {
         delete pagesData[url];
         localStorage.removeItem(`reviewboost-page-${url}`);
@@ -2065,7 +2159,7 @@ function editPage(url) {
 
 function generateUrlFromName(name) {
     if (!name) return '';
-    
+
     return name
         .toLowerCase()
         .replace(/[^a-z0-9\s-]/g, '')
@@ -2092,12 +2186,12 @@ function getDefaultPageContent(type) {
         <h1>Yeni Sayfa</h1>
         <p>Bu yeni oluşturulan sayfanız. İçeriği dilediğiniz gibi düzenleyebilirsiniz.</p>
     </header>
-    
+
     <main class="main-content">
         <section class="content-section">
             <h2>İçerik Başlığı</h2>
             <p>Buraya istediğiniz içeriği ekleyebilirsiniz. HTML, CSS ve JavaScript kullanabilirsiniz.</p>
-            
+
             <div class="feature-grid">
                 <div class="feature-item">
                     <i class="fas fa-star"></i>
@@ -2113,20 +2207,71 @@ function getDefaultPageContent(type) {
         </section>
     </main>
 </div>`;
-        
+
         case 'index':
             return `<div class="hero">
     <h1>ReviewBoost</h1>
     <p>E-ticaret başarısı için güvenilir yorum hizmetleri</p>
 </div>`;
-        
+
         case 'dashboard':
             return `<div class="dashboard-container">
     <h1>Kullanıcı Dashboard</h1>
     <p>Hoş geldiniz! Bu dashboard sayfanızdır.</p>
 </div>`;
-        
+
         default:
             return '';
+    }
+}
+
+function viewOrderPhotos(orderId) {
+    try {
+        const customerOrders = JSON.parse(localStorage.getItem('reviewboost-admin-orders') || '[]');
+        const order = customerOrders.find(o => o.id === orderId);
+
+        if (!order || !order.photos || order.photos.length === 0) {
+            showAlert('Bu siparişte fotoğraf bulunmuyor!', 'error');
+            return;
+        }
+
+        const photosHTML = order.photos.map(photo => `
+            <div class="photo-item" style="margin-bottom: 1rem;">
+                <img src="${photo.data}" alt="${photo.name}" style="width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);">
+                <p style="text-align: center; color: var(--text-secondary); margin-top: 0.5rem;">${photo.name}</p>
+            </div>
+        `).join('');
+
+        const modalHTML = `
+            <div class="photos-modal-overlay" id="photosModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10001;">
+                <div class="photos-modal" style="background: linear-gradient(135deg, var(--card-bg), rgba(37, 38, 64, 0.95)); border: 2px solid var(--border-color); border-radius: var(--border-radius); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 800px; max-height: 90vh; overflow: auto;">
+                    <div class="modal-header" style="padding: 2rem; border-bottom: 2px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; background: rgba(255, 107, 53, 0.05);">
+                        <h3 style="color: var(--text-primary); margin: 0;">Sipariş Fotoğrafları - ${order.id}</h3>
+                        <button onclick="closePhotosModal()" style="background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body" style="padding: 2rem; color: var(--text-primary); display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+                        ${photosHTML}
+                    </div>
+                    <div class="modal-footer" style="padding: 1.5rem 2rem; border-top: 2px solid var(--border-color); display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button class="btn btn-primary" onclick="closePhotosModal()">Kapat</button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    } catch (error) {
+        console.error('❌ Fotoğraf görüntüleme hatası:', error);
+        showAlert('Fotoğraflar görüntülenirken bir hata oluştu!', 'error');
+    }
+}
+
+function closePhotosModal() {
+    const modal = document.getElementById('photosModal');
+    if (modal) {
+        modal.remove();
     }
 }

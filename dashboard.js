@@ -655,20 +655,48 @@ function initializeRatingMaker() {
         this.disabled = true;
 
         setTimeout(() => {
-            // Sipariş verilerini oluştur
-            const orderData = {
-                platform: selectedPlatform.querySelector('span').textContent,
-                commentCount: parseInt(commentCount),
-                rating: selectedRating,
-                delivery: selectedDelivery === '24h' ? '24 Saat' : selectedDelivery === '3days' ? '3 Gün' : '7 Gün',
-                amount: document.getElementById('totalPrice').textContent.replace('₺', '').replace(',', ''),
-                hasCustomComment: !!customComment,
-                photoCount: photoCount,
-                productUrl: productUrl
-            };
+            // Convert uploaded photos to base64 for storage
+            const photoPromises = uploadedFiles.map(file => {
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        resolve({
+                            name: file.name,
+                            size: file.size,
+                            type: file.type,
+                            data: e.target.result
+                        });
+                    };
+                    reader.readAsDataURL(file);
+                });
+            });
 
-            // Kullanıcı istatistiklerini güncelle
-            addNewOrder(orderData);
+            Promise.all(photoPromises).then(photos => {
+                // Sipariş verilerini oluştur
+                const orderData = {
+                    id: 'ORD-' + new Date().getFullYear() + '-' + String(Date.now()).slice(-6),
+                    platform: selectedPlatform.querySelector('span').textContent,
+                    commentCount: parseInt(commentCount),
+                    rating: selectedRating,
+                    delivery: selectedDelivery === '24h' ? '24 Saat' : selectedDelivery === '3days' ? '3 Gün' : '7 Gün',
+                    amount: document.getElementById('totalPrice').textContent.replace('₺', '').replace(',', ''),
+                    hasCustomComment: !!customComment,
+                    customComment: customComment,
+                    keywords: keywords,
+                    photoCount: photoCount,
+                    photos: photos,
+                    productUrl: productUrl,
+                    status: 'processing',
+                    date: new Date().toLocaleDateString('tr-TR'),
+                    customerName: 'Ahmet Yılmaz', // Bu normalde oturum açmış kullanıcıdan gelir
+                    customerEmail: 'ahmet@email.com'
+                };
+
+                // Save order to admin system
+                saveOrderToAdmin(orderData);
+
+                // Kullanıcı istatistiklerini güncelle
+                addNewOrder(orderData);
 
             let orderDetails = `Siparişiniz başarıyla oluşturuldu!\n\nPlatform: ${orderData.platform}\nYorum Sayısı: ${orderData.commentCount}\nRating: ${orderData.rating} yıldız\nTeslimat: ${orderData.delivery}`;
 
@@ -1494,6 +1522,29 @@ document.addEventListener('click', function(e) {
         closeSupportModal();
     }
 });
+
+// Save order data to admin system
+function saveOrderToAdmin(orderData) {
+    try {
+        // Get existing admin orders
+        let adminOrders = JSON.parse(localStorage.getItem('reviewboost-admin-orders') || '[]');
+        
+        // Add new order
+        adminOrders.push({
+            ...orderData,
+            progress: 0,
+            completedComments: 0,
+            createdAt: new Date().toISOString()
+        });
+        
+        // Save to localStorage
+        localStorage.setItem('reviewboost-admin-orders', JSON.stringify(adminOrders));
+        
+        console.log('Sipariş admin panele kaydedildi:', orderData.id);
+    } catch (error) {
+        console.error('Admin sipariş kaydetme hatası:', error);
+    }
+}
 
 // Close chat when clicking outside
 document.addEventListener('click', function(e) {
