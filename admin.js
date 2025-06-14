@@ -1138,72 +1138,133 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // Packages Section Functions
 function initializePackagesSection() {
-    // Add new package button
-    const addPackageBtn = document.querySelector('#packages .btn-primary');
-    if (addPackageBtn) {
-        addPackageBtn.addEventListener('click', function() {
-            showAddPackageModal();
+    console.log('📦 Paketler bölümü başlatılıyor...');
+    
+    // Add package form submit handler
+    const addPackageForm = document.getElementById('add-package-form');
+    if (addPackageForm) {
+        addPackageForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            addNewPackage();
         });
     }
 
     // Edit package buttons
-    const editBtns = document.querySelectorAll('#packages .btn-icon .fa-edit');
+    const editBtns = document.querySelectorAll('.edit-package');
     editBtns.forEach(btn => {
-        btn.parentElement.addEventListener('click', function() {
-            const row = this.closest('tr');
-            const packageData = {
-                name: row.cells[0].textContent,
-                description: row.cells[1].textContent,
-                price: row.cells[2].textContent,
-            };
-            editPackage(packageData, row);
+        btn.addEventListener('click', function() {
+            const packageId = this.getAttribute('data-id');
+            editPackage(packageId);
         });
     });
 
     // Delete package buttons
-    const deleteBtns = document.querySelectorAll('#packages .btn-icon .fa-trash');
+    const deleteBtns = document.querySelectorAll('.delete-package');
     deleteBtns.forEach(btn => {
-        btn.parentElement.addEventListener('click', function() {
+        btn.addEventListener('click', function() {
+            const packageId = this.getAttribute('data-id');
             const row = this.closest('tr');
             const packageName = row.cells[0].textContent;
-            deletePackage(packageName, row);
+            deletePackage(packageId, packageName);
+        });
+    });
+
+    // Toggle package status buttons
+    const toggleBtns = document.querySelectorAll('.toggle-package');
+    toggleBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const packageId = this.getAttribute('data-id');
+            const isActive = this.getAttribute('data-active') === 'true';
+            togglePackageStatus(packageId, isActive);
         });
     });
 }
 
-function showAddPackageModal() {
-    const modalHTML = `
-        <div class="package-modal-overlay" id="packageModalOverlay">
-            <div class="package-modal">
-                <div class="modal-header">
-                    <h3>Yeni Paket Ekle</h3>
-                    <button class="modal-close" onclick="closePackageModal()">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <div class="form-group">
-                        <label>Paket Adı</label>
-                        <input type="text" id="packageName" class="form-control" placeholder="Paket Adı">
-                    </div>
-                    <div class="form-group">
-                        <label>Açıklama</label>
-                        <textarea id="packageDescription" class="form-control" placeholder="Paket Açıklaması"></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label>Fiyat</label>
-                        <input type="number" id="packagePrice" class="form-control" placeholder="Fiyat">
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-outline" onclick="closePackageModal()">İptal</button>
-                    <button class="btn btn-primary" onclick="saveNewPackage()">Paket Ekle</button>
-                </div>
-            </div>
-        </div>
-    `;
+function addNewPackage() {
+    const packageName = getValue('package-name');
+    const packagePrice = getValue('package-price');
+    const packageComments = getValue('package-comments');
+    const packageDelivery = getValue('package-delivery');
+    const packageDescription = getValue('package-description');
+    const packageFeatures = getValue('package-features');
 
-    document.body.insertAdjacentHTML('beforeend', modalHTML);
+    // Validation
+    if (!packageName.trim()) {
+        showAlert('Paket adı boş olamaz!', 'error');
+        return;
+    }
+    if (!packagePrice || packagePrice <= 0) {
+        showAlert('Geçerli bir fiyat girin!', 'error');
+        return;
+    }
+    if (!packageComments || packageComments <= 0) {
+        showAlert('Geçerli bir yorum sayısı girin!', 'error');
+        return;
+    }
+    if (!packageDelivery) {
+        showAlert('Teslimat süresi seçin!', 'error');
+        return;
+    }
+
+    // Add to table
+    const tableBody = document.getElementById('packages-table-body');
+    if (tableBody) {
+        const newRow = document.createElement('tr');
+        
+        // Generate delivery status
+        let deliveryStatus = '';
+        let deliveryClass = '';
+        switch(packageDelivery) {
+            case '24h':
+                deliveryStatus = '24 Saat';
+                deliveryClass = 'completed';
+                break;
+            case '3days':
+                deliveryStatus = '3 Gün';
+                deliveryClass = 'pending';
+                break;
+            case '7days':
+                deliveryStatus = '7 Gün';
+                deliveryClass = 'processing';
+                break;
+        }
+
+        const newId = Date.now();
+        newRow.innerHTML = `
+            <td><strong>${packageName}</strong></td>
+            <td>₺${packagePrice}</td>
+            <td>${packageComments} yorum</td>
+            <td><span class="status ${deliveryClass}">${deliveryStatus}</span></td>
+            <td>0</td>
+            <td><span class="status active">Aktif</span></td>
+            <td>
+                <button class="btn-icon edit-package" data-id="${newId}" title="Düzenle">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn-icon delete-package" data-id="${newId}" title="Sil">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <button class="btn-icon toggle-package" data-id="${newId}" data-active="true" title="Durumu Değiştir">
+                    <i class="fas fa-toggle-on"></i>
+                </button>
+            </td>
+        `;
+
+        tableBody.appendChild(newRow);
+
+        // Clear form
+        setValue('package-name', '');
+        setValue('package-price', '');
+        setValue('package-comments', '');
+        setValue('package-delivery', '');
+        setValue('package-description', '');
+        setValue('package-features', '');
+
+        // Reinitialize event listeners for new buttons
+        initializePackagesSection();
+
+        showAlert(`${packageName} paketi başarıyla eklendi!`, 'success');
+    }
 }
 
 function editPackage(packageData, row) {
@@ -1400,10 +1461,54 @@ function updatePackage(originalName) {
     }
 }
 
-function closePackageModal() {
-    const modal = document.getElementById('packageModalOverlay');
-    if (modal) {
-        modal.remove();
+function editPackage(packageId) {
+    const row = document.querySelector(`[data-id="${packageId}"]`).closest('tr');
+    const packageName = row.cells[0].textContent.replace('<strong>', '').replace('</strong>', '');
+    const packagePrice = row.cells[1].textContent.replace('₺', '');
+    
+    // Simple edit - prompt for new values
+    const newName = prompt('Yeni paket adı:', packageName);
+    const newPrice = prompt('Yeni fiyat (₺):', packagePrice);
+    
+    if (newName && newPrice && !isNaN(newPrice)) {
+        row.cells[0].innerHTML = `<strong>${newName}</strong>`;
+        row.cells[1].textContent = `₺${newPrice}`;
+        
+        showAlert(`${newName} paketi güncellendi!`, 'success');
+    }
+}
+
+function deletePackage(packageId, packageName) {
+    if (confirm(`${packageName} paketini silmek istediğinizden emin misiniz?`)) {
+        const row = document.querySelector(`[data-id="${packageId}"]`).closest('tr');
+        row.style.transition = 'all 0.3s ease';
+        row.style.opacity = '0';
+        row.style.transform = 'translateX(-100%)';
+        
+        setTimeout(() => {
+            row.remove();
+            showAlert(`${packageName} paketi silindi!`, 'success');
+        }, 300);
+    }
+}
+
+function togglePackageStatus(packageId, isActive) {
+    const row = document.querySelector(`[data-id="${packageId}"]`).closest('tr');
+    const statusCell = row.cells[5];
+    const toggleBtn = document.querySelector(`[data-id="${packageId}"].toggle-package`);
+    
+    if (isActive) {
+        // Pasif yap
+        statusCell.innerHTML = '<span class="status inactive">Pasif</span>';
+        toggleBtn.innerHTML = '<i class="fas fa-toggle-off"></i>';
+        toggleBtn.setAttribute('data-active', 'false');
+        showAlert('Paket pasif duruma getirildi!', 'success');
+    } else {
+        // Aktif yap
+        statusCell.innerHTML = '<span class="status active">Aktif</span>';
+        toggleBtn.innerHTML = '<i class="fas fa-toggle-on"></i>';
+        toggleBtn.setAttribute('data-active', 'true');
+        showAlert('Paket aktif duruma getirildi!', 'success');
     }
 }
 
@@ -1416,6 +1521,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 initializePackagesSection();
             }, 100);
         });
+    }
+    
+    // Initialize packages section immediately if it's active
+    if (document.getElementById('packages')) {
+        initializePackagesSection();
     }
 
     // SEO section navigation event listener
