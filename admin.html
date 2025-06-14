@@ -35,6 +35,9 @@
                     <li><a href="#live-chat" class="nav-link" data-section="live-chat">
                         <i class="fas fa-comments"></i> Canlı Destek
                     </a></li>
+                    <li><a href="#page-management" class="nav-link" data-section="page-management">
+                        <i class="fas fa-file-alt"></i> Sayfa Yönetimi
+                    </a></li>
                     <li><a href="#seo-settings" class="nav-link" data-section="seo-settings">
                         <i class="fas fa-search"></i> SEO & Logo
                     </a></li>
@@ -595,6 +598,152 @@ Toplam Tutar: {AMOUNT}
                     </div>
                 </section>
 
+                <!-- Page Management Section -->
+                <section id="page-management" class="content-section">
+                    <div class="content-cards">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Sayfa Listesi</h3>
+                                <button class="btn btn-primary" id="add-new-page-btn">
+                                    <i class="fas fa-plus"></i> Yeni Sayfa Ekle
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-container">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Sayfa Adı</th>
+                                                <th>URL</th>
+                                                <th>Durum</th>
+                                                <th>Son Güncelleme</th>
+                                                <th>İşlemler</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="pages-table-body">
+                                            <tr>
+                                                <td>Ana Sayfa</td>
+                                                <td>/index.html</td>
+                                                <td><span class="status active">Aktif</span></td>
+                                                <td>15.01.2024</td>
+                                                <td>
+                                                    <button class="btn-icon" onclick="editPage('index.html')" title="Düzenle">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn-icon" onclick="viewPage('index.html')" title="Görüntüle">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Dashboard</td>
+                                                <td>/dashboard.html</td>
+                                                <td><span class="status active">Aktif</span></td>
+                                                <td>14.01.2024</td>
+                                                <td>
+                                                    <button class="btn-icon" onclick="editPage('dashboard.html')" title="Düzenle">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn-icon" onclick="viewPage('dashboard.html')" title="Görüntüle">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Page Editor -->
+                        <div class="card" id="page-editor" style="display: none;">
+                            <div class="card-header">
+                                <h3 id="page-editor-title">Sayfa Düzenleyici</h3>
+                                <div class="card-actions">
+                                    <button class="btn btn-outline" id="cancel-edit-btn">
+                                        <i class="fas fa-times"></i> İptal
+                                    </button>
+                                    <button class="btn btn-primary" id="save-page-btn">
+                                        <i class="fas fa-save"></i> Kaydet
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Sayfa Adı</label>
+                                        <input type="text" id="page-name" class="form-control" placeholder="Sayfa adını girin">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>URL/Dosya Adı</label>
+                                        <input type="text" id="page-url" class="form-control" placeholder="sayfa-adi.html">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Sayfa Başlığı (Title)</label>
+                                        <input type="text" id="page-title" class="form-control" placeholder="Sayfa başlığı">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Meta Açıklama</label>
+                                        <input type="text" id="page-meta-description" class="form-control" placeholder="SEO açıklaması">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Sayfa İçeriği (HTML)</label>
+                                    <textarea id="page-content" class="form-control" rows="20" placeholder="HTML içeriğinizi buraya yazın..."></textarea>
+                                    <small class="form-hint">HTML, CSS ve JavaScript kullanabilirsiniz</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Özel CSS</label>
+                                    <textarea id="page-custom-css" class="form-control" rows="8" placeholder="/* Özel CSS stilleriniz */"></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Özel JavaScript</label>
+                                    <textarea id="page-custom-js" class="form-control" rows="8" placeholder="// Özel JavaScript kodlarınız"></textarea>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Sayfa Durumu</label>
+                                        <select id="page-status" class="form-control">
+                                            <option value="active">Aktif</option>
+                                            <option value="draft">Taslak</option>
+                                            <option value="inactive">Pasif</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Menüde Göster</label>
+                                        <select id="page-show-in-menu" class="form-control">
+                                            <option value="no">Hayır</option>
+                                            <option value="yes">Evet</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Page Preview -->
+                        <div class="card" id="page-preview" style="display: none;">
+                            <div class="card-header">
+                                <h3>Sayfa Önizleme</h3>
+                                <button class="btn btn-outline" id="close-preview-btn">
+                                    <i class="fas fa-times"></i> Kapat
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="preview-container">
+                                    <iframe id="page-preview-frame" style="width: 100%; height: 600px; border: 1px solid #333344; border-radius: 8px;"></iframe>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
                 <!-- SEO & Logo Settings Section -->
                 <section id="seo-settings" class="content-section">
                     <div class="content-cards">
@@ -761,6 +910,7 @@ Toplam Tutar: {AMOUNT}
                 </section>
 
                 <!-- Settings Section -->
+                <section id="settings" class="content-section">
                     <div class="content-cards">
                         <div class="card">
                             <div class="card-header">

@@ -1427,6 +1427,16 @@ document.addEventListener('DOMContentLoaded', function() {
             }, 100);
         });
     }
+
+    // Page Management section navigation event listener
+    const pageManagementNav = document.querySelector('[data-section="page-management"]');
+    if (pageManagementNav) {
+        pageManagementNav.addEventListener('click', function() {
+            setTimeout(() => {
+                initializePageManagement();
+            }, 100);
+        });
+    }
 });
 
 // SEO Section Functions
@@ -1546,3 +1556,467 @@ saveAdminData = function() {
     // Sonra SEO verilerini de kaydet
     generateMetaTags();
 };
+
+// Page Management Functions
+let currentEditingPage = null;
+let pagesData = {};
+
+function initializePageManagement() {
+    console.log('📄 Sayfa yönetimi başlatılıyor...');
+    
+    // Load pages data
+    loadPagesData();
+    
+    // Setup event listeners
+    setupPageManagementEvents();
+    
+    // Update pages table
+    updatePagesTable();
+}
+
+function setupPageManagementEvents() {
+    const addNewPageBtn = document.getElementById('add-new-page-btn');
+    const savePageBtn = document.getElementById('save-page-btn');
+    const cancelEditBtn = document.getElementById('cancel-edit-btn');
+    const closePreviewBtn = document.getElementById('close-preview-btn');
+    
+    if (addNewPageBtn) {
+        addNewPageBtn.addEventListener('click', function() {
+            showPageEditor();
+        });
+    }
+    
+    if (savePageBtn) {
+        savePageBtn.addEventListener('click', function() {
+            savePage();
+        });
+    }
+    
+    if (cancelEditBtn) {
+        cancelEditBtn.addEventListener('click', function() {
+            hidePageEditor();
+        });
+    }
+    
+    if (closePreviewBtn) {
+        closePreviewBtn.addEventListener('click', function() {
+            hidePagePreview();
+        });
+    }
+    
+    // Real-time URL generation
+    const pageNameInput = document.getElementById('page-name');
+    const pageUrlInput = document.getElementById('page-url');
+    
+    if (pageNameInput && pageUrlInput) {
+        pageNameInput.addEventListener('input', function() {
+            if (!currentEditingPage) {
+                const url = generateUrlFromName(this.value);
+                pageUrlInput.value = url;
+            }
+        });
+    }
+}
+
+function loadPagesData() {
+    try {
+        const savedPages = localStorage.getItem('reviewboost-pages-data');
+        if (savedPages) {
+            pagesData = JSON.parse(savedPages);
+            console.log('📄 Sayfa verileri yüklendi:', Object.keys(pagesData).length, 'sayfa');
+        } else {
+            // Initialize with default pages
+            pagesData = {
+                'index.html': {
+                    name: 'Ana Sayfa',
+                    title: 'ReviewBoost - Ana Sayfa',
+                    metaDescription: 'E-ticaret başarısı için güvenilir yorum hizmetleri',
+                    content: getDefaultPageContent('index'),
+                    customCSS: '',
+                    customJS: '',
+                    status: 'active',
+                    showInMenu: 'yes',
+                    lastUpdated: new Date().toLocaleDateString('tr-TR')
+                },
+                'dashboard.html': {
+                    name: 'Dashboard',
+                    title: 'ReviewBoost - Kullanıcı Paneli',
+                    metaDescription: 'Kullanıcı dashboard paneli',
+                    content: getDefaultPageContent('dashboard'),
+                    customCSS: '',
+                    customJS: '',
+                    status: 'active',
+                    showInMenu: 'no',
+                    lastUpdated: new Date().toLocaleDateString('tr-TR')
+                }
+            };
+            savePagesData();
+        }
+    } catch (error) {
+        console.error('❌ Sayfa verileri yüklenirken hata:', error);
+        showAlert('Sayfa verileri yüklenirken bir hata oluştu!', 'error');
+    }
+}
+
+function savePagesData() {
+    try {
+        localStorage.setItem('reviewboost-pages-data', JSON.stringify(pagesData));
+        console.log('✅ Sayfa verileri kaydedildi');
+    } catch (error) {
+        console.error('❌ Sayfa verileri kaydedilirken hata:', error);
+        showAlert('Sayfa verileri kaydedilemedi!', 'error');
+    }
+}
+
+function updatePagesTable() {
+    const tableBody = document.getElementById('pages-table-body');
+    if (!tableBody) return;
+    
+    tableBody.innerHTML = '';
+    
+    Object.keys(pagesData).forEach(url => {
+        const page = pagesData[url];
+        const row = document.createElement('tr');
+        
+        const statusClass = page.status === 'active' ? 'active' : page.status === 'draft' ? 'pending' : 'inactive';
+        
+        row.innerHTML = `
+            <td><strong>${page.name}</strong></td>
+            <td>/${url}</td>
+            <td><span class="status ${statusClass}">${getStatusText(page.status)}</span></td>
+            <td>${page.lastUpdated}</td>
+            <td>
+                <button class="btn-icon" onclick="editPage('${url}')" title="Düzenle">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn-icon" onclick="previewPage('${url}')" title="Önizle">
+                    <i class="fas fa-eye"></i>
+                </button>
+                <button class="btn-icon" onclick="downloadPage('${url}')" title="İndir">
+                    <i class="fas fa-download"></i>
+                </button>
+                ${url !== 'index.html' && url !== 'dashboard.html' ? `
+                <button class="btn-icon" onclick="deletePage('${url}')" title="Sil">
+                    <i class="fas fa-trash"></i>
+                </button>
+                ` : ''}
+            </td>
+        `;
+        
+        tableBody.appendChild(row);
+    });
+}
+
+function showPageEditor(pageUrl = null) {
+    const editor = document.getElementById('page-editor');
+    const title = document.getElementById('page-editor-title');
+    
+    if (!editor) return;
+    
+    currentEditingPage = pageUrl;
+    
+    if (pageUrl && pagesData[pageUrl]) {
+        // Edit existing page
+        const page = pagesData[pageUrl];
+        title.textContent = `"${page.name}" Sayfasını Düzenle`;
+        
+        setValue('page-name', page.name);
+        setValue('page-url', pageUrl);
+        setValue('page-title', page.title);
+        setValue('page-meta-description', page.metaDescription);
+        setValue('page-content', page.content);
+        setValue('page-custom-css', page.customCSS);
+        setValue('page-custom-js', page.customJS);
+        setValue('page-status', page.status);
+        setValue('page-show-in-menu', page.showInMenu);
+        
+        // Disable URL editing for system pages
+        const urlInput = document.getElementById('page-url');
+        if (urlInput) {
+            urlInput.disabled = (pageUrl === 'index.html' || pageUrl === 'dashboard.html');
+        }
+    } else {
+        // Create new page
+        title.textContent = 'Yeni Sayfa Oluştur';
+        
+        setValue('page-name', '');
+        setValue('page-url', '');
+        setValue('page-title', '');
+        setValue('page-meta-description', '');
+        setValue('page-content', getDefaultPageContent('new'));
+        setValue('page-custom-css', '');
+        setValue('page-custom-js', '');
+        setValue('page-status', 'active');
+        setValue('page-show-in-menu', 'no');
+        
+        const urlInput = document.getElementById('page-url');
+        if (urlInput) {
+            urlInput.disabled = false;
+        }
+    }
+    
+    editor.style.display = 'block';
+    editor.scrollIntoView({ behavior: 'smooth' });
+}
+
+function hidePageEditor() {
+    const editor = document.getElementById('page-editor');
+    if (editor) {
+        editor.style.display = 'none';
+    }
+    currentEditingPage = null;
+}
+
+function savePage() {
+    const pageName = getValue('page-name').trim();
+    const pageUrl = getValue('page-url').trim();
+    const pageTitle = getValue('page-title').trim();
+    const pageMetaDescription = getValue('page-meta-description').trim();
+    const pageContent = getValue('page-content');
+    const pageCustomCSS = getValue('page-custom-css');
+    const pageCustomJS = getValue('page-custom-js');
+    const pageStatus = getValue('page-status');
+    const pageShowInMenu = getValue('page-show-in-menu');
+    
+    // Validation
+    if (!pageName) {
+        showAlert('Sayfa adı boş olamaz!', 'error');
+        return;
+    }
+    
+    if (!pageUrl) {
+        showAlert('URL boş olamaz!', 'error');
+        return;
+    }
+    
+    if (!pageUrl.endsWith('.html')) {
+        showAlert('URL .html ile bitmelidir!', 'error');
+        return;
+    }
+    
+    if (!pageTitle) {
+        showAlert('Sayfa başlığı boş olamaz!', 'error');
+        return;
+    }
+    
+    if (!pageContent) {
+        showAlert('Sayfa içeriği boş olamaz!', 'error');
+        return;
+    }
+    
+    // Check if URL already exists (for new pages)
+    if (!currentEditingPage && pagesData[pageUrl]) {
+        showAlert('Bu URL zaten kullanılıyor!', 'error');
+        return;
+    }
+    
+    // Save page data
+    const pageData = {
+        name: pageName,
+        title: pageTitle,
+        metaDescription: pageMetaDescription,
+        content: pageContent,
+        customCSS: pageCustomCSS,
+        customJS: pageCustomJS,
+        status: pageStatus,
+        showInMenu: pageShowInMenu,
+        lastUpdated: new Date().toLocaleDateString('tr-TR')
+    };
+    
+    // If editing and URL changed, remove old entry
+    if (currentEditingPage && currentEditingPage !== pageUrl) {
+        delete pagesData[currentEditingPage];
+    }
+    
+    pagesData[pageUrl] = pageData;
+    savePagesData();
+    
+    // Generate actual HTML file
+    generateHtmlFile(pageUrl, pageData);
+    
+    updatePagesTable();
+    hidePageEditor();
+    
+    showAlert(`"${pageName}" sayfası başarıyla kaydedildi!`, 'success');
+}
+
+function generateHtmlFile(url, pageData) {
+    const htmlContent = `<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${pageData.title}</title>
+    <meta name="description" content="${pageData.metaDescription}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    ${pageData.customCSS ? `<style>\n${pageData.customCSS}\n</style>` : ''}
+</head>
+<body>
+    ${pageData.content}
+    
+    <script src="script.js"></script>
+    ${pageData.customJS ? `<script>\n${pageData.customJS}\n</script>` : ''}
+</body>
+</html>`;
+    
+    // Save to localStorage for demo (in real app, would save to server)
+    localStorage.setItem(`reviewboost-page-${url}`, htmlContent);
+    console.log(`📄 ${url} dosyası oluşturuldu`);
+}
+
+function previewPage(url) {
+    const page = pagesData[url];
+    if (!page) return;
+    
+    const preview = document.getElementById('page-preview');
+    const frame = document.getElementById('page-preview-frame');
+    
+    if (!preview || !frame) return;
+    
+    // Generate preview HTML
+    const previewHtml = `<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${page.title}</title>
+    <meta name="description" content="${page.metaDescription}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    ${page.customCSS ? `<style>\n${page.customCSS}\n</style>` : ''}
+</head>
+<body>
+    ${page.content}
+    
+    <script src="script.js"></script>
+    ${page.customJS ? `<script>\n${page.customJS}\n</script>` : ''}
+</body>
+</html>`;
+    
+    // Create blob URL for iframe
+    const blob = new Blob([previewHtml], { type: 'text/html' });
+    const blobUrl = URL.createObjectURL(blob);
+    
+    frame.src = blobUrl;
+    preview.style.display = 'block';
+    preview.scrollIntoView({ behavior: 'smooth' });
+}
+
+function hidePagePreview() {
+    const preview = document.getElementById('page-preview');
+    if (preview) {
+        preview.style.display = 'none';
+    }
+}
+
+function downloadPage(url) {
+    const savedHtml = localStorage.getItem(`reviewboost-page-${url}`);
+    if (!savedHtml) {
+        showAlert('Sayfa dosyası bulunamadı!', 'error');
+        return;
+    }
+    
+    const blob = new Blob([savedHtml], { type: 'text/html' });
+    const downloadUrl = URL.createObjectURL(blob);
+    
+    const a = document.createElement('a');
+    a.href = downloadUrl;
+    a.download = url;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(downloadUrl);
+    
+    showAlert(`${url} dosyası indirildi!`, 'success');
+}
+
+function deletePage(url) {
+    if (url === 'index.html' || url === 'dashboard.html') {
+        showAlert('Sistem sayfaları silinemez!', 'error');
+        return;
+    }
+    
+    const page = pagesData[url];
+    if (!page) return;
+    
+    if (confirm(`"${page.name}" sayfasını silmek istediğinizden emin misiniz?\n\nBu işlem geri alınamaz!`)) {
+        delete pagesData[url];
+        localStorage.removeItem(`reviewboost-page-${url}`);
+        savePagesData();
+        updatePagesTable();
+        showAlert(`"${page.name}" sayfası silindi!`, 'success');
+    }
+}
+
+function editPage(url) {
+    showPageEditor(url);
+}
+
+function generateUrlFromName(name) {
+    if (!name) return '';
+    
+    return name
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .trim()
+        + '.html';
+}
+
+function getStatusText(status) {
+    switch (status) {
+        case 'active': return 'Aktif';
+        case 'draft': return 'Taslak';
+        case 'inactive': return 'Pasif';
+        default: return 'Bilinmiyor';
+    }
+}
+
+function getDefaultPageContent(type) {
+    switch (type) {
+        case 'new':
+            return `<div class="container">
+    <header class="header">
+        <h1>Yeni Sayfa</h1>
+        <p>Bu yeni oluşturulan sayfanız. İçeriği dilediğiniz gibi düzenleyebilirsiniz.</p>
+    </header>
+    
+    <main class="main-content">
+        <section class="content-section">
+            <h2>İçerik Başlığı</h2>
+            <p>Buraya istediğiniz içeriği ekleyebilirsiniz. HTML, CSS ve JavaScript kullanabilirsiniz.</p>
+            
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <i class="fas fa-star"></i>
+                    <h3>Özellik 1</h3>
+                    <p>Özellik açıklaması</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-heart"></i>
+                    <h3>Özellik 2</h3>
+                    <p>Özellik açıklaması</p>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>`;
+        
+        case 'index':
+            return `<div class="hero">
+    <h1>ReviewBoost</h1>
+    <p>E-ticaret başarısı için güvenilir yorum hizmetleri</p>
+</div>`;
+        
+        case 'dashboard':
+            return `<div class="dashboard-container">
+    <h1>Kullanıcı Dashboard</h1>
+    <p>Hoş geldiniz! Bu dashboard sayfanızdır.</p>
+</div>`;
+        
+        default:
+            return '';
+    }
+}
