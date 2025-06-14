@@ -473,30 +473,146 @@ Toplam Tutar: {AMOUNT}
                 <!-- Dashboard Management Section -->
                 <section id="dashboard-management" class="content-section">
                     <div class="content-cards">
+                        <!-- Kullanıcı İstatistikleri -->
                         <div class="card">
                             <div class="card-header">
-                                <h3>Kullanıcı İstatistikleri Yönetimi</h3>
+                                <h3>Dashboard İstatistik Kartları</h3>
                             </div>
                             <div class="card-body">
-                                <div class="form-group">
-                                    <label>Toplam Kullanıcı Sayısı</label>
-                                    <input type="number" id="total-users" class="form-control" value="1247">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Toplam Yorumlar</label>
+                                        <input type="number" id="dashboard-total-comments" class="form-control" value="1247">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Ortalama Rating</label>
+                                        <input type="number" id="dashboard-avg-rating" class="form-control" value="4.9" step="0.1" min="0" max="5">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Bu Ay Gelir (₺)</label>
+                                        <input type="number" id="dashboard-monthly-income" class="form-control" value="12450">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Büyüme Yüzdesi (%)</label>
+                                        <input type="number" id="dashboard-growth-percentage" class="form-control" value="45">
+                                    </div>
                                 </div>
                                 <div class="form-group">
-                                    <label>Toplam Sipariş Sayısı</label>
-                                    <input type="number" id="total-orders" class="form-control" value="856">
-                                </div>
-                                <div class="form-group">
-                                    <label>Toplam Gelir (₺)</label>
-                                    <input type="number" id="total-revenue" class="form-control" value="45230">
-                                </div>
-                                <div class="form-group">
-                                    <label>Aktif Yorumlar</label>
-                                    <input type="number" id="active-comments" class="form-control" value="3421">
+                                    <label>İstatistik Renk Teması</label>
+                                    <select id="dashboard-stats-theme" class="form-control">
+                                        <option value="default">Varsayılan (Mavi)</option>
+                                        <option value="green">Yeşil</option>
+                                        <option value="orange">Turuncu</option>
+                                        <option value="purple">Mor</option>
+                                    </select>
                                 </div>
                             </div>
                         </div>
 
+                        <!-- Sidebar Menü Yönetimi -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Sidebar Menü Ayarları</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Logo Metni</label>
+                                    <input type="text" id="dashboard-logo-text" class="form-control" value="ReviewBoost">
+                                </div>
+                                <div class="form-group">
+                                    <label>Logo İkonu (Font Awesome)</label>
+                                    <input type="text" id="dashboard-logo-icon" class="form-control" value="fas fa-chart-line" placeholder="fas fa-chart-line">
+                                </div>
+                                
+                                <h4 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--primary-color);">Menü Öğeleri</h4>
+                                
+                                <div class="form-group">
+                                    <label>Yorum & Rating Yapma Bölümü</label>
+                                    <div class="form-row">
+                                        <input type="text" id="menu-rating-maker-text" class="form-control" value="Yorum & Rating Yap" placeholder="Menü adı">
+                                        <input type="text" id="menu-rating-maker-icon" class="form-control" value="fas fa-star-half-alt" placeholder="İkon">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Yorum Yönetimi Bölümü</label>
+                                    <div class="form-row">
+                                        <input type="text" id="menu-reviews-text" class="form-control" value="Yorum Yönetimi" placeholder="Menü adı">
+                                        <input type="text" id="menu-reviews-icon" class="form-control" value="fas fa-comment" placeholder="İkon">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Ana Sayfa Bölümü</label>
+                                    <div class="form-row">
+                                        <input type="text" id="menu-dashboard-text" class="form-control" value="Ana Sayfa" placeholder="Menü adı">
+                                        <input type="text" id="menu-dashboard-icon" class="form-control" value="fas fa-tachometer-alt" placeholder="İkon">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Siparişler Bölümü</label>
+                                    <div class="form-row">
+                                        <input type="text" id="menu-orders-text" class="form-control" value="Siparişlerim" placeholder="Menü adı">
+                                        <input type="text" id="menu-orders-icon" class="form-control" value="fas fa-shopping-cart" placeholder="İkon">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Profil Bölümü</label>
+                                    <div class="form-row">
+                                        <input type="text" id="menu-profile-text" class="form-control" value="Profil" placeholder="Menü adı">
+                                        <input type="text" id="menu-profile-icon" class="form-control" value="fas fa-user" placeholder="İkon">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Destek Bölümü</label>
+                                    <div class="form-row">
+                                        <input type="text" id="menu-support-text" class="form-control" value="Destek" placeholder="Menü adı">
+                                        <input type="text" id="menu-support-icon" class="form-control" value="fas fa-headset" placeholder="İkon">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kullanıcı Bilgileri -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Varsayılan Kullanıcı Bilgileri</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Kullanıcı Adı</label>
+                                    <input type="text" id="dashboard-user-name" class="form-control" value="Ahmet Yılmaz">
+                                </div>
+                                <div class="form-group">
+                                    <label>Kullanıcı Planı</label>
+                                    <select id="dashboard-user-plan" class="form-control">
+                                        <option value="Basic">Basic Plan</option>
+                                        <option value="Pro" selected>Pro Plan</option>
+                                        <option value="Premium">Premium Plan</option>
+                                        <option value="Enterprise">Enterprise Plan</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Kullanıcı E-posta</label>
+                                    <input type="email" id="dashboard-user-email" class="form-control" value="ahmet.yilmaz@email.com">
+                                </div>
+                                <div class="form-group">
+                                    <label>Kullanıcı Telefon</label>
+                                    <input type="tel" id="dashboard-user-phone" class="form-control" value="+90 555 123 45 67">
+                                </div>
+                                <div class="form-group">
+                                    <label>Şirket/Mağaza Adı</label>
+                                    <input type="text" id="dashboard-user-company" class="form-control" value="Ahmet's Store">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Platform Dağılımı -->
                         <div class="card">
                             <div class="card-header">
                                 <h3>Platform Dağılımı (%)</h3>
@@ -518,26 +634,263 @@ Toplam Tutar: {AMOUNT}
                             </div>
                         </div>
 
+                        <!-- Yorum & Rating Formu Ayarları -->
                         <div class="card">
                             <div class="card-header">
-                                <h3>Fiyatlandırma Ayarları</h3>
+                                <h3>Yorum & Rating Formu Ayarları</h3>
                             </div>
                             <div class="card-body">
                                 <div class="form-group">
-                                    <label>Yorum Başına Fiyat (₺)</label>
-                                    <input type="number" id="price-per-comment" class="form-control" value="30">
+                                    <label>Form Başlığı</label>
+                                    <input type="text" id="rating-form-title" class="form-control" value="Yorum & Rating Yap">
                                 </div>
                                 <div class="form-group">
-                                    <label>24 Saat Teslimat Ek Ücreti (₺)</label>
-                                    <input type="number" id="express-delivery-fee" class="form-control" value="50">
+                                    <label>Form Alt Başlığı</label>
+                                    <input type="text" id="rating-form-subtitle" class="form-control" value="Ürünleriniz için profesyonel yorum ve rating oluşturun">
+                                </div>
+                                
+                                <h4 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--primary-color);">Platform İsimleri</h4>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Etsy Platform Adı</label>
+                                        <input type="text" id="platform-etsy-name" class="form-control" value="Etsy">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>eBay Platform Adı</label>
+                                        <input type="text" id="platform-ebay-name" class="form-control" value="eBay">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Fiverr Platform Adı</label>
+                                    <input type="text" id="platform-fiverr-name" class="form-control" value="Fiverr">
+                                </div>
+                                
+                                <h4 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--primary-color);">Teslimat Seçenekleri</h4>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>24 Saat Teslimat Fiyatı (₺)</label>
+                                        <input type="number" id="delivery-24h-price" class="form-control" value="50">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>3 Gün Teslimat Fiyatı (₺)</label>
+                                        <input type="number" id="delivery-3d-price" class="form-control" value="0">
+                                    </div>
                                 </div>
                                 <div class="form-group">
                                     <label>7 Gün Teslimat İndirimi (₺)</label>
-                                    <input type="number" id="economy-delivery-discount" class="form-control" value="25">
+                                    <input type="number" id="delivery-7d-discount" class="form-control" value="25">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Temel Yorum Fiyatı (₺)</label>
+                                    <input type="number" id="base-comment-price" class="form-control" value="30">
                                 </div>
                             </div>
                         </div>
 
+                        <!-- Önizleme Yorum Ayarları -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Önizleme Yorum Ayarları</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Önizleme Başlığı</label>
+                                    <input type="text" id="preview-title" class="form-control" value="Örnek Yorum Önizlemesi">
+                                </div>
+                                <div class="form-group">
+                                    <label>Örnek Kullanıcı Adı</label>
+                                    <input type="text" id="preview-author" class="form-control" value="Sarah M.">
+                                </div>
+                                <div class="form-group">
+                                    <label>Örnek Yorum Metni</label>
+                                    <textarea id="preview-comment-text" class="form-control" rows="4">Gerçekten çok kaliteli bir ürün! Hızlı teslimat ve mükemmel paketleme. Kesinlikle tavsiye ederim. Satıcı ile iletişim de çok iyiydi.</textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label>Yorum Tarihi Formatı</label>
+                                    <input type="text" id="preview-date-format" class="form-control" value="2 gün önce">
+                                </div>
+                                
+                                <h4 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--primary-color);">Özellik Listesi</h4>
+                                <div class="form-group">
+                                    <label>Yorum Özellikleri (Her satıra bir özellik)</label>
+                                    <textarea id="preview-features" class="form-control" rows="6">Doğal ve gerçekçi dil
+Anahtar kelimeleriniz
+Farklı profiller
+Zamanlı dağıtım
+Platform kurallarına uygun</textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Son Aktiviteler Ayarları -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Son Aktiviteler Ayarları</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Aktivite Bölümü Başlığı</label>
+                                    <input type="text" id="activity-title" class="form-control" value="Son Aktiviteler">
+                                </div>
+                                
+                                <h4 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--primary-color);">Örnek Aktiviteler</h4>
+                                <div class="form-group">
+                                    <label>Aktivite 1 - Başlık</label>
+                                    <input type="text" id="activity-1-title" class="form-control" value="Yeni yorum alındı">
+                                </div>
+                                <div class="form-group">
+                                    <label>Aktivite 1 - Açıklama</label>
+                                    <input type="text" id="activity-1-desc" class="form-control" value="El yapımı takı ürününüz için">
+                                </div>
+                                <div class="form-group">
+                                    <label>Aktivite 1 - Zaman</label>
+                                    <input type="text" id="activity-1-time" class="form-control" value="2 dakika önce">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Aktivite 2 - Başlık</label>
+                                    <input type="text" id="activity-2-title" class="form-control" value="5 yıldız rating">
+                                </div>
+                                <div class="form-group">
+                                    <label>Aktivite 2 - Açıklama</label>
+                                    <input type="text" id="activity-2-desc" class="form-control" value="Etsy mağazanızda">
+                                </div>
+                                <div class="form-group">
+                                    <label>Aktivite 2 - Zaman</label>
+                                    <input type="text" id="activity-2-time" class="form-control" value="1 saat önce">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Aktivite 3 - Başlık</label>
+                                    <input type="text" id="activity-3-title" class="form-control" value="Yeni sipariş">
+                                </div>
+                                <div class="form-group">
+                                    <label>Aktivite 3 - Açıklama</label>
+                                    <input type="text" id="activity-3-desc" class="form-control" value="Profesyonel Paket">
+                                </div>
+                                <div class="form-group">
+                                    <label>Aktivite 3 - Zaman</label>
+                                    <input type="text" id="activity-3-time" class="form-control" value="3 saat önce">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hızlı İşlemler Ayarları -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Hızlı İşlemler Ayarları</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Hızlı İşlemler Başlığı</label>
+                                    <input type="text" id="quick-actions-title" class="form-control" value="Hızlı İşlemler">
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Buton 1 Metni</label>
+                                        <input type="text" id="quick-btn-1-text" class="form-control" value="Yeni Sipariş">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Buton 1 İkonu</label>
+                                        <input type="text" id="quick-btn-1-icon" class="form-control" value="fas fa-plus">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Buton 2 Metni</label>
+                                        <input type="text" id="quick-btn-2-text" class="form-control" value="Rapor Oluştur">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Buton 2 İkonu</label>
+                                        <input type="text" id="quick-btn-2-icon" class="form-control" value="fas fa-chart-bar">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Buton 3 Metni</label>
+                                        <input type="text" id="quick-btn-3-text" class="form-control" value="Destek Talebi">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Buton 3 İkonu</label>
+                                        <input type="text" id="quick-btn-3-icon" class="form-control" value="fas fa-headset">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Canlı Destek Ayarları -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Canlı Destek Widget Ayarları</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Canlı Destek Başlığı</label>
+                                    <input type="text" id="live-chat-title" class="form-control" value="Canlı Destek">
+                                </div>
+                                <div class="form-group">
+                                    <label>Durum Metni</label>
+                                    <select id="live-chat-status" class="form-control">
+                                        <option value="Online">Online</option>
+                                        <option value="Offline">Offline</option>
+                                        <option value="Meşgul">Meşgul</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Hoş Geldin Mesajı</label>
+                                    <textarea id="live-chat-welcome" class="form-control" rows="3">Merhaba! Size nasıl yardımcı olabilirim? 👋</textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label>Mesaj Placeholder</label>
+                                    <input type="text" id="live-chat-placeholder" class="form-control" value="Mesajınızı yazın...">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sipariş Yönetimi -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Sipariş Yönetimi Ayarları</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Siparişler Sayfa Başlığı</label>
+                                    <input type="text" id="orders-title" class="form-control" value="Siparişlerim">
+                                </div>
+                                <div class="form-group">
+                                    <label>Siparişler Alt Başlığı</label>
+                                    <input type="text" id="orders-subtitle" class="form-control" value="Tüm siparişlerinizi görüntüleyin ve yönetin">
+                                </div>
+                                
+                                <h4 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--primary-color);">Sipariş Durumları</h4>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>İşlemde Durumu</label>
+                                        <input type="text" id="order-status-processing" class="form-control" value="İşlemde">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Tamamlandı Durumu</label>
+                                        <input type="text" id="order-status-completed" class="form-control" value="Tamamlandı">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Beklemede Durumu</label>
+                                        <input type="text" id="order-status-pending" class="form-control" value="Beklemede">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>İptal Edildi Durumu</label>
+                                        <input type="text" id="order-status-cancelled" class="form-control" value="İptal Edildi">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sistem Mesajları -->
                         <div class="card">
                             <div class="card-header">
                                 <h3>Sistem Mesajları</h3>
@@ -550,6 +903,14 @@ Toplam Tutar: {AMOUNT}
                                 <div class="form-group">
                                     <label>Sipariş Başarı Mesajı</label>
                                     <textarea id="order-success-message" class="form-control" rows="3">Siparişiniz başarıyla oluşturuldu! En kısa sürede işleme alınacaktır.</textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label>Ödeme Tamamlama Mesajı</label>
+                                    <textarea id="payment-complete-message" class="form-control" rows="3">Ödemeniz başarıyla tamamlandı. Siparişiniz işleme alınmıştır.</textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label>Destek Başarı Mesajı</label>
+                                    <textarea id="support-success-message" class="form-control" rows="3">Destek talebiniz başarıyla oluşturuldu. En kısa sürede size dönüş yapılacaktır.</textarea>
                                 </div>
                             </div>
                         </div>
