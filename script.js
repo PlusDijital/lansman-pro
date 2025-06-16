@@ -5,9 +5,9 @@ function toggleMobileMenu() {
 }
 
 // Counter animation for statistics
-function animateCounter(element, target, duration = 2000) {
+function animateCounter(element, target, duration = 800) {
     let start = 0;
-    const increment = target / (duration / 16);
+    const increment = target / (duration / 32);
 
     const timer = setInterval(() => {
         start += increment;
@@ -23,7 +23,7 @@ function animateCounter(element, target, duration = 2000) {
         } else {
             element.textContent = Math.floor(start).toLocaleString();
         }
-    }, 16);
+    }, 32);
 }
 
 // Initialize counters when page loads

@@ -255,8 +255,7 @@ function initializeCharts() {
                     }
                 },
                 animation: {
-                    animateRotate: false,
-                    animateScale: false
+                    duration: 0 // Animasyonları devre dışı bırak
                 },
                 interaction: {
                     intersect: false,
@@ -276,17 +275,7 @@ function initializeCharts() {
                         }
                     },
                     tooltip: {
-                        backgroundColor: 'rgba(26, 27, 46, 0.9)',
-                        titleColor: '#ffffff',
-                        bodyColor: '#a0a0a0',
-                        borderColor: '#00d4aa',
-                        borderWidth: 1,
-                        caretPadding: 4,
-                        callbacks: {
-                            label: function(context) {
-                                return context.label + ': ' + context.parsed + '%';
-                            }
-                        }
+                        enabled: false // Tooltip'leri devre dışı bırak
                     }
                 }
             }
@@ -299,15 +288,15 @@ function initializeCharts() {
 
 // Real-time updates simulation
 function startRealTimeUpdates() {
-    // Simulate real-time stat updates
+    // Simulate real-time stat updates (daha uzun aralıklar)
     setInterval(() => {
         updateRandomStat();
-    }, 5000);
+    }, 15000);
 
-    // Simulate new activities
+    // Simulate new activities (daha uzun aralıklar)
     setInterval(() => {
         addNewActivity();
-    }, 10000);
+    }, 30000);
 }
 
 function updateRandomStat() {
