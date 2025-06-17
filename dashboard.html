@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -87,7 +86,7 @@
                 <button class="mobile-menu-btn" id="mobileMenuBtn">
                     <i class="fas fa-bars"></i>
                 </button>
-                <h1 class="page-title">Yorum & Rating Yap</h1>
+                <h1 class="page-title">Ana Sayfa</h1>
             </div>
             <div class="header-right">
                 <div class="search-box">
@@ -122,9 +121,9 @@
                             <i class="fas fa-comment"></i>
                         </div>
                         <div class="stat-info">
-                            <h3 class="stat-number">1,247</h3>
+                            <h3 class="stat-number">0</h3>
                             <p class="stat-label">Toplam Yorumlar</p>
-                            <span class="stat-change positive">+12% bu ay</span>
+                            <span class="stat-change positive">+0% bu ay</span>
                         </div>
                     </div>
 
@@ -133,9 +132,20 @@
                             <i class="fas fa-star"></i>
                         </div>
                         <div class="stat-info">
-                            <h3 class="stat-number">4.9</h3>
+                            <h3 class="stat-number">0.0</h3>
                             <p class="stat-label">Ortalama Rating</p>
-                            <span class="stat-change positive">+0.2 bu ay</span>
+                            <span class="stat-change positive">+0.0 bu ay</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 class="stat-number">%0</h3>
+                            <p class="stat-label">Satış Artışı</p>
+                            <span class="stat-change positive">+0% bu ay</span>
                         </div>
                     </div>
 
@@ -144,9 +154,9 @@
                             <i class="fas fa-wallet"></i>
                         </div>
                         <div class="stat-info">
-                            <h3 class="stat-number">₺12,450</h3>
+                            <h3 class="stat-number">₺0</h3>
                             <p class="stat-label">Bu Ay Gelir</p>
-                            <span class="stat-change positive">+45% bu ay</span>
+                            <span class="stat-change positive">+0% bu ay</span>
                         </div>
                     </div>
                 </div>
@@ -168,29 +178,11 @@
                         <div class="activity-list">
                             <div class="activity-item">
                                 <div class="activity-icon">
-                                    <i class="fas fa-comment"></i>
+                                    <i class="fas fa-info"></i>
                                 </div>
                                 <div class="activity-info">
-                                    <p><strong>Yeni yorum alındı</strong> - El yapımı takı ürününüz için</p>
-                                    <span class="activity-time">2 dakika önce</span>
-                                </div>
-                            </div>
-                            <div class="activity-item">
-                                <div class="activity-icon">
-                                    <i class="fas fa-star"></i>
-                                </div>
-                                <div class="activity-info">
-                                    <p><strong>5 yıldız rating</strong> - Etsy mağazanızda</p>
-                                    <span class="activity-time">1 saat önce</span>
-                                </div>
-                            </div>
-                            <div class="activity-item">
-                                <div class="activity-icon">
-                                    <i class="fas fa-shopping-cart"></i>
-                                </div>
-                                <div class="activity-info">
-                                    <p><strong>Yeni sipariş</strong> - Profesyonel Paket</p>
-                                    <span class="activity-time">3 saat önce</span>
+                                    <p><strong>Hoş geldiniz!</strong> - İlk siparişinizi vererek başlayın</p>
+                                    <span class="activity-time">Şimdi</span>
                                 </div>
                             </div>
                         </div>
@@ -199,86 +191,20 @@
                     <div class="quick-actions-card">
                         <h3>Hızlı İşlemler</h3>
                         <div class="quick-actions">
-                            <button class="quick-action-btn">
+                            <button class="quick-action-btn" data-section="rating-maker">
                                 <i class="fas fa-plus"></i>
                                 <span>Yeni Sipariş</span>
                             </button>
-                            <button class="quick-action-btn">
+                            <button class="quick-action-btn" data-section="orders">
                                 <i class="fas fa-chart-bar"></i>
-                                <span>Rapor Oluştur</span>
+                                <span>Siparişlerim</span>
                             </button>
-                            <button class="quick-action-btn">
+                            <button class="quick-action-btn" data-section="support">
                                 <i class="fas fa-headset"></i>
                                 <span>Destek Talebi</span>
                             </button>
                         </div>
                     </div>
-                </div>
-            </section>
-
-            <!-- Reviews Section -->
-            <section id="reviews" class="content-section">
-                <div class="section-header">
-                    <h2>Yorum Yönetimi</h2>
-                    <button class="btn btn-primary">
-                        <i class="fas fa-plus"></i>
-                        Yeni Yorum Talebi
-                    </button>
-                </div>
-
-                <div class="reviews-filters">
-                    <div class="filter-group">
-                        <select class="filter-select">
-                            <option>Tüm Platformlar</option>
-                            <option>Etsy</option>
-                            <option>eBay</option>
-                            <option>Fiverr</option>
-                        </select>
-                        <select class="filter-select">
-                            <option>Tüm Durumlar</option>
-                            <option>Beklemede</option>
-                            <option>İşlemde</option>
-                            <option>Tamamlandı</option>
-                        </select>
-                        <input type="date" class="filter-date">
-                    </div>
-                </div>
-
-                <div class="reviews-table">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Ürün</th>
-                                <th>Platform</th>
-                                <th>Yorum Sayısı</th>
-                                <th>Durum</th>
-                                <th>Tarih</th>
-                                <th>İşlemler</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>
-                                    <div class="product-info">
-                                        <div class="product-image"></div>
-                                        <span>El Yapımı Takı Seti</span>
-                                    </div>
-                                </td>
-                                <td><span class="platform-badge etsy">Etsy</span></td>
-                                <td>15</td>
-                                <td><span class="status-badge processing">İşlemde</span></td>
-                                <td>12.01.2024</td>
-                                <td>
-                                    <button class="action-btn">
-                                        <i class="fas fa-eye"></i>
-                                    </button>
-                                    <button class="action-btn">
-                                        <i class="fas fa-edit"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
                 </div>
             </section>
 
@@ -292,7 +218,7 @@
                 <div class="rating-maker-container">
                     <div class="rating-form-card">
                         <h3>Yeni Yorum & Rating Talebi</h3>
-                        
+
                         <!-- Platform Selection -->
                         <div class="form-group">
                             <label class="form-label">Platform Seçin</label>
@@ -407,7 +333,7 @@
                         <div class="price-summary">
                             <div class="price-row">
                                 <span>Yorum Ücreti</span>
-                                <span id="basePrice">₺150</span>
+                                <span id="basePrice">₺30</span>
                             </div>
                             <div class="price-row">
                                 <span>Teslimat Ücreti</span>
@@ -415,7 +341,7 @@
                             </div>
                             <div class="price-row total">
                                 <span>Toplam</span>
-                                <span id="totalPrice">₺150</span>
+                                <span id="totalPrice">₺30</span>
                             </div>
                         </div>
 
@@ -466,6 +392,57 @@
                 </div>
             </section>
 
+            <!-- Reviews Section -->
+            <section id="reviews" class="content-section">
+                <div class="section-header">
+                    <h2>Yorum Yönetimi</h2>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Yeni Yorum Talebi
+                    </button>
+                </div>
+
+                <div class="reviews-filters">
+                    <div class="filter-group">
+                        <select class="filter-select">
+                            <option>Tüm Platformlar</option>
+                            <option>Etsy</option>
+                            <option>eBay</option>
+                            <option>Fiverr</option>
+                        </select>
+                        <select class="filter-select">
+                            <option>Tüm Durumlar</option>
+                            <option>Beklemede</option>
+                            <option>İşlemde</option>
+                            <option>Tamamlandı</option>
+                        </select>
+                        <input type="date" class="filter-date">
+                    </div>
+                </div>
+
+                <div class="reviews-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ürün</th>
+                                <th>Platform</th>
+                                <th>Yorum Sayısı</th>
+                                <th>Durum</th>
+                                <th>Tarih</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 2rem; color: #a0a0a0;">
+                                    Henüz yorum talebiniz bulunmuyor. İlk siparişinizi vererek başlayın!
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
             <!-- Orders Section -->
             <section id="orders" class="content-section">
                 <div class="section-header">
@@ -473,7 +450,7 @@
                         <h2>Siparişlerim</h2>
                         <p class="section-subtitle">Tüm siparişlerinizi görüntüleyin ve yönetin</p>
                     </div>
-                    <button class="btn btn-primary">
+                    <button class="btn btn-primary" data-section="rating-maker">
                         <i class="fas fa-plus"></i>
                         Yeni Sipariş Ver
                     </button>
@@ -486,7 +463,7 @@
                             <i class="fas fa-shopping-cart"></i>
                         </div>
                         <div class="order-stat-info">
-                            <h3>24</h3>
+                            <h3>0</h3>
                             <p>Toplam Sipariş</p>
                         </div>
                     </div>
@@ -495,7 +472,7 @@
                             <i class="fas fa-clock"></i>
                         </div>
                         <div class="order-stat-info">
-                            <h3>3</h3>
+                            <h3>0</h3>
                             <p>İşlemde</p>
                         </div>
                     </div>
@@ -504,7 +481,7 @@
                             <i class="fas fa-check-circle"></i>
                         </div>
                         <div class="order-stat-info">
-                            <h3>19</h3>
+                            <h3>0</h3>
                             <p>Tamamlandı</p>
                         </div>
                     </div>
@@ -513,7 +490,7 @@
                             <i class="fas fa-times-circle"></i>
                         </div>
                         <div class="order-stat-info">
-                            <h3>2</h3>
+                            <h3>0</h3>
                             <p>İptal Edildi</p>
                         </div>
                     </div>
@@ -528,7 +505,7 @@
                         <button class="filter-tab" data-status="completed">Tamamlandı</button>
                         <button class="filter-tab" data-status="cancelled">İptal Edildi</button>
                     </div>
-                    
+
                     <div class="filter-controls">
                         <select class="filter-select" id="platformFilter">
                             <option value="all">Tüm Platformlar</option>
@@ -536,7 +513,7 @@
                             <option value="ebay">eBay</option>
                             <option value="fiverr">Fiverr</option>
                         </select>
-                        
+
                         <select class="filter-select" id="timeFilter">
                             <option value="all">Tüm Zamanlar</option>
                             <option value="today">Bugün</option>
@@ -544,7 +521,7 @@
                             <option value="month">Bu Ay</option>
                             <option value="year">Bu Yıl</option>
                         </select>
-                        
+
                         <div class="search-container">
                             <i class="fas fa-search"></i>
                             <input type="text" placeholder="Sipariş ara..." id="orderSearch">
@@ -554,254 +531,17 @@
 
                 <!-- Orders List -->
                 <div class="orders-container">
-                    <div class="order-card" data-status="processing" data-platform="etsy">
-                        <div class="order-header">
-                            <div class="order-info">
-                                <h3 class="order-id">#ORD-2024-001</h3>
-                                <div class="order-meta">
-                                    <span class="order-date">15.01.2024</span>
-                                    <span class="platform-badge etsy">Etsy</span>
-                                    <span class="status-badge processing">İşlemde</span>
-                                </div>
-                            </div>
-                            <div class="order-amount">₺450</div>
+                    <div class="empty-orders">
+                        <div class="empty-icon">
+                            <i class="fas fa-shopping-cart"></i>
                         </div>
-                        
-                        <div class="order-details">
-                            <div class="order-product">
-                                <div class="product-image">
-                                    <i class="fas fa-shopping-bag"></i>
-                                </div>
-                                <div class="product-info">
-                                    <h4>El Yapımı Takı Seti - Premium Paket</h4>
-                                    <p>25 Yorum + 25 Rating</p>
-                                    <div class="product-url">
-                                        <i class="fas fa-link"></i>
-                                        <span>https://www.etsy.com/listing/1234567890</span>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="order-progress">
-                                <div class="progress-bar">
-                                    <div class="progress-fill" style="width: 60%"></div>
-                                </div>
-                                <div class="progress-info">
-                                    <span>15/25 Yorum Tamamlandı</span>
-                                    <span class="estimated-time">Tahmini Tamamlanma: 2 gün</span>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="order-actions">
-                            <button class="action-btn view-btn">
-                                <i class="fas fa-eye"></i>
-                                Detaylar
-                            </button>
-                            <button class="action-btn message-btn">
-                                <i class="fas fa-message"></i>
-                                Mesaj
-                            </button>
-                            <button class="action-btn cancel-btn">
-                                <i class="fas fa-times"></i>
-                                İptal Et
-                            </button>
-                        </div>
+                        <h3>Henüz siparişiniz yok</h3>
+                        <p>İlk siparişinizi vererek başlayın!</p>
+                        <button class="btn btn-primary" data-section="rating-maker">
+                            <i class="fas fa-plus"></i>
+                            İlk Siparişimi Ver
+                        </button>
                     </div>
-
-                    <div class="order-card" data-status="completed" data-platform="ebay">
-                        <div class="order-header">
-                            <div class="order-info">
-                                <h3 class="order-id">#ORD-2024-002</h3>
-                                <div class="order-meta">
-                                    <span class="order-date">10.01.2024</span>
-                                    <span class="platform-badge ebay">eBay</span>
-                                    <span class="status-badge completed">Tamamlandı</span>
-                                </div>
-                            </div>
-                            <div class="order-amount">₺299</div>
-                        </div>
-                        
-                        <div class="order-details">
-                            <div class="order-product">
-                                <div class="product-image">
-                                    <i class="fas fa-laptop"></i>
-                                </div>
-                                <div class="product-info">
-                                    <h4>Laptop Aksesuar - Başlangıç Paketi</h4>
-                                    <p>10 Yorum + 10 Rating</p>
-                                    <div class="product-url">
-                                        <i class="fas fa-link"></i>
-                                        <span>https://www.ebay.com/itm/123456789</span>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="order-completion">
-                                <div class="completion-badge">
-                                    <i class="fas fa-check-circle"></i>
-                                    <span>Başarıyla Tamamlandı</span>
-                                </div>
-                                <div class="completion-stats">
-                                    <div class="stat">
-                                        <span class="stat-label">Yorum:</span>
-                                        <span class="stat-value">10/10</span>
-                                    </div>
-                                    <div class="stat">
-                                        <span class="stat-label">Ortalama Rating:</span>
-                                        <div class="rating-display">
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <span>4.9</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="order-actions">
-                            <button class="action-btn view-btn">
-                                <i class="fas fa-eye"></i>
-                                Detaylar
-                            </button>
-                            <button class="action-btn download-btn">
-                                <i class="fas fa-download"></i>
-                                Rapor İndir
-                            </button>
-                            <button class="action-btn reorder-btn">
-                                <i class="fas fa-redo"></i>
-                                Tekrar Sipariş
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="order-card" data-status="pending" data-platform="fiverr">
-                        <div class="order-header">
-                            <div class="order-info">
-                                <h3 class="order-id">#ORD-2024-003</h3>
-                                <div class="order-meta">
-                                    <span class="order-date">14.01.2024</span>
-                                    <span class="platform-badge fiverr">Fiverr</span>
-                                    <span class="status-badge pending">Beklemede</span>
-                                </div>
-                            </div>
-                            <div class="order-amount">₺750</div>
-                        </div>
-                        
-                        <div class="order-details">
-                            <div class="order-product">
-                                <div class="product-image">
-                                    <i class="fas fa-palette"></i>
-                                </div>
-                                <div class="product-info">
-                                    <h4>Grafik Tasarım Hizmeti - Premium Paket</h4>
-                                    <p>35 Yorum + 35 Rating + Fotoğraflı Yorumlar</p>
-                                    <div class="product-url">
-                                        <i class="fas fa-link"></i>
-                                        <span>https://www.fiverr.com/username/service</span>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="order-pending">
-                                <div class="pending-info">
-                                    <i class="fas fa-hourglass-half"></i>
-                                    <div>
-                                        <h4>Ödeme Onayı Bekleniyor</h4>
-                                        <p>Siparişiniz ödeme onayından sonra işleme alınacaktır.</p>
-                                    </div>
-                                </div>
-                                <button class="btn btn-primary complete-payment-btn">
-                                    <i class="fas fa-credit-card"></i>
-                                    Ödemeyi Tamamla
-                                </button>
-                            </div>
-                        </div>
-                        
-                        <div class="order-actions">
-                            <button class="action-btn edit-btn">
-                                <i class="fas fa-edit"></i>
-                                Düzenle
-                            </button>
-                            <button class="action-btn cancel-btn">
-                                <i class="fas fa-times"></i>
-                                İptal Et
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="order-card" data-status="cancelled" data-platform="etsy">
-                        <div class="order-header">
-                            <div class="order-info">
-                                <h3 class="order-id">#ORD-2024-004</h3>
-                                <div class="order-meta">
-                                    <span class="order-date">08.01.2024</span>
-                                    <span class="platform-badge etsy">Etsy</span>
-                                    <span class="status-badge cancelled">İptal Edildi</span>
-                                </div>
-                            </div>
-                            <div class="order-amount">₺350</div>
-                        </div>
-                        
-                        <div class="order-details">
-                            <div class="order-product">
-                                <div class="product-image">
-                                    <i class="fas fa-tshirt"></i>
-                                </div>
-                                <div class="product-info">
-                                    <h4>Vintage T-Shirt - Profesyonel Paket</h4>
-                                    <p>20 Yorum + 20 Rating</p>
-                                    <div class="product-url">
-                                        <i class="fas fa-link"></i>
-                                        <span>https://www.etsy.com/listing/9876543210</span>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="order-cancelled">
-                                <div class="cancelled-info">
-                                    <i class="fas fa-exclamation-triangle"></i>
-                                    <div>
-                                        <h4>Sipariş İptal Edildi</h4>
-                                        <p>Müşteri talebi üzerine iptal edildi. Para iadesi 3-5 iş günü içinde hesabınıza geçecektir.</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="order-actions">
-                            <button class="action-btn reorder-btn">
-                                <i class="fas fa-redo"></i>
-                                Tekrar Sipariş
-                            </button>
-                            <button class="action-btn support-btn">
-                                <i class="fas fa-headset"></i>
-                                Destek
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Pagination -->
-                <div class="pagination">
-                    <button class="pagination-btn" disabled>
-                        <i class="fas fa-chevron-left"></i>
-                        Önceki
-                    </button>
-                    <div class="pagination-pages">
-                        <button class="pagination-page active">1</button>
-                        <button class="pagination-page">2</button>
-                        <button class="pagination-page">3</button>
-                        <span class="pagination-dots">...</span>
-                        <button class="pagination-page">8</button>
-                    </div>
-                    <button class="pagination-btn">
-                        Sonraki
-                        <i class="fas fa-chevron-right"></i>
-                    </button>
                 </div>
             </section>
 
@@ -835,15 +575,15 @@
                             </div>
                             <div class="profile-stats">
                                 <div class="profile-stat">
-                                    <span class="stat-number">24</span>
+                                    <span class="stat-number">0</span>
                                     <span class="stat-label">Toplam Sipariş</span>
                                 </div>
                                 <div class="profile-stat">
-                                    <span class="stat-number">1,247</span>
+                                    <span class="stat-number">0</span>
                                     <span class="stat-label">Toplam Yorum</span>
                                 </div>
                                 <div class="profile-stat">
-                                    <span class="stat-number">4.9</span>
+                                    <span class="stat-number">0.0</span>
                                     <span class="stat-label">Ortalama Rating</span>
                                 </div>
                             </div>
@@ -920,15 +660,6 @@
                                         <span class="toggle-slider"></span>
                                     </label>
                                 </div>
-                                <div class="setting-item">
-                                    <div class="setting-info">
-                                        <h4>İki Faktörlü Doğrulama</h4>
-                                        <p>Hesap güvenliği için ek koruma</p>
-                                    </div>
-                                    <button class="btn btn-primary btn-small">
-                                        Etkinleştir
-                                    </button>
-                                </div>
                             </div>
                         </div>
 
@@ -941,7 +672,7 @@
                                 <div class="security-item">
                                     <div class="security-info">
                                         <h4>Şifre Değiştir</h4>
-                                        <p>Son değişiklik: 2 ay önce</p>
+                                        <p>Son değişiklik: Hiç değiştirilmemiş</p>
                                     </div>
                                     <button class="btn btn-outline btn-small">
                                         Değiştir
@@ -949,20 +680,11 @@
                                 </div>
                                 <div class="security-item">
                                     <div class="security-info">
-                                        <h4>Aktif Oturumlar</h4>
-                                        <p>3 aktif cihaz</p>
+                                        <h4>İki Faktörlü Doğrulama</h4>
+                                        <p>Hesap güvenliği için ek koruma</p>
                                     </div>
-                                    <button class="btn btn-outline btn-small">
-                                        Yönet
-                                    </button>
-                                </div>
-                                <div class="security-item">
-                                    <div class="security-info">
-                                        <h4>Giriş Geçmişi</h4>
-                                        <p>Son giriş: Bugün, 14:30</p>
-                                    </div>
-                                    <button class="btn btn-outline btn-small">
-                                        Görüntüle
+                                    <button class="btn btn-primary btn-small">
+                                        Etkinleştir
                                     </button>
                                 </div>
                             </div>
@@ -1011,7 +733,20 @@
 
             <!-- Billing Section -->
             <section id="billing" class="content-section">
-                <h2>Faturalandırma bölümü yapım aşamasında...</h2>
+                <div class="section-header">
+                    <h2>Faturalandırma</h2>
+                    <p class="section-subtitle">Ödeme geçmişinizi ve faturalandırma bilgilerinizi görüntüleyin</p>
+                </div>
+
+                <div class="billing-container">
+                    <div class="empty-billing">
+                        <div class="empty-icon">
+                            <i class="fas fa-receipt"></i>
+                        </div>
+                        <h3>Henüz fatura kaydınız yok</h3>
+                        <p>İlk siparişinizi verdikten sonra faturalarınız burada görünecek.</p>
+                    </div>
+                </div>
             </section>
 
             <!-- Support Section -->
@@ -1068,68 +803,15 @@
                 <div class="support-tickets-section">
                     <div class="tickets-header">
                         <h3>Destek Biletleriniz</h3>
-                        <div class="tickets-filter">
-                            <select class="filter-select" id="ticketStatusFilter">
-                                <option value="all">Tümü</option>
-                                <option value="open">Açık</option>
-                                <option value="pending">Bekliyor</option>
-                                <option value="resolved">Çözülmüş</option>
-                                <option value="closed">Kapalı</option>
-                            </select>
-                        </div>
                     </div>
 
                     <div class="tickets-container">
-                        <div class="ticket-card" data-status="pending">
-                            <div class="ticket-header">
-                                <div class="ticket-info">
-                                    <h4 class="ticket-id">#TKT-2024-001</h4>
-                                    <div class="ticket-meta">
-                                        <span class="ticket-date">15.01.2024</span>
-                                        <span class="status-badge pending">Bekliyor</span>
-                                        <span class="priority-badge medium">Orta</span>
-                                    </div>
-                                </div>
-                                <div class="ticket-actions">
-                                    <button class="action-btn" onclick="viewTicket('TKT-2024-001')">
-                                        <i class="fas fa-eye"></i>
-                                    </button>
-                                </div>
+                        <div class="empty-tickets">
+                            <div class="empty-icon">
+                                <i class="fas fa-ticket-alt"></i>
                             </div>
-                            <div class="ticket-content">
-                                <h5 class="ticket-subject">Sipariş teslim süresi hakkında soru</h5>
-                                <p class="ticket-preview">Merhaba, verdiğim siparişin teslim süresi ne kadar sürecek? Acil bir projede kullanacağım...</p>
-                                <div class="ticket-stats">
-                                    <span><i class="fas fa-comment"></i> 3 Mesaj</span>
-                                    <span><i class="fas fa-clock"></i> 2 saat önce</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="ticket-card" data-status="resolved">
-                            <div class="ticket-header">
-                                <div class="ticket-info">
-                                    <h4 class="ticket-id">#TKT-2024-002</h4>
-                                    <div class="ticket-meta">
-                                        <span class="ticket-date">12.01.2024</span>
-                                        <span class="status-badge completed">Çözülmüş</span>
-                                        <span class="priority-badge low">Düşük</span>
-                                    </div>
-                                </div>
-                                <div class="ticket-actions">
-                                    <button class="action-btn" onclick="viewTicket('TKT-2024-002')">
-                                        <i class="fas fa-eye"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="ticket-content">
-                                <h5 class="ticket-subject">Platform entegrasyonu yardım</h5>
-                                <p class="ticket-preview">eBay hesabımı bağlamakta sorun yaşıyorum. Adımları takip ettim ama...</p>
-                                <div class="ticket-stats">
-                                    <span><i class="fas fa-comment"></i> 5 Mesaj</span>
-                                    <span><i class="fas fa-check"></i> Çözülmüş</span>
-                                </div>
-                            </div>
+                            <h3>Henüz destek talebiniz yok</h3>
+                            <p>Bir sorunuz olduğunda buradan bizimle iletişime geçebilirsiniz.</p>
                         </div>
                     </div>
                 </div>
@@ -1150,11 +832,11 @@
 
                         <div class="faq-item">
                             <div class="faq-question" onclick="toggleFAQ(this)">
-                                <span>Platform hesabımı nasıl bağlarım?</span>
+                                <span>Hangi platformları destekliyorsunuz?</span>
                                 <i class="fas fa-chevron-down"></i>
                             </div>
                             <div class="faq-answer">
-                                <p>Profil → Platform Bağlantıları bölümünden ilgili platforma tıklayarak OAuth ile güvenli şekilde hesabınızı bağlayabilirsiniz. Şifrenizi paylaşmanıza gerek yoktur.</p>
+                                <p>Şu anda Etsy, eBay ve Fiverr platformlarını destekliyoruz. Yakında Amazon ve diğer platformlar da eklenecek.</p>
                             </div>
                         </div>
                     </div>
@@ -1166,18 +848,17 @@
     <!-- Mobile Bottom Navigation -->
     <div class="mobile-bottom-nav">
         <div class="mobile-nav-container">
-            <a href="#dashboard" class="mobile-nav-item" data-section="dashboard">
+            <a href="#dashboard" class="mobile-nav-item active" data-section="dashboard">
                 <i class="fas fa-home"></i>
                 <span>Ana Sayfa</span>
             </a>
-            <a href="#rating-maker" class="mobile-nav-item active" data-section="rating-maker">
+            <a href="#rating-maker" class="mobile-nav-item" data-section="rating-maker">
                 <i class="fas fa-plus-circle"></i>
                 <span>Yeni Sipariş</span>
             </a>
             <a href="#orders" class="mobile-nav-item" data-section="orders">
                 <i class="fas fa-shopping-bag"></i>
                 <span>Siparişler</span>
-                <span class="mobile-nav-badge">3</span>
             </a>
             <a href="#support" class="mobile-nav-item" data-section="support">
                 <i class="fas fa-headset"></i>
@@ -1195,7 +876,7 @@
         <button class="chat-button" onclick="toggleChat()">
             <i class="fas fa-comments"></i>
         </button>
-        
+
         <div class="chat-window" id="chatWindow">
             <div class="chat-header">
                 <div>
@@ -1206,13 +887,13 @@
                     <i class="fas fa-times"></i>
                 </button>
             </div>
-            
+
             <div class="chat-messages" id="chatMessages">
                 <div class="chat-message support">
                     Merhaba! Size nasıl yardımcı olabilirim? 👋
                 </div>
             </div>
-            
+
             <div class="chat-input-area">
                 <input type="text" class="chat-input" id="chatInput" placeholder="Mesajınızı yazın..." onkeypress="handleChatKeyPress(event)">
                 <button class="chat-send" onclick="sendChatMessage()">
@@ -1237,7 +918,7 @@
                         <label class="form-label">Konu</label>
                         <input type="text" class="form-input" id="supportSubject" placeholder="Sorun hakkında kısa başlık">
                     </div>
-                    
+
                     <div class="form-group">
                         <label class="form-label">Kategori</label>
                         <select class="form-select" id="supportCategory">
@@ -1249,7 +930,7 @@
                             <option value="general">Genel Sorular</option>
                         </select>
                     </div>
-                    
+
                     <div class="form-group">
                         <label class="form-label">Öncelik</label>
                         <select class="form-select" id="supportPriority">
@@ -1259,7 +940,7 @@
                             <option value="urgent">Acil</option>
                         </select>
                     </div>
-                    
+
                     <div class="form-group">
                         <label class="form-label">Mesaj</label>
                         <textarea class="form-textarea" id="supportMessage" rows="6" placeholder="Sorununuzu detaylı bir şekilde açıklayın..."></textarea>
