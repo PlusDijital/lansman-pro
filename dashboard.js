@@ -515,8 +515,8 @@ function handleOrderSubmission() {
     
     // Simülasyon - gerçek projede API çağrısı yapılır
     setTimeout(() => {
-        // Sipariş başarılı
-        showAlert('Siparişiniz başarıyla oluşturuldu! Siparişlerim bölümünden takip edebilirsiniz.', 'success');
+        // Sipariş başarılı - WhatsApp popup göster
+        showPaymentWhatsAppPopup();
         
         // Sipariş verilerini localStorage'a kaydet
         const existingOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
@@ -1019,6 +1019,69 @@ function openVideoGuides() {
 
 function openWhatsApp() {
     window.open('https://wa.me/905551234567', '_blank');
+}
+
+// Ödeme WhatsApp popup fonksiyonu
+function showPaymentWhatsAppPopup() {
+    const popupHTML = `
+        <div class="whatsapp-payment-popup-overlay" id="whatsappPaymentPopup" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn 0.3s ease;">
+            <div class="whatsapp-payment-popup" style="background: linear-gradient(135deg, var(--card-bg), rgba(37, 38, 64, 0.95)); border: 2px solid var(--primary-color); border-radius: var(--border-radius); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 500px; padding: 2rem; text-align: center; animation: slideUp 0.3s ease;">
+                <div class="popup-icon" style="width: 80px; height: 80px; background: linear-gradient(135deg, #25D366, #128C7E); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 8px 30px rgba(37, 211, 102, 0.3);">
+                    <i class="fab fa-whatsapp" style="font-size: 2.5rem; color: white;"></i>
+                </div>
+                
+                <h3 style="color: var(--text-primary); margin-bottom: 1rem; font-size: 1.5rem;">Siparişiniz Başarıyla Oluşturuldu! 🎉</h3>
+                
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6;">
+                    Ödeme işleminizi tamamlamak için müşteri temsilcimiz ile WhatsApp üzerinden iletişime geçebilirsiniz.
+                </p>
+                
+                <div style="background: rgba(37, 211, 102, 0.1); border: 1px solid rgba(37, 211, 102, 0.3); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
+                    <p style="color: var(--text-primary); font-weight: 600; margin-bottom: 0.5rem;">
+                        <i class="fas fa-phone" style="color: #25D366; margin-right: 0.5rem;"></i>
+                        Müşteri Hizmetleri
+                    </p>
+                    <p style="color: #25D366; font-size: 1.25rem; font-weight: 700; margin: 0;">
+                        0544 432 84 33
+                    </p>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                    <button onclick="openPaymentWhatsApp()" style="background: linear-gradient(135deg, #25D366, #128C7E); color: white; border: none; padding: 1rem 2rem; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(37, 211, 102, 0.3);">
+                        <i class="fab fa-whatsapp"></i>
+                        WhatsApp'a Git
+                    </button>
+                    
+                    <button onclick="closePaymentWhatsAppPopup()" style="background: rgba(51, 51, 68, 0.4); color: var(--text-secondary); border: 1px solid var(--border-color); padding: 1rem 2rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                        Daha Sonra
+                    </button>
+                </div>
+                
+                <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 1rem; margin-bottom: 0;">
+                    Siparişinizi "Siparişlerim" bölümünden takip edebilirsiniz.
+                </p>
+            </div>
+        </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', popupHTML);
+}
+
+function openPaymentWhatsApp() {
+    const phoneNumber = '905444328433';
+    const message = encodeURIComponent('Merhaba! Yeni bir sipariş oluşturdum ve ödeme işlemini tamamlamak istiyorum. Yardımcı olabilir misiniz?');
+    window.open(`https://wa.me/${phoneNumber}?text=${message}`, '_blank');
+    closePaymentWhatsAppPopup();
+}
+
+function closePaymentWhatsAppPopup() {
+    const popup = document.getElementById('whatsappPaymentPopup');
+    if (popup) {
+        popup.style.animation = 'fadeOut 0.3s ease';
+        setTimeout(() => {
+            popup.remove();
+        }, 300);
+    }
 }
 
 // Alert sistemi
