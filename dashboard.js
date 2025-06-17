@@ -729,57 +729,57 @@ function initializeRatingMaker() {
             });
 
             Promise.all(photoPromises).then(photos => {
-                // Sipariş verilerini oluştur
-                const orderData = {
-                    id: 'ORD-' + new Date().getFullYear() + '-' + String(Date.now()).slice(-6),
-                    platform: selectedPlatform.querySelector('span').textContent,
-                    commentCount: parseInt(commentCount),
-                    rating: selectedRating,
-                    delivery: selectedDelivery === '24h' ? '24 Saat' : selectedDelivery === '3days' ? '3 Gün' : '7 Gün',
-                    amount: document.getElementById('totalPrice').textContent.replace('₺', '').replace(',', ''),
-                    hasCustomComment: !!customComment,
-                    customComment: customComment,
-                    keywords: keywords,
-                    photoCount: photoCount,
-                    photos: photos,
-                    productUrl: productUrl,
-                    status: 'processing',
-                    date: new Date().toLocaleDateString('tr-TR'),
-                    customerName: 'Ahmet Yılmaz', // Bu normalde oturum açmış kullanıcıdan gelir
-                    customerEmail: 'ahmet@email.com'
-                };
+                    // Sipariş verilerini oluştur
+                    const orderData = {
+                        id: 'ORD-' + new Date().getFullYear() + '-' + String(Date.now()).slice(-6),
+                        platform: selectedPlatform.querySelector('span').textContent,
+                        commentCount: parseInt(commentCount),
+                        rating: selectedRating,
+                        delivery: selectedDelivery === '24h' ? '24 Saat' : selectedDelivery === '3days' ? '3 Gün' : '7 Gün',
+                        amount: document.getElementById('totalPrice').textContent.replace('₺', '').replace(',', ''),
+                        hasCustomComment: !!customComment,
+                        customComment: customComment,
+                        keywords: keywords,
+                        photoCount: photoCount,
+                        photos: photos,
+                        productUrl: productUrl,
+                        status: 'processing',
+                        date: new Date().toLocaleDateString('tr-TR'),
+                        customerName: 'Ahmet Yılmaz', // Bu normalde oturum açmış kullanıcıdan gelir
+                        customerEmail: 'ahmet@email.com'
+                    };
 
-                // Save order to admin system
-                saveOrderToAdmin(orderData);
+                    // Save order to admin system
+                    saveOrderToAdmin(orderData);
 
-                // Kullanıcı istatistiklerini güncelle
-                addNewOrder(orderData);
+                    // Kullanıcı istatistiklerini güncelle
+                    addNewOrder(orderData);
 
-            let orderDetails = `Siparişiniz başarıyla oluşturuldu!\n\nPlatform: ${orderData.platform}\nYorum Sayısı: ${orderData.commentCount}\nRating: ${orderData.rating} yıldız\nTeslimat: ${orderData.delivery}`;
+                    let orderDetails = `Siparişiniz başarıyla oluşturuldu!\n\nPlatform: ${orderData.platform}\nYorum Sayısı: ${orderData.commentCount}\nRating: ${orderData.rating} yıldız\nTeslimat: ${orderData.delivery}`;
 
-            if (customComment) {
-                orderDetails += `\nÖzel Yorum: Eklendi`;
-            }
+                    if (customComment) {
+                        orderDetails += `\nÖzel Yorum: Eklendi`;
+                    }
 
-            if (photoCount > 0) {
-                orderDetails += `\nFotoğraf: ${photoCount} adet yüklendi`;
-            }
+                    if (photoCount > 0) {
+                        orderDetails += `\nFotoğraf: ${photoCount} adet yüklendi`;
+                    }
 
-            alert(orderDetails);
+                    alert(orderDetails);
 
-            this.innerHTML = '<i class="fas fa-rocket"></i> Sipariş Oluştur';
-            this.disabled = false;
+                    this.innerHTML = '<i class="fas fa-rocket"></i> Sipariş Oluştur';
+                    this.disabled = false;
 
-            // Reset form
-            document.querySelector('.platform-option.active')?.classList.remove('active');
-            document.getElementById('productUrl').value = '';
-            document.getElementById('customComment').value = '';
-            document.getElementById('keywords').value = '';
-            uploadedFiles = [];
-            uploadedPhotos.innerHTML = '';
-            commentText.textContent = 'Gerçekten çok kaliteli bir ürün! Hızlı teslimat ve mükemmel paketleme. Kesinlikle tavsiye ederim. Satıcı ile iletişim de çok iyiydi.';
-        }, 2000);
-    });
+                    // Reset form
+                    document.querySelector('.platform-option.active')?.classList.remove('active');
+                    document.getElementById('productUrl').value = '';
+                    document.getElementById('customComment').value = '';
+                    document.getElementById('keywords').value = '';
+                    uploadedFiles = [];
+                    uploadedPhotos.innerHTML = '';
+                    commentText.textContent = 'Gerçekten çok kaliteli bir ürün! Hızlı teslimat ve mükemmel paketleme. Kesinlikle tavsiye ederim. Satıcı ile iletişim de çok iyiydi.';
+                }, 2000);
+            });
 }
 
 // Initialize rating maker when the section is active
