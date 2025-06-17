@@ -521,12 +521,25 @@ function handleOrderSubmission() {
         // Sipariş verilerini localStorage'a kaydet
         const existingOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
         const totalPrice = document.getElementById('totalPrice')?.textContent?.replace('$', '') || '0';
-        orderData.totalPrice = totalPrice;
-        existingOrders.push(orderData);
+        
+        // Sipariş objesi oluştur
+        const order = {
+            id: 'ORD-' + Date.now(),
+            ...orderData,
+            totalPrice: totalPrice,
+            status: 'pending',
+            createdAt: new Date().toISOString(),
+            progress: 0
+        };
+        
+        existingOrders.push(order);
         localStorage.setItem('userOrders', JSON.stringify(existingOrders));
         
         // Bütçe istatistiklerini güncelle
         updateSpentBudget();
+        
+        // Siparişler bölümünü güncelle
+        updateOrdersDisplay();
         
         // Formu temizle
         resetRatingForm();
@@ -545,6 +558,14 @@ function handleOrderSubmission() {
             const ordersNavItem = document.querySelector('.nav-item[data-section="orders"]');
             if (ordersNavItem) {
                 ordersNavItem.classList.add('active');
+            }
+            
+            // Mobil navigasyonu da güncelle
+            const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
+            mobileNavItems.forEach(item => item.classList.remove('active'));
+            const ordersMobileNavItem = document.querySelector('.mobile-nav-item[data-section="orders"]');
+            if (ordersMobileNavItem) {
+                ordersMobileNavItem.classList.add('active');
             }
         }, 2000);
         
@@ -701,7 +722,160 @@ function updateSpentBudget() {
 // Siparişleri yükleme
 function loadOrdersData() {
     console.log('📦 Sipariş verileri yükleniyor...');
-    // Gerçek proje için API çağrısı yapılacak
+    updateOrdersDisplay();
+}
+
+// Siparişleri görüntüleme fonksiyonu
+function updateOrdersDisplay() {
+    const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const ordersContainer = document.querySelector('.orders-container');
+    const emptyOrders = document.querySelector('.empty-orders');
+    
+    if (orders.length === 0) {
+        if (emptyOrders) emptyOrders.style.display = 'block';
+        return;
+    }
+    
+    if (emptyOrders) emptyOrders.style.display = 'none';
+    
+    // Siparişleri göster
+    let ordersHTML = '';
+    orders.forEach(order => {
+        const statusText = getStatusText(order.status);
+        const statusClass = getStatusClass(order.status);
+        const platformIcon = getPlatformIcon(order.platform);
+        const orderDate = new Date(order.createdAt).toLocaleDateString('tr-TR');
+        
+        ordersHTML += `
+            <div class="order-card">
+                <div class="order-header">
+                    <div class="order-info">
+                        <h4>Sipariş ${order.id}</h4>
+                        <div class="order-platform">
+                            <i class="${platformIcon}"></i>
+                            <span>${order.platform.toUpperCase()}</span>
+                        </div>
+                    </div>
+                    <div class="order-status">
+                        <span class="status ${statusClass}">${statusText}</span>
+                    </div>
+                </div>
+                
+                <div class="order-details">
+                    <div class="order-detail-row">
+                        <span class="detail-label">Ürün URL:</span>
+                        <span class="detail-value">${order.productUrl}</span>
+                    </div>
+                    <div class="order-detail-row">
+                        <span class="detail-label">Yorum Sayısı:</span>
+                        <span class="detail-value">${order.commentCount} yorum</span>
+                    </div>
+                    <div class="order-detail-row">
+                        <span class="detail-label">Rating:</span>
+                        <span class="detail-value">${order.rating} yıldız</span>
+                    </div>
+                    <div class="order-detail-row">
+                        <span class="detail-label">Teslimat:</span>
+                        <span class="detail-value">${getDeliveryText(order.delivery)}</span>
+                    </div>
+                    <div class="order-detail-row">
+                        <span class="detail-label">Tutar:</span>
+                        <span class="detail-value">$${order.totalPrice}</span>
+                    </div>
+                    <div class="order-detail-row">
+                        <span class="detail-label">Tarih:</span>
+                        <span class="detail-value">${orderDate}</span>
+                    </div>
+                </div>
+                
+                <div class="order-progress">
+                    <div class="progress-info">
+                        <span>İlerleme</span>
+                        <span>${order.progress}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${order.progress}%"></div>
+                    </div>
+                </div>
+                
+                <div class="order-actions">
+                    <button class="btn btn-outline btn-small" onclick="viewOrderDetails('${order.id}')">
+                        <i class="fas fa-eye"></i>
+                        Detaylar
+                    </button>
+                    <button class="btn btn-outline btn-small" onclick="downloadOrderReport('${order.id}')">
+                        <i class="fas fa-download"></i>
+                        Rapor
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+    
+    ordersContainer.innerHTML = ordersHTML;
+    
+    // İstatistikleri güncelle
+    updateOrderStats(orders);
+}
+
+function getStatusText(status) {
+    const statusMap = {
+        'pending': 'Beklemede',
+        'processing': 'İşlemde',
+        'completed': 'Tamamlandı',
+        'cancelled': 'İptal Edildi'
+    };
+    return statusMap[status] || 'Bilinmiyor';
+}
+
+function getStatusClass(status) {
+    const classMap = {
+        'pending': 'pending',
+        'processing': 'processing',
+        'completed': 'completed',
+        'cancelled': 'cancelled'
+    };
+    return classMap[status] || 'pending';
+}
+
+function getPlatformIcon(platform) {
+    const iconMap = {
+        'etsy': 'fas fa-shopping-bag',
+        'ebay': 'fas fa-gavel',
+        'fiverr': 'fas fa-briefcase'
+    };
+    return iconMap[platform] || 'fas fa-shopping-cart';
+}
+
+function getDeliveryText(delivery) {
+    const deliveryMap = {
+        '24h': '24 Saat (Express)',
+        '3days': '3 Gün (Standart)',
+        '7days': '7 Gün (Ekonomik)'
+    };
+    return deliveryMap[delivery] || 'Standart';
+}
+
+function updateOrderStats(orders) {
+    const total = orders.length;
+    const processing = orders.filter(o => o.status === 'processing').length;
+    const completed = orders.filter(o => o.status === 'completed').length;
+    const cancelled = orders.filter(o => o.status === 'cancelled').length;
+    
+    // Stat kartlarını güncelle
+    const statCards = document.querySelectorAll('.order-stat-card h3');
+    if (statCards[0]) statCards[0].textContent = total;
+    if (statCards[1]) statCards[1].textContent = processing;
+    if (statCards[2]) statCards[2].textContent = completed;
+    if (statCards[3]) statCards[3].textContent = cancelled;
+}
+
+function viewOrderDetails(orderId) {
+    showAlert(`Sipariş ${orderId} detayları yakında eklenecek!`, 'info');
+}
+
+function downloadOrderReport(orderId) {
+    showAlert(`Sipariş ${orderId} raporu yakında hazır olacak!`, 'info');
 }
 
 // Profil verilerini yükleme
