@@ -1,0 +1,886 @@
+
+// Dashboard.js - Kullanıcı Dashboard Yönetimi
+
+// Global değişkenler
+let currentSection = 'dashboard';
+let selectedPlatform = null;
+let selectedRating = 5;
+let selectedDelivery = '3days';
+let uploadedPhotos = [];
+
+// DOM yüklendiğinde çalışacak fonksiyonlar
+document.addEventListener('DOMContentLoaded', function() {
+    initializeDashboard();
+    initializeSidebar();
+    initializeNavigation();
+    initializeRatingMaker();
+    initializePlatformChart();
+    initializeSearch();
+    initializeMobileNavigation();
+    initializeLiveChat();
+    initializeNotifications();
+});
+
+// Dashboard başlatma
+function initializeDashboard() {
+    console.log('🚀 Dashboard başlatılıyor...');
+    
+    // Sayfa yüklenme animasyonu
+    document.body.style.opacity = '0';
+    setTimeout(() => {
+        document.body.style.transition = 'opacity 0.5s ease';
+        document.body.style.opacity = '1';
+    }, 100);
+
+    // Hoş geldin mesajı
+    setTimeout(() => {
+        showAlert('Hoş geldiniz! Dashboard\'a başarıyla giriş yaptınız.', 'success');
+    }, 1000);
+}
+
+// Sidebar yönetimi
+function initializeSidebar() {
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.querySelector('.main-content');
+
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', function() {
+            toggleSidebar();
+        });
+    }
+
+    if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', function() {
+            toggleMobileSidebar();
+        });
+    }
+
+    // Sidebar dışına tıklanınca kapat (mobil)
+    document.addEventListener('click', function(e) {
+        if (window.innerWidth <= 1024) {
+            if (!sidebar.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+                sidebar.classList.remove('active');
+            }
+        }
+    });
+}
+
+function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    const mainContent = document.querySelector('.main-content');
+    
+    if (sidebar && mainContent) {
+        sidebar.classList.toggle('collapsed');
+        mainContent.classList.toggle('expanded');
+    }
+}
+
+function toggleMobileSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    if (sidebar) {
+        sidebar.classList.toggle('active');
+    }
+}
+
+// Navigasyon yönetimi
+function initializeNavigation() {
+    const navItems = document.querySelectorAll('.nav-item');
+    const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
+    const quickActionBtns = document.querySelectorAll('.quick-action-btn');
+
+    // Sidebar navigasyon
+    navItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            const sectionName = this.getAttribute('data-section');
+            if (sectionName) {
+                showSection(sectionName);
+                updateActiveNavItem(this, navItems);
+                
+                // Mobil sidebar'ı kapat
+                const sidebar = document.querySelector('.sidebar');
+                if (sidebar && window.innerWidth <= 1024) {
+                    sidebar.classList.remove('active');
+                }
+            }
+        });
+    });
+
+    // Mobil navigasyon
+    mobileNavItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            const sectionName = this.getAttribute('data-section');
+            if (sectionName) {
+                showSection(sectionName);
+                updateActiveNavItem(this, mobileNavItems);
+            }
+        });
+    });
+
+    // Hızlı işlem butonları
+    quickActionBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const sectionName = this.getAttribute('data-section');
+            if (sectionName) {
+                showSection(sectionName);
+                
+                // Sidebar navigasyonunu da güncelle
+                const targetNavItem = document.querySelector(`.nav-item[data-section="${sectionName}"]`);
+                if (targetNavItem) {
+                    updateActiveNavItem(targetNavItem, navItems);
+                }
+                
+                // Mobil navigasyonu da güncelle
+                const targetMobileNavItem = document.querySelector(`.mobile-nav-item[data-section="${sectionName}"]`);
+                if (targetMobileNavItem) {
+                    updateActiveNavItem(targetMobileNavItem, mobileNavItems);
+                }
+            }
+        });
+    });
+}
+
+function showSection(sectionName) {
+    // Mevcut aktif bölümü gizle
+    const currentActiveSection = document.querySelector('.content-section.active');
+    if (currentActiveSection) {
+        currentActiveSection.classList.remove('active');
+    }
+
+    // Yeni bölümü göster
+    const targetSection = document.getElementById(sectionName);
+    if (targetSection) {
+        targetSection.classList.add('active');
+        currentSection = sectionName;
+        
+        // Sayfa başlığını güncelle
+        updatePageTitle(sectionName);
+        
+        // Bölüm özel işlemlerini çalıştır
+        handleSectionSpecificTasks(sectionName);
+        
+        console.log('📄 Bölüm değiştirildi:', sectionName);
+    }
+}
+
+function updateActiveNavItem(activeItem, allItems) {
+    allItems.forEach(item => item.classList.remove('active'));
+    activeItem.classList.add('active');
+}
+
+function updatePageTitle(sectionName) {
+    const pageTitle = document.querySelector('.page-title');
+    const titles = {
+        'dashboard': 'Ana Sayfa',
+        'rating-maker': 'Yorum & Rating Yap',
+        'reviews': 'Yorum Yönetimi',
+        'orders': 'Siparişlerim',
+        'profile': 'Profil Ayarları',
+        'billing': 'Faturalandırma',
+        'support': 'Destek Merkezi'
+    };
+    
+    if (pageTitle && titles[sectionName]) {
+        pageTitle.textContent = titles[sectionName];
+    }
+}
+
+function handleSectionSpecificTasks(sectionName) {
+    switch(sectionName) {
+        case 'dashboard':
+            updateDashboardStats();
+            break;
+        case 'rating-maker':
+            resetRatingForm();
+            break;
+        case 'orders':
+            loadOrdersData();
+            break;
+        case 'profile':
+            loadProfileData();
+            break;
+        case 'support':
+            loadSupportData();
+            break;
+    }
+}
+
+// Rating Maker bölümü
+function initializeRatingMaker() {
+    initializePlatformSelector();
+    initializeRatingSelector();
+    initializePhotoUpload();
+    initializeDeliveryOptions();
+    initializePriceCalculator();
+    initializeSubmitButton();
+}
+
+function initializePlatformSelector() {
+    const platformOptions = document.querySelectorAll('.platform-option');
+    
+    platformOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            // Önceki seçimi temizle
+            platformOptions.forEach(opt => opt.classList.remove('active'));
+            
+            // Yeni seçimi işaretle
+            this.classList.add('active');
+            selectedPlatform = this.getAttribute('data-platform');
+            
+            console.log('🌐 Platform seçildi:', selectedPlatform);
+            updatePrice();
+        });
+    });
+}
+
+function initializeRatingSelector() {
+    const stars = document.querySelectorAll('.star-rating i');
+    const ratingText = document.querySelector('.rating-text');
+    
+    stars.forEach((star, index) => {
+        star.addEventListener('click', function() {
+            selectedRating = index + 1;
+            updateStarDisplay();
+            updatePrice();
+        });
+        
+        star.addEventListener('mouseenter', function() {
+            highlightStars(index + 1);
+        });
+    });
+    
+    const starRating = document.querySelector('.star-rating');
+    if (starRating) {
+        starRating.addEventListener('mouseleave', function() {
+            updateStarDisplay();
+        });
+    }
+    
+    function highlightStars(rating) {
+        stars.forEach((star, index) => {
+            if (index < rating) {
+                star.classList.add('active');
+            } else {
+                star.classList.remove('active');
+            }
+        });
+    }
+    
+    function updateStarDisplay() {
+        highlightStars(selectedRating);
+        if (ratingText) {
+            ratingText.textContent = `${selectedRating} Yıldız`;
+        }
+    }
+    
+    // İlk yükleme
+    updateStarDisplay();
+}
+
+function initializePhotoUpload() {
+    const photoUploadArea = document.getElementById('photoUploadArea');
+    const photoInput = document.getElementById('photoInput');
+    const uploadedPhotosContainer = document.getElementById('uploadedPhotos');
+    
+    if (photoUploadArea && photoInput) {
+        // Tıklama ile dosya seçimi
+        photoUploadArea.addEventListener('click', function() {
+            photoInput.click();
+        });
+        
+        // Dosya seçildiğinde
+        photoInput.addEventListener('change', function() {
+            handleFileSelection(this.files);
+        });
+        
+        // Sürükle bırak
+        photoUploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('dragover');
+        });
+        
+        photoUploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+        });
+        
+        photoUploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+            handleFileSelection(e.dataTransfer.files);
+        });
+    }
+    
+    function handleFileSelection(files) {
+        Array.from(files).forEach(file => {
+            if (file.type.startsWith('image/') && file.size <= 5 * 1024 * 1024) {
+                addPhotoToUpload(file);
+            } else {
+                showAlert('Geçersiz dosya formatı veya boyutu (Max 5MB, sadece resim)', 'error');
+            }
+        });
+    }
+    
+    function addPhotoToUpload(file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const photoId = Date.now().toString();
+            uploadedPhotos.push({
+                id: photoId,
+                file: file,
+                url: e.target.result
+            });
+            
+            displayUploadedPhoto(photoId, e.target.result);
+        };
+        reader.readAsDataURL(file);
+    }
+    
+    function displayUploadedPhoto(photoId, url) {
+        if (uploadedPhotosContainer) {
+            const photoElement = document.createElement('div');
+            photoElement.className = 'photo-item';
+            photoElement.setAttribute('data-photo-id', photoId);
+            
+            photoElement.innerHTML = `
+                <img src="${url}" alt="Uploaded photo">
+                <button class="photo-remove" onclick="removePhoto('${photoId}')">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            uploadedPhotosContainer.appendChild(photoElement);
+        }
+    }
+}
+
+function removePhoto(photoId) {
+    // Fotoğrafı listeden kaldır
+    uploadedPhotos = uploadedPhotos.filter(photo => photo.id !== photoId);
+    
+    // DOM'dan kaldır
+    const photoElement = document.querySelector(`[data-photo-id="${photoId}"]`);
+    if (photoElement) {
+        photoElement.remove();
+    }
+}
+
+function initializeDeliveryOptions() {
+    const deliveryOptions = document.querySelectorAll('input[name="delivery"]');
+    
+    deliveryOptions.forEach(option => {
+        option.addEventListener('change', function() {
+            selectedDelivery = this.value;
+            updatePrice();
+        });
+    });
+}
+
+function initializePriceCalculator() {
+    const commentCountSelect = document.getElementById('commentCount');
+    
+    if (commentCountSelect) {
+        commentCountSelect.addEventListener('change', function() {
+            updatePrice();
+        });
+    }
+    
+    // İlk fiyat hesaplaması
+    updatePrice();
+}
+
+function updatePrice() {
+    const commentCount = document.getElementById('commentCount')?.value || 1;
+    const basePrice = parseInt(commentCount) * 30; // Her yorum 30₺
+    
+    let deliveryPrice = 0;
+    switch(selectedDelivery) {
+        case '24h':
+            deliveryPrice = 50;
+            break;
+        case '3days':
+            deliveryPrice = 0;
+            break;
+        case '7days':
+            deliveryPrice = -25;
+            break;
+    }
+    
+    const totalPrice = basePrice + deliveryPrice;
+    
+    // Fiyat alanlarını güncelle
+    const basePriceElement = document.getElementById('basePrice');
+    const deliveryPriceElement = document.getElementById('deliveryPrice');
+    const totalPriceElement = document.getElementById('totalPrice');
+    
+    if (basePriceElement) basePriceElement.textContent = `₺${basePrice}`;
+    if (deliveryPriceElement) {
+        deliveryPriceElement.textContent = deliveryPrice >= 0 ? `₺${deliveryPrice}` : `-₺${Math.abs(deliveryPrice)}`;
+    }
+    if (totalPriceElement) totalPriceElement.textContent = `₺${totalPrice}`;
+}
+
+function initializeSubmitButton() {
+    const submitBtn = document.querySelector('.rating-submit-btn');
+    if (submitBtn) {
+        submitBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            handleOrderSubmission();
+        });
+    }
+}
+
+// Sipariş gönderme fonksiyonu
+function handleOrderSubmission() {
+    // Form verilerini topla
+    const productUrl = document.getElementById('productUrl')?.value;
+    const customComment = document.getElementById('customComment')?.value;
+    const keywords = document.getElementById('keywords')?.value;
+    const commentCount = document.getElementById('commentCount')?.value;
+    const deliveryOption = document.querySelector('input[name="delivery"]:checked')?.value;
+    
+    // Validasyon
+    if (!selectedPlatform) {
+        showAlert('Lütfen bir platform seçin!', 'error');
+        return;
+    }
+    
+    if (!productUrl) {
+        showAlert('Lütfen ürün URL\'si girin!', 'error');
+        return;
+    }
+    
+    if (!customComment) {
+        showAlert('Lütfen bir yorum yazın!', 'error');
+        return;
+    }
+    
+    // Loading durumu
+    const submitBtn = document.querySelector('.rating-submit-btn');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sipariş Oluşturuluyor...';
+    submitBtn.disabled = true;
+    
+    // Sipariş verilerini hazırla
+    const orderData = {
+        platform: selectedPlatform,
+        productUrl: productUrl,
+        customComment: customComment,
+        keywords: keywords,
+        commentCount: commentCount,
+        rating: selectedRating,
+        delivery: deliveryOption,
+        photos: uploadedPhotos,
+        timestamp: new Date().toISOString()
+    };
+    
+    // Simülasyon - gerçek projede API çağrısı yapılır
+    setTimeout(() => {
+        // Sipariş başarılı
+        showAlert('Siparişiniz başarıyla oluşturuldu! Siparişlerim bölümünden takip edebilirsiniz.', 'success');
+        
+        // Formu temizle
+        resetRatingForm();
+        
+        // Butonu eski haline getir
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+        
+        // Orders bölümüne yönlendir
+        setTimeout(() => {
+            showSection('orders');
+            
+            // Sol panelde de orders menüsünü aktif et
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            const ordersNavItem = document.querySelector('.nav-item[data-section="orders"]');
+            if (ordersNavItem) {
+                ordersNavItem.classList.add('active');
+            }
+        }, 2000);
+        
+        console.log('✅ Sipariş gönderildi:', orderData);
+        
+    }, 2000);
+}
+
+// Form temizleme fonksiyonu
+function resetRatingForm() {
+    // Form inputlarını temizle
+    const productUrl = document.getElementById('productUrl');
+    const customComment = document.getElementById('customComment');
+    const keywords = document.getElementById('keywords');
+    const commentCount = document.getElementById('commentCount');
+    
+    if (productUrl) productUrl.value = '';
+    if (customComment) customComment.value = '';
+    if (keywords) keywords.value = '';
+    if (commentCount) commentCount.selectedIndex = 0;
+    
+    // Platform seçimini temizle
+    const platformOptions = document.querySelectorAll('.platform-option');
+    platformOptions.forEach(option => option.classList.remove('active'));
+    selectedPlatform = null;
+    
+    // Rating'i sıfırla
+    selectedRating = 5;
+    const stars = document.querySelectorAll('.star-rating i');
+    stars.forEach((star, index) => {
+        if (index < 5) {
+            star.classList.add('active');
+        } else {
+            star.classList.remove('active');
+        }
+    });
+    const ratingText = document.querySelector('.rating-text');
+    if (ratingText) ratingText.textContent = '5 Yıldız';
+    
+    // Teslimat seçimini sıfırla
+    const deliveryRadios = document.querySelectorAll('input[name="delivery"]');
+    deliveryRadios.forEach(radio => {
+        if (radio.value === '3days') {
+            radio.checked = true;
+        } else {
+            radio.checked = false;
+        }
+    });
+    selectedDelivery = '3days';
+    
+    // Fotoğrafları temizle
+    const uploadedPhotosContainer = document.getElementById('uploadedPhotos');
+    if (uploadedPhotosContainer) {
+        uploadedPhotosContainer.innerHTML = '';
+    }
+    uploadedPhotos = [];
+    
+    // Fiyatı güncelle
+    updatePrice();
+}
+
+// Platform chart başlatma
+function initializePlatformChart() {
+    const ctx = document.getElementById('platformChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Etsy', 'eBay', 'Fiverr'],
+                datasets: [{
+                    data: [0, 0, 0],
+                    backgroundColor: [
+                        'rgba(255, 165, 0, 0.8)',
+                        'rgba(0, 123, 255, 0.8)',
+                        'rgba(40, 167, 69, 0.8)'
+                    ],
+                    borderColor: [
+                        '#ffa500',
+                        '#007bff',
+                        '#28a745'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#ffffff',
+                            padding: 20
+                        }
+                    }
+                }
+            }
+        });
+    }
+}
+
+// Arama fonksiyonu
+function initializeSearch() {
+    const searchInput = document.querySelector('.search-box input');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            console.log('🔍 Arama yapılıyor:', searchTerm);
+            // Arama özelliği gelecekte geliştirilebilir
+        });
+    }
+}
+
+// Mobil navigasyon
+function initializeMobileNavigation() {
+    // Zaten initializeNavigation() içinde yapılmış
+    console.log('📱 Mobil navigasyon hazır');
+}
+
+// Dashboard istatistiklerini güncelleme
+function updateDashboardStats() {
+    // Bu fonksiyon gerçek verilerle güncellenecek
+    console.log('📊 Dashboard istatistikleri güncelleniyor...');
+}
+
+// Siparişleri yükleme
+function loadOrdersData() {
+    console.log('📦 Sipariş verileri yükleniyor...');
+    // Gerçek proje için API çağrısı yapılacak
+}
+
+// Profil verilerini yükleme
+function loadProfileData() {
+    console.log('👤 Profil verileri yükleniyor...');
+    // Gerçek proje için API çağrısı yapılacak
+}
+
+// Destek verilerini yükleme
+function loadSupportData() {
+    console.log('🎧 Destek verileri yükleniyor...');
+    // Gerçek proje için API çağrısı yapılacak
+}
+
+// Bildirimler
+function initializeNotifications() {
+    const notificationBtn = document.querySelector('.notification-btn');
+    if (notificationBtn) {
+        notificationBtn.addEventListener('click', function() {
+            showAlert('Bildirimler yakında aktif olacak!', 'info');
+        });
+    }
+}
+
+// Canlı destek
+function initializeLiveChat() {
+    // Chat fonksiyonları aşağıda tanımlanmış
+    console.log('💬 Canlı destek başlatıldı');
+}
+
+function toggleChat() {
+    const chatWindow = document.getElementById('chatWindow');
+    if (chatWindow) {
+        chatWindow.classList.toggle('active');
+    }
+}
+
+function sendChatMessage() {
+    const chatInput = document.getElementById('chatInput');
+    const chatMessages = document.getElementById('chatMessages');
+    
+    if (chatInput && chatMessages && chatInput.value.trim()) {
+        const message = chatInput.value.trim();
+        
+        // Kullanıcı mesajını ekle
+        const userMessage = document.createElement('div');
+        userMessage.className = 'chat-message user';
+        userMessage.textContent = message;
+        chatMessages.appendChild(userMessage);
+        
+        // Input'u temizle
+        chatInput.value = '';
+        
+        // Scroll to bottom
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        
+        // Otomatik cevap simülasyonu
+        setTimeout(() => {
+            const supportMessage = document.createElement('div');
+            supportMessage.className = 'chat-message support';
+            supportMessage.textContent = 'Mesajınızı aldık! En kısa sürede size dönüş yapacağız.';
+            chatMessages.appendChild(supportMessage);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }, 1000);
+    }
+}
+
+function handleChatKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendChatMessage();
+    }
+}
+
+function startLiveChat() {
+    toggleChat();
+    showAlert('Canlı destek başlatıldı!', 'success');
+}
+
+// Destek fonksiyonları
+function openNewTicket() {
+    const modal = document.getElementById('supportModal');
+    if (modal) {
+        modal.classList.add('active');
+    }
+}
+
+function closeSupportModal() {
+    const modal = document.getElementById('supportModal');
+    if (modal) {
+        modal.classList.remove('active');
+    }
+}
+
+function submitSupportRequest() {
+    const subject = document.getElementById('supportSubject')?.value;
+    const category = document.getElementById('supportCategory')?.value;
+    const priority = document.getElementById('supportPriority')?.value;
+    const message = document.getElementById('supportMessage')?.value;
+    
+    if (!subject || !category || !message) {
+        showAlert('Lütfen tüm zorunlu alanları doldurun!', 'error');
+        return;
+    }
+    
+    // Simülasyon
+    setTimeout(() => {
+        showAlert('Destek talebiniz başarıyla oluşturuldu! Ticket ID: #' + Math.floor(Math.random() * 10000), 'success');
+        closeSupportModal();
+        
+        // Formu temizle
+        document.getElementById('supportSubject').value = '';
+        document.getElementById('supportCategory').value = '';
+        document.getElementById('supportPriority').value = 'medium';
+        document.getElementById('supportMessage').value = '';
+    }, 1000);
+}
+
+function openFAQ() {
+    const faqSection = document.getElementById('faqSection');
+    if (faqSection) {
+        faqSection.style.display = faqSection.style.display === 'none' ? 'block' : 'none';
+    }
+}
+
+function toggleFAQ(element) {
+    const answer = element.nextElementSibling;
+    const icon = element.querySelector('i');
+    
+    if (answer.classList.contains('active')) {
+        answer.classList.remove('active');
+        element.classList.remove('active');
+    } else {
+        answer.classList.add('active');
+        element.classList.add('active');
+    }
+}
+
+function openVideoGuides() {
+    showAlert('Video rehberler yakında eklenecek!', 'info');
+}
+
+function openWhatsApp() {
+    window.open('https://wa.me/905551234567', '_blank');
+}
+
+// Alert sistemi
+function showAlert(message, type = 'info') {
+    // Mevcut alert'i kaldır
+    const existingAlert = document.querySelector('.alert-notification');
+    if (existingAlert) {
+        existingAlert.remove();
+    }
+    
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert-notification alert-${type}`;
+    alertDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 10000;
+        padding: 16px 20px;
+        border-radius: 8px;
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        transform: translateX(400px);
+        transition: transform 0.3s ease;
+    `;
+    
+    // Tip'e göre renk
+    switch(type) {
+        case 'success':
+            alertDiv.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+            break;
+        case 'error':
+            alertDiv.style.background = 'linear-gradient(135deg, #dc3545, #e55a2e)';
+            break;
+        case 'warning':
+            alertDiv.style.background = 'linear-gradient(135deg, #ffc107, #fd7e14)';
+            break;
+        default:
+            alertDiv.style.background = 'linear-gradient(135deg, #17a2b8, #007bff)';
+    }
+    
+    alertDiv.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'}"></i>
+            <span>${message}</span>
+            <button onclick="this.parentElement.parentElement.remove()" style="background: none; border: none; color: white; font-size: 18px; cursor: pointer; padding: 0 0 0 8px;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    `;
+    
+    document.body.appendChild(alertDiv);
+    
+    // Animasyon
+    setTimeout(() => {
+        alertDiv.style.transform = 'translateX(0)';
+    }, 100);
+    
+    // Otomatik kaldırma
+    setTimeout(() => {
+        if (alertDiv) {
+            alertDiv.style.transform = 'translateX(400px)';
+            setTimeout(() => {
+                if (alertDiv) alertDiv.remove();
+            }, 300);
+        }
+    }, 5000);
+}
+
+// Window resize handler
+window.addEventListener('resize', function() {
+    const sidebar = document.querySelector('.sidebar');
+    
+    if (window.innerWidth > 1024 && sidebar) {
+        sidebar.classList.remove('active');
+    }
+});
+
+// Klavye kısayolları
+document.addEventListener('keydown', function(e) {
+    // ESC ile modal'ları kapat
+    if (e.key === 'Escape') {
+        const activeModal = document.querySelector('.modal.active');
+        if (activeModal) {
+            activeModal.classList.remove('active');
+        }
+        
+        const chatWindow = document.querySelector('.chat-window.active');
+        if (chatWindow) {
+            chatWindow.classList.remove('active');
+        }
+    }
+    
+    // Ctrl+1-7 ile bölümler arası geçiş
+    if (e.ctrlKey && e.key >= '1' && e.key <= '7') {
+        e.preventDefault();
+        const sections = ['dashboard', 'rating-maker', 'reviews', 'orders', 'profile', 'billing', 'support'];
+        const sectionIndex = parseInt(e.key) - 1;
+        if (sections[sectionIndex]) {
+            showSection(sections[sectionIndex]);
+        }
+    }
+});
+
+// Sayfa görünürlük API - sayfa odaklandığında verileri yenile
+document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) {
+        console.log('👁️ Sayfa odaklandı, veriler yenileniyor...');
+        updateDashboardStats();
+    }
+});
+
+console.log('✅ Dashboard.js başarıyla yüklendi!');
