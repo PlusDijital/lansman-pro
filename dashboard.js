@@ -961,8 +961,7 @@ function initializeOrderActions() {
                 `;
 
                 // Update actions
-                const actions =```text
- orderCard.querySelector('.order-actions');
+                const actions = orderCard.querySelector('.order-actions');
                 actions.innerHTML = `
                     <button class="action-btn reorder-btn">
                         <i class="fas fa-redo"></i>
@@ -999,7 +998,6 @@ function initializeOrderActions() {
             const orderId = this.closest('.order-card').querySelector('.order-id').textContent;
             alert(`${orderId} siparişinin raporu indiriliyor...`);
             // Here you would trigger a file download
-        });
         });
     });
 
