@@ -179,80 +179,100 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Navigation functionality
-    const navItems = document.querySelectorAll('.nav-item');
-    const contentSections = document.querySelectorAll('.content-section');
-    const pageTitle = document.querySelector('.page-title');
+    // Navigation functionality - use event delegation with proper error handling
+    function setupNavigation() {
+        try {
+            const contentSections = document.querySelectorAll('.content-section');
+            const pageTitle = document.querySelector('.page-title');
 
-    // Navigation functionality for both sidebar and mobile bottom nav
-    const allNavItems = document.querySelectorAll('.nav-item, .mobile-nav-item');
+            document.addEventListener('click', function(e) {
+                const navItem = e.target.closest('.nav-item, .mobile-nav-item');
+                if (navItem && navItem.hasAttribute('data-section')) {
+                    e.preventDefault();
+                    handleNavigation(navItem);
+                }
+            });
 
-    function handleNavigation(clickedItem) {
-        // Remove active class from all nav items
-        allNavItems.forEach(nav => nav.classList.remove('active'));
+            function handleNavigation(clickedItem) {
+                try {
+                    // Get all nav items safely
+                    const allNavItems = document.querySelectorAll('.nav-item, .mobile-nav-item');
 
-        // Add active class to clicked item and corresponding item in other nav
-        const targetSection = clickedItem.getAttribute('data-section');
-        allNavItems.forEach(nav => {
-            if (nav.getAttribute('data-section') === targetSection) {
-                nav.classList.add('active');
+                    // Remove active class from all nav items
+                    allNavItems.forEach(nav => {
+                        if (nav && nav.classList) {
+                            nav.classList.remove('active');
+                        }
+                    });
+
+                    // Add active class to clicked item and corresponding item in other nav
+                    const targetSection = clickedItem.getAttribute('data-section');
+                    allNavItems.forEach(nav => {
+                        if (nav && nav.getAttribute('data-section') === targetSection) {
+                            nav.classList.add('active');
+                        }
+                    });
+
+                    // Hide all content sections
+                    contentSections.forEach(section => {
+                        if (section && section.classList) {
+                            section.classList.remove('active');
+                        }
+                    });
+
+                    // Show target section
+                    const targetElement = document.getElementById(targetSection);
+                    if (targetElement && targetElement.classList) {
+                        targetElement.classList.add('active');
+
+                        // Update page title
+                        const spanElement = clickedItem.querySelector('span');
+                        if (spanElement && pageTitle) {
+                            pageTitle.textContent = spanElement.textContent;
+                        }
+                    }
+
+                    // Close sidebar on mobile after navigation
+                    if (window.innerWidth <= 1024) {
+                        if (sidebar) {
+                            sidebar.classList.remove('active');
+                            sidebar.classList.add('collapsed');
+                        }
+                        if (mainContent) {
+                            mainContent.classList.add('expanded');
+                        }
+                    }
+
+                    // Initialize specific sections
+                    if (targetSection === 'rating-maker') {
+                        setTimeout(() => {
+                            initializeRatingMaker();
+                        }, 100);
+                    } else if (targetSection === 'orders') {
+                        setTimeout(() => {
+                            initializeOrdersSection();
+                            simulateOrderProgress();
+                        }, 100);
+                    } else if (targetSection === 'profile') {
+                        setTimeout(() => {
+                            initializeProfileSection();
+                        }, 100);
+                    } else if (targetSection === 'support') {
+                        setTimeout(() => {
+                            initializeSupportSection();
+                        }, 100);
+                    }
+
+                } catch (error) {
+                    console.error('Navigation handling error:', error);
+                }
             }
-        });
-
-        // Hide all content sections
-        contentSections.forEach(section => section.classList.remove('active'));
-
-        // Show target section
-        const targetElement = document.getElementById(targetSection);
-        if (targetElement) {
-            targetElement.classList.add('active');
-
-            // Update page title
-            const spanElement = clickedItem.querySelector('span');
-            if (spanElement && pageTitle) {
-                pageTitle.textContent = spanElement.textContent;
-            }
-        }
-
-        // Close sidebar on mobile after navigation
-        if (window.innerWidth <= 1024) {
-            if (sidebar) {
-                sidebar.classList.remove('active');
-                sidebar.classList.add('collapsed');
-            }
-            if (mainContent) {
-                mainContent.classList.add('expanded');
-            }
-        }
-
-        // Initialize specific sections
-        if (targetSection === 'rating-maker') {
-            setTimeout(() => {
-                initializeRatingMaker();
-            }, 100);
-        } else if (targetSection === 'orders') {
-            setTimeout(() => {
-                initializeOrdersSection();
-                simulateOrderProgress();
-            }, 100);
-        } else if (targetSection === 'profile') {
-            setTimeout(() => {
-                initializeProfileSection();
-            }, 100);
-        } else if (targetSection === 'support') {
-            setTimeout(() => {
-                initializeSupportSection();
-            }, 100);
+        } catch (error) {
+            console.error('Navigation setup error:', error);
         }
     }
 
-    allNavItems.forEach(item => {
-        item.addEventListener('click', function(e) {
-            e.preventDefault();
-            console.log('Navigation clicked:', this.getAttribute('data-section'));
-            handleNavigation(this);
-        });
-    });
+    setupNavigation();
 
     // Initialize charts
     initializeCharts();
@@ -947,7 +967,7 @@ function initializeOrderActions() {
                 orderCard.setAttribute('data-status', 'cancelled');
 
                 // Update order details to show cancellation
-                const orderDetails = orderCard.querySelector('.order-details');
+                const orderDetails = orderCard.querySelector(`.order-details`);
                 orderDetails.innerHTML = `
                     <div class="order-cancelled">
                         <div class="cancelled-info">
