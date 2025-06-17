@@ -171,7 +171,7 @@ document.addEventListener('DOMContentLoaded', function() {
             toggleSidebar();
         });
     }
-    
+
     if (mobileMenuBtn) {
         mobileMenuBtn.addEventListener('click', function(e) {
             e.preventDefault();
@@ -267,61 +267,67 @@ function initializeCharts() {
         // Platform Chart
         const platformCtx = document.getElementById('platformChart');
         if (platformCtx && typeof Chart !== 'undefined') {
-            // Set fixed dimensions
-            platformCtx.style.width = '100%';
-            platformCtx.style.height = '300px';
+            try {
+                // Set fixed dimensions
+                platformCtx.width = 400;
+                platformCtx.height = 300;
+                platformCtx.style.width = '100%';
+                platformCtx.style.height = '300px';
 
-            new Chart(platformCtx, {
-            type: 'doughnut',
-            data: {
-                labels: ['Etsy', 'eBay', 'Fiverr'],
-                datasets: [{
-                    data: [45, 35, 20],
-                    backgroundColor: ['#ffa500', '#007bff', '#28a745'],
-                    borderWidth: 0,
-                    hoverBorderWidth: 0,
-                    hoverOffset: 0,
-                    cutout: '65%'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                layout: {
-                    padding: 0
-                },
-                elements: {
-                    arc: {
-                        borderWidth: 0,
-                        hoverBorderWidth: 0
-                    }
-                },
-                animation: {
-                    duration: 0 // Animasyonları devre dışı bırak
-                },
-                interaction: {
-                    intersect: false,
-                    mode: 'nearest'
-                },
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        align: 'center',
-                        labels: {
-                            color: '#a0a0a0',
-                            padding: 15,
-                            usePointStyle: true,
-                            pointStyle: 'circle',
-                            boxWidth: 8,
-                            boxHeight: 8
-                        }
+                new Chart(platformCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Etsy', 'eBay', 'Fiverr'],
+                        datasets: [{
+                            data: [45, 35, 20],
+                            backgroundColor: ['#ffa500', '#007bff', '#28a745'],
+                            borderWidth: 0,
+                            hoverBorderWidth: 0,
+                            hoverOffset: 0,
+                            cutout: '65%'
+                        }]
                     },
-                    tooltip: {
-                        enabled: false // Tooltip'leri devre dışı bırak
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        layout: {
+                            padding: 0
+                        },
+                        elements: {
+                            arc: {
+                                borderWidth: 0,
+                                hoverBorderWidth: 0
+                            }
+                        },
+                        animation: {
+                            duration: 0 // Animasyonları devre dışı bırak
+                        },
+                        interaction: {
+                            intersect: false,
+                            mode: 'nearest'
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                align: 'center',
+                                labels: {
+                                    color: '#a0a0a0',
+                                    padding: 15,
+                                    usePointStyle: true,
+                                    pointStyle: 'circle',
+                                    boxWidth: 8,
+                                    boxHeight: 8
+                                }
+                            },
+                            tooltip: {
+                                enabled: false // Tooltip'leri devre dışı bırak
+                            }
+                        }
                     }
-                }
+                });
+            } catch (error) {
+                console.log('Chart başlatma hatası:', error);
             }
-        });
         }
     } catch (error) {
         console.log('Chart başlatma hatası:', error);
@@ -955,7 +961,8 @@ function initializeOrderActions() {
                 `;
 
                 // Update actions
-                const actions = orderCard.querySelector('.order-actions');
+                const actions =```text
+ orderCard.querySelector('.order-actions');
                 actions.innerHTML = `
                     <button class="action-btn reorder-btn">
                         <i class="fas fa-redo"></i>
