@@ -394,18 +394,18 @@ function initializePriceCalculator() {
 
 function updatePrice() {
     const commentCount = document.getElementById('commentCount')?.value || 1;
-    const basePrice = parseInt(commentCount) * 30; // Her yorum 30₺
+    const basePrice = parseInt(commentCount) * 7; // Her yorum $7
     
     let deliveryPrice = 0;
     switch(selectedDelivery) {
         case '24h':
-            deliveryPrice = 50;
+            deliveryPrice = 20; // $20 express
             break;
         case '3days':
             deliveryPrice = 0;
             break;
         case '7days':
-            deliveryPrice = -25;
+            deliveryPrice = -10; // $10 indirim
             break;
     }
     
@@ -416,11 +416,11 @@ function updatePrice() {
     const deliveryPriceElement = document.getElementById('deliveryPrice');
     const totalPriceElement = document.getElementById('totalPrice');
     
-    if (basePriceElement) basePriceElement.textContent = `₺${basePrice}`;
+    if (basePriceElement) basePriceElement.textContent = `$${basePrice}`;
     if (deliveryPriceElement) {
-        deliveryPriceElement.textContent = deliveryPrice >= 0 ? `₺${deliveryPrice}` : `-₺${Math.abs(deliveryPrice)}`;
+        deliveryPriceElement.textContent = deliveryPrice >= 0 ? `$${deliveryPrice}` : `-$${Math.abs(deliveryPrice)}`;
     }
-    if (totalPriceElement) totalPriceElement.textContent = `₺${totalPrice}`;
+    if (totalPriceElement) totalPriceElement.textContent = `$${totalPrice}`;
 }
 
 function initializeSubmitButton() {
