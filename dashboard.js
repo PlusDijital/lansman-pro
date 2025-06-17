@@ -394,7 +394,24 @@ function initializePriceCalculator() {
 
 function updatePrice() {
     const commentCount = document.getElementById('commentCount')?.value || 1;
-    const basePrice = parseInt(commentCount) * 7; // Her yorum $7
+    let basePrice = parseInt(commentCount) * 7; // Her yorum $7
+    
+    // Yorum sayısına göre indirim hesaplama
+    let discountPercent = 0;
+    let discountAmount = 0;
+    
+    if (parseInt(commentCount) >= 50) {
+        discountPercent = 20; // %20 indirim
+    } else if (parseInt(commentCount) >= 25) {
+        discountPercent = 10; // %10 indirim
+    } else if (parseInt(commentCount) >= 15) {
+        discountPercent = 5; // %5 indirim
+    }
+    
+    if (discountPercent > 0) {
+        discountAmount = Math.round((basePrice * discountPercent) / 100);
+        basePrice = basePrice - discountAmount;
+    }
     
     let deliveryPrice = 0;
     switch(selectedDelivery) {
@@ -415,8 +432,27 @@ function updatePrice() {
     const basePriceElement = document.getElementById('basePrice');
     const deliveryPriceElement = document.getElementById('deliveryPrice');
     const totalPriceElement = document.getElementById('totalPrice');
+    const discountElement = document.getElementById('discountPrice');
     
-    if (basePriceElement) basePriceElement.textContent = `$${basePrice}`;
+    if (basePriceElement) {
+        if (discountPercent > 0) {
+            const originalPrice = parseInt(commentCount) * 7;
+            basePriceElement.innerHTML = `<span style="text-decoration: line-through; color: #a0a0a0;">$${originalPrice}</span> $${basePrice}`;
+        } else {
+            basePriceElement.textContent = `$${basePrice}`;
+        }
+    }
+    
+    const discountRowElement = document.getElementById('discountRow');
+    if (discountElement) {
+        if (discountPercent > 0) {
+            discountElement.textContent = `-$${discountAmount} (%${discountPercent} indirim)`;
+            if (discountRowElement) discountRowElement.style.display = 'flex';
+        } else {
+            if (discountRowElement) discountRowElement.style.display = 'none';
+        }
+    }
+    
     if (deliveryPriceElement) {
         deliveryPriceElement.textContent = deliveryPrice >= 0 ? `$${deliveryPrice}` : `-$${Math.abs(deliveryPrice)}`;
     }

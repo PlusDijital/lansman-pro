@@ -301,10 +301,12 @@
                                 <option value="1">1 Yorum</option>
                                 <option value="5">5 Yorum</option>
                                 <option value="10">10 Yorum</option>
-                                <option value="15">15 Yorum</option>
-                                <option value="25">25 Yorum</option>
-                                <option value="50">50 Yorum</option>
+                                <option value="15">15 Yorum (%5 İndirim)</option>
+                                <option value="25">25 Yorum (%10 İndirim)</option>
+                                <option value="50">50 Yorum (%15 İndirim)</option>
+                                <option value="100">100 Yorum (%20 İndirim)</option>
                             </select>
+                            <small class="form-hint">15+ yorum siparişlerinde indirim kazanın!</small>
                         </div>
 
                         <!-- Delivery Time -->
@@ -334,6 +336,10 @@
                             <div class="price-row">
                                 <span>Yorum Ücreti</span>
                                 <span id="basePrice">$7</span>
+                            </div>
+                            <div class="price-row" id="discountRow" style="display: none;">
+                                <span>İndirim</span>
+                                <span id="discountPrice" style="color: #00d4aa;">$0</span>
                             </div>
                             <div class="price-row">
                                 <span>Teslimat Ücreti</span>
