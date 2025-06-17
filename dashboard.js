@@ -518,6 +518,16 @@ function handleOrderSubmission() {
         // Sipariş başarılı
         showAlert('Siparişiniz başarıyla oluşturuldu! Siparişlerim bölümünden takip edebilirsiniz.', 'success');
         
+        // Sipariş verilerini localStorage'a kaydet
+        const existingOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const totalPrice = document.getElementById('totalPrice')?.textContent?.replace('$', '') || '0';
+        orderData.totalPrice = totalPrice;
+        existingOrders.push(orderData);
+        localStorage.setItem('userOrders', JSON.stringify(existingOrders));
+        
+        // Bütçe istatistiklerini güncelle
+        updateSpentBudget();
+        
         // Formu temizle
         resetRatingForm();
         
@@ -658,6 +668,34 @@ function initializeMobileNavigation() {
 function updateDashboardStats() {
     // Bu fonksiyon gerçek verilerle güncellenecek
     console.log('📊 Dashboard istatistikleri güncelleniyor...');
+    updateSpentBudget();
+}
+
+// Harcanan bütçe verilerini güncelleme
+function updateSpentBudget() {
+    // Sipariş verilerinden toplam harcamayı hesapla
+    const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    let totalSpent = 0;
+    
+    const currentMonth = new Date().getMonth();
+    const currentYear = new Date().getFullYear();
+    
+    orders.forEach(order => {
+        const orderDate = new Date(order.timestamp);
+        if (orderDate.getMonth() === currentMonth && orderDate.getFullYear() === currentYear) {
+            // Fiyatı dolar olarak hesapla
+            const price = parseFloat(order.totalPrice || 0);
+            totalSpent += price;
+        }
+    });
+    
+    // Stat kartını güncelle
+    const spentBudgetElement = document.querySelector('.stat-card:nth-child(3) .stat-number');
+    if (spentBudgetElement) {
+        spentBudgetElement.textContent = `$${totalSpent.toFixed(2)}`;
+    }
+    
+    console.log('💰 Harcanan bütçe güncellendi:', totalSpent);
 }
 
 // Siparişleri yükleme

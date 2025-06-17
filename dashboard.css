@@ -400,6 +400,10 @@ body {
     color: #dc3545;
 }
 
+.stat-change.neutral {
+    color: #a0a0a0;
+}
+
 /* Charts Grid */
 .charts-grid {
     display: grid;
