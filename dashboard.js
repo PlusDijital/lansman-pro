@@ -156,13 +156,28 @@ document.addEventListener('DOMContentLoaded', function() {
     const mainContent = document.querySelector('.main-content');
 
     function toggleSidebar() {
-        sidebar.classList.toggle('collapsed');
-        sidebar.classList.toggle('active');
-        mainContent.classList.toggle('expanded');
+        if (sidebar) {
+            sidebar.classList.toggle('collapsed');
+            sidebar.classList.toggle('active');
+        }
+        if (mainContent) {
+            mainContent.classList.toggle('expanded');
+        }
     }
 
-    sidebarToggle?.addEventListener('click', toggleSidebar);
-    mobileMenuBtn?.addEventListener('click', toggleSidebar);
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', function(e) {
+            e.preventDefault();
+            toggleSidebar();
+        });
+    }
+    
+    if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            toggleSidebar();
+        });
+    }
 
     // Navigation functionality
     const navItems = document.querySelectorAll('.nav-item');
@@ -193,21 +208,48 @@ document.addEventListener('DOMContentLoaded', function() {
             targetElement.classList.add('active');
 
             // Update page title
-            const sectionTitle = clickedItem.querySelector('span').textContent;
-            pageTitle.textContent = sectionTitle;
+            const spanElement = clickedItem.querySelector('span');
+            if (spanElement && pageTitle) {
+                pageTitle.textContent = spanElement.textContent;
+            }
         }
 
         // Close sidebar on mobile after navigation
         if (window.innerWidth <= 1024) {
-            sidebar.classList.remove('active');
-            sidebar.classList.add('collapsed');
-            mainContent.classList.add('expanded');
+            if (sidebar) {
+                sidebar.classList.remove('active');
+                sidebar.classList.add('collapsed');
+            }
+            if (mainContent) {
+                mainContent.classList.add('expanded');
+            }
+        }
+
+        // Initialize specific sections
+        if (targetSection === 'rating-maker') {
+            setTimeout(() => {
+                initializeRatingMaker();
+            }, 100);
+        } else if (targetSection === 'orders') {
+            setTimeout(() => {
+                initializeOrdersSection();
+                simulateOrderProgress();
+            }, 100);
+        } else if (targetSection === 'profile') {
+            setTimeout(() => {
+                initializeProfileSection();
+            }, 100);
+        } else if (targetSection === 'support') {
+            setTimeout(() => {
+                initializeSupportSection();
+            }, 100);
         }
     }
 
     allNavItems.forEach(item => {
         item.addEventListener('click', function(e) {
             e.preventDefault();
+            console.log('Navigation clicked:', this.getAttribute('data-section'));
             handleNavigation(this);
         });
     });
