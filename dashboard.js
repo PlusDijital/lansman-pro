@@ -951,6 +951,7 @@ function initializeOrderActions() {
             alert(`${orderId} siparişinin raporu indiriliyor...`);
             // Here you would trigger a file download
         });
+        });
     });
 
     // Reorder buttons
@@ -1516,7 +1517,7 @@ function saveOrderToAdmin(orderData) {
     try {
         // Get existing admin orders
         let adminOrders = JSON.parse(localStorage.getItem('reviewboost-admin-orders') || '[]');
-        
+
         // Add new order
         adminOrders.push({
             ...orderData,
@@ -1524,10 +1525,10 @@ function saveOrderToAdmin(orderData) {
             completedComments: 0,
             createdAt: new Date().toISOString()
         });
-        
+
         // Save to localStorage
         localStorage.setItem('reviewboost-admin-orders', JSON.stringify(adminOrders));
-        
+
         console.log('Sipariş admin panele kaydedildi:', orderData.id);
     } catch (error) {
         console.error('Admin sipariş kaydetme hatası:', error);
