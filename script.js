@@ -1,3 +1,4 @@
+javascript
 // Mobile menu toggle
 function toggleMobileMenu() {
     const mobileNav = document.getElementById('mobileNav');
@@ -682,7 +683,7 @@ function viewOrder(orderId) {
 
 // Initialize site
 function initializeSite() {
-    console.log('ReviewBoost site initialized');
+    console.log('TrustReviewz site initialized');
 }
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -729,3 +730,36 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
+</script>
+
+<script>
+// Function to get a value from local storage by key
+function getValue(key) {
+    return localStorage.getItem(key);
+}
+
+// Set default values if they don't exist in local storage
+function setDefaultValues() {
+    const metaTitle = getValue('meta-title') || 'TrustReviewz - E-ticaret Başarısı';
+    const metaDescription = getValue('meta-description') || 'E-ticaret sitenizin başarısını TrustReviewz ile artırın.';
+    const heroBadge = getValue('hero-badge') || 'YENİ';
+    const heroTitle = getValue('hero-title') || 'E-ticaret\nBaşarınızı\nKatlayın';
+    const heroDescription = getValue('hero-description') || 'TrustReviewz ile satışlarınızı artırın, müşteri memnuniyetini yükseltin ve markanızı güçlendirin.';
+    const heroBtn1 = getValue('hero-btn1') || 'Ücretsiz Deneyin';
+    const heroBtn2 = getValue('hero-btn2') || 'Daha Fazla Bilgi';
+    const featuresTitle = getValue('features-title') || 'Neden TrustReviewz?';
+    const featuresDescription = getValue('features-description') || 'İşte TrustReviewz kullanmanız için bazı nedenler:';
+    const pricingTitle = getValue('pricing-title') || 'Fiyatlandırma';
+    const pricingDescription = getValue('pricing-description') || 'İhtiyaçlarınıza uygun bir plan seçin:';
+    const testimonialsTitle = getValue('testimonials-title') || 'Müşteri Yorumları';
+    const logoText = getValue('logo-text') || 'TrustReviewz';
+    const headerBtn1 = getValue('header-btn1') || 'Giriş Yap';
+    const headerBtn2 = getValue('header-btn2') || 'Kayıt Ol';
+    const footerDescription = getValue('footer-description') || 'TrustReviewz, e-ticaret işletmelerinin müşteri geri bildirimlerini daha iyi yönetmelerine ve işlerini büyütmelerine yardımcı olur.';
+    const copyrightText = getValue('copyright-text') || '© 2024 TrustReviewz. Tüm hakları saklıdır.';
+    const ctaTitle = getValue('cta-title') || 'Hemen Başlayın!';
+    const ctaDescription = getValue('cta-description') || 'TrustReviewz ile e-ticaret başarınızı katlayın.';
+    const ctaUrgency = getValue('cta-urgency') || 'Sınırlı Süre İçin!';
+    const ctaGuarantee = getValue('cta-guarantee') || '30 Gün Para İade Garantisi';
+}
+</script>
