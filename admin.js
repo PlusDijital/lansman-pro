@@ -1221,6 +1221,32 @@ document.addEventListener('visibilitychange', function() {
 
 console.log('📦 Admin.js tamamen yüklendi ve hazır!');
 
+// Data reset function
+function resetAllData() {
+    if (confirm('Tüm admin verileri silinecek! Bu işlem geri alınamaz. Emin misiniz?')) {
+        // Clear all ReviewBoost related localStorage data
+        const keysToRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && key.includes('reviewboost')) {
+                keysToRemove.push(key);
+            }
+        }
+        
+        keysToRemove.forEach(key => localStorage.removeItem(key));
+        
+        // Also clear admin specific keys
+        localStorage.removeItem('adminLiveChats');
+        localStorage.removeItem('adminData');
+        
+        showAlert('Tüm veriler temizlendi! Sayfa yenileniyor...', 'success');
+        
+        setTimeout(() => {
+            window.location.reload();
+        }, 2000);
+    }
+}
+
 // The following code initializes different sections of the admin panel
 document.addEventListener('DOMContentLoaded', function() {
     // Initialize all sections

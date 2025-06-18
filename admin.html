@@ -74,8 +74,13 @@
                 </button>
                 <h1 id="page-title">Dashboard</h1>
                 <div class="top-actions">
-                    <button class="btn btn-primary" id="save-btn">
-                        <i class="fas fa-save"></i> Kaydet
+                    <button onclick="resetAllData()" class="btn btn-outline" style="margin-right: 1rem;">
+                        <i class="fas fa-trash-alt"></i>
+                        Verileri Sıfırla
+                    </button>
+                    <button id="save-btn" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Kaydet
                     </button>
                 </div>
             </header>
