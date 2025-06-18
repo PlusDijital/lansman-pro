@@ -24,6 +24,9 @@
                     <li><a href="#dashboard" class="nav-link active" data-section="dashboard">
                         <i class="fas fa-tachometer-alt"></i> Dashboard
                     </a></li>
+                    <li><a href="#dashboard-integration" class="nav-link" data-section="dashboard-integration">
+                        <i class="fas fa-plug"></i> Dashboard Entegrasyonu
+                    </a></li>
                     <li><a href="#content" class="nav-link" data-section="content">
                         <i class="fas fa-edit"></i> İçerik Yönetimi
                     </a></li>
@@ -50,8 +53,10 @@
                     <li><a href="#settings" class="nav-link" data-section="settings">
                         <i class="fas fa-cog"></i> Site Ayarları
                     </a></li>
-
-                    </ul>
+                    <li><a href="#packages" class="nav-link" data-section="packages">
+                        <i class="fas fa-box"></i> Paket Yönetimi
+                    </a></li>
+                </ul>
             </nav>
 
             <div class="sidebar-footer">
@@ -154,6 +159,260 @@
                                     </tr>
                                 </tbody>
                             </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Dashboard Integration Section -->
+                <section id="dashboard-integration" class="content-section">
+                    <div class="section-header">
+                        <h2>Dashboard Entegrasyonu</h2>
+                        <p class="section-subtitle">Kullanıcı dashboard'ı ile admin paneli arasındaki entegrasyonları yönetin</p>
+                    </div>
+
+                    <div class="content-cards">
+                        <!-- Dashboard Sync Settings -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Dashboard Senkronizasyonu</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Otomatik Veri Senkronizasyonu</label>
+                                    <select class="form-control" id="dashboard-sync-interval">
+                                        <option value="realtime">Gerçek Zamanlı</option>
+                                        <option value="30">30 Saniye</option>
+                                        <option value="60" selected>1 Dakika</option>
+                                        <option value="300">5 Dakika</option>
+                                        <option value="900">15 Dakika</option>
+                                    </select>
+                                    <small class="form-hint">Dashboard verilerinin ne sıklıkla güncelleneceğini belirler</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Dashboard URL'si</label>
+                                    <input type="url" class="form-control" id="dashboard-url" value="dashboard.html" readonly>
+                                    <small class="form-hint">Kullanıcı dashboard'ının URL'si</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Dashboard Bağlantı Durumu</label>
+                                    <div class="status-indicator active" id="dashboard-status">
+                                        <i class="fas fa-check-circle"></i>
+                                        <span>Bağlantı Aktif</span>
+                                    </div>
+                                </div>
+
+                                <button class="btn btn-primary" onclick="testDashboardConnection()">
+                                    <i class="fas fa-plug"></i> Bağlantıyı Test Et
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- User Data Management -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Kullanıcı Verisi Yönetimi</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Kullanıcı Siparişleri</label>
+                                    <div class="stats-row">
+                                        <div class="stat-item">
+                                            <span class="stat-label">Toplam Sipariş</span>
+                                            <span class="stat-value" id="total-user-orders">0</span>
+                                        </div>
+                                        <div class="stat-item">
+                                            <span class="stat-label">Aktif Sipariş</span>
+                                            <span class="stat-value" id="active-user-orders">0</span>
+                                        </div>
+                                        <div class="stat-item">
+                                            <span class="stat-label">Tamamlanan</span>
+                                            <span class="stat-value" id="completed-user-orders">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Kullanıcı Aktiviteleri</label>
+                                    <div id="recent-user-activities">
+                                        <div class="activity-item">
+                                            <span class="activity-time">2 dakika önce</span>
+                                            <span class="activity-text">Yeni sipariş oluşturuldu: #ORD-12345</span>
+                                        </div>
+                                        <div class="activity-item">
+                                            <span class="activity-time">15 dakika önce</span>
+                                            <span class="activity-text">Kullanıcı profili güncellendi</span>
+                                        </div>
+                                        <div class="activity-item">
+                                            <span class="activity-time">1 saat önce</span>
+                                            <span class="activity-text">Yorum talebi tamamlandı</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button class="btn btn-outline" onclick="refreshUserData()">
+                                    <i class="fas fa-sync"></i> Kullanıcı Verilerini Yenile
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Monitoring -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Gerçek Zamanlı İzleme</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Aktif Kullanıcılar</label>
+                                    <div class="active-users-list" id="active-users-list">
+                                        <div class="user-item">
+                                            <div class="user-avatar">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <div class="user-info">
+                                                <span class="user-name">Ahmet Yılmaz</span>
+                                                <span class="user-activity">Dashboard'da aktif</span>
+                                            </div>
+                                            <div class="user-status online">
+                                                <i class="fas fa-circle"></i>
+                                            </div>
+                                        </div>
+                                        <div class="user-item">
+                                            <div class="user-avatar">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <div class="user-info">
+                                                <span class="user-name">Ayşe Kaya</span>
+                                                <span class="user-activity">Sipariş oluşturuyor</span>
+                                            </div>
+                                            <div class="user-status online">
+                                                <i class="fas fa-circle"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Sistem Metrikleri</label>
+                                    <div class="metrics-grid">
+                                        <div class="metric-card">
+                                            <div class="metric-icon">
+                                                <i class="fas fa-clock"></i>
+                                            </div>
+                                            <div class="metric-info">
+                                                <span class="metric-value">2.3s</span>
+                                                <span class="metric-label">Ortalama Yanıt Süresi</span>
+                                            </div>
+                                        </div>
+                                        <div class="metric-card">
+                                            <div class="metric-icon">
+                                                <i class="fas fa-memory"></i>
+                                            </div>
+                                            <div class="metric-info">
+                                                <span class="metric-value">68%</span>
+                                                <span class="metric-label">Bellek Kullanımı</span>
+                                            </div>
+                                        </div>
+                                        <div class="metric-card">
+                                            <div class="metric-icon">
+                                                <i class="fas fa-server"></i>
+                                            </div>
+                                            <div class="metric-info">
+                                                <span class="metric-value">99.9%</span>
+                                                <span class="metric-label">Sistem Uptime</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- API Integration Settings -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>API Entegrasyonu</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Dashboard API Endpoint</label>
+                                    <input type="text" class="form-control" id="dashboard-api-endpoint" value="/api/dashboard" readonly>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>API Rate Limiting</label>
+                                    <select class="form-control" id="api-rate-limit">
+                                        <option value="100">100 istek/dakika</option>
+                                        <option value="500" selected>500 istek/dakika</option>
+                                        <option value="1000">1000 istek/dakika</option>
+                                        <option value="unlimited">Sınırsız</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Webhook URL'leri</label>
+                                    <textarea class="form-control" id="webhook-urls" rows="3" placeholder="Her satıra bir webhook URL'si girin..."></textarea>
+                                    <small class="form-hint">Önemli olaylar için bildirim gönderilecek URL'ler</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>API Güvenlik Anahtarı</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="api-security-key" value="sk_live_xxxxxxxxxxxxxxxx" readonly>
+                                        <button class="btn btn-outline" onclick="generateNewApiKey()">
+                                            <i class="fas fa-refresh"></i> Yenile
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <button class="btn btn-primary" onclick="testApiConnection()">
+                                    <i class="fas fa-code"></i> API Bağlantısını Test Et
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Data Export/Import -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Veri İçe/Dışa Aktarma</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Dashboard Verilerini Dışa Aktar</label>
+                                    <div class="export-options">
+                                        <button class="btn btn-outline" onclick="exportDashboardData('json')">
+                                            <i class="fas fa-file-code"></i> JSON Formatında
+                                        </button>
+                                        <button class="btn btn-outline" onclick="exportDashboardData('csv')">
+                                            <i class="fas fa-file-csv"></i> CSV Formatında
+                                        </button>
+                                        <button class="btn btn-outline" onclick="exportDashboardData('excel')">
+                                            <i class="fas fa-file-excel"></i> Excel Formatında
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Veri İçe Aktarma</label>
+                                    <div class="file-upload-area" onclick="document.getElementById('import-file').click()">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        <span>Dosya yüklemek için tıklayın</span>
+                                        <small>JSON, CSV veya Excel dosyaları desteklenir</small>
+                                    </div>
+                                    <input type="file" id="import-file" accept=".json,.csv,.xlsx,.xls" style="display: none;" onchange="importDashboardData(this)">
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Otomatik Yedekleme</label>
+                                    <select class="form-control" id="auto-backup-interval">
+                                        <option value="disabled">Devre Dışı</option>
+                                        <option value="daily" selected>Günlük</option>
+                                        <option value="weekly">Haftalık</option>
+                                        <option value="monthly">Aylık</option>
+                                    </select>
+                                    <small class="form-hint">Dashboard verilerinin otomatik yedekleme sıklığı</small>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -360,9 +619,7 @@ E-ticaret Başarısı</textarea>
                                 <div class="form-group">
                                     <label>Fatura E-posta Şablonu</label>
                                     <textarea id="invoice-template" class="form-control" rows="4">Sayın {CUSTOMER_NAME},
-
 {ORDER_ID} numaralı siparişinizin faturası ektedir.
-
 Toplam Tutar: {AMOUNT}
 İyi günler dileriz.</textarea>
                                 </div>
@@ -507,7 +764,7 @@ Toplam Tutar: {AMOUNT}
                                         <span class="stat-label">Toplam Sohbet</span>
                                         <span class="stat-value" id="total-chats">0</span>
                                     </div>
-                                    <div class="stat-item">
+                                    <div class="stat-item:
                                         <span class="stat-label">Bugün</span>
                                         <span class="stat-value" id="today-chats">0</span>
                                     </div>
