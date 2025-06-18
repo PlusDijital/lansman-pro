@@ -50,172 +50,224 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }, 500);
 
-    // Initialize charts if Chart.js is available
-    if (typeof Chart !== 'undefined') {
-        initializeCharts();
-    }
+    // Initialize charts with delay to ensure Chart.js is loaded
+    setTimeout(() => {
+        if (typeof Chart !== 'undefined') {
+            initializeCharts();
+        } else {
+            console.log('Chart.js not available, retrying...');
+            setTimeout(() => {
+                if (typeof Chart !== 'undefined') {
+                    initializeCharts();
+                } else {
+                    console.error('Chart.js failed to load');
+                }
+            }, 2000);
+        }
+    }, 1000);
 });
 
 // Chart initialization
 function initializeCharts() {
+    // Wait for Chart.js to be available
+    if (typeof Chart === 'undefined') {
+        console.log('Chart.js not loaded yet, retrying...');
+        setTimeout(initializeCharts, 1000);
+        return;
+    }
+
+    console.log('Initializing charts...');
+
     // Sales Chart
     const salesCtx = document.getElementById('salesChart');
     if (salesCtx) {
-        new Chart(salesCtx, {
-            type: 'line',
-            data: {
-                labels: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz'],
-                datasets: [{
-                    label: 'Satış Artışı (%)',
-                    data: [45, 78, 92, 134, 156, 187],
-                    borderColor: '#00d4aa',
-                    backgroundColor: 'rgba(0, 212, 170, 0.1)',
-                    borderWidth: 3,
-                    fill: true,
-                    tension: 0.4
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
+        try {
+            new Chart(salesCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz'],
+                    datasets: [{
+                        label: 'Satış Artışı (%)',
+                        data: [45, 78, 92, 134, 156, 187],
+                        borderColor: '#00d4aa',
+                        backgroundColor: 'rgba(0, 212, 170, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
                 },
-                scales: {
-                    x: {
-                        grid: {
-                            color: 'rgba(51, 51, 68, 0.4)'
-                        },
-                        ticks: {
-                            color: '#a0a0a0'
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
                         }
                     },
-                    y: {
-                        grid: {
-                            color: 'rgba(51, 51, 68, 0.4)'
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(51, 51, 68, 0.4)'
+                            },
+                            ticks: {
+                                color: '#a0a0a0'
+                            }
                         },
-                        ticks: {
-                            color: '#a0a0a0'
+                        y: {
+                            grid: {
+                                color: 'rgba(51, 51, 68, 0.4)'
+                            },
+                            ticks: {
+                                color: '#a0a0a0'
+                            }
                         }
                     }
                 }
-            }
-        });
+            });
+            console.log('Sales chart initialized successfully');
+        } catch (error) {
+            console.error('Error initializing sales chart:', error);
+        }
+    } else {
+        console.log('Sales chart canvas not found');
     }
 
     // Platform Chart
     const platformCtx = document.getElementById('platformChart');
     if (platformCtx) {
-        new Chart(platformCtx, {
-            type: 'doughnut',
-            data: {
-                labels: ['Etsy', 'eBay', 'Fiverr'],
-                datasets: [{
-                    data: [45, 35, 20],
-                    backgroundColor: ['#ffa500', '#007bff', '#28a745'],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            color: '#a0a0a0',
-                            padding: 20
+        try {
+            new Chart(platformCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Etsy', 'eBay', 'Fiverr'],
+                    datasets: [{
+                        data: [45, 35, 20],
+                        backgroundColor: ['#ffa500', '#007bff', '#28a745'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#a0a0a0',
+                                padding: 20
+                            }
                         }
                     }
                 }
-            }
-        });
+            });
+            console.log('Platform chart initialized successfully');
+        } catch (error) {
+            console.error('Error initializing platform chart:', error);
+        }
+    } else {
+        console.log('Platform chart canvas not found');
     }
 
     // Satisfaction Chart
     const satisfactionCtx = document.getElementById('satisfactionChart');
     if (satisfactionCtx) {
-        new Chart(satisfactionCtx, {
-            type: 'bar',
-            data: {
-                labels: ['5 Yıldız', '4 Yıldız', '3 Yıldız', '2 Yıldız', '1 Yıldız'],
-                datasets: [{
-                    label: 'Değerlendirme Sayısı',
-                    data: [2847, 891, 245, 67, 23],
-                    backgroundColor: '#00d4aa',
-                    borderRadius: 4
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
+        try {
+            new Chart(satisfactionCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['5 Yıldız', '4 Yıldız', '3 Yıldız', '2 Yıldız', '1 Yıldız'],
+                    datasets: [{
+                        label: 'Değerlendirme Sayısı',
+                        data: [2847, 891, 245, 67, 23],
+                        backgroundColor: '#00d4aa',
+                        borderRadius: 4
+                    }]
                 },
-                scales: {
-                    x: {
-                        grid: {
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
                             display: false
-                        },
-                        ticks: {
-                            color: '#a0a0a0'
                         }
                     },
-                    y: {
-                        grid: {
-                            color: 'rgba(51, 51, 68, 0.4)'
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#a0a0a0'
+                            }
                         },
-                        ticks: {
-                            color: '#a0a0a0'
+                        y: {
+                            grid: {
+                                color: 'rgba(51, 51, 68, 0.4)'
+                            },
+                            ticks: {
+                                color: '#a0a0a0'
+                            }
                         }
                     }
                 }
-            }
-        });
+            });
+            console.log('Satisfaction chart initialized successfully');
+        } catch (error) {
+            console.error('Error initializing satisfaction chart:', error);
+        }
+    } else {
+        console.log('Satisfaction chart canvas not found');
     }
 
     // Growth Chart
     const growthCtx = document.getElementById('growthChart');
     if (growthCtx) {
-        new Chart(growthCtx, {
-            type: 'bar',
-            data: {
-                labels: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz'],
-                datasets: [{
-                    label: 'Büyüme (%)',
-                    data: [23, 34, 45, 67, 78, 89],
-                    backgroundColor: 'rgba(0, 212, 170, 0.8)',
-                    borderRadius: 4
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
+        try {
+            new Chart(growthCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz'],
+                    datasets: [{
+                        label: 'Büyüme (%)',
+                        data: [23, 34, 45, 67, 78, 89],
+                        backgroundColor: 'rgba(0, 212, 170, 0.8)',
+                        borderRadius: 4
+                    }]
                 },
-                scales: {
-                    x: {
-                        grid: {
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
                             display: false
-                        },
-                        ticks: {
-                            color: '#a0a0a0'
                         }
                     },
-                    y: {
-                        grid: {
-                            color: 'rgba(51, 51, 68, 0.4)'
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#a0a0a0'
+                            }
                         },
-                        ticks: {
-                            color: '#a0a0a0'
+                        y: {
+                            grid: {
+                                color: 'rgba(51, 51, 68, 0.4)'
+                            },
+                            ticks: {
+                                color: '#a0a0a0'
+                            }
                         }
                     }
                 }
-            }
-        });
+            });
+            console.log('Growth chart initialized successfully');
+        } catch (error) {
+            console.error('Error initializing growth chart:', error);
+        }
+    } else {
+        console.log('Growth chart canvas not found');
     }
 }
 

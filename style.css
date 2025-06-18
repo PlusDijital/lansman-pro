@@ -917,6 +917,7 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 16px;
     padding: 32px;
     transition: all 0.3s ease;
+    min-height: 400px;
 }
 
 .chart-card:hover {
@@ -928,6 +929,12 @@ h1, h2, h3, h4, h5, h6 {
     margin-bottom: 24px;
     color: #ffffff;
     text-align: center;
+}
+
+.chart-card canvas {
+    width: 100% !important;
+    height: 300px !important;
+    max-height: 300px;
 }
 
 /* Pricing Grid */
