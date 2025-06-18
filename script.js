@@ -50,21 +50,21 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }, 500);
 
-    // Initialize charts with delay to ensure Chart.js is loaded
+    // Initialize charts with proper timing
+    if (document.readyState === 'complete') {
+        setTimeout(initializeCharts, 500);
+    } else {
+        window.addEventListener('load', () => {
+            setTimeout(initializeCharts, 1000);
+        });
+    }
+    
+    // Fallback initialization
     setTimeout(() => {
         if (typeof Chart !== 'undefined') {
             initializeCharts();
-        } else {
-            console.log('Chart.js not available, retrying...');
-            setTimeout(() => {
-                if (typeof Chart !== 'undefined') {
-                    initializeCharts();
-                } else {
-                    console.error('Chart.js failed to load');
-                }
-            }, 2000);
         }
-    }, 1000);
+    }, 3000);
 });
 
 // Chart initialization
@@ -73,6 +73,13 @@ function initializeCharts() {
     if (typeof Chart === 'undefined') {
         console.log('Chart.js not loaded yet, retrying...');
         setTimeout(initializeCharts, 1000);
+        return;
+    }
+
+    // Ensure DOM is ready
+    if (document.readyState !== 'complete') {
+        console.log('DOM not ready yet, retrying...');
+        setTimeout(initializeCharts, 500);
         return;
     }
 

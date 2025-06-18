@@ -402,6 +402,18 @@ function loadDefaultData() {
     console.log('✅ Varsayılan veriler yüklendi');
 }
 
+// Chart initialization for admin dashboard
+function initializeAdminCharts() {
+    if (typeof Chart === 'undefined') {
+        console.log('Chart.js not available in admin panel, retrying...');
+        setTimeout(initializeAdminCharts, 1000);
+        return;
+    }
+
+    // Initialize any charts in admin panel
+    console.log('Admin charts initialized');
+}
+
 // Dashboard Management Functions
 function initializeDashboardManagement() {
     // Platform yüzde doğrulama
@@ -890,8 +902,7 @@ function updateUser(originalEmail) {
     }
 
     // Find the user row to update
-    const userRows =Updating the viewOrderDetails function to display order details with customer photos in a modal.```text
-document.querySelectorAll('#users tbody tr');
+    const userRows = document.querySelectorAll('#users tbody tr');
     let targetRow = null;
 
     userRows.forEach(row => {
@@ -1232,15 +1243,15 @@ function resetAllData() {
                 keysToRemove.push(key);
             }
         }
-        
+
         keysToRemove.forEach(key => localStorage.removeItem(key));
-        
+
         // Also clear admin specific keys
         localStorage.removeItem('adminLiveChats');
         localStorage.removeItem('adminData');
-        
+
         showAlert('Tüm veriler temizlendi! Sayfa yenileniyor...', 'success');
-        
+
         setTimeout(() => {
             window.location.reload();
         }, 2000);
@@ -2301,3 +2312,17 @@ function closePhotosModal() {
         modal.remove();
     }
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize admin panel
+    loadDashboard();
+
+    // Initialize charts
+    setTimeout(initializeAdminCharts, 1000);
+
+    // Set up auto-refresh
+    setInterval(loadDashboard, 30000);
+
+    // Initialize forms
+    initializeForms();
+});
