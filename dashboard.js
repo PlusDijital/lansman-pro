@@ -518,6 +518,10 @@ function handleOrderSubmission() {
         // Sipariş başarılı - WhatsApp popup göster
         showPaymentWhatsAppPopup();
         
+        // Bildirim ekle
+        addNotification('success', 'Sipariş Oluşturuldu', 
+            `${selectedPlatform.toUpperCase()} için ${commentCount} yorumlu siparişiniz başarıyla oluşturuldu.`);
+        
         // Sipariş verilerini localStorage'a kaydet
         const existingOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
         const totalPrice = document.getElementById('totalPrice')?.textContent?.replace('$', '') || '0';
@@ -895,9 +899,233 @@ function initializeNotifications() {
     const notificationBtn = document.querySelector('.notification-btn');
     if (notificationBtn) {
         notificationBtn.addEventListener('click', function() {
-            showAlert('Bildirimler yakında aktif olacak!', 'info');
+            toggleNotificationPanel();
         });
     }
+    
+    // Bildirim sayısını güncelle
+    updateNotificationCount();
+    
+    // Periyodik olarak bildirimleri kontrol et
+    setInterval(updateNotificationCount, 30000); // 30 saniyede bir
+}
+
+function toggleNotificationPanel() {
+    // Mevcut paneli kaldır
+    const existingPanel = document.querySelector('.notification-panel');
+    if (existingPanel) {
+        existingPanel.remove();
+        return;
+    }
+    
+    // Yeni bildirim paneli oluştur
+    const notificationPanel = document.createElement('div');
+    notificationPanel.className = 'notification-panel';
+    notificationPanel.innerHTML = `
+        <div class="notification-header">
+            <h3>Bildirimler</h3>
+            <button class="clear-all-btn" onclick="clearAllNotifications()">
+                <i class="fas fa-trash"></i>
+                Tümünü Temizle
+            </button>
+        </div>
+        <div class="notification-list" id="notificationList">
+            ${generateNotificationItems()}
+        </div>
+    `;
+    
+    // Paneli header'ın altına ekle
+    const header = document.querySelector('.dashboard-header');
+    header.appendChild(notificationPanel);
+    
+    // Animasyon ekle
+    setTimeout(() => {
+        notificationPanel.classList.add('active');
+    }, 10);
+    
+    // Dışarı tıklanınca kapat
+    setTimeout(() => {
+        document.addEventListener('click', function closePanel(e) {
+            if (!notificationPanel.contains(e.target) && !e.target.closest('.notification-btn')) {
+                notificationPanel.classList.remove('active');
+                setTimeout(() => {
+                    notificationPanel.remove();
+                }, 300);
+                document.removeEventListener('click', closePanel);
+            }
+        });
+    }, 100);
+}
+
+function generateNotificationItems() {
+    const notifications = getNotifications();
+    
+    if (notifications.length === 0) {
+        return `
+            <div class="empty-notifications">
+                <i class="fas fa-bell-slash"></i>
+                <p>Henüz bildiriminiz yok</p>
+            </div>
+        `;
+    }
+    
+    return notifications.map(notification => `
+        <div class="notification-item ${notification.read ? 'read' : 'unread'}" data-id="${notification.id}">
+            <div class="notification-icon ${notification.type}">
+                <i class="fas fa-${getNotificationIcon(notification.type)}"></i>
+            </div>
+            <div class="notification-content">
+                <h4>${notification.title}</h4>
+                <p>${notification.message}</p>
+                <span class="notification-time">${formatTime(notification.timestamp)}</span>
+            </div>
+            <button class="notification-close" onclick="removeNotification('${notification.id}')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    `).join('');
+}
+
+function getNotifications() {
+    // LocalStorage'dan bildirimleri al
+    const notifications = JSON.parse(localStorage.getItem('notifications') || '[]');
+    
+    // Eğer bildirim yoksa örnek bildirimler oluştur
+    if (notifications.length === 0) {
+        const sampleNotifications = [
+            {
+                id: 'notif-1',
+                type: 'success',
+                title: 'Sipariş Tamamlandı',
+                message: 'Etsy siparişiniz başarıyla tamamlandı. 5 yıldızlı yorumlar eklendi.',
+                timestamp: Date.now() - 3600000, // 1 saat önce
+                read: false
+            },
+            {
+                id: 'notif-2',
+                type: 'info',
+                title: 'Yeni Özellik',
+                message: 'Fiverr entegrasyonu aktif! Artık Fiverr siparişlerinizi de verebilirsiniz.',
+                timestamp: Date.now() - 7200000, // 2 saat önce
+                read: false
+            },
+            {
+                id: 'notif-3',
+                type: 'warning',
+                title: 'Ödeme Hatırlatması',
+                message: 'Pro plan aboneliğiniz 3 gün içinde yenilenecek.',
+                timestamp: Date.now() - 86400000, // 1 gün önce
+                read: true
+            }
+        ];
+        
+        localStorage.setItem('notifications', JSON.stringify(sampleNotifications));
+        return sampleNotifications;
+    }
+    
+    return notifications.sort((a, b) => b.timestamp - a.timestamp);
+}
+
+function addNotification(type, title, message) {
+    const notifications = getNotifications();
+    const newNotification = {
+        id: 'notif-' + Date.now(),
+        type: type,
+        title: title,
+        message: message,
+        timestamp: Date.now(),
+        read: false
+    };
+    
+    notifications.unshift(newNotification);
+    
+    // En fazla 50 bildirim sakla
+    if (notifications.length > 50) {
+        notifications.splice(50);
+    }
+    
+    localStorage.setItem('notifications', JSON.stringify(notifications));
+    updateNotificationCount();
+    
+    console.log('📢 Yeni bildirim eklendi:', title);
+}
+
+function removeNotification(notificationId) {
+    const notifications = getNotifications();
+    const filteredNotifications = notifications.filter(n => n.id !== notificationId);
+    localStorage.setItem('notifications', JSON.stringify(filteredNotifications));
+    
+    // Paneli yeniden oluştur
+    const notificationList = document.getElementById('notificationList');
+    if (notificationList) {
+        notificationList.innerHTML = generateNotificationItems();
+    }
+    
+    updateNotificationCount();
+}
+
+function clearAllNotifications() {
+    localStorage.setItem('notifications', JSON.stringify([]));
+    
+    // Paneli yeniden oluştur
+    const notificationList = document.getElementById('notificationList');
+    if (notificationList) {
+        notificationList.innerHTML = generateNotificationItems();
+    }
+    
+    updateNotificationCount();
+    showAlert('Tüm bildirimler temizlendi!', 'success');
+}
+
+function markNotificationAsRead(notificationId) {
+    const notifications = getNotifications();
+    const notification = notifications.find(n => n.id === notificationId);
+    if (notification) {
+        notification.read = true;
+        localStorage.setItem('notifications', JSON.stringify(notifications));
+        updateNotificationCount();
+    }
+}
+
+function updateNotificationCount() {
+    const notifications = getNotifications();
+    const unreadCount = notifications.filter(n => !n.read).length;
+    
+    const badge = document.querySelector('.notification-badge');
+    if (badge) {
+        if (unreadCount > 0) {
+            badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+            badge.style.display = 'block';
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+}
+
+function getNotificationIcon(type) {
+    const icons = {
+        'success': 'check-circle',
+        'error': 'exclamation-triangle',
+        'warning': 'exclamation-circle',
+        'info': 'info-circle'
+    };
+    return icons[type] || 'bell';
+}
+
+function formatTime(timestamp) {
+    const now = Date.now();
+    const diff = now - timestamp;
+    
+    const minutes = Math.floor(diff / 60000);
+    const hours = Math.floor(diff / 3600000);
+    const days = Math.floor(diff / 86400000);
+    
+    if (minutes < 1) return 'Şimdi';
+    if (minutes < 60) return `${minutes} dakika önce`;
+    if (hours < 24) return `${hours} saat önce`;
+    if (days < 7) return `${days} gün önce`;
+    
+    return new Date(timestamp).toLocaleDateString('tr-TR');
 }
 
 // Canlı destek
