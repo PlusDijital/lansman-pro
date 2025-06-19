@@ -740,6 +740,37 @@ function viewOrder(orderId) {
     // This function will be called from admin panel
 }
 
+// FAQ Toggle Function
+function toggleFAQ(element) {
+    const answer = element.nextElementSibling;
+    const icon = element.querySelector('i');
+    
+    // Close all other FAQs
+    const allFAQs = document.querySelectorAll('.faq-item');
+    allFAQs.forEach(item => {
+        const question = item.querySelector('.faq-question');
+        const answer = item.querySelector('.faq-answer');
+        const icon = question.querySelector('i');
+        
+        if (question !== element) {
+            answer.classList.remove('active');
+            question.classList.remove('active');
+            icon.style.transform = 'rotate(0deg)';
+        }
+    });
+    
+    // Toggle current FAQ
+    if (answer.classList.contains('active')) {
+        answer.classList.remove('active');
+        element.classList.remove('active');
+        icon.style.transform = 'rotate(0deg)';
+    } else {
+        answer.classList.add('active');
+        element.classList.add('active');
+        icon.style.transform = 'rotate(180deg)';
+    }
+}
+
 // Initialize site
 function initializeSite() {
     console.log('TrustReviewz site initialized');
