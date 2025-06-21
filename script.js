@@ -1,17 +1,17 @@
 javascript
 // Mobile menu toggle
 function toggleMobileMenu() {
-    const mobileNav = document.getElementById('mobileNav');
+    const mobileNav = document.querySelector('.nav-mobile');
     const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-    
+
     if (mobileNav) {
         mobileNav.classList.toggle('active');
-        
+
         // Hamburger icon animasyonu
         if (mobileMenuBtn) {
             mobileMenuBtn.classList.toggle('active');
         }
-        
+
         // Body scroll'u engelle/aç
         if (mobileNav.classList.contains('active')) {
             document.body.style.overflow = 'hidden';
@@ -26,7 +26,7 @@ document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         const mobileNav = document.getElementById('mobileNav');
         const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-        
+
         if (mobileNav && mobileNav.classList.contains('active')) {
             mobileNav.classList.remove('active');
             if (mobileMenuBtn) {
@@ -41,7 +41,7 @@ document.addEventListener('keydown', function(e) {
 document.addEventListener('click', function(e) {
     const mobileNav = document.getElementById('mobileNav');
     const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-    
+
     if (mobileNav && mobileNav.classList.contains('active')) {
         if (!mobileNav.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
             mobileNav.classList.remove('active');
@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', function() {
             setTimeout(initializeCharts, 1000);
         });
     }
-    
+
     // Fallback initialization
     setTimeout(() => {
         if (typeof Chart !== 'undefined') {
@@ -792,21 +792,21 @@ function viewOrder(orderId) {
 function toggleFAQ(element) {
     const answer = element.nextElementSibling;
     const icon = element.querySelector('i');
-    
+
     // Close all other FAQs
     const allFAQs = document.querySelectorAll('.faq-item');
     allFAQs.forEach(item => {
         const question = item.querySelector('.faq-question');
         const answer = item.querySelector('.faq-answer');
         const icon = question.querySelector('i');
-        
+
         if (question !== element) {
             answer.classList.remove('active');
             question.classList.remove('active');
             icon.style.transform = 'rotate(0deg)';
         }
     });
-    
+
     // Toggle current FAQ
     if (answer.classList.contains('active')) {
         answer.classList.remove('active');

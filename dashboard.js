@@ -1689,3 +1689,18 @@ function closeOrderDetailsModal() {
     }
 
 console.log('✅ Dashboard.js başarıyla yüklendi!');
+
+// Dashboard açılır açılmaz ana sayfa gösteriliyor, yorum ve rating yap açılsın
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('📊 Dashboard yüklendi');
+
+    try {
+        // Varsayılan olarak rating-maker bölümünü göster
+        showSection('rating-maker');
+
+        // Dashboard stats'ları güncelle
+        updateDashboardStats();
+    } catch (error) {
+        console.error('Dashboard yüklenirken hata:', error);
+    }
+});
