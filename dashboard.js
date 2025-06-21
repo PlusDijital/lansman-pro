@@ -179,7 +179,6 @@ function updatePageTitle(sectionName) {
         'reviews': 'Yorum Yönetimi',
         'orders': 'Siparişlerim',
         'profile': 'Profil Ayarları',
-        'billing': 'Faturalandırma',
         'support': 'Destek Merkezi'
     };
     
@@ -1403,10 +1402,10 @@ document.addEventListener('keydown', function(e) {
         }
     }
     
-    // Ctrl+1-7 ile bölümler arası geçiş
-    if (e.ctrlKey && e.key >= '1' && e.key <= '7') {
+    // Ctrl+1-6 ile bölümler arası geçiş
+    if (e.ctrlKey && e.key >= '1' && e.key <= '6') {
         e.preventDefault();
-        const sections = ['dashboard', 'rating-maker', 'reviews', 'orders', 'profile', 'billing', 'support'];
+        const sections = ['dashboard', 'rating-maker', 'reviews', 'orders', 'profile', 'support'];
         const sectionIndex = parseInt(e.key) - 1;
         if (sections[sectionIndex]) {
             showSection(sections[sectionIndex]);
