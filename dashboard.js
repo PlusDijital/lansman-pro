@@ -906,7 +906,7 @@ function updateOrderStats(orders) {
 function viewOrderDetails(orderId) {
     const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
     const order = orders.find(o => o.id === orderId);
-    
+
     if (!order) {
         showAlert('Sipariş bulunamadı!', 'error');
         return;
@@ -933,16 +933,16 @@ function viewOrderDetails(orderId) {
                                 <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; align-items: center;">
                                     <span style="color: var(--text-secondary); font-weight: 600;">Sipariş ID:</span>
                                     <span style="color: var(--text-primary);">${order.id}</span>
-                                    
+
                                     <span style="color: var(--text-secondary); font-weight: 600;">Platform:</span>
                                     <span style="color: var(--text-primary); text-transform: uppercase;">${order.platform}</span>
-                                    
+
                                     <span style="color: var(--text-secondary); font-weight: 600;">Durum:</span>
                                     <span class="status ${getStatusClass(order.status)}" style="display: inline-block;">${getStatusText(order.status)}</span>
-                                    
+
                                     <span style="color: var(--text-secondary); font-weight: 600;">Tarih:</span>
                                     <span style="color: var(--text-primary);">${new Date(order.createdAt || order.timestamp).toLocaleString('tr-TR')}</span>
-                                    
+
                                     <span style="color: var(--text-secondary); font-weight: 600;">Tutar:</span>
                                     <span style="color: var(--primary-color); font-weight: 700; font-size: 1.1rem;">$${order.totalPrice}</span>
                                 </div>
@@ -963,20 +963,20 @@ function viewOrderDetails(orderId) {
                                             </a>
                                         </div>
                                     </div>
-                                    
+
                                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
                                         <div>
                                             <strong style="color: var(--text-secondary);">Yorum Sayısı:</strong>
                                             <div style="color: var(--text-primary); margin-top: 0.25rem;">${order.commentCount} adet</div>
                                         </div>
-                                        
+
                                         <div>
                                             <strong style="color: var(--text-secondary);">Rating:</strong>
                                             <div style="color: var(--primary-color); margin-top: 0.25rem;">
                                                 ${'★'.repeat(order.rating)}${'☆'.repeat(5-order.rating)} (${order.rating}/5)
                                             </div>
                                         </div>
-                                        
+
                                         <div>
                                             <strong style="color: var(--text-secondary);">Teslimat:</strong>
                                             <div style="color: var(--text-primary); margin-top: 0.25rem;">${getDeliveryText(order.delivery)}</div>
@@ -1048,7 +1048,7 @@ function viewOrderDetails(orderId) {
 function downloadOrderReport(orderId) {
     const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
     const order = orders.find(o => o.id === orderId);
-    
+
     if (!order) {
         showAlert('Sipariş bulunamadı!', 'error');
         return;
@@ -1106,14 +1106,14 @@ function downloadOrderReport(orderId) {
     const link = document.createElement('a');
     link.href = url;
     link.download = `TrustReviewz_Siparis_Raporu_${order.id}_${new Date().toISOString().split('T')[0]}.txt`;
-    
+
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
 
     showAlert('📄 Sipariş raporu başarıyla indirildi!', 'success');
-    
+
     // Modal kapatma fonksiyonu ekle
     closeOrderDetailsModal();
 }
@@ -1472,7 +1472,7 @@ function toggleFAQ(element) {
     } else {
         answer.classList.add('active');
         element.classList.add('active');
-        
+
     }
 }
 
@@ -1667,5 +1667,25 @@ function closeOrderDetailsModal() {
         }, 300);
     }
 }
+
+// Mobile menu functionality
+    const hamburger = document.querySelector('.mobile-menu-btn');
+    const mobileNav = document.querySelector('.nav-mobile');
+
+    if (hamburger && mobileNav) {
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            mobileNav.classList.toggle('active');
+        });
+
+        // Close mobile menu when clicking on a link
+        const navLinkItems = document.querySelectorAll('.nav-mobile a');
+        navLinkItems.forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                mobileNav.classList.remove('active');
+            });
+        });
+    }
 
 console.log('✅ Dashboard.js başarıyla yüklendi!');
