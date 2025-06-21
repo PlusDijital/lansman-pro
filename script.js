@@ -2,8 +2,56 @@ javascript
 // Mobile menu toggle
 function toggleMobileMenu() {
     const mobileNav = document.getElementById('mobileNav');
-    mobileNav.classList.toggle('active');
+    const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+    
+    if (mobileNav) {
+        mobileNav.classList.toggle('active');
+        
+        // Hamburger icon animasyonu
+        if (mobileMenuBtn) {
+            mobileMenuBtn.classList.toggle('active');
+        }
+        
+        // Body scroll'u engelle/aç
+        if (mobileNav.classList.contains('active')) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+        }
+    }
 }
+
+// ESC tuşu ile menüyü kapat
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const mobileNav = document.getElementById('mobileNav');
+        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+        
+        if (mobileNav && mobileNav.classList.contains('active')) {
+            mobileNav.classList.remove('active');
+            if (mobileMenuBtn) {
+                mobileMenuBtn.classList.remove('active');
+            }
+            document.body.style.overflow = '';
+        }
+    }
+});
+
+// Menü dışına tıklandığında kapat
+document.addEventListener('click', function(e) {
+    const mobileNav = document.getElementById('mobileNav');
+    const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+    
+    if (mobileNav && mobileNav.classList.contains('active')) {
+        if (!mobileNav.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+            mobileNav.classList.remove('active');
+            if (mobileMenuBtn) {
+                mobileMenuBtn.classList.remove('active');
+            }
+            document.body.style.overflow = '';
+        }
+    }
+});
 
 // Counter animation for statistics
 function animateCounter(element, target, duration = 800) {
