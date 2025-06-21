@@ -770,13 +770,33 @@ Toplam Tutar: {AMOUNT}
                                         <span class="stat-label">Toplam Sohbet</span>
                                         <span class="stat-value" id="total-chats">0</span>
                                     </div>
-                                    <div class="stat-item:
+                                    <div class="stat-item">
                                         <span class="stat-label">Bugün</span>
                                         <span class="stat-value" id="today-chats">0</span>
                                     </div>
                                     <div class="stat-item">
                                         <span class="stat-label">Bekleyen</span>
                                         <span class="stat-value" id="pending-chats">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- User Support Tickets Section -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Kullanıcı Destek Talepleri</h3>
+                                <button class="btn btn-primary" onclick="loadSupportTickets()">
+                                    <i class="fas fa-refresh"></i> Yenile
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="tickets-container" id="tickets-container">
+                                    <div class="empty-tickets" id="empty-tickets">
+                                        <div class="empty-state">
+                                            <i class="fas fa-ticket-alt"></i>
+                                            <p>Henüz destek talebi bulunmuyor</p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

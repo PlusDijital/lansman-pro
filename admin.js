@@ -1125,7 +1125,8 @@ function viewOrderDetails(orderId) {
                     ${order.photos.length > 4 ? `<div style="width: 100px; height: 100px; background: rgba(255, 107, 53, 0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--primary-color); cursor: pointer;" onclick="viewOrderPhotos('${orderId}')">+${order.photos.length - 4}</div>` : ''}
                 </div>
                 <button class="btn btn-outline" onclick="viewOrderPhotos('${orderId}')" style="margin-top: 10px;">
-                    <i class="fas fa-images"></i> Tüm Fotoğrafları Görüntüle
+                    <i class="fas fa-images"></i>
+                    Tüm Fotoğrafları Görüntüle
                 </button>
             </div>
         ` : '<p>Bu siparişte fotoğraf bulunmuyor.</p>';
@@ -1769,6 +1770,7 @@ function generateMetaTags() {
         keywords: getValue('meta-keywords'),
         canonical: getValue('canonical-url'),
         ogTitle: getValue('og-title'),
+```text
         ogDescription: getValue('og-description'),
         ogImage: getValue('og-image'),
         favicon: getValue('favicon-url'),
@@ -2326,3 +2328,796 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize forms
     initializeForms();
 });
+
+function loadSupportTickets() {
+    // Kullanıcı dashboard'ından gelen ticket verilerini de dahil et
+    const userTickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+    const adminTickets = JSON.parse(localStorage.getItem('adminLiveChats') || '[]');
+
+    // Tüm ticketları birleştir
+    const allTickets = [...userTickets];
+
+    // Admin chat verilerini ticket formatına çevir
+    adminTickets.forEach(chat => {
+        allTickets.push({
+            id: chat.id || 'CHAT-' + Date.now(),
+            subject: 'Canlı Destek: ' + (chat.subject || 'Genel Sorular'),
+            category: 'general',
+            priority: 'medium',
+            message: chat.lastMessage || 'Müşteri destek talep etti',
+            status: chat.status === 'waiting' ? 'open' : 'replied',
+            createdAt: chat.startTime || new Date().toISOString(),
+            customerName: chat.customerName,
+            responses: chat.messages || []
+        });
+    });
+
+    const ticketsContainer = document.querySelector('.tickets-container');
+    const emptyTickets = document.querySelector('.empty-tickets');
+
+    if (allTickets.length === 0) {
+        if (emptyTickets) emptyTickets.style.display = 'block';
+        if (ticketsContainer) ticketsContainer.innerHTML = '';
+        return;
+    }
+
+    if (emptyTickets) emptyTickets.style.display = 'none';
+
+    let ticketsHTML = '';
+    allTickets.forEach(ticket => {
+        const statusClass = getTicketStatusClass(ticket.status);
+        const statusText = getTicketStatusText(ticket.status);
+        const priorityClass = getPriorityClass(ticket.priority);
+        const priorityText = getPriorityText(ticket.priority);
+        const categoryText = getCategoryText(ticket.category);
+        const createdDate = new Date(ticket.createdAt).toLocaleDateString('tr-TR');
+        const createdTime = new Date(ticket.createdAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+        ticketsHTML += `
+            <div class="ticket-card">
+                <div class="ticket-header">
+                    <div class="ticket-info">
+                        <h4>Ticket #${ticket.id}</h4>
+                        <p class="ticket-subject">${ticket.subject}</p>
+                        ${ticket.customerName ? `<p style="color: var(--text-secondary); font-size: 0.875rem;">Müşteri: ${ticket.customerName}</p>` : ''}
+                        <div class="ticket-meta">
+                            <span class="ticket-category">${categoryText}</span>
+                            <span class="ticket-priority ${priorityClass}">${priorityText}</span>
+                        </div>
+                    </div>
+                    <div class="ticket-status">
+                        <span class="status ${statusClass}">${statusText}</span>
+                    </div>
+                </div>
+
+                <div class="ticket-preview">
+                    <p>${ticket.message.substring(0, 150)}${ticket.message.length > 150 ? '...' : ''}</p>
+                </div>
+
+                <div class="ticket-footer">
+                    <div class="ticket-date">
+                        <i class="fas fa-clock"></i>
+                        <span>${createdDate} ${createdTime}</span>
+                    </div>
+                    <div class="ticket-actions">
+                        <button class="btn btn-outline btn-small" onclick="viewAdminTicketDetails('${ticket.id}')">
+                            <i class="fas fa-eye"></i>
+                            Görüntüle
+                        </button>
+                        <button class="btn btn-outline btn-small" onclick="adminReplyToTicket('${ticket.id}')">
+                            <i class="fas fa-reply"></i>
+                            Yanıtla
+                        </button>
+                        <button class="btn btn-outline btn-small" onclick="resolveTicket('${ticket.id}')">
+                            <i class="fas fa-check"></i>
+                            Çöz
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    if (ticketsContainer) {
+        ticketsContainer.innerHTML = ticketsHTML;
+    }
+}
+
+function closePackageModal() {
+    const modal = document.getElementById('packageModalOverlay');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+// Admin Ticket Management Functions
+function viewAdminTicketDetails(ticketId) {
+    const userTickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+    const adminTickets = JSON.parse(localStorage.getItem('adminLiveChats') || '[]');
+
+    let ticket = userTickets.find(t => t.id === ticketId);
+
+    if (!ticket) {
+        // Chat verilerinden ara
+        const chat = adminTickets.find(c => c.id === ticketId || `CHAT-${c.id}` === ticketId);
+        if (chat) {
+            ticket = {
+                id: chat.id || ticketId,
+                subject: 'Canlı Destek: ' + (chat.subject || 'Genel Sorular'),
+                category: 'general',
+                priority: 'medium',
+                message: chat.lastMessage || 'Müşteri destek talep etti',
+                status: chat.status === 'waiting' ? 'open' : 'replied',
+                createdAt: chat.startTime || new Date().toISOString(),
+                customerName: chat.customerName,
+                responses: chat.messages || []
+            };
+        }
+    }
+
+    if (!ticket) {
+        showAlert('Ticket bulunamadı!', 'error');
+        return;
+    }
+
+    const modalHTML = `
+        <div class="admin-ticket-modal-overlay" id="adminTicketModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000;">
+            <div class="admin-ticket-modal" style="background: linear-gradient(135deg, var(--card-bg), rgba(37, 38, 64, 0.95)); border: 2px solid var(--primary-color); border-radius: var(--border-radius); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto;">
+                <div class="modal-header" style="padding: 2rem; border-bottom: 2px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; background: rgba(255, 107, 53, 0.05);">
+                    <h3 style="color: var(--text-primary); margin: 0;">🎫 Admin Ticket #${ticket.id}</h3>
+                    <button onclick="closeAdminTicketModal()" style="background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="modal-body" style="padding: 2rem;">
+                    <div class="ticket-details-content">
+                        <div class="ticket-detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem;">📋 Ticket Bilgileri</h4>
+                            <div style="background: rgba(255, 107, 53, 0.05); border: 1px solid rgba(255, 107, 53, 0.2); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
+                                <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem;">
+                                    <strong>Konu:</strong> <span>${ticket.subject}</span>
+                                    ${ticket.customerName ? `<strong>Müşteri:</strong> <span>${ticket.customerName}</span>` : ''}
+                                    <strong>Kategori:</strong> <span>${getCategoryText(ticket.category)}</span>
+                                    <strong>Öncelik:</strong> <span class="ticket-priority ${getPriorityClass(ticket.priority)}">${getPriorityText(ticket.priority)}</span>
+                                    <strong>Durum:</strong> <span class="status ${getTicketStatusClass(ticket.status)}">${getTicketStatusText(ticket.status)}</span>
+                                    <strong>Oluşturma:</strong> <span>${new Date(ticket.createdAt).toLocaleString('tr-TR')}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ticket-detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem;">💬 Orijinal Mesaj</h4>
+                            <div style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem; border-left: 4px solid var(--primary-color);">
+                                <p style="color: var(--text-primary); line-height: 1.6; margin: 0;">${ticket.message}</p>
+                            </div>
+                        </div>
+
+                        ${ticket.responses && ticket.responses.length > 0 ? `
+                        <div class="ticket-detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem;">📝 Tüm Yanıtlar (${ticket.responses.length})</h4>
+                            <div style="max-height: 300px; overflow-y: auto;">
+                                ${ticket.responses.map(response => `
+                                    <div style="background: ${response.type === 'support' ? 'rgba(255, 107, 53, 0.05)' : 'rgba(51, 51, 68, 0.3)'}; border: 1px solid ${response.type === 'support' ? 'rgba(255, 107, 53, 0.2)' : 'var(--border-color)'}; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                            <strong style="color: var(--text-primary);">${response.author || 'Bilinmiyor'} ${response.type === 'support' ? '(Destek)' : '(Müşteri)'}</strong>
+                                            <span style="color: var(--text-secondary); font-size: 0.875rem;">${new Date(response.timestamp || response.createdAt).toLocaleString('tr-TR')}</span>
+                                        </div>
+                                        <p style="color: var(--text-primary); margin: 0; line-height: 1.4;">${response.content || response.message}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+
+                        <div class="ticket-detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem;">💬 Hızlı Yanıt Gönder</h4>
+                            <div style="background: rgba(255, 107, 53, 0.05); border: 1px solid rgba(255, 107, 53, 0.2); border-radius: 8px; padding: 1rem;">
+                                <textarea id="adminQuickReply" class="form-control" rows="3" placeholder="Müşteriye yanıtınızı yazın..." style="width: 100%; margin-bottom: 1rem;"></textarea>
+                                <div style="display: flex; gap: 1rem;">
+                                    <button onclick="sendAdminQuickReply('${ticket.id}')" class="btn btn-primary">
+                                        <i class="fas fa-paper-plane"></i> Yanıtla
+                                    </button>
+                                    <button onclick="resolveTicket('${ticket.id}')" class="btn btn-outline">
+                                        <i class="fas fa-check"></i> Ticket'ı Çöz
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function closeAdminTicketModal() {
+    const modal = document.getElementById('adminTicketModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function adminReplyToTicket(ticketId) {
+    const response = prompt('Müşteriye yanıtınızı yazın:');
+    if (response && response.trim()) {
+        sendAdminTicketReply(ticketId, response.trim());
+    }
+}
+
+function sendAdminQuickReply(ticketId) {
+    const replyText = document.getElementById('adminQuickReply').value.trim();
+    if (!replyText) {
+        showAlert('Lütfen bir yanıt yazın!', 'error');
+        return;
+    }
+
+    sendAdminTicketReply(ticketId, replyText);
+    document.getElementById('adminQuickReply').value = '';
+}
+
+function sendAdminTicketReply(ticketId, replyText) {
+    try {
+        // Kullanıcı ticketlarını güncelle
+        let userTickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+                const ticketIndex = userTickets.findIndex(t => t.id === ticketId);
+
+        if (ticketIndex !== -1) {
+            if (!userTickets[ticketIndex].responses) userTickets[ticketIndex].responses = [];
+
+            userTickets[ticketIndex].responses.push({
+                id: userTickets[ticketIndex].responses.length + 1,
+                author: 'Destek Ekibi',
+                type: 'support',
+                content: replyText,
+                timestamp: new Date().toISOString()
+            });
+
+            userTickets[ticketIndex].status = 'replied';
+            userTickets[ticketIndex].updatedAt = new Date().toISOString();
+
+            localStorage.setItem('supportTickets', JSON.stringify(userTickets));
+        }
+
+        // Admin chat verilerini de güncelle
+        let adminChats = JSON.parse(localStorage.getItem('adminLiveChats') || '[]');
+        const chatIndex = adminChats.findIndex(c => c.id === ticketId || `CHAT-${c.id}` === ticketId);
+
+        if (chatIndex !== -1) {
+            if (!adminChats[chatIndex].messages) adminChats[chatIndex].messages = [];
+
+            adminChats[chatIndex].messages.push({
+                id: adminChats[chatIndex].messages.length + 1,
+                author: 'Destek Ekibi',
+                type: 'support',
+                content: replyText,
+                timestamp: new Date().toLocaleString('tr-TR')
+            });
+
+            adminChats[chatIndex].lastMessage = replyText;
+            adminChats[chatIndex].status = 'active';
+
+            localStorage.setItem('adminLiveChats', JSON.stringify(adminChats));
+        }
+
+        loadSupportTickets();
+        showAlert('Yanıtınız başarıyla gönderildi!', 'success');
+
+        // Modal'ı kapat ve yeniden aç (güncel verilerle)
+        closeAdminTicketModal();
+        setTimeout(() => viewAdminTicketDetails(ticketId), 500);
+
+    } catch (error) {
+        console.error('Yanıt gönderilirken hata:', error);
+        showAlert('Yanıt gönderilirken bir hata oluştu!', 'error');
+    }
+}
+
+function resolveTicket(ticketId) {
+    if (confirm('Bu ticket\'ı çözüldü olarak işaretlemek istediğinizden emin misiniz?')) {
+        try {
+            // Kullanıcı ticketlarını güncelle
+            let userTickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+            const ticketIndex = userTickets.findIndex(t => t.id === ticketId);
+
+            if (ticketIndex !== -1) {
+                userTickets[ticketIndex].status = 'resolved';
+                userTickets[ticketIndex].updatedAt = new Date().toISOString();
+                localStorage.setItem('supportTickets', JSON.stringify(userTickets));
+            }
+
+            // Admin chat verilerini güncelle
+            let adminChats = JSON.parse(localStorage.getItem('adminLiveChats') || '[]');
+            const chatIndex = adminChats.findIndex(c => c.id === ticketId || `CHAT-${c.id}` === ticketId);
+
+            if (chatIndex !== -1) {
+                adminChats[chatIndex].status = 'resolved';
+                localStorage.setItem('adminLiveChats', JSON.stringify(adminChats));
+            }
+
+            loadSupportTickets();
+            closeAdminTicketModal();
+            showAlert('Ticket başarıyla çözüldü olarak işaretlendi!', 'success');
+
+        } catch (error) {
+            console.error('Ticket çözüm hatası:', error);
+            showAlert('Ticket çözülürken bir hata oluştu!', 'error');
+        }
+    }
+}
+
+// Ticket Status Functions
+function getTicketStatusClass(status) {
+    switch (status) {
+        case 'open': return 'pending';
+        case 'replied': return 'processing';
+        case 'resolved': return 'completed';
+        case 'closed': return 'inactive';
+        default: return 'inactive';
+    }
+}
+
+function getTicketStatusText(status) {
+    switch (status) {
+        case 'open': return 'Açık';
+        case 'replied': return 'Yanıtlandı';
+        case 'resolved': return 'Çözüldü';
+        case 'closed': return 'Kapalı';
+        default: return 'Bilinmiyor';
+    }
+}
+
+// Ticket Priority Functions
+function getPriorityClass(priority) {
+    switch (priority) {
+        case 'high': return 'high';
+        case 'medium': return 'medium';
+        case 'low': return 'low';
+        default: return 'medium';
+    }
+}
+
+function getPriorityText(priority) {
+    switch (priority) {
+        case 'high': return 'Yüksek';
+        case 'medium': return 'Orta';
+        case 'low': return 'Düşük';
+        default: return 'Orta';
+    }
+}
+
+// Ticket Category Functions
+function getCategoryText(category) {
+    switch (category) {
+        case 'technical': return 'Teknik Destek';
+        case 'billing': return 'Fatura';
+        case 'sales': return 'Satış';
+        case 'general': return 'Genel';
+        default: return 'Genel';
+    }
+}
+
+// Ticket Section Functions
+function initializeTicketsSection() {
+    console.log('🎫 Ticket bölümü başlatılıyor...');
+
+    // Load tickets
+    loadSupportTickets();
+
+    // Set up event listeners
+    setupTicketsEvents();
+}
+
+function setupTicketsEvents() {
+    // Refresh tickets
+    const refreshBtn = document.querySelector('.tickets-header .btn-refresh');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', function() {
+            loadSupportTickets();
+            showAlert('Ticketlar yenilendi!', 'success');
+        });
+    }
+}
+
+// Tickets section navigation event listener
+document.addEventListener('DOMContentLoaded', function() {
+    const ticketsNav = document.querySelector('[data-section="tickets"]');
+    if (ticketsNav) {
+        ticketsNav.addEventListener('click', function() {
+            setTimeout(() => {
+                initializeTicketsSection();
+            }, 100);
+        });
+    }
+
+    // Initialize tickets section immediately if it's active
+    if (document.getElementById('tickets')) {
+        initializeTicketsSection();
+    }
+});
+
+function initializeForms() {
+    // Tüm formları al
+    const forms = document.querySelectorAll('form');
+
+    forms.forEach(form => {
+        // Form gönderme olayını dinle
+        form.addEventListener('submit', function(event) {
+            // Gönderme işlemini engelle
+            event.preventDefault();
+
+            // Form verilerini al
+            const formData = new FormData(this);
+
+            // Form verilerini bir nesneye dönüştür
+            const data = {};
+            formData.forEach((value, key) => {
+                data[key] = value;
+            });
+
+            // Verileri konsola yazdır
+            console.log('Form Verileri:', data);
+
+            // Burada verileri gönderme işlemini gerçekleştirebilirsiniz
+            // Örneğin: fetch API kullanarak sunucuya gönderme
+            // fetch('/api/gonder', { method: 'POST', body: JSON.stringify(data) })
+            //     .then(response => response.json())
+            //     .then(data => console.log('Sunucu Yanıtı:', data));
+
+            // İsteğe bağlı: Formu sıfırla
+            // this.reset();
+        });
+    });
+}
+
+// Admin ticket görüntüleme ve yanıtlama fonksiyonları ekleme
+function closePackageModal() {
+    const modal = document.getElementById('packageModalOverlay');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+// Admin Ticket Management Functions
+function viewAdminTicketDetails(ticketId) {
+    const userTickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+    const adminTickets = JSON.parse(localStorage.getItem('adminLiveChats') || '[]');
+
+    let ticket = userTickets.find(t => t.id === ticketId);
+
+    if (!ticket) {
+        // Chat verilerinden ara
+        const chat = adminTickets.find(c => c.id === ticketId || `CHAT-${c.id}` === ticketId);
+        if (chat) {
+            ticket = {
+                id: chat.id || ticketId,
+                subject: 'Canlı Destek: ' + (chat.subject || 'Genel Sorular'),
+                category: 'general',
+                priority: 'medium',
+                message: chat.lastMessage || 'Müşteri destek talep etti',
+                status: chat.status === 'waiting' ? 'open' : 'replied',
+                createdAt: chat.startTime || new Date().toISOString(),
+                customerName: chat.customerName,
+                responses: chat.messages || []
+            };
+        }
+    }
+
+    if (!ticket) {
+        showAlert('Ticket bulunamadı!', 'error');
+        return;
+    }
+
+    const modalHTML = `
+        <div class="admin-ticket-modal-overlay" id="adminTicketModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000;">
+            <div class="admin-ticket-modal" style="background: linear-gradient(135deg, var(--card-bg), rgba(37, 38, 64, 0.95)); border: 2px solid var(--primary-color); border-radius: var(--border-radius); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto;">
+                <div class="modal-header" style="padding: 2rem; border-bottom: 2px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; background: rgba(255, 107, 53, 0.05);">
+                    <h3 style="color: var(--text-primary); margin: 0;">🎫 Admin Ticket #${ticket.id}</h3>
+                    <button onclick="closeAdminTicketModal()" style="background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="modal-body" style="padding: 2rem;">
+                    <div class="ticket-details-content">
+                        <div class="ticket-detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem;">📋 Ticket Bilgileri</h4>
+                            <div style="background: rgba(255, 107, 53, 0.05); border: 1px solid rgba(255, 107, 53, 0.2); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
+                                <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem;">
+                                    <strong>Konu:</strong> <span>${ticket.subject}</span>
+                                    ${ticket.customerName ? `<strong>Müşteri:</strong> <span>${ticket.customerName}</span>` : ''}
+                                    <strong>Kategori:</strong> <span>${getCategoryText(ticket.category)}</span>
+                                    <strong>Öncelik:</strong> <span class="ticket-priority ${getPriorityClass(ticket.priority)}">${getPriorityText(ticket.priority)}</span>
+                                    <strong>Durum:</strong> <span class="status ${getTicketStatusClass(ticket.status)}">${getTicketStatusText(ticket.status)}</span>
+                                    <strong>Oluşturma:</strong> <span>${new Date(ticket.createdAt).toLocaleString('tr-TR')}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ticket-detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem;">💬 Orijinal Mesaj</h4>
+                            <div style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem; border-left: 4px solid var(--primary-color);">
+                                <p style="color: var(--text-primary); line-height: 1.6; margin: 0;">${ticket.message}</p>
+                            </div>
+                        </div>
+
+                        ${ticket.responses && ticket.responses.length > 0 ? `
+                        <div class="ticket-detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem;">📝 Tüm Yanıtlar (${ticket.responses.length})</h4>
+                            <div style="max-height: 300px; overflow-y: auto;">
+                                ${ticket.responses.map(response => `
+                                    <div style="background: ${response.type === 'support' ? 'rgba(255, 107, 53, 0.05)' : 'rgba(51, 51, 68, 0.3)'}; border: 1px solid ${response.type === 'support' ? 'rgba(255, 107, 53, 0.2)' : 'var(--border-color)'}; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                            <strong style="color: var(--text-primary);">${response.author || 'Bilinmiyor'} ${response.type === 'support' ? '(Destek)' : '(Müşteri)'}</strong>
+                                            <span style="color: var(--text-secondary); font-size: 0.875rem;">${new Date(response.timestamp || response.createdAt).toLocaleString('tr-TR')}</span>
+                                        </div>
+                                        <p style="color: var(--text-primary); margin: 0; line-height: 1.4;">${response.content || response.message}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+
+                        <div class="ticket-detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem;">💬 Hızlı Yanıt Gönder</h4>
+                            <div style="background: rgba(255, 107, 53, 0.05); border: 1px solid rgba(255, 107, 53, 0.2); border-radius: 8px; padding: 1rem;">
+                                <textarea id="adminQuickReply" class="form-control" rows="3" placeholder="Müşteriye yanıtınızı yazın..." style="width: 100%; margin-bottom: 1rem;"></textarea>
+                                <div style="display: flex; gap: 1rem;">
+                                    <button onclick="sendAdminQuickReply('${ticket.id}')" class="btn btn-primary">
+                                        <i class="fas fa-paper-plane"></i> Yanıtla
+                                    </button>
+                                    <button onclick="resolveTicket('${ticket.id}')" class="btn btn-outline">
+                                        <i class="fas fa-check"></i> Ticket'ı Çöz
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function closeAdminTicketModal() {
+    const modal = document.getElementById('adminTicketModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function adminReplyToTicket(ticketId) {
+    const response = prompt('Müşteriye yanıtınızı yazın:');
+    if (response && response.trim()) {
+        sendAdminTicketReply(ticketId, response.trim());
+    }
+}
+
+function sendAdminQuickReply(ticketId) {
+    const replyText = document.getElementById('adminQuickReply').value.trim();
+    if (!replyText) {
+        showAlert('Lütfen bir yanıt yazın!', 'error');
+        return;
+    }
+
+    sendAdminTicketReply(ticketId, replyText);
+    document.getElementById('adminQuickReply').value = '';
+}
+
+function sendAdminTicketReply(ticketId, replyText) {
+    try {
+        // Kullanıcı ticketlarını güncelle
+        let userTickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+        const ticketIndex = userTickets.findIndex(t => t.id === ticketId);
+
+        if (ticketIndex !== -1) {
+            if (!userTickets[ticketIndex].responses) userTickets[ticketIndex].responses = [];
+
+            userTickets[ticketIndex].responses.push({
+                id: userTickets[ticketIndex].responses.length + 1,
+                author: 'Destek Ekibi',
+                type: 'support',
+                content: replyText,
+                timestamp: new Date().toISOString()
+            });
+
+            userTickets[ticketIndex].status = 'replied';
+            userTickets[ticketIndex].updatedAt = new Date().toISOString();
+
+            localStorage.setItem('supportTickets', JSON.stringify(userTickets));
+        }
+
+        // Admin chat verilerini de güncelle
+        let adminChats = JSON.parse(localStorage.getItem('adminLiveChats') || '[]');
+        const chatIndex = adminChats.findIndex(c => c.id === ticketId || `CHAT-${c.id}` === ticketId);
+
+        if (chatIndex !== -1) {
+            if (!adminChats[chatIndex].messages) adminChats[chatIndex].messages = [];
+
+            adminChats[chatIndex].messages.push({
+                id: adminChats[chatIndex].messages.length + 1,
+                author: 'Destek Ekibi',
+                type: 'support',
+                content: replyText,
+                timestamp: new Date().toLocaleString('tr-TR')
+            });
+
+            adminChats[chatIndex].lastMessage = replyText;
+            adminChats[chatIndex].status = 'active';
+
+            localStorage.setItem('adminLiveChats', JSON.stringify(adminChats));
+        }
+
+        loadSupportTickets();
+        showAlert('Yanıtınız başarıyla gönderildi!', 'success');
+
+        // Modal'ı kapat ve yeniden aç (güncel verilerle)
+        closeAdminTicketModal();
+        setTimeout(() => viewAdminTicketDetails(ticketId), 500);
+
+    } catch (error) {
+        console.error('Yanıt gönderilirken hata:', error);
+        showAlert('Yanıt gönderilirken bir hata oluştu!', 'error');
+    }
+}
+
+function resolveTicket(ticketId) {
+    if (confirm('Bu ticket\'ı çözüldü olarak işaretlemek istediğinizden emin misiniz?')) {
+        try {
+            // Kullanıcı ticketlarını güncelle
+            let userTickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+            const ticketIndex = userTickets.findIndex(t => t.id === ticketId);
+
+            if (ticketIndex !== -1) {
+                userTickets[ticketIndex].status = 'resolved';
+                userTickets[ticketIndex].updatedAt = new Date().toISOString();
+                localStorage.setItem('supportTickets', JSON.stringify(userTickets));
+            }
+
+            // Admin chat verilerini güncelle
+            let adminChats = JSON.parse(localStorage.getItem('adminLiveChats') || '[]');
+            const chatIndex = adminChats.findIndex(c => c.id === ticketId || `CHAT-${c.id}` === ticketId);
+
+            if (chatIndex !== -1) {
+                adminChats[chatIndex].status = 'resolved';
+                localStorage.setItem('adminLiveChats', JSON.stringify(adminChats));
+            }
+
+            loadSupportTickets();
+            closeAdminTicketModal();
+            showAlert('Ticket başarıyla çözüldü olarak işaretlendi!', 'success');
+
+        } catch (error) {
+            console.error('Ticket çözüm hatası:', error);
+            showAlert('Ticket çözülürken bir hata oluştu!', 'error');
+        }
+    }
+}
+
+// Ticket Status Functions
+function getTicketStatusClass(status) {
+    switch (status) {
+        case 'open': return 'pending';
+        case 'replied': return 'processing';
+        case 'resolved': return 'completed';
+        case 'closed': return 'inactive';
+        default: return 'inactive';
+    }
+}
+
+function getTicketStatusText(status) {
+    switch (status) {
+        case 'open': return 'Açık';
+        case 'replied': return 'Yanıtlandı';
+        case 'resolved': return 'Çözüldü';
+        case 'closed': return 'Kapalı';
+        default: return 'Bilinmiyor';
+    }
+}
+
+// Ticket Priority Functions
+function getPriorityClass(priority) {
+    switch (priority) {
+        case 'high': return 'high';
+        case 'medium': return 'medium';
+        case 'low': return 'low';
+        default: return 'medium';
+    }
+}
+
+function getPriorityText(priority) {
+    switch (priority) {
+        case 'high': return 'Yüksek';
+        case 'medium': return 'Orta';
+        case 'low': return 'Düşük';
+        default: return 'Orta';
+    }
+}
+
+// Ticket Category Functions
+function getCategoryText(category) {
+    switch (category) {
+        case 'technical': return 'Teknik Destek';
+        case 'billing': return 'Fatura';
+        case 'sales': return 'Satış';
+        case 'general': return 'Genel';
+        default: return 'Genel';
+    }
+}
+
+// Ticket Section Functions
+function initializeTicketsSection() {
+    console.log('🎫 Ticket bölümü başlatılıyor...');
+
+    // Load tickets
+    loadSupportTickets();
+
+    // Set up event listeners
+    setupTicketsEvents();
+}
+
+function setupTicketsEvents() {
+    // Refresh tickets
+    const refreshBtn = document.querySelector('.tickets-header .btn-refresh');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', function() {
+            loadSupportTickets();
+            showAlert('Ticketlar yenilendi!', 'success');
+        });
+    }
+}
+
+// Tickets section navigation event listener
+document.addEventListener('DOMContentLoaded', function() {
+    const ticketsNav = document.querySelector('[data-section="tickets"]');
+    if (ticketsNav) {
+        ticketsNav.addEventListener('click', function() {
+            setTimeout(() => {
+                initializeTicketsSection();
+            }, 100);
+        });
+    }
+
+    // Initialize tickets section immediately if it's active
+    if (document.getElementById('tickets')) {
+        initializeTicketsSection();
+    }
+});
+
+function initializeForms() {
+    // Tüm formları al
+    const forms = document.querySelectorAll('form');
+
+    forms.forEach(form => {
+        // Form gönderme olayını dinle
+        form.addEventListener('submit', function(event) {
+            // Gönderme işlemini engelle
+            event.preventDefault();
+
+            // Form verilerini al
+            const formData = new FormData(this);
+
+            // Form verilerini bir nesneye dönüştür
+            const data = {};
+            formData.forEach((value, key) => {
+                data[key] = value;
+            });
+
+            // Verileri konsola yazdır
+            console.log('Form Verileri:', data);
+
+            // Burada verileri gönderme işlemini gerçekleştirebilirsiniz
+            // Örneğin: fetch API kullanarak sunucuya gönderme
+            // fetch('/api/gonder', { method: 'POST', body: JSON.stringify(data) })
+            //     .then(response => response.json())
+            //     .then(data => console.log('Sunucu Yanıtı:', data));
+
+            // İsteğe bağlı: Formu sıfırla
+            // this.reset();
+        });
+    });
+}
