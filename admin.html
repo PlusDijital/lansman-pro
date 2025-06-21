@@ -40,6 +40,9 @@
                     <li><a href="#live-chat" class="nav-link" data-section="live-chat">
                         <i class="fas fa-comments"></i> Canlı Destek
                     </a></li>
+                    <li><a href="#ticket-management" class="nav-link" data-section="ticket-management">
+                        <i class="fas fa-ticket-alt"></i> Ticket Yönetimi
+                    </a></li>
 
                     <!-- Sayfa & SEO Yönetimi -->
                     <li class="nav-section-title">
@@ -797,6 +800,121 @@ Toplam Tutar: {AMOUNT}
                                             <i class="fas fa-ticket-alt"></i>
                                             <p>Henüz destek talebi bulunmuyor</p>
                                         </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Ticket Management Section -->
+                <section id="ticket-management" class="content-section">
+                    <div class="section-header">
+                        <h2>Ticket Yönetimi</h2>
+                        <p class="section-subtitle">Kullanıcı destek taleplerini yönetin ve yanıtlayın</p>
+                    </div>
+
+                    <div class="content-cards">
+                        <!-- Ticket Stats -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Ticket İstatistikleri</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="stats-row">
+                                    <div class="stat-item">
+                                        <span class="stat-label">Toplam Ticket</span>
+                                        <span class="stat-value" id="total-tickets">0</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-label">Açık</span>
+                                        <span class="stat-value" id="open-tickets">0</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-label">Bekleyen</span>
+                                        <span class="stat-value" id="pending-tickets">0</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-label">Çözüldü</span>
+                                        <span class="stat-value" id="resolved-tickets">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ticket Filters -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Filtreler</h3>
+                                <button class="btn btn-primary" onclick="refreshTickets()">
+                                    <i class="fas fa-sync"></i> Yenile
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Durum</label>
+                                        <select class="form-control" id="ticket-status-filter" onchange="filterTickets()">
+                                            <option value="all">Tüm Durumlar</option>
+                                            <option value="open">Açık</option>
+                                            <option value="replied">Yanıtlandı</option>
+                                            <option value="resolved">Çözüldü</option>
+                                            <option value="closed">Kapatıldı</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Kategori</label>
+                                        <select class="form-control" id="ticket-category-filter" onchange="filterTickets()">
+                                            <option value="all">Tüm Kategoriler</option>
+                                            <option value="technical">Teknik Sorun</option>
+                                            <option value="billing">Fatura/Ödeme</option>
+                                            <option value="order">Sipariş Sorunu</option>
+                                            <option value="account">Hesap Ayarları</option>
+                                            <option value="general">Genel Sorular</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Öncelik</label>
+                                        <select class="form-control" id="ticket-priority-filter" onchange="filterTickets()">
+                                            <option value="all">Tüm Öncelikler</option>
+                                            <option value="low">Düşük</option>
+                                            <option value="medium">Orta</option>
+                                            <option value="high">Yüksek</option>
+                                            <option value="urgent">Acil</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Arama</label>
+                                    <input type="text" class="form-control" id="ticket-search" placeholder="Ticket ID, konu veya müşteri adı..." onkeyup="searchTickets()" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tickets List -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Destek Talepleri</h3>
+                                <div class="quick-stats">
+                                    <div class="quick-stat">
+                                        <span class="quick-stat-number" id="today-tickets">0</span>
+                                        <span class="quick-stat-label">Bugün</span>
+                                    </div>
+                                    <div class="quick-stat">
+                                        <span class="quick-stat-number" id="urgent-tickets">0</span>
+                                        <span class="quick-stat-label">Acil</span>
+                                    </div>
+                                    <div class="quick-stat">
+                                        <span class="quick-stat-number" id="response-time">2.5h</span>
+                                        <span class="quick-stat-label">Ort. Yanıt</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div id="admin-tickets-container">
+                                    <div class="empty-state" id="empty-tickets-admin">
+                                        <i class="fas fa-ticket-alt"></i>
+                                        <p>Henüz destek talebi bulunmuyor</p>
                                     </div>
                                 </div>
                             </div>
