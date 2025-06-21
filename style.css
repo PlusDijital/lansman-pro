@@ -167,6 +167,20 @@ h1, h2, h3, h4, h5, h6 {
     cursor: pointer;
 }
 
+.mobile-menu-btn:hover {
+    background: rgba(0, 212, 170, 0.1);
+    color: #00d4aa;
+}
+
+.mobile-menu-btn.active {
+    background: rgba(0, 212, 170, 0.2);
+    color: #00d4aa;
+}
+
+.mobile-menu-btn.active i {
+    transform: rotate(90deg);
+}
+
 .nav-mobile {
     display: none;
     flex-direction: column;

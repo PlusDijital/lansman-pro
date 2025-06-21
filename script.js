@@ -1,4 +1,3 @@
-javascript
 // Mobile menu toggle
 function toggleMobileMenu() {
     const mobileNav = document.querySelector('.nav-mobile');
@@ -534,7 +533,7 @@ function applyAdminData(data) {
 
     // Apply live stats data
     if (data.liveStats && data.liveStats.length > 0) {
-        updateLiveStats(data.liveStats);
+        updateLiveStatsData(data.liveStats);
     }
 
     // Apply head and footer codes
@@ -851,26 +850,34 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Mobile menu functionality
-    const hamburger = document.querySelector('.hamburger');
-    const navLinks = document.querySelector('.nav-links');
+    const hamburger = document.querySelector('.mobile-menu-btn');
+    const navLinks = document.querySelector('.nav-mobile');
 
-    hamburger?.addEventListener('click', () => {
-        hamburger.classList.toggle('active');
-        navLinks.classList.toggle('active');
-    });
+    if (hamburger && navLinks) {
+        hamburger.addEventListener('click', function(e) {
+            e.preventDefault();
+            toggleMobileMenu();
+        });
+    }
 
     // Close mobile menu when clicking on a link
-    const navLinkItems = document.querySelectorAll('.nav-links a');
+    const navLinkItems = document.querySelectorAll('.nav-mobile a');
     navLinkItems.forEach(link => {
         link.addEventListener('click', () => {
-            hamburger.classList.remove('active');
-            navLinks.classList.remove('active');
+            const mobileNav = document.querySelector('.nav-mobile');
+            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+
+            if (mobileNav) {
+                mobileNav.classList.remove('active');
+            }
+            if (mobileMenuBtn) {
+                mobileMenuBtn.classList.remove('active');
+            }
+            document.body.style.overflow = '';
         });
     });
 });
-</script>
 
-<script>
 // Function to get a value from local storage by key
 function getValue(key) {
     return localStorage.getItem(key);
@@ -900,4 +907,3 @@ function setDefaultValues() {
     const ctaUrgency = getValue('cta-urgency') || 'Sınırlı Süre İçin!';
     const ctaGuarantee = getValue('cta-guarantee') || '30 Gün Para İade Garantisi';
 }
-</script>
