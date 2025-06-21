@@ -2243,8 +2243,14 @@ td {
     }
 
     .sidebar {
-        width: 85vw;
-        max-width: 300px;
+        width: 90vw;
+        max-width: 320px;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar.active {
+        transform: translateX(0);
     }
 
     .dashboard-header {
@@ -2489,6 +2495,13 @@ td {
 @media (max-width: 480px) {
     .sidebar {
         width: 100vw;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        z-index: 2000;
+    }
+
+    .sidebar.active {
+        transform: translateX(0);
     }
 
     .dashboard-header {
@@ -3017,4 +3030,12 @@ td {
     .progress-steps {
         grid-template-columns: repeat(2, 1fr);
     }
+}
+
+/* Mobilde hiç sol boşluk kalmaması için */
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: hidden;
 }
