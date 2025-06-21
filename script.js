@@ -1,56 +1,4 @@
-// Mobile menu toggle
-function toggleMobileMenu() {
-    const mobileNav = document.querySelector('.nav-mobile');
-    const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-
-    if (mobileNav) {
-        mobileNav.classList.toggle('active');
-
-        // Hamburger icon animasyonu
-        if (mobileMenuBtn) {
-            mobileMenuBtn.classList.toggle('active');
-        }
-
-        // Body scroll'u engelle/aç
-        if (mobileNav.classList.contains('active')) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = '';
-        }
-    }
-}
-
-// ESC tuşu ile menüyü kapat
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        const mobileNav = document.getElementById('mobileNav');
-        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-
-        if (mobileNav && mobileNav.classList.contains('active')) {
-            mobileNav.classList.remove('active');
-            if (mobileMenuBtn) {
-                mobileMenuBtn.classList.remove('active');
-            }
-            document.body.style.overflow = '';
-        }
-    }
-});
-
-// Menü dışına tıklandığında kapat
-document.addEventListener('click', function(e) {
-    const mobileNav = document.getElementById('mobileNav');
-    const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-
-    if (mobileNav && mobileNav.classList.contains('active')) {
-        if (!mobileNav.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
-            mobileNav.classList.remove('active');
-            if (mobileMenuBtn) {
-                mobileMenuBtn.classList.remove('active');
-            }
-            document.body.style.overflow = '';
-        }
-    }
-});
+// Mobile menu functionality removed - using direct auth buttons instead
 
 // Counter animation for statistics
 function animateCounter(element, target, duration = 800) {
@@ -849,33 +797,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 5000);
     }
 
-    // Mobile menu functionality
-    const hamburger = document.querySelector('.mobile-menu-btn');
-    const navLinks = document.querySelector('.nav-mobile');
-
-    if (hamburger && navLinks) {
-        hamburger.addEventListener('click', function(e) {
-            e.preventDefault();
-            toggleMobileMenu();
-        });
-    }
-
-    // Close mobile menu when clicking on a link
-    const navLinkItems = document.querySelectorAll('.nav-mobile a');
-    navLinkItems.forEach(link => {
-        link.addEventListener('click', () => {
-            const mobileNav = document.querySelector('.nav-mobile');
-            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-
-            if (mobileNav) {
-                mobileNav.classList.remove('active');
-            }
-            if (mobileMenuBtn) {
-                mobileMenuBtn.classList.remove('active');
-            }
-            document.body.style.overflow = '';
-        });
-    });
+    // Mobile auth buttons are now used instead of hamburger menu
+    console.log('Mobile auth buttons loaded');
 });
 
 // Function to get a value from local storage by key
