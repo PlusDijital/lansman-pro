@@ -1,4 +1,3 @@
-
 // Dashboard.js - Kullanıcı Dashboard Yönetimi
 
 // Global değişkenler
@@ -24,7 +23,7 @@ document.addEventListener('DOMContentLoaded', function() {
 // Dashboard başlatma
 function initializeDashboard() {
     console.log('🚀 Dashboard başlatılıyor...');
-    
+
     // Sayfa yüklenme animasyonu
     document.body.style.opacity = '0';
     setTimeout(() => {
@@ -70,7 +69,7 @@ function initializeSidebar() {
 function toggleSidebar() {
     const sidebar = document.querySelector('.sidebar');
     const mainContent = document.querySelector('.main-content');
-    
+
     if (sidebar && mainContent) {
         sidebar.classList.toggle('collapsed');
         mainContent.classList.toggle('expanded');
@@ -98,7 +97,7 @@ function initializeNavigation() {
             if (sectionName) {
                 showSection(sectionName);
                 updateActiveNavItem(this, navItems);
-                
+
                 // Mobil sidebar'ı kapat
                 const sidebar = document.querySelector('.sidebar');
                 if (sidebar && window.innerWidth <= 1024) {
@@ -126,13 +125,13 @@ function initializeNavigation() {
             const sectionName = this.getAttribute('data-section');
             if (sectionName) {
                 showSection(sectionName);
-                
+
                 // Sidebar navigasyonunu da güncelle
                 const targetNavItem = document.querySelector(`.nav-item[data-section="${sectionName}"]`);
                 if (targetNavItem) {
                     updateActiveNavItem(targetNavItem, navItems);
                 }
-                
+
                 // Mobil navigasyonu da güncelle
                 const targetMobileNavItem = document.querySelector(`.mobile-nav-item[data-section="${sectionName}"]`);
                 if (targetMobileNavItem) {
@@ -155,13 +154,13 @@ function showSection(sectionName) {
     if (targetSection) {
         targetSection.classList.add('active');
         currentSection = sectionName;
-        
+
         // Sayfa başlığını güncelle
         updatePageTitle(sectionName);
-        
+
         // Bölüm özel işlemlerini çalıştır
         handleSectionSpecificTasks(sectionName);
-        
+
         console.log('📄 Bölüm değiştirildi:', sectionName);
     }
 }
@@ -181,7 +180,7 @@ function updatePageTitle(sectionName) {
         'profile': 'Profil Ayarları',
         'support': 'Destek Merkezi'
     };
-    
+
     if (pageTitle && titles[sectionName]) {
         pageTitle.textContent = titles[sectionName];
     }
@@ -219,16 +218,16 @@ function initializeRatingMaker() {
 
 function initializePlatformSelector() {
     const platformOptions = document.querySelectorAll('.platform-option');
-    
+
     platformOptions.forEach(option => {
         option.addEventListener('click', function() {
             // Önceki seçimi temizle
             platformOptions.forEach(opt => opt.classList.remove('active'));
-            
+
             // Yeni seçimi işaretle
             this.classList.add('active');
             selectedPlatform = this.getAttribute('data-platform');
-            
+
             console.log('🌐 Platform seçildi:', selectedPlatform);
             updatePrice();
         });
@@ -238,26 +237,26 @@ function initializePlatformSelector() {
 function initializeRatingSelector() {
     const stars = document.querySelectorAll('.star-rating i');
     const ratingText = document.querySelector('.rating-text');
-    
+
     stars.forEach((star, index) => {
         star.addEventListener('click', function() {
             selectedRating = index + 1;
             updateStarDisplay();
             updatePrice();
         });
-        
+
         star.addEventListener('mouseenter', function() {
             highlightStars(index + 1);
         });
     });
-    
+
     const starRating = document.querySelector('.star-rating');
     if (starRating) {
         starRating.addEventListener('mouseleave', function() {
             updateStarDisplay();
         });
     }
-    
+
     function highlightStars(rating) {
         stars.forEach((star, index) => {
             if (index < rating) {
@@ -267,14 +266,14 @@ function initializeRatingSelector() {
             }
         });
     }
-    
+
     function updateStarDisplay() {
         highlightStars(selectedRating);
         if (ratingText) {
             ratingText.textContent = `${selectedRating} Yıldız`;
         }
     }
-    
+
     // İlk yükleme
     updateStarDisplay();
 }
@@ -283,36 +282,36 @@ function initializePhotoUpload() {
     const photoUploadArea = document.getElementById('photoUploadArea');
     const photoInput = document.getElementById('photoInput');
     const uploadedPhotosContainer = document.getElementById('uploadedPhotos');
-    
+
     if (photoUploadArea && photoInput) {
         // Tıklama ile dosya seçimi
         photoUploadArea.addEventListener('click', function() {
             photoInput.click();
         });
-        
+
         // Dosya seçildiğinde
         photoInput.addEventListener('change', function() {
             handleFileSelection(this.files);
         });
-        
+
         // Sürükle bırak
         photoUploadArea.addEventListener('dragover', function(e) {
             e.preventDefault();
             this.classList.add('dragover');
         });
-        
+
         photoUploadArea.addEventListener('dragleave', function(e) {
             e.preventDefault();
             this.classList.remove('dragover');
         });
-        
+
         photoUploadArea.addEventListener('drop', function(e) {
             e.preventDefault();
             this.classList.remove('dragover');
             handleFileSelection(e.dataTransfer.files);
         });
     }
-    
+
     function handleFileSelection(files) {
         Array.from(files).forEach(file => {
             if (file.type.startsWith('image/') && file.size <= 5 * 1024 * 1024) {
@@ -322,7 +321,7 @@ function initializePhotoUpload() {
             }
         });
     }
-    
+
     function addPhotoToUpload(file) {
         const reader = new FileReader();
         reader.onload = function(e) {
@@ -332,25 +331,25 @@ function initializePhotoUpload() {
                 file: file,
                 url: e.target.result
             });
-            
+
             displayUploadedPhoto(photoId, e.target.result);
         };
         reader.readAsDataURL(file);
     }
-    
+
     function displayUploadedPhoto(photoId, url) {
         if (uploadedPhotosContainer) {
             const photoElement = document.createElement('div');
             photoElement.className = 'photo-item';
             photoElement.setAttribute('data-photo-id', photoId);
-            
+
             photoElement.innerHTML = `
                 <img src="${url}" alt="Uploaded photo">
                 <button class="photo-remove" onclick="removePhoto('${photoId}')">
                     <i class="fas fa-times"></i>
                 </button>
             `;
-            
+
             uploadedPhotosContainer.appendChild(photoElement);
         }
     }
@@ -359,7 +358,7 @@ function initializePhotoUpload() {
 function removePhoto(photoId) {
     // Fotoğrafı listeden kaldır
     uploadedPhotos = uploadedPhotos.filter(photo => photo.id !== photoId);
-    
+
     // DOM'dan kaldır
     const photoElement = document.querySelector(`[data-photo-id="${photoId}"]`);
     if (photoElement) {
@@ -369,7 +368,7 @@ function removePhoto(photoId) {
 
 function initializeDeliveryOptions() {
     const deliveryOptions = document.querySelectorAll('input[name="delivery"]');
-    
+
     deliveryOptions.forEach(option => {
         option.addEventListener('change', function() {
             selectedDelivery = this.value;
@@ -380,13 +379,13 @@ function initializeDeliveryOptions() {
 
 function initializePriceCalculator() {
     const commentCountSelect = document.getElementById('commentCount');
-    
+
     if (commentCountSelect) {
         commentCountSelect.addEventListener('change', function() {
             updatePrice();
         });
     }
-    
+
     // İlk fiyat hesaplaması
     updatePrice();
 }
@@ -394,11 +393,11 @@ function initializePriceCalculator() {
 function updatePrice() {
     const commentCount = document.getElementById('commentCount')?.value || 1;
     let basePrice = parseInt(commentCount) * 7; // Her yorum $7
-    
+
     // Yorum sayısına göre indirim hesaplama
     let discountPercent = 0;
     let discountAmount = 0;
-    
+
     if (parseInt(commentCount) >= 50) {
         discountPercent = 20; // %20 indirim
     } else if (parseInt(commentCount) >= 25) {
@@ -406,12 +405,12 @@ function updatePrice() {
     } else if (parseInt(commentCount) >= 15) {
         discountPercent = 5; // %5 indirim
     }
-    
+
     if (discountPercent > 0) {
         discountAmount = Math.round((basePrice * discountPercent) / 100);
         basePrice = basePrice - discountAmount;
     }
-    
+
     let deliveryPrice = 0;
     switch(selectedDelivery) {
         case '24h':
@@ -424,15 +423,15 @@ function updatePrice() {
             deliveryPrice = -10; // $10 indirim
             break;
     }
-    
+
     const totalPrice = basePrice + deliveryPrice;
-    
+
     // Fiyat alanlarını güncelle
     const basePriceElement = document.getElementById('basePrice');
     const deliveryPriceElement = document.getElementById('deliveryPrice');
     const totalPriceElement = document.getElementById('totalPrice');
     const discountElement = document.getElementById('discountPrice');
-    
+
     if (basePriceElement) {
         if (discountPercent > 0) {
             const originalPrice = parseInt(commentCount) * 7;
@@ -441,7 +440,7 @@ function updatePrice() {
             basePriceElement.textContent = `$${basePrice}`;
         }
     }
-    
+
     const discountRowElement = document.getElementById('discountRow');
     if (discountElement) {
         if (discountPercent > 0) {
@@ -451,7 +450,7 @@ function updatePrice() {
             if (discountRowElement) discountRowElement.style.display = 'none';
         }
     }
-    
+
     if (deliveryPriceElement) {
         deliveryPriceElement.textContent = deliveryPrice >= 0 ? `$${deliveryPrice}` : `-$${Math.abs(deliveryPrice)}`;
     }
@@ -476,29 +475,29 @@ function handleOrderSubmission() {
     const keywords = document.getElementById('keywords')?.value;
     const commentCount = document.getElementById('commentCount')?.value;
     const deliveryOption = document.querySelector('input[name="delivery"]:checked')?.value;
-    
+
     // Validasyon
     if (!selectedPlatform) {
         showAlert('Lütfen bir platform seçin!', 'error');
         return;
     }
-    
+
     if (!productUrl) {
         showAlert('Lütfen ürün URL\'si girin!', 'error');
         return;
     }
-    
+
     if (!customComment) {
         showAlert('Lütfen bir yorum yazın!', 'error');
         return;
     }
-    
+
     // Loading durumu
     const submitBtn = document.querySelector('.rating-submit-btn');
     const originalText = submitBtn.innerHTML;
     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sipariş Oluşturuluyor...';
     submitBtn.disabled = true;
-    
+
     // Sipariş verilerini hazırla
     const orderData = {
         platform: selectedPlatform,
@@ -511,20 +510,20 @@ function handleOrderSubmission() {
         photos: uploadedPhotos,
         timestamp: new Date().toISOString()
     };
-    
+
     // Simülasyon - gerçek projede API çağrısı yapılır
     setTimeout(() => {
         // Sipariş başarılı - WhatsApp popup göster
         showPaymentWhatsAppPopup();
-        
+
         // Bildirim ekle
         addNotification('success', 'Sipariş Oluşturuldu', 
             `${selectedPlatform.toUpperCase()} için ${commentCount} yorumlu siparişiniz başarıyla oluşturuldu.`);
-        
+
         // Sipariş verilerini localStorage'a kaydet
         const existingOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
         const totalPrice = document.getElementById('totalPrice')?.textContent?.replace('$', '') || '0';
-        
+
         // Sipariş objesi oluştur
         const order = {
             id: 'ORD-' + Date.now(),
@@ -534,27 +533,27 @@ function handleOrderSubmission() {
             createdAt: new Date().toISOString(),
             progress: 0
         };
-        
+
         existingOrders.push(order);
         localStorage.setItem('userOrders', JSON.stringify(existingOrders));
-        
+
         // Bütçe istatistiklerini güncelle
         updateSpentBudget();
-        
+
         // Siparişler bölümünü güncelle
         updateOrdersDisplay();
-        
+
         // Formu temizle
         resetRatingForm();
-        
+
         // Butonu eski haline getir
         submitBtn.innerHTML = originalText;
         submitBtn.disabled = false;
-        
+
         // Orders bölümüne yönlendir
         setTimeout(() => {
             showSection('orders');
-            
+
             // Sol panelde de orders menüsünü aktif et
             const navItems = document.querySelectorAll('.nav-item');
             navItems.forEach(item => item.classList.remove('active'));
@@ -562,7 +561,7 @@ function handleOrderSubmission() {
             if (ordersNavItem) {
                 ordersNavItem.classList.add('active');
             }
-            
+
             // Mobil navigasyonu da güncelle
             const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
             mobileNavItems.forEach(item => item.classList.remove('active'));
@@ -571,9 +570,9 @@ function handleOrderSubmission() {
                 ordersMobileNavItem.classList.add('active');
             }
         }, 2000);
-        
+
         console.log('✅ Sipariş gönderildi:', orderData);
-        
+
     }, 2000);
 }
 
@@ -584,17 +583,17 @@ function resetRatingForm() {
     const customComment = document.getElementById('customComment');
     const keywords = document.getElementById('keywords');
     const commentCount = document.getElementById('commentCount');
-    
+
     if (productUrl) productUrl.value = '';
     if (customComment) customComment.value = '';
     if (keywords) keywords.value = '';
     if (commentCount) commentCount.selectedIndex = 0;
-    
+
     // Platform seçimini temizle
     const platformOptions = document.querySelectorAll('.platform-option');
     platformOptions.forEach(option => option.classList.remove('active'));
     selectedPlatform = null;
-    
+
     // Rating'i sıfırla
     selectedRating = 5;
     const stars = document.querySelectorAll('.star-rating i');
@@ -607,7 +606,7 @@ function resetRatingForm() {
     });
     const ratingText = document.querySelector('.rating-text');
     if (ratingText) ratingText.textContent = '5 Yıldız';
-    
+
     // Teslimat seçimini sıfırla
     const deliveryRadios = document.querySelectorAll('input[name="delivery"]');
     deliveryRadios.forEach(radio => {
@@ -618,14 +617,14 @@ function resetRatingForm() {
         }
     });
     selectedDelivery = '3days';
-    
+
     // Fotoğrafları temizle
     const uploadedPhotosContainer = document.getElementById('uploadedPhotos');
     if (uploadedPhotosContainer) {
         uploadedPhotosContainer.innerHTML = '';
     }
     uploadedPhotos = [];
-    
+
     // Fiyatı güncelle
     updatePrice();
 }
@@ -700,10 +699,10 @@ function updateSpentBudget() {
     // Sipariş verilerinden toplam harcamayı hesapla
     const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
     let totalSpent = 0;
-    
+
     const currentMonth = new Date().getMonth();
     const currentYear = new Date().getFullYear();
-    
+
     orders.forEach(order => {
         const orderDate = new Date(order.timestamp);
         if (orderDate.getMonth() === currentMonth && orderDate.getFullYear() === currentYear) {
@@ -712,13 +711,13 @@ function updateSpentBudget() {
             totalSpent += price;
         }
     });
-    
+
     // Stat kartını güncelle
     const spentBudgetElement = document.querySelector('.stat-card:nth-child(3) .stat-number');
     if (spentBudgetElement) {
         spentBudgetElement.textContent = `$${totalSpent.toFixed(2)}`;
     }
-    
+
     console.log('💰 Harcanan bütçe güncellendi:', totalSpent);
 }
 
@@ -733,14 +732,14 @@ function updateOrdersDisplay() {
     const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
     const ordersContainer = document.querySelector('.orders-container');
     const emptyOrders = document.querySelector('.empty-orders');
-    
+
     if (orders.length === 0) {
         if (emptyOrders) emptyOrders.style.display = 'block';
         return;
     }
-    
+
     if (emptyOrders) emptyOrders.style.display = 'none';
-    
+
     // Siparişleri göster
     let ordersHTML = '';
     orders.forEach(order => {
@@ -748,7 +747,7 @@ function updateOrdersDisplay() {
         const statusClass = getStatusClass(order.status);
         const platformIcon = getPlatformIcon(order.platform);
         const orderDate = new Date(order.createdAt).toLocaleDateString('tr-TR');
-        
+
         ordersHTML += `
             <div class="order-card">
                 <div class="order-header">
@@ -763,7 +762,7 @@ function updateOrdersDisplay() {
                         <span class="status ${statusClass}">${statusText}</span>
                     </div>
                 </div>
-                
+
                 <div class="order-details">
                     <div class="order-detail-row">
                         <span class="detail-label">Ürün URL:</span>
@@ -790,7 +789,7 @@ function updateOrdersDisplay() {
                         <span class="detail-value">${orderDate}</span>
                     </div>
                 </div>
-                
+
                 <div class="order-progress">
                     <div class="progress-info">
                         <span>İlerleme</span>
@@ -800,7 +799,7 @@ function updateOrdersDisplay() {
                         <div class="progress-fill" style="width: ${order.progress}%"></div>
                     </div>
                 </div>
-                
+
                 <div class="order-actions">
                     <button class="btn btn-outline btn-small" onclick="viewOrderDetails('${order.id}')">
                         <i class="fas fa-eye"></i>
@@ -814,9 +813,9 @@ function updateOrdersDisplay() {
             </div>
         `;
     });
-    
+
     ordersContainer.innerHTML = ordersHTML;
-    
+
     // İstatistikleri güncelle
     updateOrderStats(orders);
 }
@@ -864,7 +863,7 @@ function updateOrderStats(orders) {
     const processing = orders.filter(o => o.status === 'processing').length;
     const completed = orders.filter(o => o.status === 'completed').length;
     const cancelled = orders.filter(o => o.status === 'cancelled').length;
-    
+
     // Stat kartlarını güncelle
     const statCards = document.querySelectorAll('.order-stat-card h3');
     if (statCards[0]) statCards[0].textContent = total;
@@ -901,10 +900,10 @@ function initializeNotifications() {
             toggleNotificationPanel();
         });
     }
-    
+
     // Bildirim sayısını güncelle
     updateNotificationCount();
-    
+
     // Periyodik olarak bildirimleri kontrol et
     setInterval(updateNotificationCount, 30000); // 30 saniyede bir
 }
@@ -916,7 +915,7 @@ function toggleNotificationPanel() {
         existingPanel.remove();
         return;
     }
-    
+
     // Yeni bildirim paneli oluştur
     const notificationPanel = document.createElement('div');
     notificationPanel.className = 'notification-panel';
@@ -932,16 +931,16 @@ function toggleNotificationPanel() {
             ${generateNotificationItems()}
         </div>
     `;
-    
+
     // Paneli header'ın altına ekle
     const header = document.querySelector('.dashboard-header');
     header.appendChild(notificationPanel);
-    
+
     // Animasyon ekle
     setTimeout(() => {
         notificationPanel.classList.add('active');
     }, 10);
-    
+
     // Dışarı tıklanınca kapat
     setTimeout(() => {
         document.addEventListener('click', function closePanel(e) {
@@ -958,7 +957,7 @@ function toggleNotificationPanel() {
 
 function generateNotificationItems() {
     const notifications = getNotifications();
-    
+
     if (notifications.length === 0) {
         return `
             <div class="empty-notifications">
@@ -967,7 +966,7 @@ function generateNotificationItems() {
             </div>
         `;
     }
-    
+
     return notifications.map(notification => `
         <div class="notification-item ${notification.read ? 'read' : 'unread'}" data-id="${notification.id}">
             <div class="notification-icon ${notification.type}">
@@ -988,7 +987,7 @@ function generateNotificationItems() {
 function getNotifications() {
     // LocalStorage'dan bildirimleri al
     const notifications = JSON.parse(localStorage.getItem('notifications') || '[]');
-    
+
     // Eğer bildirim yoksa örnek bildirimler oluştur
     if (notifications.length === 0) {
         const sampleNotifications = [
@@ -1017,11 +1016,11 @@ function getNotifications() {
                 read: true
             }
         ];
-        
+
         localStorage.setItem('notifications', JSON.stringify(sampleNotifications));
         return sampleNotifications;
     }
-    
+
     return notifications.sort((a, b) => b.timestamp - a.timestamp);
 }
 
@@ -1035,17 +1034,17 @@ function addNotification(type, title, message) {
         timestamp: Date.now(),
         read: false
     };
-    
+
     notifications.unshift(newNotification);
-    
+
     // En fazla 50 bildirim sakla
     if (notifications.length > 50) {
         notifications.splice(50);
     }
-    
+
     localStorage.setItem('notifications', JSON.stringify(notifications));
     updateNotificationCount();
-    
+
     console.log('📢 Yeni bildirim eklendi:', title);
 }
 
@@ -1053,25 +1052,25 @@ function removeNotification(notificationId) {
     const notifications = getNotifications();
     const filteredNotifications = notifications.filter(n => n.id !== notificationId);
     localStorage.setItem('notifications', JSON.stringify(filteredNotifications));
-    
+
     // Paneli yeniden oluştur
     const notificationList = document.getElementById('notificationList');
     if (notificationList) {
         notificationList.innerHTML = generateNotificationItems();
     }
-    
+
     updateNotificationCount();
 }
 
 function clearAllNotifications() {
     localStorage.setItem('notifications', JSON.stringify([]));
-    
+
     // Paneli yeniden oluştur
     const notificationList = document.getElementById('notificationList');
     if (notificationList) {
         notificationList.innerHTML = generateNotificationItems();
     }
-    
+
     updateNotificationCount();
     showAlert('Tüm bildirimler temizlendi!', 'success');
 }
@@ -1089,7 +1088,7 @@ function markNotificationAsRead(notificationId) {
 function updateNotificationCount() {
     const notifications = getNotifications();
     const unreadCount = notifications.filter(n => !n.read).length;
-    
+
     const badge = document.querySelector('.notification-badge');
     if (badge) {
         if (unreadCount > 0) {
@@ -1114,16 +1113,16 @@ function getNotificationIcon(type) {
 function formatTime(timestamp) {
     const now = Date.now();
     const diff = now - timestamp;
-    
+
     const minutes = Math.floor(diff / 60000);
     const hours = Math.floor(diff / 3600000);
     const days = Math.floor(diff / 86400000);
-    
+
     if (minutes < 1) return 'Şimdi';
     if (minutes < 60) return `${minutes} dakika önce`;
     if (hours < 24) return `${hours} saat önce`;
     if (days < 7) return `${days} gün önce`;
-    
+
     return new Date(timestamp).toLocaleDateString('tr-TR');
 }
 
@@ -1143,22 +1142,22 @@ function toggleChat() {
 function sendChatMessage() {
     const chatInput = document.getElementById('chatInput');
     const chatMessages = document.getElementById('chatMessages');
-    
+
     if (chatInput && chatMessages && chatInput.value.trim()) {
         const message = chatInput.value.trim();
-        
+
         // Kullanıcı mesajını ekle
         const userMessage = document.createElement('div');
         userMessage.className = 'chat-message user';
         userMessage.textContent = message;
         chatMessages.appendChild(userMessage);
-        
+
         // Input'u temizle
         chatInput.value = '';
-        
+
         // Scroll to bottom
         chatMessages.scrollTop = chatMessages.scrollHeight;
-        
+
         // Otomatik cevap simülasyonu
         setTimeout(() => {
             const supportMessage = document.createElement('div');
@@ -1201,17 +1200,17 @@ function submitSupportRequest() {
     const category = document.getElementById('supportCategory')?.value;
     const priority = document.getElementById('supportPriority')?.value;
     const message = document.getElementById('supportMessage')?.value;
-    
+
     if (!subject || !category || !message) {
         showAlert('Lütfen tüm zorunlu alanları doldurun!', 'error');
         return;
     }
-    
+
     // Simülasyon
     setTimeout(() => {
         showAlert('Destek talebiniz başarıyla oluşturuldu! Ticket ID: #' + Math.floor(Math.random() * 10000), 'success');
         closeSupportModal();
-        
+
         // Formu temizle
         document.getElementById('supportSubject').value = '';
         document.getElementById('supportCategory').value = '';
@@ -1230,7 +1229,7 @@ function openFAQ() {
 function toggleFAQ(element) {
     const answer = element.nextElementSibling;
     const icon = element.querySelector('i');
-    
+
     if (answer.classList.contains('active')) {
         answer.classList.remove('active');
         element.classList.remove('active');
@@ -1256,13 +1255,13 @@ function showPaymentWhatsAppPopup() {
                 <div class="popup-icon" style="width: 80px; height: 80px; background: linear-gradient(135deg, #25D366, #128C7E); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 8px 30px rgba(37, 211, 102, 0.3);">
                     <i class="fab fa-whatsapp" style="font-size: 2.5rem; color: white;"></i>
                 </div>
-                
+
                 <h3 style="color: var(--text-primary); margin-bottom: 1rem; font-size: 1.5rem;">Siparişiniz Başarıyla Oluşturuldu! 🎉</h3>
-                
+
                 <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6;">
                     Ödeme işleminizi tamamlamak için müşteri temsilcimiz ile WhatsApp üzerinden iletişime geçebilirsiniz.
                 </p>
-                
+
                 <div style="background: rgba(37, 211, 102, 0.1); border: 1px solid rgba(37, 211, 102, 0.3); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
                     <p style="color: var(--text-primary); font-weight: 600; margin-bottom: 0.5rem;">
                         <i class="fas fa-phone" style="color: #25D366; margin-right: 0.5rem;"></i>
@@ -1272,25 +1271,25 @@ function showPaymentWhatsAppPopup() {
                         0544 432 84 33
                     </p>
                 </div>
-                
+
                 <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
                     <button onclick="openPaymentWhatsApp()" style="background: linear-gradient(135deg, #25D366, #128C7E); color: white; border: none; padding: 1rem 2rem; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(37, 211, 102, 0.3);">
                         <i class="fab fa-whatsapp"></i>
                         WhatsApp'a Git
                     </button>
-                    
+
                     <button onclick="closePaymentWhatsAppPopup()" style="background: rgba(51, 51, 68, 0.4); color: var(--text-secondary); border: 1px solid var(--border-color); padding: 1rem 2rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
                         Daha Sonra
                     </button>
                 </div>
-                
+
                 <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 1rem; margin-bottom: 0;">
                     Siparişinizi "Siparişlerim" bölümünden takip edebilirsiniz.
                 </p>
             </div>
         </div>
     `;
-    
+
     document.body.insertAdjacentHTML('beforeend', popupHTML);
 }
 
@@ -1318,7 +1317,7 @@ function showAlert(message, type = 'info') {
     if (existingAlert) {
         existingAlert.remove();
     }
-    
+
     const alertDiv = document.createElement('div');
     alertDiv.className = `alert-notification alert-${type}`;
     alertDiv.style.cssText = `
@@ -1334,7 +1333,7 @@ function showAlert(message, type = 'info') {
         transform: translateX(400px);
         transition: transform 0.3s ease;
     `;
-    
+
     // Tip'e göre renk
     switch(type) {
         case 'success':
@@ -1349,7 +1348,7 @@ function showAlert(message, type = 'info') {
         default:
             alertDiv.style.background = 'linear-gradient(135deg, #17a2b8, #007bff)';
     }
-    
+
     alertDiv.innerHTML = `
         <div style="display: flex; align-items: center; gap: 12px;">
             <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'}"></i>
@@ -1359,14 +1358,14 @@ function showAlert(message, type = 'info') {
             </button>
         </div>
     `;
-    
+
     document.body.appendChild(alertDiv);
-    
+
     // Animasyon
     setTimeout(() => {
         alertDiv.style.transform = 'translateX(0)';
     }, 100);
-    
+
     // Otomatik kaldırma
     setTimeout(() => {
         if (alertDiv) {
@@ -1381,7 +1380,7 @@ function showAlert(message, type = 'info') {
 // Window resize handler
 window.addEventListener('resize', function() {
     const sidebar = document.querySelector('.sidebar');
-    
+
     if (window.innerWidth > 1024 && sidebar) {
         sidebar.classList.remove('active');
     }
@@ -1395,13 +1394,13 @@ document.addEventListener('keydown', function(e) {
         if (activeModal) {
             activeModal.classList.remove('active');
         }
-        
+
         const chatWindow = document.querySelector('.chat-window.active');
         if (chatWindow) {
             chatWindow.classList.remove('active');
         }
     }
-    
+
     // Ctrl+1-6 ile bölümler arası geçiş
     if (e.ctrlKey && e.key >= '1' && e.key <= '6') {
         e.preventDefault();
@@ -1419,6 +1418,24 @@ document.addEventListener('visibilitychange', function() {
         console.log('👁️ Sayfa odaklandı, veriler yenileniyor...');
         updateDashboardStats();
     }
+});
+
+// Sayfa yüklendiğinde başlangıç fonksiyonlarını çalıştır
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 Dashboard yükleniyor...');
+
+    // Varsayılan olarak rating-maker bölümünü göster
+    showSection('rating-maker');
+
+    // Tüm başlangıç fonksiyonlarını çalıştır
+    initializeNavigation();
+    initializeForm();
+    updateDashboardStats();
+    initializeSearch();
+    initializeMobileNavigation();
+    updateSpentBudget();
+
+    console.log('✅ Dashboard başarıyla yüklendi');
 });
 
 console.log('✅ Dashboard.js başarıyla yüklendi!');
