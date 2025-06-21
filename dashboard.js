@@ -1,4 +1,3 @@
-
 // Dashboard.js - Kullanıcı Dashboard Yönetimi
 
 // Global değişkenler
@@ -551,8 +550,9 @@ function handleOrderSubmission() {
         const totalPrice = document.getElementById('totalPrice')?.textContent?.replace('$', '') || '0';
 
         // Sipariş objesi oluştur
+        const orderId = 'ORD-' + Date.now();
         const order = {
-            id: 'ORD-' + Date.now(),
+            id: orderId,
             ...orderData,
             totalPrice: totalPrice,
             status: 'pending',
@@ -769,16 +769,19 @@ function updateOrdersDisplay() {
     // Siparişleri göster
     let ordersHTML = '';
     orders.forEach(order => {
-        const statusText = getStatusText(order.status);
-        const statusClass = getStatusClass(order.status);
-        const platformIcon = getPlatformIcon(order.platform);
-        const orderDate = new Date(order.createdAt).toLocaleDateString('tr-TR');
+        // Undefined değerleri kontrol et
+        const orderId = order.id || 'Sipariş #' + Date.now();
+        const statusText = getStatusText(order.status || 'pending');
+        const statusClass = getStatusClass(order.status || 'pending');
+        const platformIcon = getPlatformIcon(order.platform || 'etsy');
+        const orderDate = new Date(order.createdAt || order.timestamp || Date.now()).toLocaleDateString('tr-TR');
+        const progress = order.progress !== undefined ? order.progress : 0;
 
         ordersHTML += `
             <div class="order-card">
                 <div class="order-header">
                     <div class="order-info">
-                        <h4>Sipariş ${order.id}</h4>
+                        <h4>Sipariş ${orderId}</h4>
                         <div class="order-platform">
                             <i class="${platformIcon}"></i>
                             <span>${order.platform.toUpperCase()}</span>
@@ -819,10 +822,10 @@ function updateOrdersDisplay() {
                 <div class="order-progress">
                     <div class="progress-info">
                         <span>İlerleme</span>
-                        <span>${order.progress}%</span>
+                        <span>${progress}%</span>
                     </div>
                     <div class="progress-bar">
-                        <div class="progress-fill" style="width: ${order.progress}%"></div>
+                        <div class="progress-fill" style="width: ${progress}%"></div>
                     </div>
                 </div>
 
@@ -1262,6 +1265,7 @@ function toggleFAQ(element) {
     } else {
         answer.classList.add('active');
         element.classList.add('active');
+        
     }
 }
 
