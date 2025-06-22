@@ -423,8 +423,8 @@ function updatePrice() {
     let discountPercent = 0;
     let discountAmount = 0;
 
-    if (parseInt(commentCount) >= 50) {
-        discountPercent = 20; // %20 indirim
+    if (parseInt(commentCount) >= 30) {
+        discountPercent = 15; // %15 indirim
     } else if (parseInt(commentCount) >= 25) {
         discountPercent = 10; // %10 indirim
     } else if (parseInt(commentCount) >= 15) {
@@ -722,26 +722,50 @@ function updateSpentBudget() {
     // Sipariş verilerinden toplam harcamayı hesapla
     const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
     let totalSpent = 0;
+    let totalComments = 0;
 
     const currentMonth = new Date().getMonth();
     const currentYear = new Date().getFullYear();
 
     orders.forEach(order => {
-        const orderDate = new Date(order.timestamp);
+        const orderDate = new Date(order.createdAt || order.timestamp);
         if (orderDate.getMonth() === currentMonth && orderDate.getFullYear() === currentYear) {
             // Fiyatı dolar olarak hesapla
             const price = parseFloat(order.totalPrice || 0);
             totalSpent += price;
+            
+            // Yorum sayısını topla
+            const comments = parseInt(order.commentCount || 0);
+            totalComments += comments;
         }
     });
 
-    // Stat kartını güncelle
+    // Toplam yorum sayısını hesapla (tüm zamanlar)
+    let allTimeComments = 0;
+    orders.forEach(order => {
+        const comments = parseInt(order.commentCount || 0);
+        allTimeComments += comments;
+    });
+
+    // Stat kartlarını güncelle
     const spentBudgetElement = document.querySelector('.stat-card:nth-child(3) .stat-number');
     if (spentBudgetElement) {
-        spentBudgetElement.textContent = `$${totalSpent.toFixed(2)}`;
+        spentBudgetElement.textContent = `$${totalSpent.toFixed(0)}`;
     }
 
-    console.log('💰 Harcanan bütçe güncellendi:', totalSpent);
+    // Toplam yorum sayısını güncelle
+    const totalCommentsElement = document.querySelector('.stat-card:nth-child(1) .stat-number');
+    if (totalCommentsElement) {
+        totalCommentsElement.textContent = allTimeComments;
+    }
+
+    // Bu ay değişim yüzdesini güncelle
+    const changeElement = document.querySelector('.stat-card:nth-child(3) .stat-change');
+    if (changeElement) {
+        changeElement.textContent = `Bu ay $${totalSpent.toFixed(0)}`;
+    }
+
+    console.log('💰 Harcanan bütçe güncellendi:', totalSpent, 'Toplam yorum:', allTimeComments);
 }
 
 // Siparişleri yükleme

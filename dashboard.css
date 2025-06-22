@@ -1413,11 +1413,11 @@ td {
     transition: all 0.3s ease;
 }
 
-.toggle-switch input:checked + .toggle-slider {
+.toggle-switch input:checked+.toggle-slider {
     background: #00d4aa;
 }
 
-.toggle-switch input:checked + .toggle-slider:before {
+.toggle-switch input:checked+.toggle-slider:before {
     transform: translateX(20px);
 }
 
@@ -2099,14 +2099,30 @@ td {
 
 /* Animations */
 @keyframes pulse {
-    0% { box-shadow: 0 4px 20px rgba(0, 212, 170, 0.4); }
-    50% { box-shadow: 0 4px 30px rgba(0, 212, 170, 0.8); }
-    100% { box-shadow: 0 4px 20px rgba(0, 212, 170, 0.4); }
+    0% {
+        box-shadow: 0 4px 20px rgba(0, 212, 170, 0.4);
+    }
+
+    50% {
+        box-shadow: 0 4px 30px rgba(0, 212, 170, 0.8);
+    }
+
+    100% {
+        box-shadow: 0 4px 20px rgba(0, 212, 170, 0.4);
+    }
 }
 
 @keyframes blink {
-    0%, 50% { opacity: 1; }
-    51%, 100% { opacity: 0.5; }
+
+    0%,
+    50% {
+        opacity: 1;
+    }
+
+    51%,
+    100% {
+        opacity: 0.5;
+    }
 }
 
 @keyframes slideUp {
@@ -2114,6 +2130,7 @@ td {
         opacity: 0;
         transform: translateY(50px) scale(0.9);
     }
+
     to {
         opacity: 1;
         transform: translateY(0) scale(1);
@@ -2125,6 +2142,7 @@ td {
         opacity: 1;
         transform: scale(1);
     }
+
     to {
         opacity: 0;
         transform: scale(0.9);
@@ -2511,9 +2529,7 @@ td {
         width: 100%;
     }
 
-    ```text
-
-    .profile-header-card {
+    ```text .profile-header-card {
         flex-direction: column;
         text-align: center;
         gap: 16px;
@@ -2884,6 +2900,7 @@ td {
         opacity: 0;
         transform: translateY(50px) scale(0.9);
     }
+
     to {
         opacity: 1;
         transform: translateY(0) scale(1);

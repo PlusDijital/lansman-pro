@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ReviewBoost Dashboard - Kullanıcı Paneli</title>
+    <title>Trustreviewz Dashboard - Kullanıcı Paneli</title>
     <link rel="stylesheet" href="dashboard.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -275,15 +275,14 @@
                         <div class="form-group">
                             <label class="form-label">Yorum Sayısı</label>
                             <select class="form-select" id="commentCount">
-                                <option value="5" selected>5 Yorum</option>
-                                <option value="10">10 Yorum</option>
-                                <option value="15">15 Yorum (%5 İndirim)</option>
-                                <option value="20">20 Yorum</option>
-                                <option value="25">25 Yorum (%10 İndirim)</option>
-                                <option value="30">30 Yorum</option>
-                                <option value="50">50 Yorum (%20 İndirim)</option>
+                                <option value="5" selected>5 Yorum - $40</option>
+                                <option value="10">10 Yorum - $80</option>
+                                <option value="15">15 Yorum - $120 (%5 İndirim: $114)</option>
+                                <option value="20">20 Yorum - $160</option>
+                                <option value="25">25 Yorum - $200 (%10 İndirim: $180)</option>
+                                <option value="30">30 Yorum - $240 (%15 İndirim: $204)</option>
                             </select>
-                            <small class="form-hint">15+ yorum siparişlerinde indirim kazanın!</small>
+                            <small class="form-hint">15+ yorum siparişlerinde indirim kazanın! Her yorum $8</small>
                         </div>
 
                         <!-- Delivery Time -->
@@ -306,7 +305,7 @@
                         <!-- Price Summary -->
                         <div class="price-summary">
                             <div class="price-row">
-                                <span>Yorum Ücreti</span>
+                                <span>Yorum Ücreti (5 yorum × $8)</span>
                                 <span id="basePrice">$40</span>
                             </div>
                             <div class="price-row" id="discountRow" style="display: none;">
