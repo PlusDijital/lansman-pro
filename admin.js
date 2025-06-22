@@ -15,7 +15,48 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Setup logout
     setupAdminLogout();
+    
+    // Setup mobile menu
+    setupMobileMenu();
 });
+
+function setupMobileMenu() {
+    const mobileMenuBtns = document.querySelectorAll('.mobile-menu-btn');
+    const sidebar = document.querySelector('.sidebar');
+    const mainContent = document.querySelector('.main-content');
+    
+    mobileMenuBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            sidebar.classList.toggle('active');
+        });
+    });
+    
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', function(e) {
+        if (window.innerWidth <= 1024) {
+            if (!sidebar.contains(e.target) && !e.target.closest('.mobile-menu-btn')) {
+                sidebar.classList.remove('active');
+            }
+        }
+    });
+    
+    // Close sidebar when clicking on nav links on mobile
+    const navLinks = document.querySelectorAll('.nav-link');
+    navLinks.forEach(link => {
+        link.addEventListener('click', function() {
+            if (window.innerWidth <= 1024) {
+                sidebar.classList.remove('active');
+            }
+        });
+    });
+    
+    // Handle window resize
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 1024) {
+            sidebar.classList.remove('active');
+        }
+    });
+}
 
 // Admin Login Configuration
 const ADMIN_CREDENTIALS = {
