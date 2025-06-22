@@ -416,8 +416,8 @@ function initializePriceCalculator() {
 }
 
 function updatePrice() {
-    const commentCount = document.getElementById('commentCount')?.value || 1;
-    let basePrice = parseInt(commentCount) * 7; // Her yorum $7
+    const commentCount = document.getElementById('commentCount')?.value || 5;
+    let basePrice = parseInt(commentCount) * 8; // Her yorum $8
 
     // Yorum sayısına göre indirim hesaplama
     let discountPercent = 0;
@@ -459,7 +459,7 @@ function updatePrice() {
 
     if (basePriceElement) {
         if (discountPercent > 0) {
-            const originalPrice = parseInt(commentCount) * 7;
+            const originalPrice = parseInt(commentCount) * 8;
             basePriceElement.innerHTML = `<span style="text-decoration: line-through; color: #a0a0a0;">$${originalPrice}</span> $${basePrice}`;
         } else {
             basePriceElement.textContent = `$${basePrice}`;
