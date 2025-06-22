@@ -1,8 +1,169 @@
-// Admin Panel JavaScript - Tamamen yeniden yazılmış
+// Admin Panel JavaScript - Güvenlik Sistemi
 document.addEventListener('DOMContentLoaded', function() {
     console.log('🚀 Admin panel başlatılıyor...');
-    initializeAdmin();
+    
+    // Check if user is already logged in
+    const isLoggedIn = localStorage.getItem('admin-logged-in');
+    if (isLoggedIn === 'true') {
+        showAdminPanel();
+    } else {
+        showLoginScreen();
+    }
+    
+    // Setup login form
+    setupAdminLogin();
+    
+    // Setup logout
+    setupAdminLogout();
 });
+
+// Admin Login Configuration
+const ADMIN_CREDENTIALS = {
+    username: 'admin',
+    password: 'Trust5454.'
+};
+
+function setupAdminLogin() {
+    const loginForm = document.getElementById('admin-login-form');
+    
+    if (loginForm) {
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            attemptAdminLogin();
+        });
+    }
+}
+
+function attemptAdminLogin() {
+    const username = document.getElementById('admin-username').value.trim();
+    const password = document.getElementById('admin-password').value;
+    
+    console.log('🔐 Admin giriş denemesi...');
+    
+    if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+        console.log('✅ Admin girişi başarılı!');
+        
+        // Store login state
+        localStorage.setItem('admin-logged-in', 'true');
+        localStorage.setItem('admin-login-time', new Date().toISOString());
+        
+        // Show success message
+        showLoginSuccess();
+        
+        // Redirect to admin panel
+        setTimeout(() => {
+            showAdminPanel();
+            initializeAdmin();
+        }, 1500);
+        
+    } else {
+        console.log('❌ Admin girişi başarısız!');
+        showLoginError();
+    }
+}
+
+function showLoginSuccess() {
+    const btn = document.querySelector('#admin-login-form button[type="submit"]');
+    const originalText = btn.innerHTML;
+    
+    btn.innerHTML = '<i class="fas fa-check"></i> Giriş Başarılı!';
+    btn.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+    btn.disabled = true;
+    
+    // Clear form
+    document.getElementById('admin-username').value = '';
+    document.getElementById('admin-password').value = '';
+}
+
+function showLoginError() {
+    const form = document.getElementById('admin-login-form');
+    const btn = form.querySelector('button[type="submit"]');
+    const originalText = btn.innerHTML;
+    
+    // Shake animation
+    form.style.animation = 'shake 0.5s ease-in-out';
+    
+    // Error button
+    btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Hatalı Giriş!';
+    btn.style.background = 'linear-gradient(135deg, #dc3545, #c82333)';
+    
+    setTimeout(() => {
+        form.style.animation = '';
+        btn.innerHTML = originalText;
+        btn.style.background = '';
+    }, 2000);
+    
+    // Clear password field
+    document.getElementById('admin-password').value = '';
+}
+
+function showLoginScreen() {
+    document.getElementById('admin-login-screen').style.display = 'flex';
+    document.getElementById('admin-main-container').style.display = 'none';
+    console.log('🔒 Login ekranı gösteriliyor...');
+}
+
+function showAdminPanel() {
+    document.getElementById('admin-login-screen').style.display = 'none';
+    document.getElementById('admin-main-container').style.display = 'flex';
+    console.log('📊 Admin panel gösteriliyor...');
+}
+
+function setupAdminLogout() {
+    const logoutBtn = document.getElementById('logout-btn');
+    
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', function() {
+            adminLogout();
+        });
+    }
+}
+
+function adminLogout() {
+    if (confirm('Admin panelden çıkış yapmak istediğinizden emin misiniz?')) {
+        console.log('🚪 Admin çıkış yapıyor...');
+        
+        // Clear login state
+        localStorage.removeItem('admin-logged-in');
+        localStorage.removeItem('admin-login-time');
+        
+        // Show logout message
+        showAlert('Admin panelden başarıyla çıkış yaptınız!', 'success');
+        
+        // Redirect to login screen
+        setTimeout(() => {
+            showLoginScreen();
+        }, 1000);
+    }
+}
+
+function toggleAdminPassword() {
+    const passwordInput = document.getElementById('admin-password');
+    const toggleBtn = passwordInput.parentElement.querySelector('.password-toggle i');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleBtn.className = 'fas fa-eye-slash';
+    } else {
+        passwordInput.type = 'password';
+        toggleBtn.className = 'fas fa-eye';
+    }
+}
+
+// Session timeout (6 hours)
+setInterval(() => {
+    const loginTime = localStorage.getItem('admin-login-time');
+    if (loginTime) {
+        const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000);
+        const loginDate = new Date(loginTime);
+        
+        if (loginDate < sixHoursAgo) {
+            console.log('⏰ Session timeout!');
+            showAlert('Oturumunuz güvenlik nedeniyle sonlandırıldı. Lütfen tekrar giriş yapın.', 'error');
+            setTimeout(adminLogout, 2000);
+        }
+    }
+}, 30000); // Check every 30 seconds
 
 let currentSection = 'dashboard';
 

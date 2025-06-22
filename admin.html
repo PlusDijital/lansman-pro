@@ -10,7 +10,69 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-    <div class="admin-layout">
+    <!-- Admin Login Screen -->
+    <div id="admin-login-screen" class="admin-login-overlay">
+        <div class="admin-login-container">
+            <div class="admin-login-header">
+                <div class="admin-logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <h2>TrustReviewz</h2>
+                    <p>Admin Panel Girişi</p>
+                </div>
+            </div>
+            <form id="admin-login-form" class="admin-login-form">
+                <div class="form-group">
+                    <label for="admin-username">Kullanıcı Adı</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="admin-username" placeholder="Admin kullanıcı adı" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="admin-password">Şifre</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="admin-password" placeholder="••••••••" required>
+                        <button type="button" class="password-toggle" onclick="toggleAdminPassword()">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-large">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Admin Paneline Giriş Yap
+                </button>
+                <div class="admin-login-info">
+                    <p><i class="fas fa-info-circle"></i> Güvenli admin paneli girişi</p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="admin-container" id="admin-main-container" style="display: none;">
+        <header class="admin-header">
+            <div class="header-left">
+                <button class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 id="page-title">Dashboard</h1>
+            </div>
+            <div class="header-right">
+                <button onclick="resetAllData()" class="btn btn-outline" style="margin-right: 1rem;">
+                    <i class="fas fa-trash-alt"></i>
+                    Verileri Sıfırla
+                </button>
+                <button id="save-btn" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Kaydet
+                </button>
+                <button id="logout-btn" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Çıkış Yap
+                </button>
+            </div>
+        </header>
+
         <!-- Sidebar -->
         <aside class="sidebar">
             <div class="sidebar-header">
@@ -79,10 +141,7 @@
                 </button>
                 <h1 id="page-title">Dashboard</h1>
                 <div class="top-actions">
-                    <button onclick="resetAllData()" class="btn btn-outline" style="margin-right: 1rem;">
-                        <i class="fas fa-trash-alt"></i>
-                        Verileri Sıfırla
-                    </button>
+
                     <button id="save-btn" class="btn btn-primary">
                         <i class="fas fa-save"></i>
                         Kaydet
@@ -707,7 +766,7 @@ Toplam Tutar: {AMOUNT}
                                     <td>25</td>
                                     <td><span class="status processing">İşlemde</span></td>
                                     <td>
-                                        <div class="progress-bar-mini">
+                                                                       <div class="progress-bar-mini">
                                             <div class="progress-fill-mini" style="width: 60%"></div>
                                         </div>
                                         <small>15/25</small>
@@ -1474,5 +1533,64 @@ Toplam Tutar: {AMOUNT}
     </div>
 
     <script src="admin.js"></script>
+    <script>
+        // Admin Giriş Kontrolü
+        const adminLoginForm = document.getElementById('admin-login-form');
+        const adminLoginScreen = document.getElementById('admin-login-screen');
+        const adminMainContainer = document.getElementById('admin-main-container');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        const correctUsername = "admin";
+        const correctPassword = "Trust5454.";
+
+        adminLoginForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const username = document.getElementById('admin-username').value;
+            const password = document.getElementById('admin-password').value;
+
+            if (username === correctUsername && password === correctPassword) {
+                // Giriş başarılı
+                adminLoginScreen.style.display = 'none';
+                adminMainContainer.style.display = 'block';
+                localStorage.setItem('isAdminLoggedIn', 'true');
+            } else {
+                alert('Hatalı kullanıcı adı veya şifre.');
+            }
+        });
+
+        // Sayfa yüklendiğinde giriş kontrolü
+        document.addEventListener('DOMContentLoaded', function() {
+            const isAdminLoggedIn = localStorage.getItem('isAdminLoggedIn');
+            if (isAdminLoggedIn === 'true') {
+                adminLoginScreen.style.display = 'none';
+                adminMainContainer.style.display = 'block';
+            } else {
+                adminLoginScreen.style.display = 'block';
+                adminMainContainer.style.display = 'none';
+            }
+        });
+
+        // Çıkış yap butonu
+        logoutBtn.addEventListener('click', function() {
+            localStorage.removeItem('isAdminLoggedIn');
+            adminLoginScreen.style.display = 'block';
+            adminMainContainer.style.display = 'none';
+        });
+
+        // Şifre göster/gizle fonksiyonu
+        function toggleAdminPassword() {
+            var passwordInput = document.getElementById("admin-password");
+            var passwordToggle = document.querySelector(".password-toggle i");
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                passwordToggle.classList.remove("fa-eye");
+                passwordToggle.classList.add("fa-eye-slash");
+            } else {
+                passwordInput.type = "password";
+                passwordToggle.classList.remove("fa-eye-slash");
+                passwordToggle.classList.add("fa-eye");
+            }
+        }
+    </script>
 </body>
 </html>
