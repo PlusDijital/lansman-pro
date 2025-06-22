@@ -1,7 +1,7 @@
 
 {
-  "name": "ReviewBoost Admin Panel",
-  "short_name": "ReviewBoost",
+  "name": "TrustReviewz Admin Panel",
+  "short_name": "TrustReviewz",
   "description": "E-ticaret başarısı için güvenilir yorum ve rating yönetim paneli",
   "start_url": "/admin.html",
   "display": "standalone",
