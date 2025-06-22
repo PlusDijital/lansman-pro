@@ -347,14 +347,14 @@ function loadDefaultData() {
 
     const defaultData = {
         'hero-title': 'Yapay Zeka ile Tek Tıkla\nE-ticaret Başarısı',
-        'hero-description': 'ReviewBoost ile Etsy, eBay ve Fiverr\'da satışlarınızı artırın!',
+        'hero-description': 'TrustReviewz ile Etsy, eBay ve Fiverr\'da satışlarınızı artırın!',
         'hero-btn1': 'Kayıt Ol',
         'hero-btn2': 'Giriş Yap',
         'features-title': 'Yapay Zeka Destekli Yorum Sistemi',
         'features-description': 'Tüm platformları tek panelde yönet. Yapay zekanın gücüyle satışlarını artır.',
         'site-title': 'TrustReviewz',
         'site-description': 'E-ticaret başarısı için güvenilir yorum hizmetleri',
-        'contact-email': 'info@reviewboost.com',
+        'contact-email': 'info@trustreviewz.com',
         'contact-phone': '+90 XXX XXX XX XX',
         'total-users': '1247',
         'total-orders': '856',
@@ -387,7 +387,7 @@ function loadDefaultData() {
         'gtm-id': '',
         'fb-pixel-id': '',
         'robots-content': 'User-agent: *\nAllow: /\nSitemap: https://trustreviewz.com/sitemap.xml',
-        'schema-json': '{"@context": "https://schema.org", "@type": "Organization", "name": "ReviewBoost"}',
+        'schema-json': '{"@context": "https://schema.org", "@type": "Organization", "name": "TrustReviewz"}',
         // Kod Alanları
         'head-code': '',
         'footer-code': '',
@@ -1715,9 +1715,9 @@ function updateSeoPreview() {
     const previewOgImage = document.getElementById('preview-og-image');
 
     // Değerleri al
-    const metaTitle = getValue('meta-title') || 'ReviewBoost - E-ticaret Başarısı';
+    const metaTitle = getValue('meta-title') || 'TrustReviewz - E-ticaret Başarısı';
     const metaDescription = getValue('meta-description') || 'Yapay zeka ile e-ticaret satışlarınızı artırın...';
-    const canonicalUrl = getValue('canonical-url') || 'reviewboost.com';
+    const canonicalUrl = getValue('canonical-url') || 'trustreviewz.com';
     const ogTitle = getValue('og-title') || metaTitle;
     const ogDescription = getValue('og-description') || metaDescription;
     const ogImage = getValue('og-image');
@@ -1760,8 +1760,7 @@ function truncateText(text, maxLength) {
     if (text.length <= maxLength) {
         return text;
     }
-    return text.substring(0, maxLength - 3) + '...';
-}
+    return text.substring(0, maxLength - 3) + '...';}
 
 function generateMetaTags() {
     const seoData = {
@@ -1769,7 +1768,7 @@ function generateMetaTags() {
         description: getValue('meta-description'),
         keywords: getValue('meta-keywords'),
         canonical: getValue('canonical-url'),
-        ogTitle: getValue('og-title'),```javascript
+        ogTitle: getValue('og-title'),
         ogDescription: getValue('og-description'),
         ogImage: getValue('og-image'),
         favicon: getValue('favicon-url'),
@@ -1785,7 +1784,7 @@ function generateMetaTags() {
     console.log('📝 Meta etiketler oluşturuluyor:', seoData);
 
     // Bu veriler ana sayfaya uygulanabilir
-    localStorage.setItem('reviewboost-seo-data', JSON.stringify(seoData));
+    localStorage.setItem('trustreviewz-seo-data', JSON.stringify(seoData));
     showAlert('SEO ayarları kaydedildi! Ana sayfaya uygulanması için sayfayı yenileyin.', 'success');
 }
 
@@ -1862,7 +1861,7 @@ function setupPageManagementEvents() {
 
 function loadPagesData() {
     try {
-        const savedPages = localStorage.getItem('reviewboost-pages-data');
+        const savedPages = localStorage.getItem('trustreviewz-pages-data');
         if (savedPages) {
             pagesData = JSON.parse(savedPages);
             console.log('📄 Sayfa verileri yüklendi:', Object.keys(pagesData).length, 'sayfa');
@@ -1871,7 +1870,7 @@ function loadPagesData() {
             pagesData = {
                 'index.html': {
                     name: 'Ana Sayfa',
-                    title: 'ReviewBoost - Ana Sayfa',
+                    title: 'TrustReviewz - Ana Sayfa',
                     metaDescription: 'E-ticaret başarısı için güvenilir yorum hizmetleri',
                     content: getDefaultPageContent('index'),
                     customCSS: '',
@@ -1882,7 +1881,7 @@ function loadPagesData() {
                 },
                 'dashboard.html': {
                     name: 'Dashboard',
-                    title: 'ReviewBoost - Kullanıcı Paneli',
+                    title: 'TrustReviewz - Kullanıcı Paneli',
                     metaDescription: 'Kullanıcı dashboard paneli',
                     content: getDefaultPageContent('dashboard'),
                     customCSS: '',
@@ -1902,7 +1901,7 @@ function loadPagesData() {
 
 function savePagesData() {
     try {
-        localStorage.setItem('reviewboost-pages-data', JSON.stringify(pagesData));
+        localStorage.setItem('trustreviewz-pages-data', JSON.stringify(pagesData));
         console.log('✅ Sayfa verileri kaydedildi');
     } catch (error) {
         console.error('❌ Sayfa verileri kaydedilirken hata:', error);
@@ -2103,7 +2102,7 @@ function generateHtmlFile(url, pageData) {
 </html>`;
 
     // Save to localStorage for demo (in real app, would save to server)
-    localStorage.setItem(`reviewboost-page-${url}`, htmlContent);
+    localStorage.setItem(`trustreviewz-page-${url}`, htmlContent);
     console.log(`📄 ${url} dosyası oluşturuldu`);
 }
 
@@ -2153,7 +2152,7 @@ function hidePagePreview() {
 }
 
 function downloadPage(url) {
-    const savedHtml = localStorage.getItem(`reviewboost-page-${url}`);
+    const savedHtml = localStorage.getItem(`trustreviewz-page-${url}`);
     if (!savedHtml) {
         showAlert('Sayfa dosyası bulunamadı!', 'error');
         return;
@@ -2184,7 +2183,7 @@ function deletePage(url) {
 
     if (confirm(`"${page.name}" sayfasını silmek istediğinizden emin misiniz?\n\nBu işlem geri alınamaz!`)) {
         delete pagesData[url];
-        localStorage.removeItem(`reviewboost-page-${url}`);
+        localStorage.removeItem(`trustreviewz-page-${url}`);
         savePagesData();
         updatePagesTable();
         showAlert(`"${page.name}" sayfası silindi!`, 'success');
@@ -2248,7 +2247,7 @@ function getDefaultPageContent(type) {
 
         case 'index':
             return `<div class="hero">
-    <h1>ReviewBoost</h1>
+    <h1>TrustReviewz</h1>
     <p>E-ticaret başarısı için güvenilir yorum hizmetleri</p>
 </div>`;
 
@@ -2265,7 +2264,7 @@ function getDefaultPageContent(type) {
 
 function viewOrderPhotos(orderId) {
     try {
-        const customerOrders = JSON.parse(localStorage.getItem('reviewboost-admin-orders') || '[]');
+        const customerOrders = JSON.parse(localStorage.getItem('trustreviewz-admin-orders') || '[]');
         const order = customerOrders.find(o => o.id === orderId);
 
         if (!order || !order.photos || order.photos.length === 0) {
@@ -2561,7 +2560,6 @@ function sendAdminTicketReply(ticketId, replyText) {
     try {
         // Kullanıcı ticketlarını güncelle
         let userTickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
-        ```javascript
         const ticketIndex = userTickets.findIndex(t => t.id === ticketId);
 
         if (ticketIndex !== -1) {
@@ -3167,4 +3165,27 @@ function searchTickets() {
         const ticketContent = card.textContent.toLowerCase();
         card.style.display = ticketContent.includes(searchTerm) ? 'block' : 'none';
     });
+}
+
+function loadDashboard() {
+    // Support tickets stats
+    const allTickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+    updateTicketStats(allTickets);
+
+    // Load users
+    const totalUsers = getValue('total-users') || '0'; // get value from input
+    const totalUsersElement = document.getElementById('total-users');
+        if(totalUsersElement) totalUsersElement.textContent = totalUsers;
+
+    // Orders
+    const totalOrders = getValue('total-orders') || '0';
+    const totalOrdersElement = document.getElementById('total-orders');
+        if(totalOrdersElement) totalOrdersElement.textContent = totalOrders;
+
+    // Revenue
+    const totalRevenue = getValue('total-revenue') || '0';
+    const totalRevenueElement = document.getElementById('total-revenue');
+        if(totalRevenueElement) totalRevenueElement.textContent = totalRevenue;
+
+        console.log('📊 Dashboard güncellendi');
 }
