@@ -631,11 +631,21 @@ td {
 
 /* Mobile-First Responsive Design */
 @media (max-width: 1024px) {
+    .admin-layout {
+        flex-direction: column;
+    }
+
     .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 85vw;
+        height: 100vh;
         transform: translateX(-100%);
         transition: transform 0.3s ease;
         z-index: 9999;
-        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
+        box-shadow: 2px 0 20px rgba(0, 0, 0, 0.5);
+        background: linear-gradient(180deg, var(--sidebar-bg) 0%, #151628 100%);
     }
 
     .sidebar.active {
@@ -645,14 +655,32 @@ td {
     .main-content {
         margin-left: 0;
         width: 100%;
+        min-height: 100vh;
     }
 
     .mobile-menu-btn {
-        display: block;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0.75rem;
+        border-radius: var(--border-radius);
+        background: rgba(255, 107, 53, 0.1);
+        border: 1px solid rgba(255, 107, 53, 0.3);
+        color: var(--primary-color);
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .mobile-menu-btn:hover {
+        background: rgba(255, 107, 53, 0.2);
+        border-color: var(--primary-color);
     }
 
     .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: 1fr;
         gap: 1rem;
     }
 
@@ -663,50 +691,98 @@ td {
 
     .content-area {
         padding: 1rem;
+        margin: 0;
+        width: 100%;
+        box-sizing: border-box;
     }
 
     .top-bar {
         padding: 1rem;
-        flex-wrap: wrap;
-        gap: 0.5rem;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 1rem;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: linear-gradient(90deg, var(--card-bg), rgba(37, 38, 64, 0.95));
+        backdrop-filter: blur(10px);
     }
 
     .top-actions {
-        flex-wrap: wrap;
+        display: flex;
         gap: 0.5rem;
+        align-items: center;
     }
 
     .top-actions .btn {
-        font-size: 0.875rem;
-        padding: 0.75rem 1rem;
+        font-size: 0.8rem;
+        padding: 0.6rem 1rem;
+        white-space: nowrap;
+        min-width: auto;
     }
 
-    .admin-header {
-        padding: 1rem;
-        flex-wrap: wrap;
+    .header-left {
+        display: flex;
+        align-items: center;
         gap: 1rem;
+        flex: 1;
     }
 
     .header-right {
-        flex-wrap: wrap;
+        display: flex;
         gap: 0.5rem;
+        align-items: center;
+        flex-shrink: 0;
     }
 
     .header-right .btn {
-        font-size: 0.875rem;
-        padding: 0.75rem 1rem;
+        font-size: 0.8rem;
+        padding: 0.6rem 0.8rem;
+        white-space: nowrap;
+    }
+
+    #page-title {
+        font-size: 1.2rem;
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
         white-space: nowrap;
     }
 }
 
 @media (max-width: 768px) {
+    body {
+        font-size: 14px;
+        overflow-x: hidden;
+    }
+
+    .admin-layout {
+        min-height: 100vh;
+        width: 100%;
+    }
+
     .sidebar {
-        width: 85vw;
-        max-width: 300px;
+        width: 90vw;
+        max-width: 320px;
+        height: 100vh;
+        overflow-y: auto;
+    }
+
+    .main-content {
+        width: 100%;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
     }
 
     .content-area {
         padding: 0.75rem;
+        flex: 1;
+        width: 100%;
+        box-sizing: border-box;
+        overflow-x: hidden;
     }
 
     .stats-grid {
@@ -717,8 +793,9 @@ td {
     .stat-card {
         flex-direction: row;
         align-items: center;
-        padding: 1.25rem;
+        padding: 1rem;
         gap: 1rem;
+        min-height: auto;
     }
 
     .stat-icon {
@@ -734,7 +811,7 @@ td {
     }
 
     .stat-number {
-        font-size: 1.75rem;
+        font-size: 1.5rem;
         margin: 0.25rem 0;
     }
 
@@ -746,6 +823,8 @@ td {
     .table-container {
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
+        border-radius: var(--border-radius);
+        margin-bottom: 1rem;
     }
 
     .table-header {
@@ -755,7 +834,13 @@ td {
         padding: 1rem;
     }
 
+    .table-header h3 {
+        font-size: 1.1rem;
+        margin: 0;
+    }
+
     .filters {
+        display: flex;
         flex-direction: column;
         gap: 0.75rem;
     }
@@ -763,41 +848,67 @@ td {
     .filters .form-control {
         width: 100%;
         font-size: 16px; /* Prevents zoom on iOS */
+        padding: 0.75rem;
     }
 
     table {
-        font-size: 0.8rem;
-        min-width: 600px;
+        font-size: 0.75rem;
+        min-width: 100%;
+        width: 100%;
     }
 
     th, td {
-        padding: 0.75rem 0.5rem;
+        padding: 0.5rem 0.25rem;
+        font-size: 0.75rem;
         white-space: nowrap;
     }
 
     .top-bar {
         padding: 0.75rem 1rem;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 1rem;
-    }
-
-    .header-left,
-    .header-right {
-        width: 100%;
+        flex-direction: row;
         justify-content: space-between;
         align-items: center;
+        gap: 0.5rem;
+        min-height: 60px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex: 1;
+        min-width: 0;
     }
 
     .header-right {
-        justify-content: flex-end;
-        flex-wrap: wrap;
-        gap: 0.5rem;
+        display: flex;
+        gap: 0.25rem;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .header-right .btn {
+        font-size: 0.7rem;
+        padding: 0.5rem 0.75rem;
+        white-space: nowrap;
+        min-width: auto;
     }
 
     #page-title {
-        font-size: 1.25rem;
+        font-size: 1rem;
         margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 150px;
+    }
+
+    .card {
+        margin-bottom: 1rem;
+        border-radius: var(--border-radius);
     }
 
     .card-header {
@@ -807,11 +918,17 @@ td {
         align-items: stretch;
     }
 
+    .card-header h3 {
+        font-size: 1.1rem;
+        margin: 0;
+    }
+
     .card-body {
         padding: 1rem;
     }
 
     .card-actions {
+        display: flex;
         flex-direction: column;
         gap: 0.75rem;
         width: 100%;
@@ -820,39 +937,51 @@ td {
     .card-actions .btn {
         width: 100%;
         justify-content: center;
+        padding: 0.75rem;
     }
 
     .admin-login-container {
         margin: 1rem;
-        padding: 2rem 1.5rem;
+        padding: 1.5rem;
         border-radius: 15px;
+        width: calc(100% - 2rem);
+        box-sizing: border-box;
     }
 
     .admin-logo h2 {
-        font-size: 1.75rem;
+        font-size: 1.5rem;
     }
 
     .admin-logo i {
-        font-size: 2.5rem;
+        font-size: 2rem;
     }
 
     .admin-login-form .btn-large {
         padding: 1rem;
         font-size: 1rem;
+        width: 100%;
     }
 
     .form-group {
-        margin-bottom: 1.25rem;
+        margin-bottom: 1rem;
     }
 
     .form-control {
         font-size: 16px; /* Prevents zoom on iOS */
-        padding: 1rem;
+        padding: 0.875rem;
         min-height: 48px; /* Better touch target */
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 1rem;
     }
 
     .input-wrapper {
         position: relative;
+        width: 100%;
     }
 
     .input-wrapper i {
@@ -866,6 +995,9 @@ td {
 
     .input-wrapper input {
         padding-left: 3rem;
+        padding-right: 3rem;
+        width: 100%;
+        box-sizing: border-box;
     }
 
     .password-toggle {
@@ -879,42 +1011,88 @@ td {
         cursor: pointer;
         padding: 0.5rem;
         z-index: 2;
+        min-width: 44px;
+        min-height: 44px;
     }
 
     .btn-icon {
-        min-width: 40px;
-        min-height: 40px;
+        min-width: 44px;
+        min-height: 44px;
         padding: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .nav-link {
         padding: 1rem 1.5rem;
-        font-size: 1rem;
+        font-size: 0.9rem;
         min-height: 48px;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        box-sizing: border-box;
     }
 
     .sidebar-nav {
         padding: 0.5rem 0;
+        width: 100%;
     }
 
     .nav-section-title {
         padding: 1rem 1.5rem 0.75rem;
-        font-size: 0.75rem;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
     }
 
-    /* Mobile table improvements */
-    .mobile-table-wrapper {
+    .sidebar-header {
+        padding: 1.5rem;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    .sidebar-header h2 {
+        font-size: 1.2rem;
+    }
+
+    .sidebar-footer {
+        padding: 1rem 1.5rem;
+    }
+
+    /* Touch-friendly improvements */
+    .btn, .nav-link, .form-control, .btn-icon {
+        -webkit-tap-highlight-color: rgba(255, 107, 53, 0.2);
+        cursor: pointer;
+    }
+
+    /* Better modal on mobile */
+    .user-modal,
+    .admin-ticket-modal,
+    .photos-modal,
+    .order-details-modal {
+        margin: 0.5rem;
+        max-width: calc(100vw - 1rem);
+        max-height: calc(100vh - 1rem);
+        width: calc(100vw - 1rem);
+    }
+
+    .modal-header,
+    .modal-body,
+    .modal-footer {
+        padding: 1rem;
+    }
+
+    .modal-header h3 {
+        font-size: 1.1rem;
+    }
+
+    /* Responsive tables - show mobile cards instead */
+    .table-container table {
         display: none;
     }
 
-    @media (max-width: 768px) {
-        .table-container table {
-            display: none;
-        }
-
-        .mobile-table-wrapper {
-            display: block;
-        }
+    .mobile-table-wrapper {
+        display: block;
     }
 
     .mobile-card {
@@ -939,67 +1117,58 @@ td {
         font-weight: 700;
         color: var(--text-primary);
         margin: 0;
+        font-size: 1rem;
     }
 
     .mobile-card-meta {
-        font-size: 0.875rem;
+        font-size: 0.8rem;
         color: var(--text-secondary);
     }
 
     .mobile-card-body {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr;
         gap: 0.75rem;
         margin-bottom: 1rem;
     }
 
     .mobile-card-field {
         display: flex;
-        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid rgba(51, 51, 68, 0.2);
+    }
+
+    .mobile-card-field:last-child {
+        border-bottom: none;
     }
 
     .mobile-card-label {
-        font-size: 0.75rem;
+        font-size: 0.8rem;
         color: var(--text-secondary);
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 0.25rem;
+        font-weight: 600;
     }
 
     .mobile-card-value {
         color: var(--text-primary);
         font-weight: 500;
+        text-align: right;
     }
 
     .mobile-card-actions {
         display: flex;
         gap: 0.5rem;
-        justify-content: flex-end;
+        justify-content: center;
         padding-top: 0.75rem;
         border-top: 1px solid var(--border-color);
+        flex-wrap: wrap;
     }
 
-    /* Touch-friendly improvements */
-    .btn, .nav-link, .form-control, .btn-icon {
-        -webkit-tap-highlight-color: rgba(255, 107, 53, 0.2);
-    }
-
-    /* Prevent horizontal scroll */
-    .content-area {
-        overflow-x: hidden;
-    }
-
-    /* Better modal on mobile */
-    .user-modal {
-        margin: 0.5rem;
-        max-width: calc(100vw - 1rem);
-        max-height: calc(100vh - 1rem);
-    }
-
-    .modal-header,
-    .modal-body,
-    .modal-footer {
-        padding: 1rem;
+    .mobile-card-actions .btn-icon {
+        flex: 1;
+        min-width: 44px;
+        max-width: 60px;
     }
 
     /* Hide desktop elements on mobile */
@@ -1010,6 +1179,16 @@ td {
     /* Show only on mobile */
     .show-mobile {
         display: block !important;
+    }
+
+    /* Fix viewport issues */
+    html, body {
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    * {
+        box-sizing: border-box;
     }
 }
 
