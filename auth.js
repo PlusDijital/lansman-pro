@@ -141,15 +141,9 @@ function handleLogin(e) {
         submitBtn.innerHTML = originalText;
         submitBtn.disabled = false;
 
-        // Check credentials (demo purposes)
-        if (email === 'demo@trustreviewz.com' && password === '123456') {
-            showSuccessMessage();
-            setTimeout(() => {
-                window.location.href = 'dashboard.html';
-            }, 2000);
-        } else {
-            showError(document.getElementById('login-password'), 'E-posta veya şifre hatalı');
-        }
+        // Check credentials - implement real authentication here
+        // For now, reject all login attempts until proper auth is implemented
+        showError(document.getElementById('login-password'), 'Kimlik doğrulama sistemi henüz aktif değil');
     }, 1500);
 }
 
@@ -247,27 +241,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-// Auto-fill demo credentials
-document.addEventListener('DOMContentLoaded', function() {
-    const loginEmailInput = document.getElementById('login-email');
-    const loginPasswordInput = document.getElementById('login-password');
-    
-    // Add demo button for testing
-    setTimeout(() => {
-        const demoBtn = document.createElement('button');
-        demoBtn.type = 'button';
-        demoBtn.className = 'btn btn-outline';
-        demoBtn.style.marginTop = '12px';
-        demoBtn.innerHTML = '<i class="fas fa-magic"></i> Demo Hesabı Kullan';
-        demoBtn.addEventListener('click', function() {
-            loginEmailInput.value = 'demo@trustreviewz.com';
-            loginPasswordInput.value = '123456';
-        });
-        
-        const loginForm = document.querySelector('.login-form');
-        loginForm.appendChild(demoBtn);
-    }, 1000);
-});
+// Removed demo credentials functionality
 
 // Smooth transitions
 document.addEventListener('DOMContentLoaded', function() {
