@@ -444,9 +444,6 @@ function updatePrice() {
         case '3days':
             deliveryPrice = 0;
             break;
-        case '7days':
-            deliveryPrice = -10; // $10 indirim
-            break;
     }
 
     const totalPrice = basePrice + deliveryPrice;
@@ -883,8 +880,7 @@ function getPlatformIcon(platform) {
 function getDeliveryText(delivery) {
     const deliveryMap = {
         '24h': '24 Saat (Express)',
-        '3days': '3 Gün (Standart)',
-        '7days': '7 Gün (Ekonomik)'
+        '3days': '3 Gün (Standart)'
     };
     return deliveryMap[delivery] || 'Standart';
 }
