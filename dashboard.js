@@ -243,6 +243,7 @@ function initializeRatingMaker() {
 
 function initializePlatformSelector() {
     const platformOptions = document.querySelectorAll('.platform-option');
+    const productUrlInput = document.getElementById('productUrl');
 
     platformOptions.forEach(option => {
         option.addEventListener('click', function() {
@@ -253,10 +254,41 @@ function initializePlatformSelector() {
             this.classList.add('active');
             selectedPlatform = this.getAttribute('data-platform');
 
+            // Platform'a göre URL placeholder'ını güncelle
+            if (productUrlInput) {
+                updateUrlPlaceholder(selectedPlatform, productUrlInput);
+            }
+
             console.log('🌐 Platform seçildi:', selectedPlatform);
             updatePrice();
         });
     });
+}
+
+function updateUrlPlaceholder(platform, inputElement) {
+    const placeholders = {
+        'etsy': 'https://www.etsy.com/listing/123456789/urun-adi',
+        'ebay': 'https://www.ebay.com/itm/123456789012',
+        'fiverr': 'https://www.fiverr.com/kullanici-adi/hizmet-adi'
+    };
+
+    const examples = {
+        'etsy': 'Örnek: https://www.etsy.com/listing/123456789/handmade-jewelry',
+        'ebay': 'Örnek: https://www.ebay.com/itm/123456789012',
+        'fiverr': 'Örnek: https://www.fiverr.com/john_doe/logo-design-service'
+    };
+
+    if (placeholders[platform]) {
+        inputElement.placeholder = placeholders[platform];
+        inputElement.title = examples[platform];
+        
+        // Varolan değeri temizle (opsiyonel)
+        if (inputElement.value && !inputElement.value.includes(platform === 'etsy' ? 'etsy.com' : platform === 'ebay' ? 'ebay.com' : 'fiverr.com')) {
+            inputElement.value = '';
+        }
+        
+        console.log(`📝 ${platform.toUpperCase()} için URL formatı güncellendi`);
+    }
 }
 
 function initializeRatingSelector() {

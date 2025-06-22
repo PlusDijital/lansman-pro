@@ -699,11 +699,20 @@ body {
 .platform-option:hover {
     border-color: rgba(0, 212, 170, 0.5);
     background: rgba(0, 212, 170, 0.1);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 212, 170, 0.2);
 }
 
 .platform-option.active {
     border-color: #00d4aa;
     background: rgba(0, 212, 170, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 212, 170, 0.3);
+}
+
+.platform-option.active .platform-name {
+    color: #00d4aa;
+    font-weight: 600;
 }
 
 .platform-icon {
