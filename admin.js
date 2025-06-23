@@ -3374,20 +3374,31 @@ function loadDashboard() {
     const allTickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
     updateTicketStats(allTickets);
 
-    // Load users
-    const totalUsers = getValue('total-users') || '0'; // get value from input
-    const totalUsersElement = document.getElementById('total-users');
-        if(totalUsersElement) totalUsersElement.textContent = totalUsers;
+    // Load users - Stat card'lardaki değerleri güncelle
+    const totalUsers = getValue('total-users') || '1247';
+    const totalOrders = getValue('total-orders') || '856';
+    const totalRevenue = getValue('total-revenue') || '45230';
+    const activeComments = getValue('active-comments') || '3421';
 
-    // Orders
-    const totalOrders = getValue('total-orders') || '0';
-    const totalOrdersElement = document.getElementById('total-orders');
-        if(totalOrdersElement) totalOrdersElement.textContent = totalOrders;
+    // Dashboard stat cards'ları güncelle
+    const statCards = document.querySelectorAll('.stat-card .stat-number');
+    if (statCards.length >= 4) {
+        statCards[0].textContent = totalUsers;
+        statCards[1].textContent = totalOrders;
+        statCards[2].textContent = `₺${totalRevenue}`;
+        statCards[3].textContent = activeComments;
+    }
 
-    // Revenue
-    const totalRevenue = getValue('total-revenue') || '0';
-    const totalRevenueElement = document.getElementById('total-revenue');
-        if(totalRevenueElement) totalRevenueElement.textContent = totalRevenue;
+    // Input elementlerini de güncelle (varsa)
+    const totalUsersInput = document.getElementById('total-users');
+    const totalOrdersInput = document.getElementById('total-orders');
+    const totalRevenueInput = document.getElementById('total-revenue');
+    const activeCommentsInput = document.getElementById('active-comments');
 
-        console.log('📊 Dashboard güncellendi');
+    if (totalUsersInput) totalUsersInput.value = totalUsers;
+    if (totalOrdersInput) totalOrdersInput.value = totalOrders;
+    if (totalRevenueInput) totalRevenueInput.value = totalRevenue;
+    if (activeCommentsInput) activeCommentsInput.value = activeComments;
+
+    console.log('📊 Dashboard güncellendi');
 }
