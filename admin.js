@@ -848,6 +848,9 @@ function initializeSecuritySection() {
 
 // Users Section Functions
 function initializeUsersSection() {
+    // Load real user data
+    loadRealUserData();
+
     // Add new user button
     const addUserBtn = document.querySelector('#users .btn-primary');
     if (addUserBtn) {
@@ -855,32 +858,101 @@ function initializeUsersSection() {
             showAddUserModal();
         });
     }
+}
 
-    // Edit user buttons
-    const editBtns = document.querySelectorAll('#users .btn-icon .fa-edit');
+function loadRealUserData() {
+    const usersTableBody = document.querySelector('#users tbody');
+    if (!usersTableBody) return;
+
+    // Get users from localStorage
+    const users = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+    
+    // Clear existing table
+    usersTableBody.innerHTML = '';
+
+    if (users.length === 0) {
+        usersTableBody.innerHTML = `
+            <tr>
+                <td colspan="6" style="text-align: center; color: #a0a0a0; padding: 2rem;">
+                    Henüz kayıtlı kullanıcı bulunmuyor
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    // Add each user to table
+    users.forEach(user => {
+        const row = document.createElement('tr');
+        
+        const planClass = user.plan.toLowerCase();
+        const statusClass = user.status === 'Aktif' ? 'active' : user.status === 'Askıda' ? 'pending' : 'inactive';
+
+        row.innerHTML = `
+            <td>${user.fullName}</td>
+            <td>${user.email}</td>
+            <td><span class="plan ${planClass}">${user.plan}</span></td>
+            <td>${user.registrationDate}</td>
+            <td><span class="status ${statusClass}">${user.status}</span></td>
+            <td>
+                <button class="btn-icon edit-user-btn" data-user-id="${user.id}">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn-icon delete-user-btn" data-user-id="${user.id}">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </td>
+        `;
+
+        usersTableBody.appendChild(row);
+    });
+
+    // Add event listeners to new buttons
+    attachUserButtonEvents();
+
+    // Update total user count in dashboard
+    updateTotalUserCount(users.length);
+}
+
+function attachUserButtonEvents() {
+    const editBtns = document.querySelectorAll('.edit-user-btn');
+    const deleteBtns = document.querySelectorAll('.delete-user-btn');
+
     editBtns.forEach(btn => {
-        btn.parentElement.addEventListener('click', function() {
-            const row = this.closest('tr');
-            const userData = {
-                name: row.cells[0].textContent,
-                email: row.cells[1].textContent,
-                plan: row.cells[2].textContent,
-                status: row.cells[4].textContent
-            };
-            editUser(userData, row);
+        btn.addEventListener('click', function() {
+            const userId = this.getAttribute('data-user-id');
+            const users = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                const userData = {
+                    id: user.id,
+                    name: user.fullName,
+                    email: user.email,
+                    plan: user.plan,
+                    status: user.status
+                };
+                editUser(userData, this.closest('tr'));
+            }
         });
     });
 
-    // Delete user buttons
-    const deleteBtns = document.querySelectorAll('#users .btn-icon .fa-trash');
     deleteBtns.forEach(btn => {
-        btn.parentElement.addEventListener('click', function() {
-            const row = this.closest('tr');
-            const userName = row.cells[0].textContent;
-            const userEmail = row.cells[1].textContent;
-            deleteUser(userName, userEmail, row);
+        btn.addEventListener('click', function() {
+            const userId = this.getAttribute('data-user-id');
+            const users = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                deleteUser(user.fullName, user.email, this.closest('tr'), userId);
+            }
         });
     });
+}
+
+function updateTotalUserCount(count) {
+    const totalUsersElement = document.getElementById('total-users');
+    if (totalUsersElement) {
+        totalUsersElement.value = count.toString();
+    }
 }
 
 function showAddUserModal() {
@@ -977,8 +1049,13 @@ function editUser(userData, row) {
     document.body.insertAdjacentHTML('beforeend', modalHTML);
 }
 
-function deleteUser(userName, userEmail, row) {
+function deleteUser(userName, userEmail, row, userId) {
     if (confirm(`${userName} kullanıcısını silmek istediğinizden emin misiniz?\n\nE-posta: ${userEmail}\n\nBu işlem geri alınamaz!`)) {
+        // Remove from localStorage
+        const users = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+        const filteredUsers = users.filter(user => user.id !== userId);
+        localStorage.setItem('trustreviewz-users', JSON.stringify(filteredUsers));
+
         // Animate row removal
         row.style.transition = 'all 0.3s ease';
         row.style.opacity = '0';
@@ -988,12 +1065,8 @@ function deleteUser(userName, userEmail, row) {
             row.remove();
             showAlert(`${userName} kullanıcısı başarıyla silindi!`, 'success');
 
-            // Update user count in dashboard if available
-            const totalUsersElement = document.getElementById('total-users');
-            if (totalUsersElement) {
-                const currentCount = parseInt(totalUsersElement.value) || 0;
-                totalUsersElement.value = Math.max(0, currentCount - 1);
-            }
+            // Update user count
+            updateTotalUserCount(filteredUsers.length);
         }, 300);
     }
 }

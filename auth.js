@@ -1,4 +1,3 @@
-
 // Auth Tab Switching
 document.addEventListener('DOMContentLoaded', function() {
     const authTabs = document.querySelectorAll('.auth-tab');
@@ -7,11 +6,11 @@ document.addEventListener('DOMContentLoaded', function() {
     authTabs.forEach(tab => {
         tab.addEventListener('click', function() {
             const targetTab = this.getAttribute('data-tab');
-            
+
             // Remove active class from all tabs and forms
             authTabs.forEach(t => t.classList.remove('active'));
             authForms.forEach(f => f.classList.remove('active'));
-            
+
             // Add active class to clicked tab and corresponding form
             this.classList.add('active');
             document.getElementById(targetTab + '-form').classList.add('active');
@@ -60,7 +59,7 @@ function checkPasswordStrength() {
     const password = document.getElementById('register-password').value;
     const strengthBar = document.querySelector('.strength-fill');
     const strengthText = document.querySelector('.strength-text');
-    
+
     let strength = 0;
     let feedback = '';
 
@@ -113,7 +112,7 @@ function checkPasswordMatch() {
 // Handle Login
 function handleLogin(e) {
     e.preventDefault();
-    
+
     const email = document.getElementById('login-email').value;
     const password = document.getElementById('login-password').value;
     const rememberMe = document.getElementById('remember-me').checked;
@@ -150,7 +149,7 @@ function handleLogin(e) {
 // Handle Register
 function handleRegister(e) {
     e.preventDefault();
-    
+
     const firstName = document.getElementById('register-firstname').value;
     const lastName = document.getElementById('register-lastname').value;
     const email = document.getElementById('register-email').value;
@@ -199,13 +198,13 @@ function validatePhone(phone) {
 function showError(input, message) {
     const wrapper = input.parentElement;
     wrapper.classList.add('error');
-    
+
     // Remove existing error message
     const existingError = wrapper.parentElement.querySelector('.error-message');
     if (existingError) {
         existingError.remove();
     }
-    
+
     // Add error message
     const errorDiv = document.createElement('div');
     errorDiv.className = 'error-message show';
@@ -216,7 +215,7 @@ function showError(input, message) {
 function hideError(input) {
     const wrapper = input.parentElement;
     wrapper.classList.remove('error');
-    
+
     const errorMessage = wrapper.parentElement.querySelector('.error-message');
     if (errorMessage) {
         errorMessage.remove();
@@ -241,17 +240,31 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
+// Password toggle function
+function togglePassword(inputId) {
+    const passwordInput = document.getElementById(inputId);
+    const toggleBtn = passwordInput.parentElement.querySelector('.password-toggle i');
+
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleBtn.className = 'fas fa-eye-slash';
+    } else {
+        passwordInput.type = 'password';
+        toggleBtn.className = 'fas fa-eye';
+    }
+}
+
 // Removed demo credentials functionality
 
 // Smooth transitions
 document.addEventListener('DOMContentLoaded', function() {
     const inputs = document.querySelectorAll('input');
-    
+
     inputs.forEach(input => {
         input.addEventListener('focus', function() {
             this.parentElement.classList.add('focused');
         });
-        
+
         input.addEventListener('blur', function() {
             if (!this.value) {
                 this.parentElement.classList.remove('focused');
