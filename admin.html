@@ -289,6 +289,28 @@
                             </div>
                             <div class="card-body">
                                 <div class="form-group">
+                                    <label>Dashboard İstatistikleri</label>
+                                    <div class="stats-row">
+                                        <div class="stat-item">
+                                            <span class="stat-label">Toplam Kullanıcı</span>
+                                            <input type="number" id="total-users" class="form-control" value="1247">
+                                        </div>
+                                        <div class="stat-item">
+                                            <span class="stat-label">Toplam Sipariş</span>
+                                            <input type="number" id="total-orders" class="form-control" value="856">
+                                        </div>
+                                        <div class="stat-item">
+                                            <span class="stat-label">Toplam Gelir</span>
+                                            <input type="number" id="total-revenue" class="form-control" value="45230">
+                                        </div>
+                                        <div class="stat-item">
+                                            <span class="stat-label">Aktif Yorumlar</span>
+                                            <input type="number" id="active-comments" class="form-control" value="3421">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
                                     <label>Kullanıcı Siparişleri</label>
                                     <div class="stats-row">
                                         <div class="stat-item">
@@ -307,28 +329,76 @@
                                 </div>
 
                                 <div class="form-group">
-                                    <label>Kullanıcı Aktiviteleri</label>
-                                    <div id="recent-user-activities">
-                                        <div class="activity-item">
-                                            <span class="activity-time">2 dakika önce</span>
-                                            <span class="activity-text">Yeni sipariş oluşturuldu: #ORD-12345</span>
-                                        </div>
-                                        <div class="activity-item">
-                                            <span class="activity-time">15 dakika önce</span>
-                                            <span class="activity-text">Kullanıcı profili güncellendi</span>
-                                        </div>
-                                        <div class="activity-item">
-                                            <span class="activity-time">1 saat önce</span>
-                                            <span class="activity-text">Yorum talebi tamamlandı</span>
-                                        </div>
-                                    </div>
+                                    <label>Kullanıcı Yönetimi</label>
+                                    <button class="btn btn-primary" onclick="loadRealUserData()">
+                                        <i class="fas fa-sync"></i> Kullanıcı Verilerini Yenile
+                                    </button>
                                 </div>
-
-                                <button class="btn btn-outline" onclick="refreshUserData()">
-                                    <i class="fas fa-sync"></i> Kullanıcı Verilerini Yenile
-                                </button>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Tickets Section -->
+                <div id="tickets" class="content-section">
+                    <div class="content-header">
+                        <h2>Destek Talepleri</h2>
+                        <div class="header-actions">
+                            <button class="btn btn-outline" onclick="refreshTickets()">
+                                <i class="fas fa-sync"></i> Yenile
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="tickets-stats">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-ticket-alt"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-number" id="total-tickets">0</div>
+                                <div class="stat-label">Toplam Ticket</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-number" id="open-tickets">0</div>
+                                <div class="stat-label">Açık Ticketlar</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-reply"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-number" id="pending-tickets">0</div>
+                                <div class="stat-label">Bekleyen</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-number" id="resolved-tickets">0</div>
+                                <div class="stat-label">Çözülen</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tickets-container" id="admin-tickets-container">
+                        <!-- Tickets will be loaded here -->
+                    </div>
+
+                    <div id="empty-tickets-admin" class="empty-state" style="display: none;">
+                        <i class="fas fa-ticket-alt"></i>
+                        <h3>Henüz destek talebi yok</h3>
+                        <p>Kullanıcılar destek talebi oluşturduğunda burada görünecek.</p>
+                    </div>
+                </div>
 
                         <!-- Real-time Monitoring -->
                         <div class="card">
@@ -692,8 +762,7 @@ E-ticaret Başarısı</textarea>
                                 <div class="form-group">
                                     <label>Fatura E-posta Şablonu</label>
                                     <textarea id="invoice-template" class="form-control" rows="4">Sayın {CUSTOMER_NAME},
-{ORDER_ID} numaralı siparişinizin faturası ektedir.
-Toplam Tutar: {AMOUNT}
+{ORDER_ID} numaralı siparişinizin faturası ektedir.Toplam Tutar: {AMOUNT}
 İyi günler dileriz.</textarea>
                                 </div>
                             </div>
@@ -1424,7 +1493,7 @@ Toplam Tutar: {AMOUNT}
                                     </div>
                                     <button type="submit" class="btn btn-primary">
                                         <i class="fas fa-plus"></i> Paket Ekle
-                                    </button>
+                                                                   </button>
                                 </form>
                             </div>
                         </div>
