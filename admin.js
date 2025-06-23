@@ -864,13 +864,28 @@ function loadRealUserData() {
     const usersTableBody = document.querySelector('#users tbody');
     if (!usersTableBody) return;
 
-    // Get users from localStorage
-    const users = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+    // Farklı localStorage anahtarlarından kullanıcıları yükle
+    let users = [];
+    
+    // Ana kayıt sisteminden kullanıcıları al
+    const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+    const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
+    const dashboardUsers = JSON.parse(localStorage.getItem('dashboard-users') || '[]');
+    
+    // Tüm kaynaklardan kullanıcıları birleştir
+    users = [...mainUsers, ...authUsers, ...dashboardUsers];
+    
+    // E-posta bazında tekrarları kaldır
+    const uniqueUsers = users.filter((user, index, self) => 
+        index === self.findIndex(u => u.email === user.email)
+    );
+    
+    console.log('📊 Yüklenen kullanıcılar:', uniqueUsers.length, 'adet');
     
     // Clear existing table
     usersTableBody.innerHTML = '';
 
-    if (users.length === 0) {
+    if (uniqueUsers.length === 0) {
         usersTableBody.innerHTML = `
             <tr>
                 <td colspan="6" style="text-align: center; color: #a0a0a0; padding: 2rem;">
@@ -878,27 +893,36 @@ function loadRealUserData() {
                 </td>
             </tr>
         `;
+        updateTotalUserCount(0);
         return;
     }
 
     // Add each user to table
-    users.forEach(user => {
+    uniqueUsers.forEach(user => {
         const row = document.createElement('tr');
         
-        const planClass = user.plan.toLowerCase();
-        const statusClass = user.status === 'Aktif' ? 'active' : user.status === 'Askıda' ? 'pending' : 'inactive';
+        // Kullanıcı verilerini normalize et
+        const userName = user.fullName || user.firstName + ' ' + user.lastName || user.name || 'Bilinmiyor';
+        const userEmail = user.email || 'Bilinmiyor';
+        const userPlan = user.plan || 'Basic';
+        const userStatus = user.status || 'Aktif';
+        const userDate = user.registrationDate || user.createdAt || new Date().toLocaleDateString('tr-TR');
+        const userId = user.id || user.email || Date.now();
+        
+        const planClass = userPlan.toLowerCase();
+        const statusClass = userStatus === 'Aktif' ? 'active' : userStatus === 'Askıda' ? 'pending' : 'inactive';
 
         row.innerHTML = `
-            <td>${user.fullName}</td>
-            <td>${user.email}</td>
-            <td><span class="plan ${planClass}">${user.plan}</span></td>
-            <td>${user.registrationDate}</td>
-            <td><span class="status ${statusClass}">${user.status}</span></td>
+            <td>${userName}</td>
+            <td>${userEmail}</td>
+            <td><span class="plan ${planClass}">${userPlan}</span></td>
+            <td>${userDate}</td>
+            <td><span class="status ${statusClass}">${userStatus}</span></td>
             <td>
-                <button class="btn-icon edit-user-btn" data-user-id="${user.id}">
+                <button class="btn-icon edit-user-btn" data-user-id="${userId}">
                     <i class="fas fa-edit"></i>
                 </button>
-                <button class="btn-icon delete-user-btn" data-user-id="${user.id}">
+                <button class="btn-icon delete-user-btn" data-user-id="${userId}">
                     <i class="fas fa-trash"></i>
                 </button>
             </td>
@@ -911,7 +935,10 @@ function loadRealUserData() {
     attachUserButtonEvents();
 
     // Update total user count in dashboard
-    updateTotalUserCount(users.length);
+    updateTotalUserCount(uniqueUsers.length);
+    
+    // Ana localStorage'a birleştirilmiş kullanıcıları kaydet
+    localStorage.setItem('trustreviewz-users', JSON.stringify(uniqueUsers));
 }
 
 function attachUserButtonEvents() {

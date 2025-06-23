@@ -164,6 +164,79 @@ function handleRegister(e) {
     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Hesap oluşturuluyor...';
     submitBtn.disabled = true;
 
+    // Basic validation
+    if (!firstName.trim() || !lastName.trim()) {
+        showError(document.getElementById('register-firstname'), 'Ad ve soyad boş olamaz');
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+        return;
+    }
+
+    if (!validateEmail(email)) {
+        showError(document.getElementById('register-email'), 'Geçerli bir e-posta adresi girin');
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+        return;
+    }
+
+    if (password.length < 6) {
+        showError(document.getElementById('register-password'), 'Şifre en az 6 karakter olmalıdır');
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        showError(document.getElementById('register-confirm-password'), 'Şifreler eşleşmiyor');
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+        return;
+    }
+
+    if (!acceptTerms) {
+        showError(document.getElementById('accept-terms'), 'Kullanım şartlarını kabul etmelisiniz');
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+        return;
+    }
+
+    // Save user data to localStorage for admin panel
+    const userData = {
+        id: Date.now().toString(),
+        fullName: firstName.trim() + ' ' + lastName.trim(),
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        plan: 'Basic',
+        status: 'Aktif',
+        registrationDate: new Date().toLocaleDateString('tr-TR'),
+        createdAt: new Date().toISOString(),
+        password: password // In real app, this should be hashed
+    };
+
+    // Get existing users and add new user
+    const existingUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+    
+    // Check if user already exists
+    const userExists = existingUsers.find(user => user.email === email.trim());
+    if (userExists) {
+        showError(document.getElementById('register-email'), 'Bu e-posta adresi zaten kayıtlı');
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+        return;
+    }
+
+    existingUsers.push(userData);
+    localStorage.setItem('trustreviewz-users', JSON.stringify(existingUsers));
+
+    // Also save to registered-users for backward compatibility
+    const registeredUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
+    registeredUsers.push(userData);
+    localStorage.setItem('registered-users', JSON.stringify(registeredUsers));
+
+    console.log('✅ Yeni kullanıcı kaydedildi:', userData);
+
     // Simulate API call
     setTimeout(() => {
         // Reset button
