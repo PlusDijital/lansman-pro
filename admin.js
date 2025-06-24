@@ -208,8 +208,41 @@ setInterval(() => {
 
 let currentSection = 'dashboard';
 
+function initializeSectionSpecificFeatures(sectionName) {
+    switch(sectionName) {
+        case 'users':
+            initializeUsersSection();
+            break;
+        case 'orders':
+            initializeOrdersManagement();
+            break;
+        case 'live-chat':
+            loadLiveChatData();
+            break;
+        case 'ticket-management':
+            initializeTicketManagement();
+            break;
+        case 'packages':
+            initializePackagesSection();
+            break;
+        case 'seo-settings':
+            initializeSeoSection();
+            break;
+        case 'page-management':
+            initializePageManagement();
+            break;
+        case 'dashboard-integration':
+            initializeDashboardManagement();
+            break;
+        default:
+            console.log(`📄 ${sectionName} için özel yükleyici yok`);
+    }
+}
+
 function initializeAdmin() {
     try {
+        console.log('🚀 Admin panel başlatılıyor...');
+        
         // Navigation sistemi
         setupNavigation();
 
@@ -225,10 +258,10 @@ function initializeAdmin() {
         // Auto-save özelliği
         setupAutoSave();
 
-        console.log('✅ Admin panel başarıyla yüklendi!');
+        // Dashboard yükle
+        loadDashboard();
 
-        // İlk bölümü göster
-        showSection('dashboard');
+        console.log('✅ Admin panel başarıyla yüklendi!');
 
     } catch (error) {
         console.error('❌ Admin panel başlatma hatası:', error);
@@ -237,67 +270,91 @@ function initializeAdmin() {
 }
 
 function setupNavigation() {
-    const navLinks = document.querySelectorAll('.nav-link');
-    const sections = document.querySelectorAll('.content-section');
-    const pageTitle = document.getElementById('page-title');
+    // Küçük bir gecikme ile navigation'ı kur
+    setTimeout(() => {
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('.content-section');
+        const pageTitle = document.getElementById('page-title');
 
-    console.log('📋 Navigation kuruluyor...', {
-        navLinks: navLinks.length,
-        sections: sections.length
-    });
-
-    navLinks.forEach((link, index) => {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
-
-            const targetSection = this.getAttribute('data-section');
-            console.log(`🔄 Bölüm değiştiriliyor: ${currentSection} → ${targetSection}`);
-
-            if (!targetSection) {
-                console.error('❌ data-section bulunamadı:', this);
-                return;
-            }
-
-            // Tüm nav linklerinden active sınıfını kaldır
-            navLinks.forEach(nav => nav.classList.remove('active'));
-
-            // Tüm content section'lardan active sınıfını kaldır
-            sections.forEach(section => section.classList.remove('active'));
-
-            // Yeni linki aktif et
-            this.classList.add('active');
-
-            // Yeni section'ı göster
-            const targetElement = document.getElementById(targetSection);
-            if (targetElement) {
-                targetElement.classList.add('active');
-                console.log('✅ Bölüm başarıyla gösterildi:', targetSection);
-            } else {
-                console.error('❌ Hedef section bulunamadı:', targetSection);
-                return;
-            }
-
-            // Sayfa başlığını güncelle
-            const sectionTitle = this.textContent.trim();
-            if (pageTitle) {
-                pageTitle.textContent = sectionTitle;
-            }
-
-            // Mevcut bölümü güncelle
-            currentSection = targetSection;
-
-            // Mobile menüyü kapat
-            const sidebar = document.querySelector('.sidebar');
-            if (sidebar) {
-                sidebar.classList.remove('active');
-            }
+        console.log('📋 Navigation kuruluyor...', {
+            navLinks: navLinks.length,
+            sections: sections.length
         });
-    });
 
-    // İlk yükleme durumunda dashboard'ı aktif et
-    const firstLink = document.querySelector('.nav-link[data-section="dashboard"]');
-    if (firstLink && !document.querySelector('.nav-link.active')) {
-        firstLink.click();
+        if (navLinks.length === 0) {
+            console.error('❌ Nav linkler bulunamadı!');
+            return;
+        }
+
+        navLinks.forEach((link, index) => {
+            // Mevcut event listener'ları kaldır
+            link.removeEventListener('click', handleNavClick);
+            
+            // Yeni event listener ekle
+            link.addEventListener('click', handleNavClick);
+            
+            console.log(`🔗 Event listener eklendi: ${link.textContent.trim()}`);
+        });
+
+        // İlk yükleme durumunda dashboard'ı aktif et
+        const firstLink = document.querySelector('.nav-link[data-section="dashboard"]');
+        if (firstLink && !document.querySelector('.nav-link.active')) {
+            setTimeout(() => {
+                firstLink.click();
+            }, 100);
+        }
+    }, 500);
+}
+
+function handleNavClick(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const targetSection = this.getAttribute('data-section');
+    console.log(`🔄 Navigasyon: ${currentSection} → ${targetSection}`);
+
+    if (!targetSection) {
+        console.error('❌ data-section bulunamadı:', this);
+        return;
+    }
+
+    // Tüm nav linklerinden active sınıfını kaldır
+    document.querySelectorAll('.nav-link').forEach(nav => nav.classList.remove('active'));
+
+    // Tüm content section'lardan active sınıfını kaldır
+    document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+
+    // Yeni linki aktif et
+    this.classList.add('active');
+
+    // Yeni section'ı göster
+    const targetElement = document.getElementById(targetSection);
+    if (targetElement) {
+        targetElement.classList.add('active');
+        console.log('✅ Bölüm başarıyla gösterildi:', targetSection);
+        
+        // Sayfa başlığını güncelle
+        const pageTitle = document.getElementById('page-title');
+        const sectionTitle = this.textContent.trim();
+        if (pageTitle) {
+            pageTitle.textContent = sectionTitle;
+        }
+        
+        // Özel bölüm yükleyicileri çalıştır
+        initializeSectionSpecificFeatures(targetSection);
+        
+    } else {
+        console.error('❌ Hedef section bulunamadı:', targetSection);
+        return;
+    }
+
+    // Mevcut bölümü güncelle
+    currentSection = targetSection;
+
+    // Mobile menüyü kapat
+    const sidebar = document.querySelector('.sidebar');
+    if (sidebar && window.innerWidth <= 1024) {
+        sidebar.classList.remove('active');
     }
 }
 
@@ -333,22 +390,25 @@ function showSection(sectionName) {
 }
 
 function setupMobileMenu() {
-    const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+    const mobileMenuBtns = document.querySelectorAll('.mobile-menu-btn');
     const sidebar = document.querySelector('.sidebar');
 
-    if (mobileMenuBtn && sidebar) {
-        console.log('📱 Mobile menu kuruluyor...');
+    if (mobileMenuBtns.length > 0 && sidebar) {
+        console.log('📱 Mobile menu kuruluyor...', mobileMenuBtns.length, 'buton bulundu');
 
-        mobileMenuBtn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            sidebar.classList.toggle('active');
-            console.log('📱 Mobile menu toggle:', sidebar.classList.contains('active'));
+        mobileMenuBtns.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                sidebar.classList.toggle('active');
+                console.log('📱 Mobile menu toggle:', sidebar.classList.contains('active'));
+            });
         });
 
         // Sidebar dışına tıklandığında kapat
         document.addEventListener('click', function(e) {
             if (window.innerWidth <= 1024) {
-                if (!sidebar.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+                if (!sidebar.contains(e.target) && !e.target.closest('.mobile-menu-btn')) {
                     sidebar.classList.remove('active');
                 }
             }
@@ -360,6 +420,18 @@ function setupMobileMenu() {
                 sidebar.classList.remove('active');
             }
         });
+
+        // Nav link'lere tıklandığında mobile menüyü kapat
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                if (window.innerWidth <= 1024) {
+                    sidebar.classList.remove('active');
+                }
+            });
+        });
+    } else {
+        console.error('❌ Mobile menu butonları veya sidebar bulunamadı!');
     }
 }
 
