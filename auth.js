@@ -217,7 +217,7 @@ function handleRegister(e) {
 
     // Get existing users and add new user
     const existingUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
-    
+
     // Check if user already exists
     const userExists = existingUsers.find(user => user.email === email.trim());
     if (userExists) {
@@ -242,6 +242,10 @@ function handleRegister(e) {
         // Reset button
         submitBtn.innerHTML = originalText;
         submitBtn.disabled = false;
+
+        // Kullanıcı giriş bilgilerini kaydet
+        localStorage.setItem('user-logged-in', 'true');
+        localStorage.setItem('current-user', JSON.stringify(userData));
 
         showSuccessMessage();
         setTimeout(() => {
