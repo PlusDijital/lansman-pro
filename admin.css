@@ -71,7 +71,7 @@ body {
     height: 100vh;
     left: 0;
     top: 0;
-    z-index: 1000;
+    z-index: 999;
     box-shadow: 4px 0 32px rgba(0, 0, 0, 0.4);
     overflow-y: auto;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -225,6 +225,8 @@ body {
     flex-direction: column;
     min-height: 100vh;
     width: calc(100% - 280px);
+    position: relative;
+    z-index: 1;
 }
 
 /* Enhanced Header */
@@ -239,7 +241,7 @@ body {
     justify-content: space-between;
     position: sticky;
     top: 0;
-    z-index: 100;
+    z-index: 998;
     box-shadow: 0 4px 32px rgba(0, 0, 0, 0.1);
 }
 
@@ -512,6 +514,8 @@ body {
     margin-bottom: 2rem;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 2;
 }
 
 .table-header {
@@ -647,16 +651,18 @@ tr:hover td {
 @media (max-width: 1024px) {
     .sidebar {
         transform: translateX(-100%);
-        z-index: 9999;
+        z-index: 10000;
     }
 
     .sidebar.active {
         transform: translateX(0);
+        z-index: 10000;
     }
 
     .main-content {
         margin-left: 0;
         width: 100%;
+        z-index: 1;
     }
 
     .mobile-menu-btn {
@@ -668,6 +674,8 @@ tr:hover td {
         border-radius: 12px;
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
+        z-index: 1001;
+        position: relative;
     }
 
     .stats-grid {
@@ -677,6 +685,18 @@ tr:hover td {
 
     .content-area {
         padding: 1rem;
+    }
+
+    /* Mobile sidebar overlay backdrop */
+    .sidebar.active::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: calc(100% - 280px);
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: -1;
     }
 }
 
