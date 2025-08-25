@@ -226,9 +226,10 @@ body {
 
 /* Main Content */
 .main-content {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
+    /* flex: 1; */
+    /* display: flex
+; */
+    /*flex-direction: column;*/
     min-height: 100vh;
     overflow-x: hidden;
     width: calc(100% - 280px);
@@ -236,6 +237,7 @@ body {
     z-index: 100;
     position: relative;
 }
+
 
 /* Header */
 .dashboard-header {
