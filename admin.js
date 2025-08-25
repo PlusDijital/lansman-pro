@@ -148,6 +148,11 @@ function showAdminPanel() {
     document.getElementById('admin-login-screen').style.display = 'none';
     document.getElementById('admin-main-container').style.display = 'flex';
     console.log('📊 Admin panel gösteriliyor...');
+    
+    // Panel gösterildikten sonra navigation'ı başlat
+    setTimeout(() => {
+        initializeAdmin();
+    }, 100);
 }
 
 function setupAdminLogout() {
@@ -243,7 +248,15 @@ function initializeAdmin() {
     try {
         console.log('🚀 Admin panel başlatılıyor...');
         
-        // Navigation sistemi
+        // Önce DOM'un hazır olduğunu kontrol et
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                setTimeout(initializeAdmin, 100);
+            });
+            return;
+        }
+        
+        // Navigation sistemi - en önemli
         setupNavigation();
 
         // Mobile menu
@@ -270,40 +283,74 @@ function initializeAdmin() {
 }
 
 function setupNavigation() {
-    // Küçük bir gecikme ile navigation'ı kur
-    setTimeout(() => {
+    console.log('📋 Navigation kuruluyor...');
+    
+    // DOM tamamen yüklendiğinden emin olmak için
+    const initNavigation = () => {
         const navLinks = document.querySelectorAll('.nav-link');
         const sections = document.querySelectorAll('.content-section');
         const pageTitle = document.getElementById('page-title');
 
-        console.log('📋 Navigation kuruluyor...', {
+        console.log('📋 Navigation elementleri:', {
             navLinks: navLinks.length,
-            sections: sections.length
+            sections: sections.length,
+            pageTitle: !!pageTitle
         });
 
         if (navLinks.length === 0) {
-            console.error('❌ Nav linkler bulunamadı!');
+            console.error('❌ Nav linkler bulunamadı! DOM henüz hazır değil, tekrar denenecek...');
+            setTimeout(initNavigation, 200);
             return;
         }
 
+        // Her nav link için event listener ekle
         navLinks.forEach((link, index) => {
-            // Mevcut event listener'ları kaldır
+            // Önceki listener'ları temizle
             link.removeEventListener('click', handleNavClick);
             
-            // Yeni event listener ekle
-            link.addEventListener('click', handleNavClick);
+            // Yeni listener ekle
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const targetSection = this.getAttribute('data-section');
+                console.log(`🔄 Navigation tıklandı: ${targetSection}`);
+                
+                if (targetSection) {
+                    showSection(targetSection);
+                    
+                    // Sayfa başlığını güncelle
+                    if (pageTitle) {
+                        pageTitle.textContent = this.textContent.trim();
+                    }
+                    
+                    // Mobile menüyü kapat
+                    const sidebar = document.querySelector('.sidebar');
+                    if (sidebar && window.innerWidth <= 1024) {
+                        sidebar.classList.remove('active');
+                    }
+                }
+            });
             
-            console.log(`🔗 Event listener eklendi: ${link.textContent.trim()}`);
+            console.log(`🔗 Event listener eklendi: ${link.textContent.trim()} -> ${link.getAttribute('data-section')}`);
         });
 
         // İlk yükleme durumunda dashboard'ı aktif et
-        const firstLink = document.querySelector('.nav-link[data-section="dashboard"]');
-        if (firstLink && !document.querySelector('.nav-link.active')) {
+        const dashboardLink = document.querySelector('.nav-link[data-section="dashboard"]');
+        if (dashboardLink && !document.querySelector('.nav-link.active')) {
+            console.log('🏠 Dashboard varsayılan olarak aktif ediliyor...');
             setTimeout(() => {
-                firstLink.click();
+                showSection('dashboard');
+                dashboardLink.classList.add('active');
+                if (pageTitle) {
+                    pageTitle.textContent = dashboardLink.textContent.trim();
+                }
             }, 100);
         }
-    }, 500);
+    };
+
+    // Hemen çalıştır ve gerekirse tekrar dene
+    initNavigation();
 }
 
 function handleNavClick(e) {
@@ -359,14 +406,17 @@ function handleNavClick(e) {
 }
 
 function showSection(sectionName) {
+    console.log('📱 Bölüm gösteriliyor:', sectionName);
+
     const sections = document.querySelectorAll('.content-section');
     const navLinks = document.querySelectorAll('.nav-link');
     const pageTitle = document.getElementById('page-title');
 
-    console.log('📱 Bölüm gösteriliyor:', sectionName);
-
     // Tüm bölümleri gizle
-    sections.forEach(section => section.classList.remove('active'));
+    sections.forEach(section => {
+        section.classList.remove('active');
+        section.style.display = 'none';
+    });
 
     // Tüm nav linklerini pasif et
     navLinks.forEach(link => link.classList.remove('active'));
@@ -375,6 +425,14 @@ function showSection(sectionName) {
     const targetSection = document.getElementById(sectionName);
     if (targetSection) {
         targetSection.classList.add('active');
+        targetSection.style.display = 'block';
+        console.log('✅ Bölüm başarıyla gösterildi:', sectionName);
+        
+        // Bölüme özel işlevleri başlat
+        initializeSectionSpecificFeatures(sectionName);
+    } else {
+        console.error('❌ Hedef section bulunamadı:', sectionName);
+        return;
     }
 
     // İlgili nav linki aktif et
@@ -386,6 +444,7 @@ function showSection(sectionName) {
         }
     }
 
+    // Mevcut bölümü güncelle
     currentSection = sectionName;
 }
 

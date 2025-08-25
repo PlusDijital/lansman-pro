@@ -178,6 +178,7 @@ body {
     font-size: 0.9rem;
     position: relative;
     overflow: hidden;
+    cursor: pointer;
 }
 
 .nav-link::before {
