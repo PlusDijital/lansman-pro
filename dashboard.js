@@ -61,6 +61,9 @@ document.addEventListener('DOMContentLoaded', function() {
 // Dashboard başlatma
 function initializeDashboard() {
     console.log('🚀 Dashboard başlatılıyor...');
+    
+    // Admin panel ile senkronizasyonu başlat
+    initializeAdminSync();
 }
 
 // Sidebar yönetimi
@@ -1982,3 +1985,122 @@ document.addEventListener('DOMContentLoaded', function() {
         console.error('Dashboard yüklenirken hata:', error);
     }
 });
+
+
+// Admin Panel Senkronizasyon
+function initializeAdminSync() {
+    console.log('🔗 Admin panel senkronizasyonu başlatılıyor...');
+    
+    // Admin panelden veri değişikliklerini dinle
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'admin-dashboard-sync') {
+            console.log('📋 Admin panel veri değişikliği tespit edildi');
+            syncAdminData();
+        }
+    });
+    
+    // Periyodik senkronizasyon
+    setInterval(syncWithAdmin, 30000); // 30 saniyede bir
+    
+    // İlk senkronizasyon
+    setTimeout(syncWithAdmin, 1000);
+}
+
+function syncAdminData() {
+    try {
+        const adminSyncData = localStorage.getItem('admin-dashboard-sync');
+        if (adminSyncData) {
+            const syncInfo = JSON.parse(adminSyncData);
+            console.log('📊 Admin panel verisi alındı:', syncInfo.timestamp);
+            
+            // Dashboard'ı güncelle
+            updateDashboardFromAdmin(syncInfo.data);
+        }
+    } catch (error) {
+        console.error('❌ Admin senkronizasyon hatası:', error);
+    }
+}
+
+function syncWithAdmin() {
+    // Dashboard verilerini admin panele gönder
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const notifications = JSON.parse(localStorage.getItem('notifications') || '[]');
+    
+    const dashboardData = {
+        timestamp: new Date().toISOString(),
+        orders: userOrders,
+        notifications: notifications,
+        userCount: 1, // Aktif kullanıcı sayısı
+        totalSpent: userOrders.reduce((sum, order) => sum + (parseFloat(order.totalPrice) || 0), 0)
+    };
+    
+    localStorage.setItem('dashboard-admin-sync', JSON.stringify(dashboardData));
+}
+
+function updateDashboardFromAdmin(adminData) {
+    if (!adminData) return;
+    
+    // Admin panelden gelen ayarları uygula
+    if (adminData.dashboard && adminData.dashboard.messages) {
+        // Hoş geldin mesajını güncelle
+        if (adminData.dashboard.messages.welcome) {
+            // Chat widget'ında kullanılabilir
+            updateWelcomeMessage(adminData.dashboard.messages.welcome);
+        }
+    }
+    
+    // Fiyatlandırma bilgilerini güncelle
+    if (adminData.dashboard && adminData.dashboard.pricing) {
+        updatePricingFromAdmin(adminData.dashboard.pricing);
+    }
+}
+
+function updateWelcomeMessage(message) {
+    const chatMessages = document.getElementById('chatMessages');
+    if (chatMessages) {
+        const existingWelcome = chatMessages.querySelector('.chat-message.support');
+        if (existingWelcome) {
+            existingWelcome.textContent = message;
+        }
+    }
+}
+
+function updatePricingFromAdmin(pricing) {
+    // Admin panelden gelen fiyatlandırma ayarlarını uygula
+    if (pricing.pricePerComment) {
+        // Yorum başına fiyatı güncelle
+        console.log('💰 Yorum fiyatı güncellendi:', pricing.pricePerComment);
+        updatePrice(); // Mevcut fiyat hesaplama fonksiyonunu çağır
+    }
+}
+
+// Sipariş durumu güncellemelerini admin panelden al
+function checkOrderUpdates() {
+    const adminOrders = JSON.parse(localStorage.getItem('reviewboost-admin-orders') || '[]');
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    
+    let hasUpdates = false;
+    
+    userOrders.forEach((userOrder, index) => {
+        const adminOrder = adminOrders.find(ao => ao.id === userOrder.id);
+        if (adminOrder && adminOrder.progress !== userOrder.progress) {
+            userOrders[index].progress = adminOrder.progress;
+            userOrders[index].status = adminOrder.status;
+            hasUpdates = true;
+            
+            // Bildirim ekle
+            addNotification('info', 'Sipariş Güncellendi', 
+                `Sipariş ${userOrder.id} durumu güncellendi. İlerleme: ${adminOrder.progress}%`);
+        }
+    });
+    
+    if (hasUpdates) {
+        localStorage.setItem('userOrders', JSON.stringify(userOrders));
+        updateOrdersDisplay();
+        updateDashboardStats();
+    }
+}
+
+// Periyodik sipariş durumu kontrolü
+setInterval(checkOrderUpdates, 15000); // 15 saniyede bir
+

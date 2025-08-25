@@ -768,6 +768,8 @@ function initializeAdminCharts() {
 
 // Dashboard Management Functions
 function initializeDashboardManagement() {
+    console.log('🔄 Dashboard entegrasyonu başlatılıyor...');
+    
     // Platform yüzde doğrulama
     const percentageInputs = ['etsy-percentage', 'ebay-percentage', 'fiverr-percentage'];
     percentageInputs.forEach(id => {
@@ -777,11 +779,20 @@ function initializeDashboardManagement() {
         }
     });
 
+    // Dashboard verilerini yükle ve senkronize et
+    syncDashboardData();
+
+    // Kullanıcı siparişlerini admin panele yükle
+    loadUserOrdersToAdmin();
+
     // Live chat verilerini yükle
     loadLiveChatData();
 
     // Live chat verilerini her 5 saniyede bir güncelle
     setInterval(loadLiveChatData, 5000);
+    
+    // Dashboard-Admin senkronizasyonu için interval
+    setInterval(syncDashboardData, 10000); // 10 saniyede bir
 }
 
 function validatePercentages() {
@@ -883,6 +894,9 @@ function respondToChat(chatId) {
                 localStorage.setItem('adminLiveChats', JSON.stringify(chatData));
                 loadLiveChatData();
 
+                // Dashboard'daki chat widget'ına mesajı gönder
+                syncChatToUserDashboard(chatId, response.trim());
+
                 showAlert('Cevabınız başarıyla gönderildi!', 'success');
             }
         } catch (error) {
@@ -890,6 +904,18 @@ function respondToChat(chatId) {
             showAlert('Cevap gönderilirken bir hata oluştu!', 'error');
         }
     }
+}
+
+function syncChatToUserDashboard(chatId, message) {
+    // Dashboard chat verilerini güncelle
+    const dashboardChatData = {
+        id: chatId,
+        message: message,
+        timestamp: new Date().toISOString(),
+        type: 'admin_response'
+    };
+    
+    localStorage.setItem('dashboard-chat-response', JSON.stringify(dashboardChatData));
 }
 
 // Navigation event listener'ı güncelle
@@ -2486,6 +2512,221 @@ function savePage() {
         showAlert('URL .html ile bitmelidir!', 'error');
         return;
     }
+
+
+// Dashboard Senkronizasyon Fonksiyonları
+function syncDashboardData() {
+    console.log('🔄 Dashboard verileri senkronize ediliyor...');
+    
+    try {
+        // Dashboard'tan kullanıcı siparişlerini al
+        const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const dashboardUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+        
+        // Admin panelde kullanmak için sipariş verilerini dönüştür
+        const adminOrders = userOrders.map(order => ({
+            id: order.id,
+            customerName: 'Dashboard Kullanıcısı',
+            customerEmail: 'dashboard@user.com',
+            platform: order.platform,
+            commentCount: order.commentCount,
+            rating: order.rating,
+            status: order.status,
+            amount: order.totalPrice,
+            date: new Date(order.createdAt || order.timestamp).toLocaleDateString('tr-TR'),
+            productUrl: order.productUrl,
+            customComment: order.customComment,
+            keywords: order.keywords,
+            delivery: order.delivery,
+            photos: order.photos || [],
+            progress: order.progress || 0,
+            createdAt: order.createdAt || order.timestamp
+        }));
+        
+        // Admin panelin sipariş verisini güncelle
+        const existingAdminOrders = JSON.parse(localStorage.getItem('reviewboost-admin-orders') || '[]');
+        const mergedOrders = [...existingAdminOrders];
+        
+        // Dashboard siparişlerini admin panele ekle (eğer yoksa)
+        adminOrders.forEach(dashOrder => {
+            const exists = mergedOrders.find(adminOrder => adminOrder.id === dashOrder.id);
+            if (!exists) {
+                mergedOrders.push(dashOrder);
+            }
+        });
+        
+        localStorage.setItem('reviewboost-admin-orders', JSON.stringify(mergedOrders));
+        
+        // Dashboard istatistiklerini güncelle
+        updateDashboardStats(userOrders, dashboardUsers);
+        
+        console.log('✅ Dashboard verileri senkronize edildi');
+        
+    } catch (error) {
+        console.error('❌ Dashboard senkronizasyon hatası:', error);
+    }
+}
+
+function loadUserOrdersToAdmin() {
+    console.log('📦 Kullanıcı siparişleri admin panele yükleniyor...');
+    
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const ordersTableBody = document.getElementById('orders-table-body');
+    
+    if (!ordersTableBody || userOrders.length === 0) return;
+    
+    // Mevcut admin siparişlerini al
+    let adminOrdersHTML = ordersTableBody.innerHTML;
+    
+    // Dashboard siparişlerini admin tablosuna ekle
+    userOrders.forEach(order => {
+        const statusClass = getOrderStatusClass(order.status);
+        const statusText = getOrderStatusText(order.status);
+        const progress = order.progress || 0;
+        
+        adminOrdersHTML += `
+            <tr class="dashboard-order">
+                <td>${order.id}</td>
+                <td>Dashboard Kullanıcı</td>
+                <td><span class="platform ${order.platform}">${order.platform.toUpperCase()}</span></td>
+                <td>${order.commentCount}</td>
+                <td><span class="status ${statusClass}">${statusText}</span></td>
+                <td>
+                    <div class="progress-bar-mini">
+                        <div class="progress-fill-mini" style="width: ${progress}%"></div>
+                    </div>
+                    <small>${progress}%</small>
+                </td>
+                <td>$${order.totalPrice}</td>
+                <td>${new Date(order.createdAt || order.timestamp).toLocaleDateString('tr-TR')}</td>
+                <td>
+                    <button class="btn-icon" onclick="viewDashboardOrderDetails('${order.id}')"><i class="fas fa-eye"></i></button>
+                    <button class="btn-icon" onclick="updateOrderProgress('${order.id}')"><i class="fas fa-edit"></i></button>
+                </td>
+            </tr>
+        `;
+    });
+    
+    ordersTableBody.innerHTML = adminOrdersHTML;
+}
+
+function getOrderStatusClass(status) {
+    const statusMap = {
+        'pending': 'pending',
+        'processing': 'processing',
+        'completed': 'completed',
+        'cancelled': 'cancelled'
+    };
+    return statusMap[status] || 'pending';
+}
+
+function getOrderStatusText(status) {
+    const statusMap = {
+        'pending': 'Beklemede',
+        'processing': 'İşlemde', 
+        'completed': 'Tamamlandı',
+        'cancelled': 'İptal Edildi'
+    };
+    return statusMap[status] || 'Bilinmiyor';
+}
+
+function viewDashboardOrderDetails(orderId) {
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const order = userOrders.find(o => o.id === orderId);
+    
+    if (!order) {
+        showAlert('Sipariş bulunamadı!', 'error');
+        return;
+    }
+    
+    // Dashboard sipariş detaylarını göster
+    viewOrderDetails(orderId);
+}
+
+function updateOrderProgress(orderId) {
+    const newProgress = prompt('Yeni ilerleme yüzdesi girin (0-100):');
+    
+    if (newProgress === null) return;
+    
+    const progress = parseInt(newProgress);
+    if (isNaN(progress) || progress < 0 || progress > 100) {
+        alert('Geçerli bir yüzde değeri girin (0-100)');
+        return;
+    }
+    
+    // Dashboard siparişini güncelle
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const orderIndex = userOrders.findIndex(o => o.id === orderId);
+    
+    if (orderIndex !== -1) {
+        userOrders[orderIndex].progress = progress;
+        
+        // Durumu da güncelle
+        if (progress === 100) {
+            userOrders[orderIndex].status = 'completed';
+        } else if (progress > 0) {
+            userOrders[orderIndex].status = 'processing';
+        }
+        
+        localStorage.setItem('userOrders', JSON.stringify(userOrders));
+        showAlert(`Sipariş ${orderId} ilerleme durumu ${progress}% olarak güncellendi!`, 'success');
+        
+        // Tabloyu yenile
+        loadUserOrdersToAdmin();
+    }
+}
+
+function updateDashboardStats(orders, users) {
+    // İstatistikleri hesapla
+    const totalUsers = users.length;
+    const totalOrders = orders.length;
+    const totalRevenue = orders.reduce((sum, order) => sum + (parseFloat(order.totalPrice) || 0), 0);
+    const totalComments = orders.reduce((sum, order) => sum + (parseInt(order.commentCount) || 0), 0);
+    
+    // Admin panel istatistiklerini güncelle
+    const totalUsersElement = document.getElementById('total-users');
+    const totalOrdersElement = document.getElementById('total-orders');
+    const totalRevenueElement = document.getElementById('total-revenue');
+    const activeCommentsElement = document.getElementById('active-comments');
+    
+    if (totalUsersElement) totalUsersElement.value = totalUsers.toString();
+    if (totalOrdersElement) totalOrdersElement.value = totalOrders.toString();
+    if (totalRevenueElement) totalRevenueElement.value = Math.round(totalRevenue).toString();
+    if (activeCommentsElement) activeCommentsElement.value = totalComments.toString();
+}
+
+// Dashboard ile admin panel arasında real-time bağlantı
+function establishDashboardConnection() {
+    console.log('🔗 Dashboard bağlantısı kuruluyor...');
+    
+    // Dashboard'tan veri değişikliklerini dinle
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'userOrders' || e.key === 'trustreviewz-users') {
+            console.log('📊 Dashboard veri değişikliği tespit edildi, senkronize ediliyor...');
+            syncDashboardData();
+            loadUserOrdersToAdmin();
+        }
+    });
+    
+    // Admin panelden dashboard'a veri gönder
+    const adminData = localStorage.getItem('reviewboost-admin-data');
+    if (adminData) {
+        localStorage.setItem('admin-dashboard-sync', JSON.stringify({
+            timestamp: new Date().toISOString(),
+            data: JSON.parse(adminData)
+        }));
+    }
+}
+
+// Admin panel başlatıldığında dashboard bağlantısını kur
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(() => {
+        establishDashboardConnection();
+        syncDashboardData();
+    }, 2000);
+});
+
+
 
     if (!pageTitle) {
         showAlert('Sayfa başlığı boş olamaz!', 'error');
