@@ -318,6 +318,22 @@ function initializeAdminPanel() {
     // Set default active section
     showSection('dashboard');
 
+    // Listen for storage changes to update user data in real-time
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'trustreviewz-users' || e.key === 'registered-users') {
+            console.log('📊 Kullanıcı verilerinde değişiklik tespit edildi, güncelleniyor...');
+            loadUsersData();
+            loadDashboardData();
+        }
+    });
+
+    // Also check for changes periodically
+    setInterval(() => {
+        if (currentSection === 'users') {
+            loadUsersData();
+        }
+    }, 5000); // Check every 5 seconds when on users section
+
     console.log('✅ Admin panel başarıyla başlatıldı!');
 }
 
@@ -358,11 +374,19 @@ function loadDashboardData() {
     console.log('📊 Dashboard verileri yükleniyor...');
 
     // Load stats from localStorage
-    const users = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+    const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+    const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
     const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
 
+    // Combine and deduplicate users for accurate count
+    const allUsers = [...mainUsers, ...authUsers];
+    const uniqueUsers = allUsers.filter((user, index, self) => 
+        index === self.findIndex(u => (u.email && user.email && u.email.toLowerCase() === user.email.toLowerCase()) || 
+                                     (u.id && user.id && u.id === user.id))
+    );
+
     // Update stats
-    updateElement('admin-total-users', users.length);
+    updateElement('admin-total-users', uniqueUsers.length);
     updateElement('admin-total-orders', orders.length);
 
     // Calculate total revenue
@@ -429,10 +453,13 @@ function loadUsersData() {
     const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
     const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
 
-    // Combine and deduplicate users
+    // Combine all user sources
     users = [...mainUsers, ...authUsers];
+    
+    // Remove duplicates based on email
     const uniqueUsers = users.filter((user, index, self) => 
-        index === self.findIndex(u => u.email === user.email)
+        index === self.findIndex(u => (u.email && user.email && u.email.toLowerCase() === user.email.toLowerCase()) || 
+                                     (u.id && user.id && u.id === user.id))
     );
 
     console.log('📊 Yüklenen kullanıcılar:', uniqueUsers.length, 'adet');

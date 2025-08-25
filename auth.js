@@ -206,7 +206,7 @@ function handleRegister(e) {
         fullName: firstName.trim() + ' ' + lastName.trim(),
         firstName: firstName.trim(),
         lastName: lastName.trim(),
-        email: email.trim(),
+        email: email.trim().toLowerCase(),
         phone: phone.trim(),
         plan: 'Basic',
         status: 'Aktif',
@@ -219,7 +219,7 @@ function handleRegister(e) {
     const existingUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
 
     // Check if user already exists
-    const userExists = existingUsers.find(user => user.email === email.trim());
+    const userExists = existingUsers.find(user => user.email && user.email.toLowerCase() === email.trim().toLowerCase());
     if (userExists) {
         showError(document.getElementById('register-email'), 'Bu e-posta adresi zaten kayıtlı');
         submitBtn.innerHTML = originalText;
@@ -232,8 +232,11 @@ function handleRegister(e) {
 
     // Also save to registered-users for backward compatibility
     const registeredUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
-    registeredUsers.push(userData);
-    localStorage.setItem('registered-users', JSON.stringify(registeredUsers));
+    const userExistsInRegistered = registeredUsers.find(user => user.email && user.email.toLowerCase() === email.trim().toLowerCase());
+    if (!userExistsInRegistered) {
+        registeredUsers.push(userData);
+        localStorage.setItem('registered-users', JSON.stringify(registeredUsers));
+    }
 
     // Admin panel senkronizasyonu için sinyal gönder
     localStorage.setItem('admin-user-sync', JSON.stringify({
