@@ -598,6 +598,7 @@ tr:hover td {
     justify-content: center;
     z-index: 10000;
     animation: fadeIn 0.6s ease-in-out;
+    padding: 2rem;
 }
 
 .admin-login-container {
@@ -607,12 +608,13 @@ tr:hover td {
     border: 1px solid var(--glass-border);
     border-radius: 24px;
     padding: 3rem;
-    width: 90%;
+    width: 100%;
     max-width: 450px;
     box-shadow: 0 32px 64px rgba(0, 0, 0, 0.4);
     animation: slideInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
     overflow: hidden;
+    margin: 0 auto;
 }
 
 .admin-login-container::before {
@@ -938,3 +940,115 @@ p {
     scrollbar-width: thin;
     scrollbar-color: var(--primary-color) rgba(0, 0, 0, 0.1);
 }
+
+
+/* Admin Login Form Styles */
+.admin-login-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.admin-login-form {
+    width: 100%;
+}
+
+.admin-login-form .form-group {
+    margin-bottom: 1.5rem;
+}
+
+.admin-login-form label {
+    display: block;
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.admin-login-form .input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.admin-login-form .input-wrapper i {
+    position: absolute;
+    left: 1rem;
+    color: var(--text-secondary);
+    font-size: 1rem;
+    z-index: 2;
+}
+
+.admin-login-form input[type="text"],
+.admin-login-form input[type="password"] {
+    width: 100%;
+    background: rgba(51, 51, 68, 0.4);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1rem 1rem 1rem 3rem;
+    color: var(--text-primary);
+    font-size: 1rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+    font-family: inherit;
+    z-index: 1;
+    position: relative;
+}
+
+.admin-login-form input[type="text"]:focus,
+.admin-login-form input[type="password"]:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(103, 126, 234, 0.1);
+    background: rgba(103, 126, 234, 0.05);
+    transform: scale(1.02);
+}
+
+.admin-login-form input[type="text"]::placeholder,
+.admin-login-form input[type="password"]::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.7;
+}
+
+.admin-login-form .password-toggle {
+    position: absolute;
+    right: 1rem;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 1rem;
+    z-index: 3;
+    padding: 0.25rem;
+    border-radius: 4px;
+    transition: color 0.3s ease;
+}
+
+.admin-login-form .password-toggle:hover {
+    color: var(--primary-color);
+}
+
+.admin-login-form .btn-large {
+    width: 100%;
+    padding: 1.25rem 2rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-top: 1rem;
+}
+
+.admin-login-info {
+    text-align: center;
+    margin-top: 1.5rem;
+}
+
+.admin-login-info p {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.admin-login-info i {
+    color: var(--primary-color);
+}
+
