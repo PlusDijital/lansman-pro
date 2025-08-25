@@ -223,6 +223,7 @@ function initializeSectionSpecificFeatures(sectionName) {
             break;
         case 'live-chat':
             loadLiveChatData();
+            initializeLiveChatSection();
             break;
         case 'ticket-management':
             initializeTicketManagement();
@@ -238,6 +239,9 @@ function initializeSectionSpecificFeatures(sectionName) {
             break;
         case 'dashboard-integration':
             initializeDashboardManagement();
+            break;
+        case 'settings':
+            initializeSettingsSection();
             break;
         default:
             console.log(`📄 ${sectionName} için özel yükleyici yok`);
@@ -421,17 +425,32 @@ function showSection(sectionName) {
     // Tüm nav linklerini pasif et
     navLinks.forEach(link => link.classList.remove('active'));
 
+    // Section mapping - HTML'deki ID'ler ile nav data-section'ları eşleştir
+    const sectionMapping = {
+        'users': 'users',
+        'orders': 'orders', 
+        'live-chat': 'live-chat',
+        'ticket-management': 'ticket-management',
+        'page-management': 'page-management',
+        'seo-settings': 'seo-settings',
+        'settings': 'settings',
+        'packages': 'packages'
+    };
+
+    const actualSectionId = sectionMapping[sectionName] || sectionName;
+
     // Hedef bölümü göster
-    const targetSection = document.getElementById(sectionName);
+    const targetSection = document.getElementById(actualSectionId);
     if (targetSection) {
         targetSection.classList.add('active');
         targetSection.style.display = 'block';
-        console.log('✅ Bölüm başarıyla gösterildi:', sectionName);
+        console.log('✅ Bölüm başarıyla gösterildi:', actualSectionId);
         
         // Bölüme özel işlevleri başlat
-        initializeSectionSpecificFeatures(sectionName);
+        initializeSectionSpecificFeatures(actualSectionId);
     } else {
-        console.error('❌ Hedef section bulunamadı:', sectionName);
+        console.error('❌ Hedef section bulunamadı:', actualSectionId);
+        console.log('Mevcut section ID\'leri:', Array.from(sections).map(s => s.id));
         return;
     }
 
@@ -445,7 +464,7 @@ function showSection(sectionName) {
     }
 
     // Mevcut bölümü güncelle
-    currentSection = sectionName;
+    currentSection = actualSectionId;
 }
 
 function setupMobileMenu() {
@@ -3150,6 +3169,25 @@ function setupTicketsEvents() {
             showAlert('Ticketlar yenilendi!', 'success');
         });
     }
+}
+
+// Initialize Live Chat Section
+function initializeLiveChatSection() {
+    console.log('💬 Canlı Destek bölümü başlatılıyor...');
+    loadLiveChatData();
+    loadSupportTickets();
+    
+    // Auto-refresh every 10 seconds
+    setInterval(() => {
+        loadLiveChatData();
+        loadSupportTickets();
+    }, 10000);
+}
+
+// Initialize Settings Section
+function initializeSettingsSection() {
+    console.log('⚙️ Ayarlar bölümü başlatılıyor...');
+    // Settings specific initialization
 }
 
 // Tickets section navigation event listener
