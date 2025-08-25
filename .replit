@@ -27,4 +27,3 @@ waitForPort = 80
 
 [[ports]]
 localPort = 80
-externalPort = 80
