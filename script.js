@@ -1,4 +1,54 @@
-// Mobile menu functionality removed - using direct auth buttons instead
+// Header dropdown functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Dropdown menu functionality
+    const dropdownItems = document.querySelectorAll('.nav-item');
+    
+    dropdownItems.forEach(item => {
+        const dropdown = item.querySelector('.dropdown-menu');
+        if (dropdown) {
+            item.addEventListener('mouseenter', function() {
+                dropdown.style.opacity = '1';
+                dropdown.style.visibility = 'visible';
+                dropdown.style.transform = 'translateY(0)';
+            });
+            
+            item.addEventListener('mouseleave', function() {
+                dropdown.style.opacity = '0';
+                dropdown.style.visibility = 'hidden';
+                dropdown.style.transform = 'translateY(-10px)';
+            });
+        }
+    });
+
+    // Mobile menu toggle
+    const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+    const mobileNav = document.querySelector('.nav-mobile');
+    
+    if (mobileMenuBtn && mobileNav) {
+        mobileMenuBtn.addEventListener('click', function() {
+            mobileNav.classList.toggle('active');
+            this.classList.toggle('active');
+        });
+    }
+
+    // Responsive header check
+    function checkResponsive() {
+        const windowWidth = window.innerWidth;
+        const desktopElements = document.querySelectorAll('.desktop-only');
+        const mobileElements = document.querySelectorAll('.mobile-only');
+        
+        if (windowWidth <= 768) {
+            desktopElements.forEach(el => el.style.display = 'none');
+            mobileElements.forEach(el => el.style.display = 'flex');
+        } else {
+            desktopElements.forEach(el => el.style.display = 'flex');
+            mobileElements.forEach(el => el.style.display = 'none');
+        }
+    }
+    
+    window.addEventListener('resize', checkResponsive);
+    checkResponsive(); // Initial check
+});
 
 // Counter animation for statistics
 function animateCounter(element, target, duration = 800) {
