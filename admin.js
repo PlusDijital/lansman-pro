@@ -443,8 +443,14 @@ function loadUsersData() {
     if (uniqueUsers.length === 0) {
         usersTableBody.innerHTML = `
             <tr>
-                <td colspan="6" style="text-align: center; color: #a0a0a0; padding: 2rem;">
-                    Henüz kayıtlı kullanıcı bulunmuyor
+                <td colspan="7" style="text-align: center; color: #a0a0a0; padding: 2rem;">
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+                        <i class="fas fa-users" style="font-size: 3rem; opacity: 0.3;"></i>
+                        <div>
+                            <h3 style="margin: 0; color: #ffffff;">Henüz kayıtlı kullanıcı bulunmuyor</h3>
+                            <p style="margin: 0.5rem 0 0 0;">Kullanıcılar kayıt olduğunda burada görünecekler.</p>
+                        </div>
+                    </div>
                 </td>
             </tr>
         `;
@@ -452,36 +458,57 @@ function loadUsersData() {
     }
 
     // Add each user to table
-    uniqueUsers.forEach(user => {
+    uniqueUsers.forEach((user, index) => {
         const row = document.createElement('tr');
+        row.style.animation = `fadeInUp 0.3s ease ${index * 0.1}s both`;
 
-        const userName = user.fullName || (user.firstName + ' ' + user.lastName) || user.name || 'Bilinmiyor';
+        const userName = user.fullName || (user.firstName && user.lastName ? user.firstName + ' ' + user.lastName : '') || user.name || 'Bilinmiyor';
         const userEmail = user.email || 'Bilinmiyor';
+        const userPhone = user.phone || 'Belirtilmemiş';
         const userPlan = user.plan || 'Basic';
         const userStatus = user.status || 'Aktif';
-        const userDate = user.registrationDate || new Date(user.createdAt).toLocaleDateString('tr-TR') || new Date().toLocaleDateString('tr-TR');
+        const userDate = user.registrationDate || (user.createdAt ? new Date(user.createdAt).toLocaleDateString('tr-TR') : new Date().toLocaleDateString('tr-TR'));
         const userId = user.id || user.email || Date.now();
 
         row.innerHTML = `
-            <td>${userName}</td>
-            <td>${userEmail}</td>
+            <td>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #00d4aa, #00b894); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 0.875rem;">
+                        ${userName.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                        <div style="font-weight: 600; color: #ffffff;">${userName}</div>
+                        <div style="font-size: 0.75rem; color: #a0a0a0;">ID: ${userId.toString().substring(0, 8)}</div>
+                    </div>
+                </div>
+            </td>
+            <td>
+                <div style="color: #ffffff;">${userEmail}</div>
+                <div style="font-size: 0.75rem; color: #a0a0a0;">${userPhone}</div>
+            </td>
             <td><span class="plan ${userPlan.toLowerCase()}">${userPlan}</span></td>
-            <td>${userDate}</td>
+            <td style="color: #a0a0a0;">${userDate}</td>
             <td><span class="status ${userStatus === 'Aktif' ? 'active' : 'inactive'}">${userStatus}</span></td>
             <td>
-                <button class="btn btn-outline btn-small" onclick="editUser('${userId}')">
-                    <i class="fas fa-edit"></i>
-                    Düzenle
-                </button>
-                <button class="btn btn-outline btn-small" onclick="deleteUser('${userId}')">
-                    <i class="fas fa-trash"></i>
-                    Sil
-                </button>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button class="btn btn-outline btn-small" onclick="viewUserDetails('${userId}')" title="Detayları Görüntüle">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn btn-outline btn-small" onclick="editUser('${userId}')" title="Kullanıcıyı Düzenle">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-outline btn-small" onclick="deleteUser('${userId}')" title="Kullanıcıyı Sil" style="color: #dc3545; border-color: #dc3545;">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
             </td>
         `;
 
         usersTableBody.appendChild(row);
     });
+
+    // Kullanıcı sayısını güncelle
+    updateUserCount(uniqueUsers.length);
 }
 
 // Orders Data Functions
@@ -878,6 +905,114 @@ function showAlert(message, type = 'success') {
 }
 
 // Action Functions
+function viewUserDetails(userId) {
+    const users = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+    const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
+    const allUsers = [...users, ...authUsers];
+    
+    const user = allUsers.find(u => u.id === userId || u.email === userId);
+    
+    if (!user) {
+        showAlert('Kullanıcı bulunamadı!', 'error');
+        return;
+    }
+
+    const modalHTML = `
+        <div class="user-details-modal-overlay" id="userDetailsModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn 0.3s ease;">
+            <div class="user-details-modal" style="background: linear-gradient(135deg, var(--card-bg), rgba(37, 38, 64, 0.95)); border: 2px solid var(--primary-color); border-radius: var(--border-radius); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto;">
+                <div class="modal-header" style="padding: 2rem; border-bottom: 2px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; background: rgba(0, 212, 170, 0.05);">
+                    <h3 style="color: var(--text-primary); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-user-circle"></i> Kullanıcı Detayları
+                    </h3>
+                    <button onclick="closeUserDetailsModal()" style="background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="modal-body" style="padding: 2rem;">
+                    <div class="user-profile-section" style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding: 1rem; background: rgba(0, 212, 170, 0.05); border-radius: 8px;">
+                        <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #00d4aa, #00b894); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.5rem;">
+                            ${(user.fullName || user.firstName || 'U').charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                            <h4 style="color: var(--text-primary); margin: 0;">${user.fullName || (user.firstName + ' ' + user.lastName) || 'Bilinmiyor'}</h4>
+                            <p style="color: var(--text-secondary); margin: 0.25rem 0 0 0;">${user.email}</p>
+                            <span class="plan ${(user.plan || 'basic').toLowerCase()}" style="font-size: 0.75rem;">${user.plan || 'Basic'}</span>
+                        </div>
+                    </div>
+
+                    <div class="user-details-grid" style="display: grid; gap: 1.5rem;">
+                        <div class="detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-info-circle"></i> Kişisel Bilgiler
+                            </h4>
+                            <div style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem;">
+                                <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; align-items: center;">
+                                    <strong style="color: var(--text-secondary);">Ad:</strong>
+                                    <span style="color: var(--text-primary);">${user.firstName || 'Belirtilmemiş'}</span>
+                                    
+                                    <strong style="color: var(--text-secondary);">Soyad:</strong>
+                                    <span style="color: var(--text-primary);">${user.lastName || 'Belirtilmemiş'}</span>
+                                    
+                                    <strong style="color: var(--text-secondary);">E-posta:</strong>
+                                    <span style="color: var(--text-primary);">${user.email}</span>
+                                    
+                                    <strong style="color: var(--text-secondary);">Telefon:</strong>
+                                    <span style="color: var(--text-primary);">${user.phone || 'Belirtilmemiş'}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-crown"></i> Hesap Bilgileri
+                            </h4>
+                            <div style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem;">
+                                <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; align-items: center;">
+                                    <strong style="color: var(--text-secondary);">Plan:</strong>
+                                    <span class="plan ${(user.plan || 'basic').toLowerCase()}">${user.plan || 'Basic'}</span>
+                                    
+                                    <strong style="color: var(--text-secondary);">Durum:</strong>
+                                    <span class="status ${(user.status === 'Aktif' || !user.status) ? 'active' : 'inactive'}">${user.status || 'Aktif'}</span>
+                                    
+                                    <strong style="color: var(--text-secondary);">Kayıt Tarihi:</strong>
+                                    <span style="color: var(--text-primary);">${user.registrationDate || new Date(user.createdAt).toLocaleDateString('tr-TR')}</span>
+                                    
+                                    <strong style="color: var(--text-secondary);">Kullanıcı ID:</strong>
+                                    <span style="color: var(--text-secondary); font-family: monospace;">${user.id || 'N/A'}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer" style="padding: 1.5rem 2rem; border-top: 2px solid var(--border-color); display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button onclick="editUser('${user.id}')" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Düzenle
+                    </button>
+                    <button onclick="closeUserDetailsModal()" class="btn btn-outline">Kapat</button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function closeUserDetailsModal() {
+    const modal = document.getElementById('userDetailsModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function updateUserCount(count) {
+    const userCountElement = document.getElementById('admin-total-users');
+    if (userCountElement) {
+        userCountElement.textContent = count;
+    }
+}
+
 function showAddUserModal() {
     alert('Kullanıcı ekleme özelliği yakında aktif olacak!');
 }
@@ -888,7 +1023,18 @@ function editUser(userId) {
 
 function deleteUser(userId) {
     if (confirm('Bu kullanıcıyı silmek istediğinizden emin misiniz?')) {
-        alert(`Kullanıcı silme özelliği yakında aktif olacak! User ID: ${userId}`);
+        // Kullanıcıyı sil
+        const users = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+        const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
+        
+        const filteredUsers = users.filter(u => u.id !== userId && u.email !== userId);
+        const filteredAuthUsers = authUsers.filter(u => u.id !== userId && u.email !== userId);
+        
+        localStorage.setItem('trustreviewz-users', JSON.stringify(filteredUsers));
+        localStorage.setItem('registered-users', JSON.stringify(filteredAuthUsers));
+        
+        showAlert('Kullanıcı başarıyla silindi!', 'success');
+        loadUsersData(); // Tabloyu yenile
     }
 }
 

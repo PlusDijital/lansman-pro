@@ -235,6 +235,13 @@ function handleRegister(e) {
     registeredUsers.push(userData);
     localStorage.setItem('registered-users', JSON.stringify(registeredUsers));
 
+    // Admin panel senkronizasyonu için sinyal gönder
+    localStorage.setItem('admin-user-sync', JSON.stringify({
+        action: 'user-registered',
+        userData: userData,
+        timestamp: new Date().toISOString()
+    }));
+
     console.log('✅ Yeni kullanıcı kaydedildi:', userData);
 
     // Simulate API call
