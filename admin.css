@@ -96,7 +96,7 @@ body {
     left: 0;
     top: 0;
     height: 100vh;
-    z-index: 1000;
+    z-index: 2000;
     transition: transform 0.3s ease;
     overflow-y: auto;
 }
@@ -233,6 +233,8 @@ body {
     overflow-x: hidden;
     width: calc(100% - 280px);
     margin-left: auto;
+    z-index: 100;
+    position: relative;
 }
 
 /* Header */
@@ -245,7 +247,7 @@ body {
     justify-content: space-between;
     position: sticky;
     top: 0;
-    z-index: 100;
+    z-index: 500;
 }
 
 .header-left {
@@ -902,7 +904,7 @@ body {
     .sidebar {
         position: fixed;
         left: -280px;
-        z-index: 1000;
+        z-index: 3000;
         transition: left 0.3s ease;
     }
 
