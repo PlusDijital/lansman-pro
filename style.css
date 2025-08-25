@@ -142,15 +142,93 @@ h1, h2, h3, h4, h5, h6 {
     gap: 32px;
 }
 
+.nav-item {
+    position: relative;
+}
+
 .nav-link {
     color: #ffffff;
     text-decoration: none;
     font-weight: 500;
     transition: color 0.3s ease;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 6px;
 }
 
 .nav-link:hover {
     color: #00d4aa;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-link.has-dropdown::after {
+    content: '\f107';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    font-size: 12px;
+    margin-left: 4px;
+    transition: transform 0.3s ease;
+}
+
+.nav-item:hover .nav-link.has-dropdown::after {
+    transform: rotate(180deg);
+}
+
+/* Dropdown Menu */
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 220px;
+    background: rgba(10, 11, 30, 0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(51, 51, 68, 0.4);
+    border-radius: 12px;
+    padding: 12px 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    z-index: 1001;
+}
+
+.nav-item:hover .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.dropdown-item {
+    display: block;
+    padding: 12px 20px;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 400;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+}
+
+.dropdown-item:hover {
+    color: #00d4aa;
+    background: rgba(255, 255, 255, 0.05);
+    border-left-color: #00d4aa;
+}
+
+.dropdown-item i {
+    width: 16px;
+    margin-right: 12px;
+    color: #00d4aa;
+    font-size: 14px;
+}
+
+.dropdown-divider {
+    height: 1px;
+    background: rgba(51, 51, 68, 0.4);
+    margin: 8px 0;
 }
 
 .header-buttons {
