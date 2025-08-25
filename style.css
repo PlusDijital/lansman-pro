@@ -187,16 +187,17 @@ h1, h2, h3, h4, h5, h6 {
     top: 100%;
     left: 0;
     min-width: 220px;
-    background: rgba(10, 11, 30, 0.95);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(51, 51, 68, 0.4);
+    background: rgba(10, 11, 30, 0.98);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(51, 51, 68, 0.6);
     border-radius: 12px;
     padding: 12px 0;
     opacity: 0;
     visibility: hidden;
     transform: translateY(-10px);
     transition: all 0.3s ease;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
     z-index: 1001;
 }
 
@@ -209,7 +210,7 @@ h1, h2, h3, h4, h5, h6 {
 .dropdown-item {
     display: block;
     padding: 12px 20px;
-    color: #ffffff;
+    color: #ffffff !important;
     text-decoration: none;
     font-weight: 400;
     font-size: 14px;
@@ -218,9 +219,17 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .dropdown-item:hover {
-    color: #00d4aa;
+    color: #00d4aa !important;
     background: rgba(255, 255, 255, 0.05);
     border-left-color: #00d4aa;
+}
+
+.dropdown-item:visited {
+    color: #ffffff !important;
+}
+
+.dropdown-item:visited:hover {
+    color: #00d4aa !important;
 }
 
 .dropdown-item i {
