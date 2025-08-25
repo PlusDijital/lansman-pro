@@ -320,11 +320,18 @@ function initializeAdminPanel() {
 
     // Listen for storage changes to update user data in real-time
     window.addEventListener('storage', function(e) {
-        if (e.key === 'trustreviewz-users' || e.key === 'registered-users') {
-            console.log('📊 Kullanıcı verilerinde değişiklik tespit edildi, güncelleniyor...');
+        if (e.key === 'trustreviewz-users' || e.key === 'registered-users' || e.key === 'admin-user-sync') {
+            console.log('📊 Kullanıcı verilerinde değişiklik tespit edildi, güncelleniyor...', e.key);
             loadUsersData();
             loadDashboardData();
         }
+    });
+
+    // Custom event listener for same-tab updates
+    document.addEventListener('userRegistered', function(event) {
+        console.log('📊 Yeni kullanıcı kaydı tespit edildi:', event.detail);
+        loadUsersData();
+        loadDashboardData();
     });
 
     // Also check for changes periodically
@@ -332,7 +339,18 @@ function initializeAdminPanel() {
         if (currentSection === 'users') {
             loadUsersData();
         }
-    }, 5000); // Check every 5 seconds when on users section
+        // Check for sync signals
+        const syncSignal = localStorage.getItem('admin-user-sync');
+        if (syncSignal) {
+            const syncData = JSON.parse(syncSignal);
+            if (syncData.action === 'user-registered') {
+                console.log('📊 Sync signal alındı, veriler güncelleniyor...');
+                loadUsersData();
+                loadDashboardData();
+                localStorage.removeItem('admin-user-sync'); // Clear signal
+            }
+        }
+    }, 2000); // Check every 2 seconds
 
     console.log('✅ Admin panel başarıyla başlatıldı!');
 }
@@ -448,21 +466,37 @@ function loadUsersData() {
     const usersTableBody = document.getElementById('users-table-body');
     if (!usersTableBody) return;
 
-    // Get users from different sources
+    // Get users from different sources - force refresh from localStorage
     let users = [];
-    const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
-    const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
-
-    // Combine all user sources
-    users = [...mainUsers, ...authUsers];
     
-    // Remove duplicates based on email
-    const uniqueUsers = users.filter((user, index, self) => 
-        index === self.findIndex(u => (u.email && user.email && u.email.toLowerCase() === user.email.toLowerCase()) || 
-                                     (u.id && user.id && u.id === user.id))
-    );
+    try {
+        const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+        const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
+        
+        console.log('📊 Main users:', mainUsers.length);
+        console.log('📊 Auth users:', authUsers.length);
+        console.log('📊 Main users data:', mainUsers);
+        console.log('📊 Auth users data:', authUsers);
 
-    console.log('📊 Yüklenen kullanıcılar:', uniqueUsers.length, 'adet');
+        // Combine all user sources
+        users = [...mainUsers, ...authUsers];
+        
+        // Remove duplicates based on email
+        const uniqueUsers = users.filter((user, index, self) => 
+            index === self.findIndex(u => {
+                // More robust duplicate checking
+                if (u.email && user.email) {
+                    return u.email.toLowerCase() === user.email.toLowerCase();
+                }
+                if (u.id && user.id) {
+                    return u.id === user.id;
+                }
+                return false;
+            })
+        );
+
+        console.log('📊 Yüklenen kullanıcılar:', uniqueUsers.length, 'adet');
+        console.log('📊 Unique users data:', uniqueUsers);
 
     // Clear existing table
     usersTableBody.innerHTML = '';

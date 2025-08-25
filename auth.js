@@ -245,7 +245,21 @@ function handleRegister(e) {
         timestamp: new Date().toISOString()
     }));
 
+    // Custom event dispatch for same-tab communication
+    const userRegisteredEvent = new CustomEvent('userRegistered', {
+        detail: userData
+    });
+    document.dispatchEvent(userRegisteredEvent);
+
+    // Force a storage event for same-tab updates
+    window.dispatchEvent(new StorageEvent('storage', {
+        key: 'trustreviewz-users',
+        newValue: JSON.stringify(existingUsers),
+        storageArea: localStorage
+    }));
+
     console.log('✅ Yeni kullanıcı kaydedildi:', userData);
+    console.log('📊 Toplam kullanıcı sayısı:', existingUsers.length);
 
     // Simulate API call
     setTimeout(() => {
