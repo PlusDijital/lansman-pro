@@ -140,7 +140,7 @@ async function handleRegister(formData) {
     try {
         showMessage('Kayıt yapılıyor...', 'info');
         
-        const response = await fetch(`${CONFIG.API_BASE_URL}/auth/register`, {
+        const response = await fetch('http://0.0.0.0:5000/api/auth/register', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
