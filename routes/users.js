@@ -28,16 +28,21 @@ router.get('/profile', authenticateToken, async (req, res) => {
 router.patch('/profile', authenticateToken, async (req, res) => {
   try {
     const { firstName, lastName, phone } = req.body;
+    const db = await getDatabase();
 
-    const updatedUser = await pool.query(
-      `UPDATE users SET first_name = $1, last_name = $2, phone = $3, updated_at = CURRENT_TIMESTAMP 
-       WHERE id = $4 RETURNING id, first_name, last_name, email, phone, plan, status, created_at`,
-      [firstName, lastName, phone, req.user.id]
+    await db.run(
+      'UPDATE users SET first_name = ?, last_name = ?, phone = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      [firstName, lastName, phone, req.user.userId]
+    );
+
+    const updatedUser = await db.get(
+      'SELECT id, first_name, last_name, email, phone, plan, status, created_at FROM users WHERE id = ?',
+      [req.user.userId]
     );
 
     res.json({
       message: 'Profil güncellendi',
-      user: updatedUser.rows[0]
+      user: updatedUser
     });
   } catch (error) {
     console.error('Update profile error:', error);
@@ -49,19 +54,20 @@ router.patch('/profile', authenticateToken, async (req, res) => {
 router.patch('/password', authenticateToken, async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
+    const db = await getDatabase();
 
     // Get current password hash
-    const user = await pool.query(
-      'SELECT password_hash FROM users WHERE id = $1',
-      [req.user.id]
+    const user = await db.get(
+      'SELECT password_hash FROM users WHERE id = ?',
+      [req.user.userId]
     );
 
-    if (user.rows.length === 0) {
+    if (!user) {
       return res.status(404).json({ error: 'Kullanıcı bulunamadı' });
     }
 
     // Verify current password
-    const validPassword = await bcrypt.compare(currentPassword, user.rows[0].password_hash);
+    const validPassword = await bcrypt.compare(currentPassword, user.password_hash);
     if (!validPassword) {
       return res.status(400).json({ error: 'Mevcut şifre yanlış' });
     }
@@ -71,9 +77,9 @@ router.patch('/password', authenticateToken, async (req, res) => {
     const newPasswordHash = await bcrypt.hash(newPassword, saltRounds);
 
     // Update password
-    await pool.query(
-      'UPDATE users SET password_hash = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
-      [newPasswordHash, req.user.id]
+    await db.run(
+      'UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      [newPasswordHash, req.user.userId]
     );
 
     res.json({ message: 'Şifre başarıyla güncellendi' });

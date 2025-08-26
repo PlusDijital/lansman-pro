@@ -1,4 +1,3 @@
-
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -69,12 +68,12 @@ app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api/')) {
     return next();
   }
-  
+
   // HTML dosyası istekleri için index.html serve et
   if (req.path.endsWith('.html') || !req.path.includes('.')) {
     return res.sendFile(path.join(__dirname, 'index.html'));
   }
-  
+
   // Diğer static dosyalar için next()
   next();
 });

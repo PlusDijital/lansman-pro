@@ -4,7 +4,7 @@ console.log('Auth.js loaded - Version 2.0');
 
 // Configuration
 const CONFIG = {
-    API_BASE_URL: 'http://0.0.0.0:5000/api',
+    API_BASE_URL: `${window.location.protocol}//${window.location.hostname}:5000/api`,
     TOKEN_KEY: 'trustreviewz_token',
     USER_KEY: 'trustreviewz_user'
 };
@@ -140,7 +140,7 @@ async function handleRegister(formData) {
     try {
         showMessage('Kayıt yapılıyor...', 'info');
         
-        const response = await fetch('http://0.0.0.0:5000/api/auth/register', {
+        const response = await fetch(`${CONFIG.API_BASE_URL}/auth/register`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

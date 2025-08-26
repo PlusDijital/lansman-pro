@@ -425,9 +425,7 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
     });
-            });
-        }
-    });
+});
 
     // Package selection buttons
     const packageButtons = document.querySelectorAll('.pricing-btn');
@@ -688,8 +686,6 @@ function updateNavigationItems(navItems) {
 
     if (authButtons) {
         navLinks.appendChild(authButtons);
-    }
-}vLinks.appendChild(authButtons);
     }
 }
 

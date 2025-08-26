@@ -1,8 +1,7 @@
 // Admin Panel JavaScript - Dashboard Uyumlu Versiyon
 
 // API Base URL  
-const API_BASE_URL = window.location.origin.includes('localhost') ? 
-    'http://localhost:5000/api' : `${window.location.origin}/api`;
+const API_BASE_URL = `${window.location.protocol}//${window.location.hostname}:5000/api`;
 
 // Global Variables
 let currentSection = 'dashboard';

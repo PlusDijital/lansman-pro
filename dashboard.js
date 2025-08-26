@@ -1,5 +1,8 @@
 // Dashboard.js - Kullanıcı Dashboard Yönetimi
 
+// API Configuration
+const API_BASE_URL = `${window.location.protocol}//${window.location.hostname}:5000/api`;
+
 // Global değişkenler
 let currentSection = 'rating-maker';
 let selectedPlatform = null;
@@ -1286,6 +1289,9 @@ function loadSupportTickets() {
     if (ticketsContainer) {
         ticketsContainer.innerHTML = ticketsHTML;
     }
+
+    // İstatistikleri güncelle
+    updateOrderStats(orders);
 }
 
 function getTicketStatusClass(status) {
