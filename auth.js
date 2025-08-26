@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (registerForm) {
         registerForm.addEventListener('submit', function(e) {
             e.preventDefault();
-            
+
             const formData = {
                 firstName: document.getElementById('register-firstname').value.trim(),
                 lastName: document.getElementById('register-lastname').value.trim(),
@@ -45,12 +45,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 confirmPassword: document.getElementById('register-confirm-password').value,
                 acceptTerms: document.getElementById('accept-terms').checked
             };
-            
+
             // Form validasyonu
             if (!validateRegisterForm(formData)) {
                 return;
             }
-            
+
             handleRegister(formData);
         });
     }
@@ -209,23 +209,23 @@ async function handleLogin(formData) {
 // Form Validation
 function validateRegisterForm(formData) {
     let isValid = true;
-    
+
     // Clear previous errors
     document.querySelectorAll('.error-message').forEach(err => err.remove());
     document.querySelectorAll('.input-wrapper').forEach(wrapper => wrapper.classList.remove('error'));
-    
+
     // Validate first name
     if (!formData.firstName) {
         showError(document.getElementById('register-firstname'), 'Ad alanı zorunludur');
         isValid = false;
     }
-    
+
     // Validate last name
     if (!formData.lastName) {
         showError(document.getElementById('register-lastname'), 'Soyad alanı zorunludur');
         isValid = false;
     }
-    
+
     // Validate email
     if (!formData.email) {
         showError(document.getElementById('register-email'), 'E-posta alanı zorunludur');
@@ -234,7 +234,7 @@ function validateRegisterForm(formData) {
         showError(document.getElementById('register-email'), 'Geçerli bir e-posta adresi girin');
         isValid = false;
     }
-    
+
     // Validate phone
     if (!formData.phone) {
         showError(document.getElementById('register-phone'), 'Telefon numarası zorunludur');
@@ -243,7 +243,7 @@ function validateRegisterForm(formData) {
         showError(document.getElementById('register-phone'), 'Geçerli bir telefon numarası girin');
         isValid = false;
     }
-    
+
     // Validate password
     if (!formData.password) {
         showError(document.getElementById('register-password'), 'Şifre alanı zorunludur');
@@ -252,7 +252,7 @@ function validateRegisterForm(formData) {
         showError(document.getElementById('register-password'), 'Şifre en az 8 karakter olmalıdır');
         isValid = false;
     }
-    
+
     // Validate password confirmation
     if (!formData.confirmPassword) {
         showError(document.getElementById('register-confirm-password'), 'Şifre tekrarı zorunludur');
@@ -261,13 +261,13 @@ function validateRegisterForm(formData) {
         showError(document.getElementById('register-confirm-password'), 'Şifreler eşleşmiyor');
         isValid = false;
     }
-    
+
     // Validate terms acceptance
     if (!formData.acceptTerms) {
         showMessage('Kullanım şartlarını kabul etmeniz gerekiyor!', 'error');
         isValid = false;
     }
-    
+
     return isValid;
 }
 
@@ -300,18 +300,45 @@ async function handleRegister(formData) {
         }
 
         // Save user data and token
-        currentUser = data.user;
-        authToken = data.token;
-        isLoggedIn = true;
-
-        localStorage.setItem('trustreviewz-user', JSON.stringify(data.user));
         localStorage.setItem('trustreviewz-token', data.token);
+        localStorage.setItem('user-data', JSON.stringify(data.user));
 
-        showMessage('Kayıt başarılı! Yönlendiriliyorsunuz...', 'success');
+        // Show success message
+        showMessage('Hesabınız başarıyla oluşturuldu! 🎉', 'success');
 
+        console.log('✅ Kayıt başarılı:', data.user);
+
+        // Store in registered users for admin sync
+        const registeredUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
+        const newUser = {
+            ...data.user,
+            fullName: `${data.user.first_name} ${data.user.last_name}`,
+            firstName: data.user.first_name,
+            lastName: data.user.last_name,
+            registrationDate: new Date().toLocaleDateString('tr-TR'),
+            createdAt: new Date().toISOString(),
+            plan: 'Basic',
+            status: 'Aktif'
+        };
+        registeredUsers.push(newUser);
+        localStorage.setItem('registered-users', JSON.stringify(registeredUsers));
+
+        // Admin panel senkronizasyonu için sinyal gönder
+        localStorage.setItem('admin-user-sync', JSON.stringify({
+            action: 'user-registered',
+            timestamp: new Date().toISOString(),
+            user: newUser
+        }));
+
+        // Custom event fire et
+        document.dispatchEvent(new CustomEvent('userRegistered', {
+            detail: newUser
+        }));
+
+        // Redirect to dashboard
         setTimeout(() => {
             window.location.href = 'dashboard.html';
-        }, 1500);
+        }, 2000);
 
     } catch (error) {
         console.error('Register error:', error);
@@ -322,7 +349,7 @@ async function handleRegister(formData) {
 // Show Success Message
 function showMessage(message, type = 'info') {
     let messageContainer = document.getElementById('auth-message-container');
-    
+
     // Create message container if it doesn't exist
     if (!messageContainer) {
         messageContainer = document.createElement('div');
