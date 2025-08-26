@@ -2,7 +2,7 @@
 document.addEventListener('DOMContentLoaded', function() {
     // Dropdown menu functionality
     const dropdownItems = document.querySelectorAll('.nav-item');
-    
+
     dropdownItems.forEach(item => {
         const dropdown = item.querySelector('.dropdown-menu');
         if (dropdown) {
@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 dropdown.style.visibility = 'visible';
                 dropdown.style.transform = 'translateY(0)';
             });
-            
+
             item.addEventListener('mouseleave', function() {
                 dropdown.style.opacity = '0';
                 dropdown.style.visibility = 'hidden';
@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Mobile menu toggle
     const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
     const mobileNav = document.querySelector('.nav-mobile');
-    
+
     if (mobileMenuBtn && mobileNav) {
         mobileMenuBtn.addEventListener('click', function() {
             mobileNav.classList.toggle('active');
@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const windowWidth = window.innerWidth;
         const desktopElements = document.querySelectorAll('.desktop-only');
         const mobileElements = document.querySelectorAll('.mobile-only');
-        
+
         if (windowWidth <= 768) {
             desktopElements.forEach(el => el.style.display = 'none');
             mobileElements.forEach(el => el.style.display = 'flex');
@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', function() {
             mobileElements.forEach(el => el.style.display = 'none');
         }
     }
-    
+
     window.addEventListener('resize', checkResponsive);
     checkResponsive(); // Initial check
 });
@@ -114,21 +114,25 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // Chart initialization
 function initializeCharts() {
-    // Wait for Chart.js to be available
+    console.log('📊 Initializing charts...');
+
+    // Chart.js yüklü mü kontrol et
     if (typeof Chart === 'undefined') {
-        console.log('Chart.js not loaded yet, retrying...');
-        setTimeout(initializeCharts, 1000);
+        console.log('📊 Chart.js kütüphanesi yüklü değil, charts atlanıyor');
         return;
     }
 
-    // Ensure DOM is ready
-    if (document.readyState !== 'complete') {
-        console.log('DOM not ready yet, retrying...');
-        setTimeout(initializeCharts, 500);
-        return;
-    }
+    const charts = ['salesChart', 'platformChart', 'satisfactionChart', 'growthChart'];
 
-    console.log('Initializing charts...');
+    charts.forEach(chartId => {
+        const canvas = document.getElementById(chartId);
+        if (canvas) {
+            console.log(`✅ ${chartId} canvas found and ready`);
+            // Chart initialization buraya eklenebilir
+        } else {
+            console.log(`ℹ️ ${chartId} canvas bu sayfada bulunmuyor (normal)`);
+        }
+    });
 
     // Sales Chart
     const salesCtx = document.getElementById('salesChart');
