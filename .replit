@@ -1,9 +1,10 @@
+
 entrypoint = "index.html"
-modules = ["web"]
+modules = ["web", "nodejs-20"]
 
 [nix]
 channel = "stable-24_11"
-packages = ["static-web-server"]
+packages = ["static-web-server", "nodejs", "npm"]
 
 [deployment]
 publicDir = "/"
@@ -19,9 +20,9 @@ mode = "parallel"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = """
-echo \"Serving HTML, open the Preview to see your output.
+echo "Serving HTML, open the Preview to see your output.
 To see changes you make, you can hit the refresh button in the preview, you do \u001B[1mnot\u001B[0m have to stop and run again.
-Console logs are available in the Preview devtools or your browser devtools.\" && static-web-server -w ./.config/static-web-server.toml > /dev/null 2>&1
+Console logs are available in the Preview devtools or your browser devtools." && static-web-server -w ./.config/static-web-server.toml > /dev/null 2>&1
 """
 waitForPort = 80
 
@@ -38,6 +39,27 @@ args = "npm install"
 task = "shell.exec"
 args = "node server.js"
 
+[[workflows.workflow]]
+name = "Full Stack"
+mode = "parallel"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = """
+echo "Starting backend server..." && npm install && node server.js
+"""
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = """
+sleep 3 && echo "Starting frontend..." && static-web-server -w ./.config/static-web-server.toml > /dev/null 2>&1
+"""
+waitForPort = 80
+
 [[ports]]
 localPort = 80
 externalPort = 80
+
+[[ports]]
+localPort = 5000
+externalPort = 5000

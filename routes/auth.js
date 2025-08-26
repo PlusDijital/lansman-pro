@@ -2,50 +2,49 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const pool = require('../config/database');
+const { getDatabase } = require('../config/database');
+
 const router = express.Router();
 
-// Register
+// Register endpoint
 router.post('/register', async (req, res) => {
   try {
     const { firstName, lastName, email, phone, password } = req.body;
 
     // Validation
     if (!firstName || !lastName || !email || !password) {
-      return res.status(400).json({ error: 'Tüm zorunlu alanları doldurun' });
+      return res.status(400).json({ error: 'Tüm gerekli alanları doldurun' });
     }
 
-    // Check if user exists
-    const existingUser = await pool.query(
-      'SELECT * FROM users WHERE email = $1',
-      [email.toLowerCase()]
-    );
+    const db = await getDatabase();
 
-    if (existingUser.rows.length > 0) {
-      return res.status(400).json({ error: 'Bu e-posta adresi zaten kayıtlı' });
+    // Check if user already exists
+    const existingUser = await db.get('SELECT id FROM users WHERE email = ?', [email]);
+    if (existingUser) {
+      return res.status(400).json({ error: 'Bu email adresi zaten kayıtlı' });
     }
 
     // Hash password
-    const saltRounds = 12;
-    const passwordHash = await bcrypt.hash(password, saltRounds);
+    const passwordHash = await bcrypt.hash(password, 12);
 
-    // Insert user
-    const newUser = await pool.query(
-      `INSERT INTO users (first_name, last_name, email, phone, password_hash) 
-       VALUES ($1, $2, $3, $4, $5) RETURNING id, first_name, last_name, email, phone, plan, status, created_at`,
-      [firstName, lastName, email.toLowerCase(), phone, passwordHash]
+    // Create user
+    const result = await db.run(
+      'INSERT INTO users (first_name, last_name, email, phone, password_hash) VALUES (?, ?, ?, ?, ?)',
+      [firstName, lastName, email, phone || null, passwordHash]
     );
 
-    // Generate JWT
+    const user = await db.get('SELECT id, first_name, last_name, email, phone, plan, status FROM users WHERE id = ?', [result.lastID]);
+
+    // Generate JWT token
     const token = jwt.sign(
-      { userId: newUser.rows[0].id, email: newUser.rows[0].email },
+      { userId: user.id, email: user.email },
       process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN }
+      { expiresIn: process.env.JWT_EXPIRE }
     );
 
     res.status(201).json({
-      message: 'Kayıt başarılı',
-      user: newUser.rows[0],
+      message: 'Kullanıcı başarıyla oluşturuldu',
+      user,
       token
     });
 
@@ -55,44 +54,42 @@ router.post('/register', async (req, res) => {
   }
 });
 
-// Login
+// Login endpoint
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ error: 'E-posta ve şifre gerekli' });
+      return res.status(400).json({ error: 'Email ve şifre gerekli' });
     }
 
-    // Find user
-    const user = await pool.query(
-      'SELECT * FROM users WHERE email = $1',
-      [email.toLowerCase()]
-    );
+    const db = await getDatabase();
 
-    if (user.rows.length === 0) {
-      return res.status(401).json({ error: 'Geçersiz e-posta veya şifre' });
+    // Find user
+    const user = await db.get('SELECT * FROM users WHERE email = ?', [email]);
+    if (!user) {
+      return res.status(400).json({ error: 'Geçersiz email veya şifre' });
     }
 
     // Check password
-    const validPassword = await bcrypt.compare(password, user.rows[0].password_hash);
+    const validPassword = await bcrypt.compare(password, user.password_hash);
     if (!validPassword) {
-      return res.status(401).json({ error: 'Geçersiz e-posta veya şifre' });
+      return res.status(400).json({ error: 'Geçersiz email veya şifre' });
     }
 
-    // Generate JWT
+    // Generate JWT token
     const token = jwt.sign(
-      { userId: user.rows[0].id, email: user.rows[0].email },
+      { userId: user.id, email: user.email },
       process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN }
+      { expiresIn: process.env.JWT_EXPIRE }
     );
 
     // Remove password from response
-    const { password_hash, ...userWithoutPassword } = user.rows[0];
+    const { password_hash, ...userResponse } = user;
 
     res.json({
       message: 'Giriş başarılı',
-      user: userWithoutPassword,
+      user: userResponse,
       token
     });
 
