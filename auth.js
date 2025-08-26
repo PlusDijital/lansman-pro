@@ -226,7 +226,8 @@ function setupFormValidation() {
         });
         
         input.addEventListener('input', function() {
-            if (this.classList.contains('error')) {
+            const wrapper = this.closest('.input-wrapper');
+            if (wrapper && wrapper.classList.contains('error')) {
                 validateField(this);
             }
             

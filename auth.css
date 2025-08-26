@@ -263,11 +263,12 @@ body {
 
 .checkbox-wrapper {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     cursor: pointer;
     font-size: 14px;
     color: #a0a0a0;
     gap: 8px;
+    line-height: 1.4;
 }
 
 .checkbox-wrapper input[type="checkbox"] {

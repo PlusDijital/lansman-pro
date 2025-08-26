@@ -114,25 +114,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // Chart initialization
 function initializeCharts() {
-    console.log('📊 Initializing charts...');
+    console.log('Initializing charts...');
 
-    // Chart.js yüklü mü kontrol et
-    if (typeof Chart === 'undefined') {
-        console.log('📊 Chart.js kütüphanesi yüklü değil, charts atlanıyor');
+    // Only initialize charts if we're on a page that has chart elements
+    const chartSection = document.querySelector('.chart-section');
+    if (!chartSection) {
+        console.log('Chart section not found, skipping chart initialization');
         return;
     }
-
-    const charts = ['salesChart', 'platformChart', 'satisfactionChart', 'growthChart'];
-
-    charts.forEach(chartId => {
-        const canvas = document.getElementById(chartId);
-        if (canvas) {
-            console.log(`✅ ${chartId} canvas found and ready`);
-            // Chart initialization buraya eklenebilir
-        } else {
-            console.log(`ℹ️ ${chartId} canvas bu sayfada bulunmuyor (normal)`);
-        }
-    });
 
     // Sales Chart
     const salesCtx = document.getElementById('salesChart');
