@@ -493,6 +493,11 @@ function loadUsersData() {
 
         // Combine all user sources
         users = [...mainUsers, ...authUsers];
+        
+    } catch (error) {
+        console.error('❌ Kullanıcı verilerini yüklerken hata:', error);
+        users = [];
+    }
 
         // Remove duplicates based on email
         const uniqueUsers = users.filter((user, index, self) => 
