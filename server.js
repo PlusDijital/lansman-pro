@@ -63,6 +63,22 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
+// Catch-all route for SPA routing - HTML dosyaları için
+app.get('*', (req, res, next) => {
+  // Eğer istek bir API endpoint'ine ise, next() ile devam et
+  if (req.path.startsWith('/api/')) {
+    return next();
+  }
+  
+  // HTML dosyası istekleri için index.html serve et
+  if (req.path.endsWith('.html') || !req.path.includes('.')) {
+    return res.sendFile(path.join(__dirname, 'index.html'));
+  }
+  
+  // Diğer static dosyalar için next()
+  next();
+});
+
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error(err.stack);
@@ -72,14 +88,14 @@ app.use((err, req, res, next) => {
   });
 });
 
-// 404 handler
-app.use('*', (req, res) => {
-  console.log(`❌ 404 - Route not found: ${req.method} ${req.originalUrl}`);
+// 404 handler - sadece API istekleri için
+app.use('/api/*', (req, res) => {
+  console.log(`❌ 404 - API Route not found: ${req.method} ${req.originalUrl}`);
   res.status(404).json({ 
-    error: 'Route not found',
+    error: 'API Route not found',
     method: req.method,
     path: req.originalUrl,
-    message: 'The requested endpoint does not exist'
+    message: 'The requested API endpoint does not exist'
   });
 });
 
