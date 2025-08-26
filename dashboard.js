@@ -64,6 +64,34 @@ function initializeDashboard() {
     
     // Admin panel ile senkronizasyonu başlat
     initializeAdminSync();
+    
+    // Charts'ı başlat (eğer canvas elementleri varsa)
+    setTimeout(() => {
+        initializeCharts();
+    }, 1000);
+}
+
+// Charts initialization
+function initializeCharts() {
+    console.log('📊 Initializing charts...');
+    
+    // Sales chart
+    const salesCanvas = document.getElementById('salesChart');
+    if (salesCanvas) {
+        console.log('✅ Sales chart canvas found');
+        // Chart kodu buraya eklenebilir
+    } else {
+        console.log('❌ Sales chart canvas not found');
+    }
+    
+    // Platform chart
+    const platformCanvas = document.getElementById('platformChart');
+    if (platformCanvas) {
+        console.log('✅ Platform chart canvas found');
+        // Chart kodu buraya eklenebilir
+    } else {
+        console.log('❌ Platform chart canvas not found');
+    }
 }
 
 // Sidebar yönetimi
