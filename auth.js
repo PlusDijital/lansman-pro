@@ -22,17 +22,39 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // Initialize form handlers
 function initializeForms() {
+    console.log('Initializing forms...');
+    
+    // Tab switching
+    const authTabs = document.querySelectorAll('.auth-tab');
+    const authForms = document.querySelectorAll('.auth-form');
+    
+    authTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            const targetTab = this.getAttribute('data-tab');
+            
+            // Remove active classes
+            authTabs.forEach(t => t.classList.remove('active'));
+            authForms.forEach(f => f.classList.remove('active'));
+            
+            // Add active classes
+            this.classList.add('active');
+            document.getElementById(targetTab + '-form').classList.add('active');
+        });
+    });
+    
     // Login form
-    const loginForm = document.getElementById('login-form');
+    const loginForm = document.querySelector('.login-form');
     if (loginForm) {
         loginForm.addEventListener('submit', async function(e) {
             e.preventDefault();
             console.log('Login form submitted');
             
-            const formData = new FormData(this);
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
             const data = {
-                email: formData.get('email'),
-                password: formData.get('password')
+                email: email,
+                password: password
             };
             
             await handleLogin(data);
@@ -40,19 +62,31 @@ function initializeForms() {
     }
 
     // Register form
-    const registerForm = document.getElementById('register-form');
+    const registerForm = document.querySelector('.register-form');
     if (registerForm) {
         registerForm.addEventListener('submit', async function(e) {
             e.preventDefault();
             console.log('Register form submitted');
             
-            const formData = new FormData(this);
+            const firstName = document.getElementById('register-firstname').value;
+            const lastName = document.getElementById('register-lastname').value;
+            const email = document.getElementById('register-email').value;
+            const phone = document.getElementById('register-phone').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            
+            // Password confirmation check
+            if (password !== confirmPassword) {
+                showMessage('Şifreler eşleşmiyor!', 'error');
+                return;
+            }
+            
             const data = {
-                firstName: formData.get('firstName'),
-                lastName: formData.get('lastName'),
-                email: formData.get('email'),
-                phone: formData.get('phone'),
-                password: formData.get('password')
+                firstName: firstName,
+                lastName: lastName,
+                email: email,
+                phone: phone,
+                password: password
             };
             
             await handleRegister(data);
@@ -67,7 +101,7 @@ async function handleLogin(formData) {
     try {
         showMessage('Giriş yapılıyor...', 'info');
         
-        const response = await fetch(`${CONFIG.API_BASE_URL}/auth/login`, {
+        const response = await fetch('http://0.0.0.0:5000/api/auth/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -106,7 +140,7 @@ async function handleRegister(formData) {
     try {
         showMessage('Kayıt yapılıyor...', 'info');
         
-        const response = await fetch(`${CONFIG.API_BASE_URL}/auth/register`, {
+        const response = await fetch('http://0.0.0.0:5000/api/auth/register', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
