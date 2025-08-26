@@ -26,8 +26,7 @@ app.use(cors({
     '*',
     'http://localhost:3000',
     'http://0.0.0.0:3000',
-    `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`,
-    window?.location?.origin
+    `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
   ].filter(Boolean),
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
