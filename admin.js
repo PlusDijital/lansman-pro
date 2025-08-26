@@ -276,6 +276,7 @@ function showSection(sectionName) {
             const titleMap = {
                 'dashboard': 'Dashboard',
                 'users': 'Kullanıcı Yönetimi',
+                'new-members': 'Yeni Üyeler',
                 'orders': 'Sipariş Yönetimi',
                 'content': 'İçerik Yönetimi',
                 'live-chat': 'Canlı Destek',
@@ -386,6 +387,9 @@ function initializeSectionFeatures(sectionName) {
         case 'tickets':
             loadTicketsData();
             break;
+        case 'new-members':
+            loadNewMembersData();
+            break;
         case 'content':
             loadContentData();
             break;
@@ -431,6 +435,9 @@ function loadDashboardData() {
         return sum + (parseInt(order.commentCount) || 0);
     }, 0);
     updateElement('admin-total-comments', totalComments);
+
+    // Update new members stats
+    updateNewMembersStats();
 
     // Load recent activity
     loadRecentActivity();
@@ -819,6 +826,252 @@ function loadSettingsData() {
 
         setValue('contact-email', data.contactEmail || 'info@revumesh.com');
         setValue('contact-phone', data.contactPhone || '+90 XXX XXX XX XX');
+    }
+}
+
+// New Members Data Functions
+function loadNewMembersData() {
+    console.log('👥 Yeni üye verileri yükleniyor...');
+
+    const newMembersGrid = document.getElementById('new-members-grid');
+    if (!newMembersGrid) return;
+
+    // Get all users
+    const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+    const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
+    const allUsers = [...mainUsers, ...authUsers];
+
+    // Filter users from last 7 days
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const newMembers = allUsers.filter(user => {
+        const userDate = new Date(user.registrationDate || user.createdAt || Date.now());
+        return userDate >= sevenDaysAgo;
+    });
+
+    // Sort by registration date (newest first)
+    newMembers.sort((a, b) => {
+        const dateA = new Date(a.registrationDate || a.createdAt || 0);
+        const dateB = new Date(b.registrationDate || b.createdAt || 0);
+        return dateB - dateA;
+    });
+
+    console.log('👥 Yeni üyeler:', newMembers.length, 'adet');
+
+    // Setup filter buttons
+    setupNewMembersFilters(newMembers);
+
+    // Display new members
+    displayNewMembers(newMembers, 'all');
+
+    // Update stats
+    updateNewMembersStats(newMembers);
+}
+
+function setupNewMembersFilters(allNewMembers) {
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Remove active class from all buttons
+            filterBtns.forEach(b => b.classList.remove('active'));
+            // Add active class to clicked button
+            this.classList.add('active');
+            
+            const filter = this.getAttribute('data-filter');
+            displayNewMembers(allNewMembers, filter);
+        });
+    });
+}
+
+function displayNewMembers(allNewMembers, filter) {
+    const newMembersGrid = document.getElementById('new-members-grid');
+    if (!newMembersGrid) return;
+
+    let filteredMembers = [...allNewMembers];
+
+    // Apply filter
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    switch(filter) {
+        case 'today':
+            filteredMembers = allNewMembers.filter(user => {
+                const userDate = new Date(user.registrationDate || user.createdAt);
+                return userDate >= today;
+            });
+            break;
+        case 'week':
+            // Already filtered for 7 days
+            break;
+        case 'pending':
+            filteredMembers = allNewMembers.filter(user => user.status !== 'Aktif');
+            break;
+    }
+
+    if (filteredMembers.length === 0) {
+        newMembersGrid.innerHTML = `
+            <div class="empty-new-members" style="grid-column: 1 / -1;">
+                <div class="empty-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h3>Yeni üye bulunamadı</h3>
+                <p>Seçilen filtreye uygun yeni üye bulunmuyor.</p>
+            </div>
+        `;
+        return;
+    }
+
+    newMembersGrid.innerHTML = filteredMembers.map(member => {
+        const memberName = member.fullName || (member.firstName && member.lastName ? 
+            member.firstName + ' ' + member.lastName : '') || member.name || 'Bilinmiyor';
+        const memberEmail = member.email || 'Bilinmiyor';
+        const memberPhone = member.phone || 'Belirtilmemiş';
+        const memberPlan = member.plan || 'Basic';
+        const memberStatus = member.status || 'Onay Bekliyor';
+        const memberId = member.id || member.email || Date.now();
+        
+        const registerDate = new Date(member.registrationDate || member.createdAt);
+        const timeAgo = getTimeAgo(registerDate);
+        
+        const isToday = registerDate.toDateString() === new Date().toDateString();
+        const statusClass = memberStatus === 'Aktif' ? 'approved' : 'pending';
+
+        return `
+            <div class="new-member-card ${statusClass}" data-member-id="${memberId}">
+                <div class="member-time">${timeAgo}</div>
+                
+                <div class="member-header">
+                    <div class="member-avatar">
+                        ${memberName.charAt(0).toUpperCase()}
+                    </div>
+                    <div class="member-info">
+                        <h4>${memberName}</h4>
+                        <p class="member-email">${memberEmail}</p>
+                    </div>
+                </div>
+
+                <div class="member-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Telefon:</span>
+                        <span class="detail-value">${memberPhone}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Plan:</span>
+                        <span class="detail-value plan ${memberPlan.toLowerCase()}">${memberPlan}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Durum:</span>
+                        <span class="member-status ${statusClass}">${memberStatus}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Kayıt:</span>
+                        <span class="detail-value">${registerDate.toLocaleDateString('tr-TR')} ${registerDate.toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'})}</span>
+                    </div>
+                </div>
+
+                <div class="member-actions">
+                    ${memberStatus !== 'Aktif' ? `
+                        <button class="action-btn approve" onclick="approveMember('${memberId}')">
+                            <i class="fas fa-check"></i>
+                            Onayla
+                        </button>
+                        <button class="action-btn reject" onclick="rejectMember('${memberId}')">
+                            <i class="fas fa-times"></i>
+                            Reddet
+                        </button>
+                    ` : `
+                        <button class="action-btn view" onclick="viewUserDetails('${memberId}')">
+                            <i class="fas fa-eye"></i>
+                            Detaylar
+                        </button>
+                    `}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function updateNewMembersStats(newMembers) {
+    if (!newMembers) {
+        // Load data if not provided
+        const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+        const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
+        const allUsers = [...mainUsers, ...authUsers];
+        
+        const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+        newMembers = allUsers.filter(user => {
+            const userDate = new Date(user.registrationDate || user.createdAt || Date.now());
+            return userDate >= sevenDaysAgo;
+        });
+    }
+
+    const today = new Date();
+    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    
+    const todayMembers = newMembers.filter(user => {
+        const userDate = new Date(user.registrationDate || user.createdAt);
+        return userDate >= todayStart;
+    });
+
+    updateElement('new-members-today', todayMembers.length);
+    updateElement('new-members-week', newMembers.length);
+}
+
+function getTimeAgo(date) {
+    const now = new Date();
+    const diffMs = now - date;
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return 'Az önce';
+    if (diffMins < 60) return `${diffMins} dk önce`;
+    if (diffHours < 24) return `${diffHours} saat önce`;
+    if (diffDays === 1) return 'Dün';
+    return `${diffDays} gün önce`;
+}
+
+function approveMember(memberId) {
+    if (confirm('Bu üyeyi onaylamak istediğinizden emin misiniz?')) {
+        // Update member status
+        const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+        const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
+        
+        // Update in main users
+        const mainUserIndex = mainUsers.findIndex(u => u.id === memberId || u.email === memberId);
+        if (mainUserIndex !== -1) {
+            mainUsers[mainUserIndex].status = 'Aktif';
+            localStorage.setItem('trustreviewz-users', JSON.stringify(mainUsers));
+        }
+        
+        // Update in auth users
+        const authUserIndex = authUsers.findIndex(u => u.id === memberId || u.email === memberId);
+        if (authUserIndex !== -1) {
+            authUsers[authUserIndex].status = 'Aktif';
+            localStorage.setItem('registered-users', JSON.stringify(authUsers));
+        }
+
+        showAlert('Üye başarıyla onaylandı! 🎉', 'success');
+        loadNewMembersData(); // Refresh the data
+    }
+}
+
+function rejectMember(memberId) {
+    if (confirm('Bu üyeyi reddetmek istediğinizden emin misiniz? Bu işlem geri alınamaz!')) {
+        // Remove member
+        const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+        const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
+        
+        const filteredMainUsers = mainUsers.filter(u => u.id !== memberId && u.email !== memberId);
+        const filteredAuthUsers = authUsers.filter(u => u.id !== memberId && u.email !== memberId);
+        
+        localStorage.setItem('trustreviewz-users', JSON.stringify(filteredMainUsers));
+        localStorage.setItem('registered-users', JSON.stringify(filteredAuthUsers));
+
+        showAlert('Üye başarıyla reddedildi.', 'success');
+        loadNewMembersData(); // Refresh the data
+        loadUsersData(); // Refresh users data
+        loadDashboardData(); // Refresh dashboard
     }
 }
 

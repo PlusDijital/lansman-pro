@@ -79,6 +79,11 @@
                         <i class="fas fa-users"></i>
                         <span>Kullanıcılar</span>
                     </a>
+
+                    <a href="#" class="nav-item" data-section="new-members">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Yeni Üyeler</span>
+                    </a>
                     
                     <a href="#" class="nav-item" data-section="orders">
                         <i class="fas fa-shopping-cart"></i>
@@ -211,9 +216,9 @@
                         <div class="quick-actions-card">
                             <h3>Hızlı İşlemler</h3>
                             <div class="quick-actions">
-                                <a href="#" class="quick-action-btn" data-section="users">
+                                <a href="#" class="quick-action-btn" data-section="new-members">
                                     <i class="fas fa-user-plus"></i>
-                                    <span>Yeni Kullanıcı</span>
+                                    <span>Yeni Üyeler</span>
                                 </a>
                                 <a href="#" class="quick-action-btn" data-section="orders">
                                     <i class="fas fa-eye"></i>
@@ -228,6 +233,53 @@
                                     <span>Ayarları Düzenle</span>
                                 </a>
                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- New Members Section -->
+                <div id="new-members" class="content-section">
+                    <div class="section-header">
+                        <div>
+                            <h2>Yeni Üyeler</h2>
+                            <p class="section-subtitle">Son 7 gün içinde kayıt olan üyeleri görüntüleyin</p>
+                        </div>
+                        <div class="new-members-stats">
+                            <div class="stat-badge">
+                                <span class="stat-number" id="new-members-today">0</span>
+                                <span class="stat-label">Bugün</span>
+                            </div>
+                            <div class="stat-badge">
+                                <span class="stat-number" id="new-members-week">0</span>
+                                <span class="stat-label">Bu Hafta</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="new-members-container">
+                        <div class="new-members-filters">
+                            <div class="filter-group">
+                                <button class="filter-btn active" data-filter="all">
+                                    <i class="fas fa-users"></i>
+                                    Tümü
+                                </button>
+                                <button class="filter-btn" data-filter="today">
+                                    <i class="fas fa-calendar-day"></i>
+                                    Bugün
+                                </button>
+                                <button class="filter-btn" data-filter="week">
+                                    <i class="fas fa-calendar-week"></i>
+                                    Bu Hafta
+                                </button>
+                                <button class="filter-btn" data-filter="pending">
+                                    <i class="fas fa-clock"></i>
+                                    Onay Bekleyen
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="new-members-grid" id="new-members-grid">
+                            <!-- New members will be loaded here -->
                         </div>
                     </div>
                 </div>
