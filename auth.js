@@ -4,9 +4,7 @@ console.log('Auth.js loaded - Version 2.0');
 
 // Configuration
 const CONFIG = {
-    API_BASE_URL: window.location.hostname.includes('replit.dev') || window.location.hostname.includes('repl.co')
-        ? `${window.location.protocol}//${window.location.hostname}/api`
-        : 'https://trustreviewz.com/api',
+    API_BASE_URL: `${window.location.protocol}//${window.location.hostname}:5000/api`,
     TOKEN_KEY: 'trustreviewz_token',
     USER_KEY: 'trustreviewz_user'
 };
