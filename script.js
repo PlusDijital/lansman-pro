@@ -416,7 +416,6 @@ document.addEventListener('DOMContentLoaded', function() {
             alert(`${packageTitle} paketi seçildi! Ödeme sayfası yakında açılacak.`);
         });
     });
-});
 
 // Load admin data and apply to site
 function loadAdminData() {
