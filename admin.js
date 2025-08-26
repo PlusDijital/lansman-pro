@@ -343,7 +343,7 @@ function initializeAdminPanel() {
 
     // Custom event listener for same-tab updates
     document.addEventListener('userRegistered', function(event) {
-        console.log('📊 Yeni kullanıcı kaydı tespit edildi:', event.detail);
+        console.log('📊 Yeni kullanıcı kaydedildi, veriler güncelleniyor...', event.detail);
         loadUsersData();
         loadDashboardData();
     });
@@ -366,7 +366,7 @@ function initializeAdminPanel() {
         }
     }, 2000); // Check every 2 seconds
 
-    console.log('✅ Admin panel başarıyla başlatıldı!');
+    console.log('✅ Admin panel başarıyla başlatıldı');
 }
 
 // Section Specific Features
@@ -500,7 +500,7 @@ function loadUsersData() {
 
         // Combine all user sources
         users = [...mainUsers, ...authUsers];
-        
+
     } catch (error) {
         console.error('❌ Kullanıcı verilerini yüklerken hata:', error);
         users = [];
@@ -869,14 +869,14 @@ function loadNewMembersData() {
 
 function setupNewMembersFilters(allNewMembers) {
     const filterBtns = document.querySelectorAll('.filter-btn');
-    
+
     filterBtns.forEach(btn => {
         btn.addEventListener('click', function() {
             // Remove active class from all buttons
             filterBtns.forEach(b => b.classList.remove('active'));
             // Add active class to clicked button
             this.classList.add('active');
-            
+
             const filter = this.getAttribute('data-filter');
             displayNewMembers(allNewMembers, filter);
         });
@@ -929,17 +929,17 @@ function displayNewMembers(allNewMembers, filter) {
         const memberPlan = member.plan || 'Basic';
         const memberStatus = member.status || 'Onay Bekliyor';
         const memberId = member.id || member.email || Date.now();
-        
+
         const registerDate = new Date(member.registrationDate || member.createdAt);
         const timeAgo = getTimeAgo(registerDate);
-        
+
         const isToday = registerDate.toDateString() === new Date().toDateString();
         const statusClass = memberStatus === 'Aktif' ? 'approved' : 'pending';
 
         return `
             <div class="new-member-card ${statusClass}" data-member-id="${memberId}">
                 <div class="member-time">${timeAgo}</div>
-                
+
                 <div class="member-header">
                     <div class="member-avatar">
                         ${memberName.charAt(0).toUpperCase()}
@@ -997,7 +997,7 @@ function updateNewMembersStats(newMembers) {
         const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
         const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
         const allUsers = [...mainUsers, ...authUsers];
-        
+
         const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
         newMembers = allUsers.filter(user => {
             const userDate = new Date(user.registrationDate || user.createdAt || Date.now());
@@ -1007,7 +1007,7 @@ function updateNewMembersStats(newMembers) {
 
     const today = new Date();
     const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    
+
     const todayMembers = newMembers.filter(user => {
         const userDate = new Date(user.registrationDate || user.createdAt);
         return userDate >= todayStart;
@@ -1036,14 +1036,14 @@ function approveMember(memberId) {
         // Update member status
         const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
         const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
-        
+
         // Update in main users
         const mainUserIndex = mainUsers.findIndex(u => u.id === memberId || u.email === memberId);
         if (mainUserIndex !== -1) {
             mainUsers[mainUserIndex].status = 'Aktif';
             localStorage.setItem('trustreviewz-users', JSON.stringify(mainUsers));
         }
-        
+
         // Update in auth users
         const authUserIndex = authUsers.findIndex(u => u.id === memberId || u.email === memberId);
         if (authUserIndex !== -1) {
@@ -1061,10 +1061,10 @@ function rejectMember(memberId) {
         // Remove member
         const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
         const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
-        
+
         const filteredMainUsers = mainUsers.filter(u => u.id !== memberId && u.email !== memberId);
         const filteredAuthUsers = authUsers.filter(u => u.id !== memberId && u.email !== memberId);
-        
+
         localStorage.setItem('trustreviewz-users', JSON.stringify(filteredMainUsers));
         localStorage.setItem('registered-users', JSON.stringify(filteredAuthUsers));
 

@@ -116,6 +116,12 @@ document.addEventListener('DOMContentLoaded', function() {
 function initializeCharts() {
     console.log('Initializing charts...');
 
+    // Check if Chart.js is loaded
+    if (typeof Chart === 'undefined') {
+        console.log('Chart.js library not loaded, skipping chart initialization');
+        return;
+    }
+
     // Only initialize charts if we're on a page that has chart elements
     const chartSection = document.querySelector('.chart-section');
     if (!chartSection) {
@@ -125,6 +131,31 @@ function initializeCharts() {
 
     // Sales Chart
     const salesCtx = document.getElementById('salesChart');
+    if (salesCtx) {
+        console.log('Sales chart initialized');
+        // Chart initialization code here
+    }
+
+    // Platform Chart
+    const platformCtx = document.getElementById('platformChart');
+    if (platformCtx) {
+        console.log('Platform chart initialized');
+        // Chart initialization code here
+    }
+
+    // Satisfaction Chart
+    const satisfactionCtx = document.getElementById('satisfactionChart');
+    if (satisfactionCtx) {
+        console.log('Satisfaction chart initialized');
+        // Chart initialization code here
+    }
+
+    // Growth Chart
+    const growthCtx = document.getElementById('growthChart');
+    if (growthCtx) {
+        console.log('Growth chart initialized');
+        // Chart initialization code here
+    }
     if (salesCtx) {
         try {
             new Chart(salesCtx, {
@@ -390,7 +421,10 @@ document.addEventListener('DOMContentLoaded', function() {
     registerButtons.forEach(button => {
         if (button.textContent.includes('Kayıt Ol') || button.textContent.includes('Hemen Kayıt')) {
             button.addEventListener('click', function() {
-                alert('Kayıt formu yakında açılacak!');
+                window.location.href = 'auth.html';
+            });
+        }
+    });
             });
         }
     });
@@ -654,6 +688,8 @@ function updateNavigationItems(navItems) {
 
     if (authButtons) {
         navLinks.appendChild(authButtons);
+    }
+}vLinks.appendChild(authButtons);
     }
 }
 
