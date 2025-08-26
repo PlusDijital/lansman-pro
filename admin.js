@@ -1,11 +1,24 @@
 // Admin Panel JavaScript - Dashboard Uyumlu Versiyon
 
+// API Base URL  
+const API_BASE_URL = window.location.origin.includes('localhost') ? 
+    'http://localhost:5000/api' : `${window.location.origin}/api`;
+
 // Global Variables
 let currentSection = 'dashboard';
 const ADMIN_CREDENTIALS = {
     username: 'admin',
     password: 'Trust5454.'
 };
+
+// Admin Auth Headers
+function getAdminHeaders() {
+    const credentials = btoa('admin:admin123'); // Base64 encode admin credentials
+    return {
+        'Content-Type': 'application/json',
+        'Authorization': `Basic ${credentials}`
+    };
+}
 
 // DOM Content Loaded
 document.addEventListener('DOMContentLoaded', function() {
@@ -468,11 +481,11 @@ function loadUsersData() {
 
     // Get users from different sources - force refresh from localStorage
     let users = [];
-    
+
     try {
         const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
         const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
-        
+
         console.log('📊 Main users:', mainUsers.length);
         console.log('📊 Auth users:', authUsers.length);
         console.log('📊 Main users data:', mainUsers);
@@ -480,7 +493,7 @@ function loadUsersData() {
 
         // Combine all user sources
         users = [...mainUsers, ...authUsers];
-        
+
         // Remove duplicates based on email
         const uniqueUsers = users.filter((user, index, self) => 
             index === self.findIndex(u => {
@@ -970,9 +983,9 @@ function viewUserDetails(userId) {
     const users = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
     const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
     const allUsers = [...users, ...authUsers];
-    
+
     const user = allUsers.find(u => u.id === userId || u.email === userId);
-    
+
     if (!user) {
         showAlert('Kullanıcı bulunamadı!', 'error');
         return;
@@ -989,7 +1002,7 @@ function viewUserDetails(userId) {
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
-                
+
                 <div class="modal-body" style="padding: 2rem;">
                     <div class="user-profile-section" style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding: 1rem; background: rgba(0, 212, 170, 0.05); border-radius: 8px;">
                         <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #00d4aa, #00b894); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.5rem;">
@@ -1011,13 +1024,13 @@ function viewUserDetails(userId) {
                                 <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; align-items: center;">
                                     <strong style="color: var(--text-secondary);">Ad:</strong>
                                     <span style="color: var(--text-primary);">${user.firstName || 'Belirtilmemiş'}</span>
-                                    
+
                                     <strong style="color: var(--text-secondary);">Soyad:</strong>
                                     <span style="color: var(--text-primary);">${user.lastName || 'Belirtilmemiş'}</span>
-                                    
+
                                     <strong style="color: var(--text-secondary);">E-posta:</strong>
                                     <span style="color: var(--text-primary);">${user.email}</span>
-                                    
+
                                     <strong style="color: var(--text-secondary);">Telefon:</strong>
                                     <span style="color: var(--text-primary);">${user.phone || 'Belirtilmemiş'}</span>
                                 </div>
@@ -1032,13 +1045,13 @@ function viewUserDetails(userId) {
                                 <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; align-items: center;">
                                     <strong style="color: var(--text-secondary);">Plan:</strong>
                                     <span class="plan ${(user.plan || 'basic').toLowerCase()}">${user.plan || 'Basic'}</span>
-                                    
+
                                     <strong style="color: var(--text-secondary);">Durum:</strong>
                                     <span class="status ${(user.status === 'Aktif' || !user.status) ? 'active' : 'inactive'}">${user.status || 'Aktif'}</span>
-                                    
+
                                     <strong style="color: var(--text-secondary);">Kayıt Tarihi:</strong>
                                     <span style="color: var(--text-primary);">${user.registrationDate || new Date(user.createdAt).toLocaleDateString('tr-TR')}</span>
-                                    
+
                                     <strong style="color: var(--text-secondary);">Kullanıcı ID:</strong>
                                     <span style="color: var(--text-secondary); font-family: monospace;">${user.id || 'N/A'}</span>
                                 </div>
@@ -1087,13 +1100,13 @@ function deleteUser(userId) {
         // Kullanıcıyı sil
         const users = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
         const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
-        
+
         const filteredUsers = users.filter(u => u.id !== userId && u.email !== userId);
         const filteredAuthUsers = authUsers.filter(u => u.id !== userId && u.email !== userId);
-        
+
         localStorage.setItem('trustreviewz-users', JSON.stringify(filteredUsers));
         localStorage.setItem('registered-users', JSON.stringify(filteredAuthUsers));
-        
+
         showAlert('Kullanıcı başarıyla silindi!', 'success');
         loadUsersData(); // Tabloyu yenile
     }

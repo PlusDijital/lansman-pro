@@ -21,8 +21,33 @@ document.addEventListener('DOMContentLoaded', function() {
     const loginForm = document.querySelector('.login-form');
     const registerForm = document.querySelector('.register-form');
 
-    loginForm.addEventListener('submit', handleLogin);
-    registerForm.addEventListener('submit', handleRegister);
+    if (loginForm) {
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = {
+                email: document.getElementById('login-email').value,
+                password: document.getElementById('login-password').value
+            };
+            handleLogin(formData);
+        });
+    }
+
+    if (registerForm) {
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = {
+                firstName: document.getElementById('register-firstname').value,
+                lastName: document.getElementById('register-lastname').value,
+                email: document.getElementById('register-email').value,
+                phone: document.getElementById('register-phone').value,
+                password: document.getElementById('register-password').value,
+                confirmPassword: document.getElementById('register-confirm-password').value,
+                acceptTerms: document.getElementById('accept-terms').checked
+            };
+            handleRegister(formData);
+        });
+    }
+
 
     // Password strength checker
     const passwordInput = document.getElementById('register-password');
@@ -36,6 +61,32 @@ document.addEventListener('DOMContentLoaded', function() {
         confirmPasswordInput.addEventListener('input', checkPasswordMatch);
     }
 });
+
+// API Base URL
+const API_BASE_URL = window.location.origin.includes('localhost') ? 
+    'http://localhost:5000/api' : `${window.location.origin}/api`;
+
+// Auth state management
+let isLoggedIn = false;
+let currentUser = null;
+let authToken = null;
+
+// Initialize auth state
+function initializeAuth() {
+    const userData = localStorage.getItem('trustreviewz-user');
+    const token = localStorage.getItem('trustreviewz-token');
+    const adminData = localStorage.getItem('admin-logged-in');
+
+    if (userData && token) {
+        currentUser = JSON.parse(userData);
+        authToken = token;
+        isLoggedIn = true;
+    }
+
+    if (adminData === 'true') {
+        window.location.href = 'admin.html';
+    }
+}
 
 // Toggle Password Visibility
 function togglePassword(inputId) {
@@ -110,178 +161,105 @@ function checkPasswordMatch() {
 }
 
 // Handle Login
-function handleLogin(e) {
-    e.preventDefault();
+async function handleLogin(formData) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/auth/login`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                email: formData.email,
+                password: formData.password
+            })
+        });
 
-    const email = document.getElementById('login-email').value;
-    const password = document.getElementById('login-password').value;
-    const rememberMe = document.getElementById('remember-me').checked;
+        const data = await response.json();
 
-    // Basic validation
-    if (!validateEmail(email)) {
-        showError(document.getElementById('login-email'), 'Geçerli bir e-posta adresi girin');
-        return;
+        if (!response.ok) {
+            throw new Error(data.error || 'Giriş başarısız');
+        }
+
+        // Save user data and token
+        currentUser = data.user;
+        authToken = data.token;
+        isLoggedIn = true;
+
+        localStorage.setItem('trustreviewz-user', JSON.stringify(data.user));
+        localStorage.setItem('trustreviewz-token', data.token);
+
+        showMessage('Giriş başarılı! Yönlendiriliyorsunuz...', 'success');
+
+        setTimeout(() => {
+            window.location.href = 'dashboard.html';
+        }, 1500);
+
+    } catch (error) {
+        console.error('Login error:', error);
+        showMessage(error.message || 'Giriş sırasında bir hata oluştu!', 'error');
     }
-
-    if (password.length < 6) {
-        showError(document.getElementById('login-password'), 'Şifre en az 6 karakter olmalıdır');
-        return;
-    }
-
-    // Show loading state
-    const submitBtn = e.target.querySelector('button[type="submit"]');
-    const originalText = submitBtn.innerHTML;
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Giriş yapılıyor...';
-    submitBtn.disabled = true;
-
-    // Simulate API call
-    setTimeout(() => {
-        // Reset button
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
-
-        // Check credentials - implement real authentication here
-        // For now, reject all login attempts until proper auth is implemented
-        showError(document.getElementById('login-password'), 'Kimlik doğrulama sistemi henüz aktif değil');
-    }, 1500);
 }
 
 // Handle Register
-function handleRegister(e) {
-    e.preventDefault();
+async function handleRegister(formData) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/auth/register`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                firstName: formData.firstName,
+                lastName: formData.lastName,
+                email: formData.email,
+                phone: formData.phone,
+                password: formData.password
+            })
+        });
 
-    const firstName = document.getElementById('register-firstname').value;
-    const lastName = document.getElementById('register-lastname').value;
-    const email = document.getElementById('register-email').value;
-    const phone = document.getElementById('register-phone').value;
-    const password = document.getElementById('register-password').value;
-    const confirmPassword = document.getElementById('register-confirm-password').value;
-    const acceptTerms = document.getElementById('accept-terms').checked;
+        const data = await response.json();
 
-    // Show loading state
-    const submitBtn = e.target.querySelector('button[type="submit"]');
-    const originalText = submitBtn.innerHTML;
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Hesap oluşturuluyor...';
-    submitBtn.disabled = true;
+        if (!response.ok) {
+            throw new Error(data.error || 'Kayıt başarısız');
+        }
 
-    // Basic validation
-    if (!firstName.trim() || !lastName.trim()) {
-        showError(document.getElementById('register-firstname'), 'Ad ve soyad boş olamaz');
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
-        return;
-    }
+        // Save user data and token
+        currentUser = data.user;
+        authToken = data.token;
+        isLoggedIn = true;
 
-    if (!validateEmail(email)) {
-        showError(document.getElementById('register-email'), 'Geçerli bir e-posta adresi girin');
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
-        return;
-    }
+        localStorage.setItem('trustreviewz-user', JSON.stringify(data.user));
+        localStorage.setItem('trustreviewz-token', data.token);
 
-    if (password.length < 6) {
-        showError(document.getElementById('register-password'), 'Şifre en az 6 karakter olmalıdır');
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
-        return;
-    }
+        showMessage('Kayıt başarılı! Yönlendiriliyorsunuz...', 'success');
 
-    if (password !== confirmPassword) {
-        showError(document.getElementById('register-confirm-password'), 'Şifreler eşleşmiyor');
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
-        return;
-    }
-
-    if (!acceptTerms) {
-        showError(document.getElementById('accept-terms'), 'Kullanım şartlarını kabul etmelisiniz');
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
-        return;
-    }
-
-    // Save user data to localStorage for admin panel
-    const userData = {
-        id: Date.now().toString(),
-        fullName: firstName.trim() + ' ' + lastName.trim(),
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        email: email.trim().toLowerCase(),
-        phone: phone.trim(),
-        plan: 'Basic',
-        status: 'Aktif',
-        registrationDate: new Date().toLocaleDateString('tr-TR'),
-        createdAt: new Date().toISOString(),
-        password: password // In real app, this should be hashed
-    };
-
-    // Get existing users and add new user
-    const existingUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
-
-    // Check if user already exists
-    const userExists = existingUsers.find(user => user.email && user.email.toLowerCase() === email.trim().toLowerCase());
-    if (userExists) {
-        showError(document.getElementById('register-email'), 'Bu e-posta adresi zaten kayıtlı');
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
-        return;
-    }
-
-    existingUsers.push(userData);
-    localStorage.setItem('trustreviewz-users', JSON.stringify(existingUsers));
-
-    // Also save to registered-users for backward compatibility
-    const registeredUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
-    const userExistsInRegistered = registeredUsers.find(user => user.email && user.email.toLowerCase() === email.trim().toLowerCase());
-    if (!userExistsInRegistered) {
-        registeredUsers.push(userData);
-        localStorage.setItem('registered-users', JSON.stringify(registeredUsers));
-    }
-
-    // Admin panel senkronizasyonu için sinyal gönder
-    localStorage.setItem('admin-user-sync', JSON.stringify({
-        action: 'user-registered',
-        userData: userData,
-        timestamp: new Date().toISOString()
-    }));
-
-    // Custom event dispatch for same-tab communication
-    const userRegisteredEvent = new CustomEvent('userRegistered', {
-        detail: userData
-    });
-    document.dispatchEvent(userRegisteredEvent);
-
-    // Force a storage event for same-tab updates
-    window.dispatchEvent(new StorageEvent('storage', {
-        key: 'trustreviewz-users',
-        newValue: JSON.stringify(existingUsers),
-        storageArea: localStorage
-    }));
-
-    console.log('✅ Yeni kullanıcı kaydedildi:', userData);
-    console.log('📊 Toplam kullanıcı sayısı:', existingUsers.length);
-
-    // Simulate API call
-    setTimeout(() => {
-        // Reset button
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
-
-        // Kullanıcı giriş bilgilerini kaydet
-        localStorage.setItem('user-logged-in', 'true');
-        localStorage.setItem('current-user', JSON.stringify(userData));
-
-        showSuccessMessage();
         setTimeout(() => {
             window.location.href = 'dashboard.html';
-        }, 2000);
-    }, 2000);
+        }, 1500);
+
+    } catch (error) {
+        console.error('Register error:', error);
+        showMessage(error.message || 'Kayıt sırasında bir hata oluştu!', 'error');
+    }
 }
 
 // Show Success Message
-function showSuccessMessage() {
-    const successOverlay = document.getElementById('success-message');
-    successOverlay.classList.add('active');
+function showMessage(message, type = 'info') {
+    const messageContainer = document.getElementById('auth-message-container');
+    if (!messageContainer) return;
+
+    const messageElement = document.createElement('div');
+    messageElement.className = `auth-message ${type}`;
+    messageElement.textContent = message;
+
+    // Clear previous messages
+    messageContainer.innerHTML = '';
+    messageContainer.appendChild(messageElement);
+
+    // Auto-hide message after a few seconds
+    setTimeout(() => {
+        messageElement.remove();
+    }, 5000);
 }
 
 // Validation Functions
@@ -373,3 +351,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
+
+// Initialize authentication on page load
+document.addEventListener('DOMContentLoaded', initializeAuth);
