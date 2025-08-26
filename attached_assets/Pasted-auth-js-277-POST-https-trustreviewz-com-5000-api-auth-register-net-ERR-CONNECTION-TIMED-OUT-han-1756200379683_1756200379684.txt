@@ -1,0 +1,54 @@
+auth.js:277  POST https://trustreviewz.com:5000/api/auth/register net::ERR_CONNECTION_TIMED_OUT
+handleRegister @ auth.js:277
+(anonymous) @ auth.js:54
+auth.js:344 Register error: TypeError: Failed to fetch
+    at handleRegister (auth.js:277:32)
+    at HTMLFormElement.<anonymous> (auth.js:54:13)
+handleRegister @ auth.js:344
+await in handleRegister
+(anonymous) @ auth.js:54
+auth.js:277  POST https://trustreviewz.com:5000/api/auth/register net::ERR_CONNECTION_TIMED_OUT
+handleRegister @ auth.js:277
+(anonymous) @ auth.js:54
+auth.js:344 Register error: TypeError: Failed to fetch
+    at handleRegister (auth.js:277:32)
+    at HTMLFormElement.<anonymous> (auth.js:54:13)
+handleRegister @ auth.js:344
+await in handleRegister
+(anonymous) @ auth.js:54
+auth.js:277  POST https://trustreviewz.com:5000/api/auth/register net::ERR_CONNECTION_TIMED_OUT
+handleRegister @ auth.js:277
+(anonymous) @ auth.js:54
+auth.js:344 Register error: TypeError: Failed to fetch
+    at handleRegister (auth.js:277:32)
+    at HTMLFormElement.<anonymous> (auth.js:54:13)
+handleRegister @ auth.js:344
+await in handleRegister
+(anonymous) @ auth.js:54
+auth.js:277  POST https://trustreviewz.com:5000/api/auth/register net::ERR_CONNECTION_TIMED_OUT
+handleRegister @ auth.js:277
+(anonymous) @ auth.js:54
+auth.js:344 Register error: TypeError: Failed to fetch
+    at handleRegister (auth.js:277:32)
+    at HTMLFormElement.<anonymous> (auth.js:54:13)
+handleRegister @ auth.js:344
+await in handleRegister
+(anonymous) @ auth.js:54
+auth.js:277  POST https://trustreviewz.com:5000/api/auth/register net::ERR_CONNECTION_TIMED_OUT
+handleRegister @ auth.js:277
+(anonymous) @ auth.js:54
+auth.js:344 Register error: TypeError: Failed to fetch
+    at handleRegister (auth.js:277:32)
+    at HTMLFormElement.<anonymous> (auth.js:54:13)
+handleRegister @ auth.js:344
+await in handleRegister
+(anonymous) @ auth.js:54
+auth.js:277  POST https://trustreviewz.com:5000/api/auth/register net::ERR_CONNECTION_TIMED_OUT
+handleRegister @ auth.js:277
+(anonymous) @ auth.js:54
+auth.js:344 Register error: TypeError: Failed to fetch
+    at handleRegister (auth.js:277:32)
+    at HTMLFormElement.<anonymous> (auth.js:54:13)
+handleRegister @ auth.js:344
+await in handleRegister
+(anonymous) @ auth.js:54
