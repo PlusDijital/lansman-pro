@@ -229,8 +229,60 @@ function setupFormValidation() {
             if (this.classList.contains('error')) {
                 validateField(this);
             }
+            
+            // Password strength indicator
+            if (this.id === 'register-password') {
+                updatePasswordStrength(this.value);
+            }
         });
     });
+}
+
+// Password strength indicator
+function updatePasswordStrength(password) {
+    const strengthBar = document.querySelector('.strength-fill');
+    const strengthText = document.querySelector('.strength-text');
+    
+    if (!strengthBar || !strengthText) return;
+    
+    let strength = 0;
+    let message = 'Çok zayıf';
+    let color = '#dc3545';
+    
+    if (password.length >= 6) strength += 1;
+    if (password.match(/[a-z]/)) strength += 1;
+    if (password.match(/[A-Z]/)) strength += 1;
+    if (password.match(/[0-9]/)) strength += 1;
+    if (password.match(/[^a-zA-Z0-9]/)) strength += 1;
+    
+    switch (strength) {
+        case 0:
+        case 1:
+            message = 'Çok zayıf';
+            color = '#dc3545';
+            break;
+        case 2:
+            message = 'Zayıf';
+            color = '#fd7e14';
+            break;
+        case 3:
+            message = 'Orta';
+            color = '#ffc107';
+            break;
+        case 4:
+            message = 'Güçlü';
+            color = '#20c997';
+            break;
+        case 5:
+            message = 'Çok güçlü';
+            color = '#28a745';
+            break;
+    }
+    
+    const percentage = (strength / 5) * 100;
+    strengthBar.style.width = percentage + '%';
+    strengthBar.style.backgroundColor = color;
+    strengthText.textContent = message;
 }
 
 // Validate individual field
@@ -323,10 +375,28 @@ function getCurrentUser() {
     return userStr ? JSON.parse(userStr) : null;
 }
 
+// Toggle Password Visibility
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const button = input.parentElement.querySelector('.password-toggle');
+    const icon = button.querySelector('i');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
 // Export functions for global use
 window.logout = logout;
 window.getAuthToken = getAuthToken;
 window.getCurrentUser = getCurrentUser;
 window.showMessage = showMessage;
+window.togglePassword = togglePassword;
 
 console.log('Auth.js fully loaded');
