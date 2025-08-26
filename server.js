@@ -22,10 +22,17 @@ app.use(helmet({
 }));
 
 app.use(cors({
-  origin: '*',
+  origin: [
+    '*',
+    'http://localhost:3000',
+    'http://0.0.0.0:3000',
+    `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`,
+    window?.location?.origin
+  ].filter(Boolean),
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  optionsSuccessStatus: 200
 }));
 
 // Rate limiting
