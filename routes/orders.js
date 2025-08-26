@@ -1,17 +1,18 @@
 const express = require('express');
-const pool = require('../config/database');
+const { getDatabase } = require('../config/database');
 const { authenticateToken } = require('../middleware/auth');
 const router = express.Router();
 
 // Get user orders
 router.get('/', authenticateToken, async (req, res) => {
   try {
-    const orders = await pool.query(
-      'SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC',
-      [req.user.id]
+    const db = await getDatabase();
+    const orders = await db.all(
+      'SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC',
+      [req.user.userId]
     );
 
-    res.json(orders.rows);
+    res.json(orders);
   } catch (error) {
     console.error('Get orders error:', error);
     res.status(500).json({ error: 'Siparişler getirilemedi' });
@@ -32,15 +33,18 @@ router.post('/', authenticateToken, async (req, res) => {
       totalPrice
     } = req.body;
 
-    const newOrder = await pool.query(
-      `INSERT INTO orders (user_id, platform, product_url, comment_count, rating, custom_comment, keywords, delivery_option, total_price)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
-      [req.user.id, platform, productUrl, commentCount, rating, customComment, keywords, deliveryOption, totalPrice]
+    const db = await getDatabase();
+    const result = await db.run(
+      `INSERT INTO orders (user_id, platform, product_url, comment_count, rating, custom_comment, keywords, delivery_option, total_price, status, progress)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0)`,
+      [req.user.userId, platform, productUrl, commentCount, rating, customComment, keywords, deliveryOption, totalPrice]
     );
+
+    const newOrder = await db.get('SELECT * FROM orders WHERE id = ?', [result.lastID]);
 
     res.status(201).json({
       message: 'Sipariş başarıyla oluşturuldu',
-      order: newOrder.rows[0]
+      order: newOrder
     });
 
   } catch (error) {

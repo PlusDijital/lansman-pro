@@ -1,22 +1,23 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const pool = require('../config/database');
+const { getDatabase } = require('../config/database');
 const { authenticateToken } = require('../middleware/auth');
 const router = express.Router();
 
 // Get user profile
 router.get('/profile', authenticateToken, async (req, res) => {
   try {
-    const user = await pool.query(
-      'SELECT id, first_name, last_name, email, phone, plan, status, created_at FROM users WHERE id = $1',
-      [req.user.id]
+    const db = await getDatabase();
+    const user = await db.get(
+      'SELECT id, first_name, last_name, email, phone, plan, status, created_at FROM users WHERE id = ?',
+      [req.user.userId]
     );
 
-    if (user.rows.length === 0) {
+    if (!user) {
       return res.status(404).json({ error: 'Kullanıcı bulunamadı' });
     }
 
-    res.json({ user: user.rows[0] });
+    res.json({ user });
   } catch (error) {
     console.error('Get profile error:', error);
     res.status(500).json({ error: 'Profil bilgileri getirilemedi' });
