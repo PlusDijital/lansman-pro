@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const path = require('path');
 require('dotenv').config();
 
 const authRoutes = require('./routes/auth');
@@ -36,6 +37,12 @@ app.use('/api/', limiter);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
+// Static files middleware - HTML dosyalarını serve et
+app.use(express.static('./', {
+  index: ['index.html'],
+  extensions: ['html', 'css', 'js']
+}));
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
@@ -49,6 +56,11 @@ app.get('/api/health', (req, res) => {
     timestamp: new Date().toISOString(),
     message: 'TrustReviewz Backend is running!'
   });
+});
+
+// Root route - ana sayfayı serve et
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 // Error handling middleware
