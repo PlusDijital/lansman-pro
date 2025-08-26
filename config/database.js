@@ -7,18 +7,33 @@ let db = null;
 
 async function getDatabase() {
   if (!db) {
-    db = await open({
-      filename: path.join(__dirname, '..', 'database.sqlite'),
-      driver: sqlite3.Database
-    });
-    
-    // Initialize tables
-    await initializeTables();
+    try {
+      db = await open({
+        filename: path.join(__dirname, '..', 'database.sqlite'),
+        driver: sqlite3.Database
+      });
+      
+      console.log('🔌 Database connection established');
+      
+      // Enable foreign keys
+      await db.exec('PRAGMA foreign_keys = ON');
+      
+      // Initialize tables
+      await initializeTables();
+    } catch (error) {
+      console.error('❌ Database connection error:', error);
+      throw error;
+    }
   }
   return db;
 }
 
 async function initializeTables() {
+  if (!db) {
+    console.error('❌ Database not initialized');
+    return;
+  }
+
   try {
     // Users table
     await db.exec(`
@@ -60,6 +75,7 @@ async function initializeTables() {
     console.log('✅ Database tables initialized successfully!');
   } catch (error) {
     console.error('❌ Database initialization error:', error);
+    throw error;
   }
 }
 

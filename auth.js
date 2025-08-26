@@ -70,6 +70,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // API Base URL - Backend server ile uyumlu URL
+const API_BASE_URL = 'http://0.0.0.0:5000/api';
 const API_BASE_URL = window.location.protocol + '//' + window.location.hostname + ':5000/api';
 
 // Auth state management
