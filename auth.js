@@ -169,7 +169,7 @@ function checkPasswordMatch() {
 // Handle Login
 async function handleLogin(formData) {
     try {
-        const response = await fetch(`${API_BASE_URL}/auth/login`, {
+        const response = await fetch('http://0.0.0.0:5000/api/auth/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -274,7 +274,7 @@ function validateRegisterForm(formData) {
 // Handle Register
 async function handleRegister(formData) {
     try {
-        const response = await fetch(`${API_BASE_URL}/auth/register`, {
+        const response = await fetch('http://0.0.0.0:5000/api/auth/register', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
