@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // API Base URL
 const API_BASE_URL = window.location.origin.includes('localhost') ? 
-    'http://localhost:5000/api' : `${window.location.origin}/api`;
+    'http://0.0.0.0:5000/api' : `${window.location.origin}/api`;
 
 // Auth state management
 let isLoggedIn = false;
