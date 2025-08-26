@@ -136,26 +136,7 @@ function initializeCharts() {
         // Chart initialization code here
     }
 
-    // Platform Chart
-    const platformCtx = document.getElementById('platformChart');
-    if (platformCtx) {
-        console.log('Platform chart initialized');
-        // Chart initialization code here
-    }
-
-    // Satisfaction Chart
-    const satisfactionCtx = document.getElementById('satisfactionChart');
-    if (satisfactionCtx) {
-        console.log('Satisfaction chart initialized');
-        // Chart initialization code here
-    }
-
-    // Growth Chart
-    const growthCtx = document.getElementById('growthChart');
-    if (growthCtx) {
-        console.log('Growth chart initialized');
-        // Chart initialization code here
-    }
+    // Sales Chart implementation
     if (salesCtx) {
         try {
             new Chart(salesCtx, {
