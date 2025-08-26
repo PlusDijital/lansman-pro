@@ -35,15 +35,22 @@ document.addEventListener('DOMContentLoaded', function() {
     if (registerForm) {
         registerForm.addEventListener('submit', function(e) {
             e.preventDefault();
+            
             const formData = {
-                firstName: document.getElementById('register-firstname').value,
-                lastName: document.getElementById('register-lastname').value,
-                email: document.getElementById('register-email').value,
-                phone: document.getElementById('register-phone').value,
+                firstName: document.getElementById('register-firstname').value.trim(),
+                lastName: document.getElementById('register-lastname').value.trim(),
+                email: document.getElementById('register-email').value.trim(),
+                phone: document.getElementById('register-phone').value.trim(),
                 password: document.getElementById('register-password').value,
                 confirmPassword: document.getElementById('register-confirm-password').value,
                 acceptTerms: document.getElementById('accept-terms').checked
             };
+            
+            // Form validasyonu
+            if (!validateRegisterForm(formData)) {
+                return;
+            }
+            
             handleRegister(formData);
         });
     }
@@ -199,6 +206,71 @@ async function handleLogin(formData) {
     }
 }
 
+// Form Validation
+function validateRegisterForm(formData) {
+    let isValid = true;
+    
+    // Clear previous errors
+    document.querySelectorAll('.error-message').forEach(err => err.remove());
+    document.querySelectorAll('.input-wrapper').forEach(wrapper => wrapper.classList.remove('error'));
+    
+    // Validate first name
+    if (!formData.firstName) {
+        showError(document.getElementById('register-firstname'), 'Ad alanı zorunludur');
+        isValid = false;
+    }
+    
+    // Validate last name
+    if (!formData.lastName) {
+        showError(document.getElementById('register-lastname'), 'Soyad alanı zorunludur');
+        isValid = false;
+    }
+    
+    // Validate email
+    if (!formData.email) {
+        showError(document.getElementById('register-email'), 'E-posta alanı zorunludur');
+        isValid = false;
+    } else if (!validateEmail(formData.email)) {
+        showError(document.getElementById('register-email'), 'Geçerli bir e-posta adresi girin');
+        isValid = false;
+    }
+    
+    // Validate phone
+    if (!formData.phone) {
+        showError(document.getElementById('register-phone'), 'Telefon numarası zorunludur');
+        isValid = false;
+    } else if (!validatePhone(formData.phone)) {
+        showError(document.getElementById('register-phone'), 'Geçerli bir telefon numarası girin');
+        isValid = false;
+    }
+    
+    // Validate password
+    if (!formData.password) {
+        showError(document.getElementById('register-password'), 'Şifre alanı zorunludur');
+        isValid = false;
+    } else if (formData.password.length < 8) {
+        showError(document.getElementById('register-password'), 'Şifre en az 8 karakter olmalıdır');
+        isValid = false;
+    }
+    
+    // Validate password confirmation
+    if (!formData.confirmPassword) {
+        showError(document.getElementById('register-confirm-password'), 'Şifre tekrarı zorunludur');
+        isValid = false;
+    } else if (formData.password !== formData.confirmPassword) {
+        showError(document.getElementById('register-confirm-password'), 'Şifreler eşleşmiyor');
+        isValid = false;
+    }
+    
+    // Validate terms acceptance
+    if (!formData.acceptTerms) {
+        showMessage('Kullanım şartlarını kabul etmeniz gerekiyor!', 'error');
+        isValid = false;
+    }
+    
+    return isValid;
+}
+
 // Handle Register
 async function handleRegister(formData) {
     try {
@@ -249,8 +321,18 @@ async function handleRegister(formData) {
 
 // Show Success Message
 function showMessage(message, type = 'info') {
-    const messageContainer = document.getElementById('auth-message-container');
-    if (!messageContainer) return;
+    let messageContainer = document.getElementById('auth-message-container');
+    
+    // Create message container if it doesn't exist
+    if (!messageContainer) {
+        messageContainer = document.createElement('div');
+        messageContainer.id = 'auth-message-container';
+        messageContainer.style.position = 'fixed';
+        messageContainer.style.top = '20px';
+        messageContainer.style.right = '20px';
+        messageContainer.style.zIndex = '10000';
+        document.body.appendChild(messageContainer);
+    }
 
     const messageElement = document.createElement('div');
     messageElement.className = `auth-message ${type}`;
