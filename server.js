@@ -19,8 +19,10 @@ app.use(helmet({
 }));
 
 app.use(cors({
-  origin: ['http://0.0.0.0:80', 'http://localhost:80', 'http://127.0.0.1:80'],
-  credentials: true
+  origin: '*',
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
 // Rate limiting

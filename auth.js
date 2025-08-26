@@ -63,8 +63,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // API Base URL
-const API_BASE_URL = window.location.origin.includes('localhost') ? 
-    'http://0.0.0.0:5000/api' : `${window.location.origin}/api`;
+const API_BASE_URL = 'http://0.0.0.0:5000/api';
 
 // Auth state management
 let isLoggedIn = false;
@@ -217,10 +216,15 @@ async function handleRegister(formData) {
             })
         });
 
-        const data = await response.json();
+        let data;
+        try {
+            data = await response.json();
+        } catch (e) {
+            throw new Error(`Server yanıt vermiyor (${response.status})`);
+        }
 
         if (!response.ok) {
-            throw new Error(data.error || 'Kayıt başarısız');
+            throw new Error(data.error || `Kayıt başarısız (${response.status})`);
         }
 
         // Save user data and token
