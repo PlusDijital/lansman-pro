@@ -1,7 +1,13 @@
 // Dashboard.js - Kullanıcı Dashboard Yönetimi
 
-// API Configuration
-const API_BASE_URL = `${window.location.protocol}//${window.location.hostname}:5000/api`;
+// Configuration
+const CONFIG = {
+    API_BASE_URL: window.location.hostname.includes('replit.dev')
+        ? '/api'
+        : 'https://be2c1ca5-98f9-4b1b-9736-2005317eaa89-00-h9twhurjczu4.pike.replit.dev:5000/api',
+    TOKEN_KEY: 'trustreviewz_token',
+    USER_KEY: 'trustreviewz_user'
+};
 
 // Global değişkenler
 let currentSection = 'rating-maker';
@@ -613,7 +619,7 @@ function handleOrderSubmission() {
         showPaymentWhatsAppPopup();
 
         // Bildirim ekle
-        addNotification('success', 'Sipariş Oluşturuldu', 
+        addNotification('success', 'Sipariş Oluşturuldu',
             `${selectedPlatform.toUpperCase()} için ${commentCount} yorumlu siparişiniz başarıyla oluşturuldu.`);
 
         // Sipariş verilerini localStorage'a kaydet
@@ -1090,7 +1096,7 @@ function viewOrderDetails(orderId) {
                                     <div>
                                         <strong style="color: var(--text-secondary);">Anahtar Kelimeler:</strong>
                                         <div style="margin-top: 0.25rem;">
-                                            ${order.keywords.split(',').map(keyword => 
+                                            ${order.keywords.split(',').map(keyword =>
                                                 `<span style="background: rgba(255, 107, 53, 0.2); color: var(--primary-color); padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.875rem; margin-right: 0.5rem; display: inline-block; margin-bottom: 0.25rem;">${keyword.trim()}</span>`
                                             ).join('')}
                                         </div>
@@ -1113,7 +1119,7 @@ function viewOrderDetails(orderId) {
                                     <div style="background: linear-gradient(90deg, var(--primary-color), #e55a2e); height: 100%; width: ${order.progress || 0}%; border-radius: 6px; transition: width 0.3s ease;"></div>
                                 </div>
                                 <div style="margin-top: 0.5rem; font-size: 0.875rem; color: var(--text-secondary);">
-                                    ${order.progress === 100 ? '✅ Sipariş tamamlandı!' : 
+                                    ${order.progress === 100 ? '✅ Sipariş tamamlandı!' :
                                       order.progress >= 75 ? '🔄 Son aşamada...' :
                                       order.progress >= 50 ? '⚡ Hızla ilerliyor...' :
                                       order.progress >= 25 ? '🚀 İşlem başladı...' : '📝 Sipariş alındı, işleme alınacak...'}
@@ -1169,7 +1175,7 @@ function downloadOrderReport(orderId) {
         },
         'İlerleme': {
             'Tamamlanma Oranı': `${order.progress || 0}%`,
-            'Durum Açıklaması': order.progress === 100 ? 'Sipariş tamamlandı' : 
+            'Durum Açıklaması': order.progress === 100 ? 'Sipariş tamamlandı' :
                               order.progress >= 75 ? 'Son aşamada' :
                               order.progress >= 50 ? 'Hızla ilerliyor' :
                               order.progress >= 25 ? 'İşlem başladı' : 'Sipariş alındı'
@@ -1775,7 +1781,7 @@ function submitSupportRequest() {
     loadSupportTickets();
 
     // Bildirim ekle
-    addNotification('success', 'Yeni Ticket Oluşturuldu', 
+    addNotification('success', 'Yeni Ticket Oluşturuldu',
         `#${ticketId} - ${subject} konulu destek talebiniz oluşturuldu.`);
 }
 
@@ -2131,7 +2137,7 @@ function checkOrderUpdates() {
             hasUpdates = true;
 
             // Bildirim ekle
-            addNotification('info', 'Sipariş Güncellendi', 
+            addNotification('info', 'Sipariş Güncellendi',
                 `Sipariş ${userOrder.id} durumu güncellendi. İlerleme: ${adminOrder.progress}%`);
         }
     });

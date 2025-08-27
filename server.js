@@ -22,7 +22,12 @@ app.use(helmet({
 }));
 
 app.use(cors({
-  origin: true,
+  origin: [
+    'https://trustreviewz.com',
+    'https://www.trustreviewz.com',
+    /\.replit\.dev$/,
+    /\.replit\.app$/
+  ],
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],

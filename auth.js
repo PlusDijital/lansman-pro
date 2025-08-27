@@ -4,7 +4,9 @@ console.log('Auth.js loaded - Version 2.0');
 
 // Configuration
 const CONFIG = {
-    API_BASE_URL: '/api',
+    API_BASE_URL: window.location.hostname.includes('replit.dev') 
+        ? '/api' 
+        : 'https://be2c1ca5-98f9-4b1b-9736-2005317eaa89-00-h9twhurjczu4.pike.replit.dev:5000/api',
     TOKEN_KEY: 'trustreviewz_token',
     USER_KEY: 'trustreviewz_user'
 };
