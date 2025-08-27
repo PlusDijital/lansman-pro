@@ -79,7 +79,7 @@ router.post('/login', async (req, res) => {
 });
 
 // Get all users
-router.get('/users', isAdmin, async (req, res) => {
+router.get('/users', async (req, res) => {
   try {
     const db = await getDatabase();
     const users = await db.all('SELECT id, first_name, last_name, email, phone, plan, status, created_at FROM users ORDER BY created_at DESC');
@@ -99,7 +99,7 @@ router.get('/users', isAdmin, async (req, res) => {
 });
 
 // Get all orders
-router.get('/orders', isAdmin, async (req, res) => {
+router.get('/orders', async (req, res) => {
   try {
     const db = await getDatabase();
     const orders = await db.all(`
@@ -124,7 +124,7 @@ router.get('/orders', isAdmin, async (req, res) => {
 });
 
 // Get database stats
-router.get('/stats', isAdmin, async (req, res) => {
+router.get('/stats', async (req, res) => {
   try {
     const db = await getDatabase();
 
