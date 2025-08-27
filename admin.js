@@ -431,6 +431,36 @@ function initializeAdminPanel() {
         }
     }, 30000); // Check every 30 seconds instead of 3 seconds
 
+    console.log('✅ Admin panel başarıyla yüklendi!');
+
+    // Migrate existing orders function
+    function migrateExistingOrders() {
+        try {
+            const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+            if (userOrders.length > 0) {
+                console.log('📦 Geçmiş siparişler migrate ediliyor...', userOrders.length, 'adet');
+
+                // Admin orders storage'a ekle
+                const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+
+                userOrders.forEach(order => {
+                    const existingOrder = adminOrders.find(ao => ao.id === order.id);
+                    if (!existingOrder) {
+                        adminOrders.push(order);
+                    }
+                });
+
+                localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
+                console.log('✅ Siparişler admin panele migrate edildi');
+            } else {
+                console.log('📦 Migrate edilecek sipariş bulunamadı');
+            }
+        } catch (error) {
+            console.error('❌ Migrate hatası:', error);
+            console.log('📦 Migrate edilecek sipariş bulunamadı');
+        }
+    }
+
     console.log('✅ Admin panel başarıyla başlatıldı');
 }
 
@@ -2143,13 +2173,13 @@ function showOrderDetailsModal(order) {
                                         </div>
                                     </div>
                                     ` : ''}
-                                    
+
                                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
                                         <div>
                                             <strong style="color: var(--text-secondary);">Yorum Sayısı:</strong>
                                             <div style="color: var(--text-primary); font-size: 1.1rem; font-weight: 600;">${order.comment_count || 0} yorum</div>
                                         </div>
-                                        
+
                                         <div>
                                             <strong style="color: var(--text-secondary);">Rating:</strong>
                                             <div style="color: var(--text-primary); font-size: 1.1rem;">
@@ -2331,11 +2361,11 @@ async function saveManualOrderInfo(orderId) {
         if (response.ok) {
             const result = await response.json();
             showAlert('📝 Sipariş bilgileri başarıyla güncellendi!', 'success');
-            
+
             // Refresh data
             loadOrdersData();
             closeOrderDetailsModal();
-            
+
             // Dashboard senkronizasyonu için localStorage güncelle
             localStorage.setItem('admin-order-update', JSON.stringify({
                 action: 'manual-info-updated',
@@ -2362,7 +2392,7 @@ async function saveManualOrderInfo(orderId) {
 
             localStorage.setItem('userOrders', JSON.stringify(orders));
             showAlert('📝 Sipariş bilgileri güncellendi!', 'success');
-            
+
             loadOrdersData();
             closeOrderDetailsModal();
         }

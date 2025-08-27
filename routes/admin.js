@@ -567,13 +567,6 @@ router.post('/orders/manual-info', async (req, res) => {
       error: 'Manuel bilgiler güncellenirken hata oluştu' 
     });
   }
-});onsole.error('❌ Update shipping error:', error);
-    res.status(500).json({ 
-      success: false,
-      error: 'Kargo bilgileri güncellenirken hata oluştu',
-      details: error.message 
-    });
-  }
 });
 
 module.exports = router;

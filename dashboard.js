@@ -2782,8 +2782,39 @@ window.addEventListener('storage', function(e) {
             const updateData = JSON.parse(e.newValue);
             if (updateData.action === 'manual-info-updated') {
                 console.log('📝 Manuel sipariş bilgisi güncellendi, veriler yenileniyor...');
+                
+                // Local storage'daki sipariş verilerini güncelle
+                const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+                const orderIndex = userOrders.findIndex(o => o.id == updateData.orderId);
+                
+                if (orderIndex !== -1) {
+                    // Manuel bilgileri güncelle
+                    if (updateData.data.manual_order_number) {
+                        userOrders[orderIndex].manual_order_number = updateData.data.manual_order_number;
+                    }
+                    if (updateData.data.shipping_tracking_number) {
+                        userOrders[orderIndex].shipping_tracking_number = updateData.data.shipping_tracking_number;
+                    }
+                    if (updateData.data.shipping_status) {
+                        userOrders[orderIndex].shipping_status = updateData.data.shipping_status;
+                    }
+                    if (updateData.data.shipping_notes) {
+                        userOrders[orderIndex].shipping_notes = updateData.data.shipping_notes;
+                    }
+                    
+                    // Güncellenen veriyi kaydet
+                    localStorage.setItem('userOrders', JSON.stringify(userOrders));
+                    
+                    // Bildirim göster
+                    addNotification('success', 'Sipariş Güncellendi', 
+                        `Sipariş ${updateData.orderId} için yeni bilgiler eklendi!`);
+                }
+                
                 updateOrdersDisplay();
                 updateDashboardStats();
+                
+                // Signal'i temizle
+                localStorage.removeItem('admin-order-update');
             }
         } catch (error) {
             console.error('Error parsing admin-order-update signal:', error);
