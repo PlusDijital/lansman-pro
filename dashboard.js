@@ -880,21 +880,39 @@ function updateSpentBudget() {
     const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
     let totalSpent = 0;
     let totalComments = 0;
+    let completedOrders = 0;
+    let pendingOrders = 0;
+    let totalProducts = 0;
 
     const currentMonth = new Date().getMonth();
     const currentYear = new Date().getFullYear();
+    const platforms = { etsy: 0, ebay: 0, fiverr: 0 };
+    const monthlySpending = [];
 
     orders.forEach(order => {
         const orderDate = new Date(order.createdAt || order.timestamp);
-        if (orderDate.getMonth() === currentMonth && orderDate.getFullYear() === currentYear) {
-            // Fiyatı dolar olarak hesapla
-            const price = parseFloat(order.totalPrice || 0);
-            totalSpent += price;
+        const price = parseFloat(order.totalPrice || 0);
+        const comments = parseInt(order.commentCount || 0);
+        
+        // Platform sayısını artır
+        if (platforms.hasOwnProperty(order.platform)) {
+            platforms[order.platform]++;
+        }
 
-            // Yorum sayısını topla
-            const comments = parseInt(order.commentCount || 0);
+        // Durum bazlı sayım
+        if (order.status === 'completed') completedOrders++;
+        if (order.status === 'pending' || order.status === 'processing') pendingOrders++;
+        
+        totalProducts++;
+        
+        // Bu ay harcaması
+        if (orderDate.getMonth() === currentMonth && orderDate.getFullYear() === currentYear) {
+            totalSpent += price;
             totalComments += comments;
         }
+
+        // Tüm zamanlar toplam yorum
+        allTimeComments += comments;
     });
 
     // Toplam yorum sayısını hesapla (tüm zamanlar)
@@ -905,24 +923,127 @@ function updateSpentBudget() {
     });
 
     // Stat kartlarını güncelle
-    const spentBudgetElement = document.querySelector('.stat-card:nth-child(3) .stat-number');
-    if (spentBudgetElement) {
-        spentBudgetElement.textContent = `$${totalSpent.toFixed(0)}`;
-    }
+    updateStatCard(1, allTimeComments, 'Toplam Yorumlar', 'fas fa-comment');
+    updateStatCard(2, calculateAverageRating(orders).toFixed(1), 'Ortalama Rating', 'fas fa-star');
+    updateStatCard(3, `$${totalSpent.toFixed(0)}`, 'Bu Ay Harcanan', 'fas fa-credit-card');
+    
+    // Yeni stat kartları ekle
+    addDashboardStats({
+        totalProducts,
+        completedOrders,
+        pendingOrders,
+        platforms,
+        totalSpent: orders.reduce((sum, order) => sum + parseFloat(order.totalPrice || 0), 0)
+    });
 
-    // Toplam yorum sayısını güncelle
-    const totalCommentsElement = document.querySelector('.stat-card:nth-child(1) .stat-number');
-    if (totalCommentsElement) {
-        totalCommentsElement.textContent = allTimeComments;
-    }
+    console.log('💰 Dashboard istatistikleri güncellendi:', {
+        totalSpent,
+        allTimeComments,
+        totalProducts,
+        completedOrders,
+        pendingOrders
+    });
+}
 
-    // Bu ay değişim yüzdesini güncelle
-    const changeElement = document.querySelector('.stat-card:nth-child(3) .stat-change');
-    if (changeElement) {
-        changeElement.textContent = `Bu ay $${totalSpent.toFixed(0)}`;
+function updateStatCard(index, value, label, icon) {
+    const statCard = document.querySelector(`.stat-card:nth-child(${index})`);
+    if (statCard) {
+        const numberEl = statCard.querySelector('.stat-number');
+        const labelEl = statCard.querySelector('.stat-label');
+        const iconEl = statCard.querySelector('.stat-icon i');
+        
+        if (numberEl) numberEl.textContent = value;
+        if (labelEl) labelEl.textContent = label;
+        if (iconEl) iconEl.className = icon;
     }
+}
 
-    console.log('💰 Harcanan bütçe güncellendi:', totalSpent, 'Toplam yorum:', allTimeComments);
+function calculateAverageRating(orders) {
+    if (orders.length === 0) return 0;
+    const totalRating = orders.reduce((sum, order) => sum + (parseFloat(order.rating || 5)), 0);
+    return totalRating / orders.length;
+}
+
+function addDashboardStats(stats) {
+    const dashboardSection = document.getElementById('dashboard');
+    if (!dashboardSection) return;
+
+    let existingExtra = dashboardSection.querySelector('.extra-stats-grid');
+    if (existingExtra) existingExtra.remove();
+
+    const extraStatsHTML = `
+        <div class="extra-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 20px 0;">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-box"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 class="stat-number">${stats.totalProducts}</h3>
+                    <p class="stat-label">Toplam Ürün</p>
+                    <span class="stat-change neutral">Tüm zamanlar</span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle" style="color: #28a745;"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 class="stat-number">${stats.completedOrders}</h3>
+                    <p class="stat-label">Tamamlanan</p>
+                    <span class="stat-change positive">+${stats.completedOrders} sipariş</span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock" style="color: #ffc107;"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 class="stat-number">${stats.pendingOrders}</h3>
+                    <p class="stat-label">Bekleyen</p>
+                    <span class="stat-change neutral">Devam eden</span>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 class="stat-number">$${stats.totalSpent.toFixed(0)}</h3>
+                    <p class="stat-label">Toplam Harcama</p>
+                    <span class="stat-change positive">Tüm zamanlar</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="platform-summary" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 1px solid rgba(51, 51, 68, 0.4); border-radius: 16px; padding: 24px; margin: 20px 0;">
+            <h3 style="color: #ffffff; margin-bottom: 20px;">Platform Dağılımı</h3>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+                <div style="text-align: center; padding: 16px; background: rgba(255, 165, 0, 0.1); border-radius: 8px;">
+                    <i class="fas fa-shopping-bag" style="font-size: 24px; color: #ffa500; margin-bottom: 8px;"></i>
+                    <div style="font-size: 24px; font-weight: bold; color: #ffffff;">${stats.platforms.etsy || 0}</div>
+                    <div style="color: #a0a0a0; font-size: 14px;">Etsy Siparişi</div>
+                </div>
+                <div style="text-align: center; padding: 16px; background: rgba(0, 123, 255, 0.1); border-radius: 8px;">
+                    <i class="fas fa-gavel" style="font-size: 24px; color: #007bff; margin-bottom: 8px;"></i>
+                    <div style="font-size: 24px; font-weight: bold; color: #ffffff;">${stats.platforms.ebay || 0}</div>
+                    <div style="color: #a0a0a0; font-size: 14px;">eBay Siparişi</div>
+                </div>
+                <div style="text-align: center; padding: 16px; background: rgba(40, 167, 69, 0.1); border-radius: 8px;">
+                    <i class="fas fa-briefcase" style="font-size: 24px; color: #28a745; margin-bottom: 8px;"></i>
+                    <div style="font-size: 24px; font-weight: bold; color: #ffffff;">${stats.platforms.fiverr || 0}</div>
+                    <div style="color: #a0a0a0; font-size: 14px;">Fiverr Siparişi</div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    const statsGrid = dashboardSection.querySelector('.stats-grid');
+    if (statsGrid) {
+        statsGrid.insertAdjacentHTML('afterend', extraStatsHTML);
+    }
 }
 
 // Siparişleri yükleme
