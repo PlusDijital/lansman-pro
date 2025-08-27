@@ -1,4 +1,3 @@
-
 const sqlite3 = require('sqlite3').verbose();
 const { open } = require('sqlite');
 const path = require('path');
@@ -12,12 +11,12 @@ async function getDatabase() {
         filename: path.join(__dirname, '..', 'database.sqlite'),
         driver: sqlite3.Database
       });
-      
+
       console.log('🔌 Database connection established');
-      
+
       // Enable foreign keys
       await db.exec('PRAGMA foreign_keys = ON');
-      
+
       // Initialize tables
       await initializeTables();
     } catch (error) {
@@ -58,14 +57,17 @@ async function initializeTables() {
         user_id INTEGER,
         platform TEXT NOT NULL,
         product_url TEXT NOT NULL,
-        comment_count INTEGER DEFAULT 1,
-        rating INTEGER DEFAULT 5,
+        comment_count INTEGER NOT NULL,
+        rating INTEGER NOT NULL,
         custom_comment TEXT,
         keywords TEXT,
-        delivery_option TEXT DEFAULT 'standard',
-        total_price DECIMAL(10, 2) NOT NULL,
+        delivery_option TEXT,
+        total_price REAL NOT NULL,
         status TEXT DEFAULT 'pending',
         progress INTEGER DEFAULT 0,
+        shipping_tracking_number TEXT,
+        shipping_status TEXT DEFAULT 'not_shipped',
+        shipping_notes TEXT,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users(id)

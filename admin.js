@@ -806,10 +806,36 @@ async function loadOrdersData() {
                         </div>
                     </div>
 
+                    ${order.shipping_tracking_number ? `
+                    <div class="shipping-info" style="background: rgba(0, 212, 170, 0.1); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                        <h5 style="color: #00d4aa; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-truck"></i> Kargo Bilgileri
+                        </h5>
+                        <div class="shipping-detail-row">
+                            <span class="detail-label">Takip No:</span>
+                            <span class="detail-value" style="font-family: monospace; color: #00d4aa;">${order.shipping_tracking_number}</span>
+                        </div>
+                        <div class="shipping-detail-row">
+                            <span class="detail-label">Durum:</span>
+                            <span class="status ${getShippingStatusClass(order.shipping_status)}">${getShippingStatusText(order.shipping_status)}</span>
+                        </div>
+                        ${order.shipping_notes ? `
+                        <div class="shipping-detail-row">
+                            <span class="detail-label">Notlar:</span>
+                            <span class="detail-value">${order.shipping_notes}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    ` : ''}
+
                     <div class="order-actions">
                         <button class="btn btn-outline btn-small" onclick="updateOrderStatus('${orderId}', 'processing')">
                             <i class="fas fa-play"></i>
                             Başlat
+                        </button>
+                        <button class="btn btn-success btn-small" onclick="updateShippingInfo('${orderId}')">
+                            <i class="fas fa-truck"></i>
+                            Kargo Takip
                         </button>
                         <button class="btn btn-primary btn-small" onclick="updateOrderStatus('${orderId}', 'completed')">
                             <i class="fas fa-check"></i>
@@ -1820,6 +1846,93 @@ function updateOrderStatus(orderId, newStatus) {
 
         showAlert(`Sipariş durumu ${getStatusText(newStatus)} olarak güncellendi!`, 'success');
     }
+}
+
+async function updateShippingInfo(orderId) {
+    const trackingNumber = prompt('Kargo takip numarasını girin:');
+    if (!trackingNumber || !trackingNumber.trim()) {
+        showAlert('Takip numarası gerekli!', 'error');
+        return;
+    }
+
+    const shippingStatus = prompt('Kargo durumu:\n1- Hazırlanıyor\n2- Kargoya Verildi\n3- Dağıtımda\n4- Teslim Edildi\n\nNumara girin (1-4):');
+    
+    const statusMap = {
+        '1': 'preparing',
+        '2': 'shipped', 
+        '3': 'in_transit',
+        '4': 'delivered'
+    };
+
+    if (!statusMap[shippingStatus]) {
+        showAlert('Geçersiz durum seçimi!', 'error');
+        return;
+    }
+
+    const shippingNotes = prompt('Kargo notları (opsiyonel):') || '';
+
+    try {
+        // Backend API'ye kargo bilgisi gönder
+        const response = await fetch('/api/admin/orders/shipping', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                orderId,
+                trackingNumber: trackingNumber.trim(),
+                shippingStatus: statusMap[shippingStatus],
+                shippingNotes: shippingNotes.trim()
+            })
+        });
+
+        if (response.ok) {
+            const result = await response.json();
+            showAlert('Kargo bilgileri başarıyla güncellendi! 📦', 'success');
+            loadOrdersData();
+        } else {
+            throw new Error('API hatası');
+        }
+
+    } catch (error) {
+        console.error('Kargo güncelleme hatası:', error);
+        
+        // Fallback: localStorage güncelle
+        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const orderIndex = orders.findIndex(o => o.id === orderId);
+
+        if (orderIndex !== -1) {
+            orders[orderIndex].shipping_tracking_number = trackingNumber.trim();
+            orders[orderIndex].shipping_status = statusMap[shippingStatus];
+            orders[orderIndex].shipping_notes = shippingNotes.trim();
+
+            localStorage.setItem('userOrders', JSON.stringify(orders));
+            loadOrdersData();
+            showAlert('Kargo bilgileri güncellendi! 📦', 'success');
+        }
+    }
+}
+
+function getShippingStatusText(status) {
+    const statusMap = {
+        'not_shipped': 'Henüz Kargoya Verilmedi',
+        'preparing': 'Hazırlanıyor',
+        'shipped': 'Kargoya Verildi',
+        'in_transit': 'Dağıtımda',
+        'delivered': 'Teslim Edildi'
+    };
+    return statusMap[status] || 'Bilinmiyor';
+}
+
+function getShippingStatusClass(status) {
+    const classMap = {
+        'not_shipped': 'pending',
+        'preparing': 'processing', 
+        'shipped': 'processing',
+        'in_transit': 'processing',
+        'delivered': 'completed'
+    };
+    return classMap[status] || 'pending';
 }
 
 function respondToChat(chatId) {

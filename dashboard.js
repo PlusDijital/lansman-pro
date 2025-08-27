@@ -1118,6 +1118,31 @@ function updateOrdersDisplay() {
                     </div>
                 </div>
 
+                ${order.shipping_tracking_number ? `
+                <div class="shipping-tracking" style="background: linear-gradient(135deg, rgba(0, 212, 170, 0.1), rgba(0, 184, 148, 0.1)); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 12px; padding: 1rem; margin: 1rem 0;">
+                    <h4 style="color: #00d4aa; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem;">
+                        <i class="fas fa-truck"></i> 
+                        Kargo Takip
+                    </h4>
+                    <div class="tracking-info">
+                        <div class="tracking-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <span style="color: #a0a0a0; font-size: 0.8rem;">Takip Numarası:</span>
+                            <span style="color: #00d4aa; font-family: monospace; font-weight: 600; font-size: 0.85rem;">${order.shipping_tracking_number}</span>
+                        </div>
+                        <div class="tracking-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <span style="color: #a0a0a0; font-size: 0.8rem;">Kargo Durumu:</span>
+                            <span class="shipping-status ${getShippingStatusClass(order.shipping_status)}" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">${getShippingStatusText(order.shipping_status)}</span>
+                        </div>
+                        ${order.shipping_notes ? `
+                        <div class="tracking-notes" style="margin-top: 0.75rem; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 6px;">
+                            <span style="color: #a0a0a0; font-size: 0.75rem; display: block; margin-bottom: 0.25rem;">Kargo Notları:</span>
+                            <span style="color: #ffffff; font-size: 0.8rem;">${order.shipping_notes}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+                ` : ''}
+
                 <div class="order-progress">
                     <div class="progress-info">
                         <span>İlerleme</span>
@@ -1185,6 +1210,28 @@ function getDeliveryText(delivery) {
         '3days': '3 Gün (Standart)'
     };
     return deliveryMap[delivery] || 'Standart';
+}
+
+function getShippingStatusText(status) {
+    const statusMap = {
+        'not_shipped': 'Henüz Kargoya Verilmedi',
+        'preparing': 'Hazırlanıyor',
+        'shipped': 'Kargoya Verildi',
+        'in_transit': 'Dağıtımda',
+        'delivered': 'Teslim Edildi'
+    };
+    return statusMap[status] || 'Bilinmiyor';
+}
+
+function getShippingStatusClass(status) {
+    const classMap = {
+        'not_shipped': 'pending',
+        'preparing': 'processing', 
+        'shipped': 'processing',
+        'in_transit': 'processing',
+        'delivered': 'completed'
+    };
+    return classMap[status] || 'pending';
 }
 
 function updateOrderStats(orders) {
@@ -1303,6 +1350,49 @@ function viewOrderDetails(orderId) {
                                 </div>
                             </div>
                         </div>
+
+                        ${order.shipping_tracking_number ? `
+                        <div class="detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-truck"></i> Kargo Takip Bilgileri
+                            </h4>
+                            <div style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 8px; padding: 1rem;">
+                                <div style="display: grid; gap: 1rem;">
+                                    <div>
+                                        <strong style="color: var(--text-secondary);">Takip Numarası:</strong>
+                                        <div style="background: rgba(51, 51, 68, 0.3); padding: 0.5rem; border-radius: 4px; margin-top: 0.25rem; font-family: monospace; color: #00d4aa; font-weight: 600;">
+                                            ${order.shipping_tracking_number}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <strong style="color: var(--text-secondary);">Kargo Durumu:</strong>
+                                        <div style="margin-top: 0.5rem;">
+                                            <span class="status ${getShippingStatusClass(order.shipping_status)}" style="display: inline-block;">
+                                                ${getShippingStatusText(order.shipping_status)}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    ${order.shipping_notes ? `
+                                    <div>
+                                        <strong style="color: var(--text-secondary);">Kargo Notları:</strong>
+                                        <div style="background: rgba(51, 51, 68, 0.3); padding: 0.75rem; border-radius: 4px; margin-top: 0.25rem; border-left: 4px solid #00d4aa;">
+                                            ${order.shipping_notes}
+                                        </div>
+                                    </div>
+                                    ` : ''}
+
+                                    <div style="background: rgba(0, 212, 170, 0.1); padding: 0.75rem; border-radius: 6px; margin-top: 0.5rem;">
+                                        <div style="display: flex; align-items: center; gap: 0.5rem; color: #00d4aa; font-size: 0.875rem;">
+                                            <i class="fas fa-info-circle"></i>
+                                            <span>Kargo takip numaranızla kargo şirketinin web sitesinden detaylı takip yapabilirsiniz.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        ` : ''}
 
                         <div class="detail-section">
                             <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">

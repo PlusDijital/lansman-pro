@@ -429,4 +429,73 @@ router.post('/users/delete', async (req, res) => {
   }
 });
 
+// Update shipping information
+router.post('/orders/shipping', async (req, res) => {
+  try {
+    const { orderId, trackingNumber, shippingStatus, shippingNotes } = req.body;
+    console.log(`📦 Kargo bilgisi güncelleme isteği: ${orderId}`);
+
+    if (!orderId || !trackingNumber || !shippingStatus) {
+      return res.status(400).json({ 
+        success: false,
+        error: 'Sipariş ID, takip numarası ve kargo durumu gerekli' 
+      });
+    }
+
+    const db = await getDatabase();
+
+    // Check if order exists
+    const existingOrder = await db.get(
+      'SELECT id FROM orders WHERE id = ?',
+      [orderId]
+    );
+
+    if (!existingOrder) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'Sipariş bulunamadı' 
+      });
+    }
+
+    // Update shipping information
+    const result = await db.run(`
+      UPDATE orders SET 
+        shipping_tracking_number = ?, 
+        shipping_status = ?, 
+        shipping_notes = ?, 
+        updated_at = CURRENT_TIMESTAMP 
+      WHERE id = ?
+    `, [trackingNumber, shippingStatus, shippingNotes, orderId]);
+
+    if (result.changes === 0) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'Kargo bilgileri güncellenemedi' 
+      });
+    }
+
+    // Get updated order data
+    const updatedOrder = await db.get(
+      'SELECT * FROM orders WHERE id = ?',
+      [orderId]
+    );
+
+    console.log(`✅ Sipariş ${orderId} kargo bilgileri güncellendi: ${trackingNumber}`);
+
+    res.json({
+      success: true,
+      message: 'Kargo bilgileri başarıyla güncellendi! 📦',
+      order: updatedOrder
+    });
+
+  } catch (error) {
+    console.error('❌ Update shipping error:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Kargo bilgileri güncellenirken hata oluştu',
+      details: error.message 
+    });
+  }
+});
+
 module.exports = router;
