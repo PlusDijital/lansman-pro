@@ -1287,17 +1287,39 @@ function showAlert(message, type = 'success') {
 }
 
 // Action Functions
-function viewUserDetails(userId) {
-    const users = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
-    const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
-    const allUsers = [...users, ...authUsers];
+async function viewUserDetails(userId) {
+    try {
+        // Fetch user details from API
+        const response = await fetch('/api/admin/users');
+        if (!response.ok) {
+            throw new Error('Kullanıcı verileri alınamadı');
+        }
 
-    const user = allUsers.find(u => u.id === userId || u.email === userId);
+        const data = await response.json();
+        const users = data.users || [];
+        
+        // Find user by ID (convert both to string for comparison)
+        const user = users.find(u => 
+            String(u.id) === String(userId) || 
+            u.email === userId
+        );
 
-    if (!user) {
-        showAlert('Kullanıcı bulunamadı!', 'error');
+        if (!user) {
+            showAlert('Kullanıcı bulunamadı!', 'error');
+            return;
+        }
+
+        // Show user details modal
+        showUserDetailsModal(user);
+
+    } catch (error) {
+        console.error('❌ Kullanıcı detayları yüklenirken hata:', error);
+        showAlert('Kullanıcı detayları yüklenirken hata oluştu: ' + error.message, 'error');
         return;
     }
+}
+
+function showUserDetailsModal(user) {
 
     const modalHTML = `
         <div class="user-details-modal-overlay" id="userDetailsModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn 0.3s ease;">
@@ -1314,10 +1336,10 @@ function viewUserDetails(userId) {
                 <div class="modal-body" style="padding: 2rem;">
                     <div class="user-profile-section" style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding: 1rem; background: rgba(0, 212, 170, 0.05); border-radius: 8px;">
                         <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #00d4aa, #00b894); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.5rem;">
-                            ${(user.fullName || user.firstName || 'U').charAt(0).toUpperCase()}
+                            ${(user.first_name || 'U').charAt(0).toUpperCase()}
                         </div>
                         <div>
-                            <h4 style="color: var(--text-primary); margin: 0;">${user.fullName || (user.firstName + ' ' + user.lastName) || 'Bilinmiyor'}</h4>
+                            <h4 style="color: var(--text-primary); margin: 0;">${(user.first_name && user.last_name) ? (user.first_name + ' ' + user.last_name) : 'Bilinmiyor'}</h4>
                             <p style="color: var(--text-secondary); margin: 0.25rem 0 0 0;">${user.email}</p>
                             <span class="plan ${(user.plan || 'basic').toLowerCase()}" style="font-size: 0.75rem;">${user.plan || 'Basic'}</span>
                         </div>
@@ -1331,10 +1353,10 @@ function viewUserDetails(userId) {
                             <div style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem;">
                                 <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; align-items: center;">
                                     <strong style="color: var(--text-secondary);">Ad:</strong>
-                                    <span style="color: var(--text-primary);">${user.firstName || 'Belirtilmemiş'}</span>
+                                    <span style="color: var(--text-primary);">${user.first_name || 'Belirtilmemiş'}</span>
 
                                     <strong style="color: var(--text-secondary);">Soyad:</strong>
-                                    <span style="color: var(--text-primary);">${user.lastName || 'Belirtilmemiş'}</span>
+                                    <span style="color: var(--text-primary);">${user.last_name || 'Belirtilmemiş'}</span>
 
                                     <strong style="color: var(--text-secondary);">E-posta:</strong>
                                     <span style="color: var(--text-primary);">${user.email}</span>
@@ -1355,13 +1377,16 @@ function viewUserDetails(userId) {
                                     <span class="plan ${(user.plan || 'basic').toLowerCase()}">${user.plan || 'Basic'}</span>
 
                                     <strong style="color: var(--text-secondary);">Durum:</strong>
-                                    <span class="status ${(user.status === 'Aktif' || !user.status) ? 'active' : 'inactive'}">${user.status || 'Aktif'}</span>
+                                    <span class="status ${(user.status === 'active' || !user.status) ? 'active' : 'inactive'}">${user.status === 'active' ? 'Aktif' : (user.status === 'pending' ? 'Onay Bekliyor' : 'Pasif')}</span>
 
                                     <strong style="color: var(--text-secondary);">Kayıt Tarihi:</strong>
-                                    <span style="color: var(--text-primary);">${user.registrationDate || new Date(user.createdAt).toLocaleDateString('tr-TR')}</span>
+                                    <span style="color: var(--text-primary);">${user.created_at ? new Date(user.created_at).toLocaleDateString('tr-TR') : 'Bilinmiyor'}</span>
 
                                     <strong style="color: var(--text-secondary);">Kullanıcı ID:</strong>
                                     <span style="color: var(--text-secondary); font-family: monospace;">${user.id || 'N/A'}</span>
+
+                                    <strong style="color: var(--text-secondary);">Son Güncelleme:</strong>
+                                    <span style="color: var(--text-primary);">${user.updated_at ? new Date(user.updated_at).toLocaleDateString('tr-TR') : 'Bilinmiyor'}</span>
                                 </div>
                             </div>
                         </div>
