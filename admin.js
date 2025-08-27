@@ -342,11 +342,11 @@ function initializeAdminPanel() {
             loadDashboardData();
             loadNewMembersData();
         }
-        
+
         // Sipariş senkronizasyonu
         if (e.key === 'userOrders' || e.key === 'admin-orders' || e.key === 'admin-order-sync') {
             console.log('📦 Sipariş verilerinde değişiklik tespit edildi, güncelleniyor...', e.key);
-            
+
             if (e.key === 'admin-order-sync') {
                 try {
                     const syncData = JSON.parse(e.newValue || '{}');
@@ -358,7 +358,7 @@ function initializeAdminPanel() {
                     console.error('Order sync parse error:', error);
                 }
             }
-            
+
             loadOrdersData();
             loadDashboardData();
         }
@@ -403,7 +403,7 @@ function initializeAdminPanel() {
                 localStorage.removeItem('admin-user-sync'); // Clear corrupted signal
             }
         }
-        
+
         // Check for order sync signals
         const orderSyncSignal = localStorage.getItem('admin-order-sync');
         if (orderSyncSignal) {
@@ -667,115 +667,146 @@ async function loadUsersData() {
 }
 
 // Orders Data Functions
-function loadOrdersData() {
+async function loadOrdersData() {
     console.log('📦 Sipariş verileri yükleniyor...');
 
-    // Hem userOrders hem de admin-orders'dan veri al
-    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
-    
-    // Siparişleri birleştir ve deduplicate et
-    const allOrders = [...adminOrders, ...userOrders];
-    const uniqueOrders = allOrders.filter((order, index, self) => 
-        index === self.findIndex(o => o.id === order.id)
-    );
-    
-    // Tarihe göre sırala (en yeni önce)
-    const orders = uniqueOrders.sort((a, b) => {
-        const dateA = new Date(a.createdAt || a.timestamp || 0);
-        const dateB = new Date(b.createdAt || b.timestamp || 0);
-        return dateB - dateA;
-    });
-    
-    const ordersContainer = document.getElementById('admin-orders-container');
+    try {
+        // Backend API'den siparişleri çek
+        const response = await fetch('/api/admin/orders');
 
-    updateElement('admin-orders-total', orders.length);
-    updateElement('admin-orders-pending', orders.filter(o => o.status === 'pending').length);
-    updateElement('admin-orders-processing', orders.filter(o => o.status === 'processing').length);
-    updateElement('admin-orders-completed', orders.filter(o => o.status === 'completed').length);
+        let orders = [];
 
-    if (!ordersContainer) return;
+        if (response.ok) {
+            const data = await response.json();
+            orders = data.orders || [];
+            console.log('✅ API\'den sipariş verileri alındı:', orders.length);
+        } else {
+            console.log('⚠️ API\'den sipariş alınamadı, local storage kullanılıyor');
 
-    if (orders.length === 0) {
-        ordersContainer.innerHTML = `
-            <div class="empty-orders">
-                <div class="empty-icon">
-                    <i class="fas fa-shopping-cart"></i>
+            // API başarısızsa local storage'dan al
+            const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+            const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+
+            // Siparişleri birleştir ve deduplicate et
+            const allOrders = [...adminOrders, ...userOrders];
+            orders = allOrders.filter((order, index, self) => 
+                index === self.findIndex(o => (o.id || o.timestamp) === (order.id || order.timestamp))
+            );
+        }
+
+        // Tarihe göre sırala (en yeni önce)
+        orders = orders.sort((a, b) => {
+            const dateA = new Date(a.created_at || a.createdAt || a.timestamp || 0);
+            const dateB = new Date(b.created_at || b.createdAt || b.timestamp || 0);
+            return dateB - dateA;
+        });
+
+        const ordersContainer = document.getElementById('admin-orders-container');
+
+        updateElement('admin-orders-total', orders.length);
+        updateElement('admin-orders-pending', orders.filter(o => o.status === 'pending').length);
+        updateElement('admin-orders-processing', orders.filter(o => o.status === 'processing').length);
+        updateElement('admin-orders-completed', orders.filter(o => o.status === 'completed').length);
+
+        if (orders.length === 0) {
+            ordersContainer.innerHTML = `
+                <div class="empty-orders">
+                    <div class="empty-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <h3>Henüz sipariş yok</h3>
+                    <p>Kullanıcılar sipariş verdikçe burada görünecek</p>
                 </div>
-                <h3>Henüz sipariş bulunmuyor</h3>
-                <p>Kullanıcılar sipariş verdiğinde burada görünecek.</p>
-            </div>
-        `;
-        return;
-    }
+            `;
+            return;
+        }
 
-    // Display orders
-    ordersContainer.innerHTML = orders.map(order => {
-        const orderDate = new Date(order.createdAt || order.timestamp).toLocaleDateString('tr-TR');
-        const progress = order.progress || 0;
-        const statusText = getStatusText(order.status || 'pending');
+        let ordersHTML = '';
+        orders.forEach(order => {
+            const orderDate = formatOrderDate(order.created_at || order.createdAt || order.timestamp);
+            const statusClass = getStatusClass(order.status);
+            const progress = order.progress || 0;
+            const orderId = order.id || 'order_' + (order.timestamp || Date.now());
 
-        return `
-            <div class="order-card">
-                <div class="order-header">
-                    <div class="order-info">
-                        <h4>Sipariş ${order.id}</h4>
-                        <div class="order-platform">
-                            <i class="fas fa-shopping-bag"></i>
-                            <span>${order.platform.toUpperCase()}</span>
+            ordersHTML += `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div class="order-info">
+                            <h4>Sipariş #${orderId}</h4>
+                            <span class="order-status ${statusClass}">${getStatusText(order.status)}</span>
+                        </div>
+                        <div class="order-actions">
+                            <button class="btn btn-outline btn-small" onclick="viewOrderDetails('${orderId}')">
+                                <i class="fas fa-eye"></i>
+                                Detaylar
+                            </button>
                         </div>
                     </div>
-                    <div class="order-status">
-                        <span class="status ${order.status}">${statusText}</span>
-                    </div>
-                </div>
 
-                <div class="order-details">
-                    <div class="order-detail-row">
-                        <span class="detail-label">Müşteri:</span>
-                        <span class="detail-value">${order.customerName || 'Dashboard Kullanıcısı'}</span>
+                    <div class="order-details">
+                        <div class="order-detail-row">
+                            <span class="detail-label">Kullanıcı:</span>
+                            <span class="detail-value">${(order.first_name || '') + ' ' + (order.last_name || '') || 'N/A'}</span>
+                        </div>
+                        <div class="order-detail-row">
+                            <span class="detail-label">Platform:</span>
+                            <span class="detail-value">
+                                <i class="${getPlatformIcon(order.platform)}"></i>
+                                ${order.platform?.toUpperCase() || 'N/A'}
+                            </span>
+                        </div>
+                        <div class="order-detail-row">
+                            <span class="detail-label">Yorum Sayısı:</span>
+                            <span class="detail-value">${order.comment_count || order.commentCount || 0}</span>
+                        </div>
+                        <div class="order-detail-row">
+                            <span class="detail-label">Rating:</span>
+                            <span class="detail-value">${'★'.repeat(order.rating || 0)}</span>
+                        </div>
+                        <div class="order-detail-row">
+                            <span class="detail-label">Tutar:</span>
+                            <span class="detail-value">$${order.total_price || order.totalPrice}</span>
+                        </div>
+                        <div class="order-detail-row">
+                            <span class="detail-label">Tarih:</span>
+                            <span class="detail-value">${orderDate}</span>
+                        </div>
                     </div>
-                    <div class="order-detail-row">
-                        <span class="detail-label">Platform:</span>
-                        <span class="detail-value">${order.platform.toUpperCase()}</span>
-                    </div>
-                    <div class="order-detail-row">
-                        <span class="detail-label">Yorum Sayısı:</span>
-                        <span class="detail-value">${order.commentCount} yorum</span>
-                    </div>
-                    <div class="order-detail-row">
-                        <span class="detail-label">Tutar:</span>
-                        <span class="detail-value">$${order.totalPrice}</span>
-                    </div>
-                    <div class="order-detail-row">
-                        <span class="detail-label">Tarih:</span>
-                        <span class="detail-value">${orderDate}</span>
-                    </div>
-                </div>
 
-                <div class="order-progress">
-                    <div class="progress-info">
-                        <span>İlerleme</span>
-                        <span>${progress}%</span>
+                    <div class="order-progress">
+                        <div class="progress-info">
+                            <span>İlerleme</span>
+                            <span>${progress}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progress}%"></div>
+                        </div>
                     </div>
-                    <div class="progress-bar">
-                        <div class="progress-fill" style="width: ${progress}%"></div>
-                    </div>
-                </div>
 
-                <div class="order-actions">
-                    <button class="btn btn-outline btn-small" onclick="updateOrderStatus('${order.id}', 'processing')">
-                        <i class="fas fa-play"></i>
-                        Başlat
-                    </button>
-                    <button class="btn btn-outline btn-small" onclick="updateOrderStatus('${order.id}', 'completed')">
-                        <i class="fas fa-check"></i>
-                        Tamamla
-                    </button>
+                    <div class="order-actions">
+                        <button class="btn btn-outline btn-small" onclick="updateOrderStatus('${orderId}', 'processing')">
+                            <i class="fas fa-play"></i>
+                            Başlat
+                        </button>
+                        <button class="btn btn-primary btn-small" onclick="updateOrderStatus('${orderId}', 'completed')">
+                            <i class="fas fa-check"></i>
+                            Tamamla
+                        </button>
+                        <button class="btn btn-danger btn-small" onclick="updateOrderStatus('${orderId}', 'cancelled')">
+                            <i class="fas fa-times"></i>
+                            İptal Et
+                        </button>
+                    </div>
                 </div>
-            </div>
-        `;
-    }).join('');
+            `;
+        });
+
+        ordersContainer.innerHTML = ordersHTML;
+
+    } catch (error) {
+        console.error('❌ Sipariş verileri yükleme hatası:', error);
+        showAlert('Sipariş verileri yüklenirken hata oluştu', 'error');
+    }
 }
 
 // Chat Data Functions
@@ -1123,7 +1154,7 @@ function getTimeAgo(date) {
 function approveMember(memberId) {
     if (confirm('Bu üyeyi onaylamak istediğinizden emin misiniz?')) {
         console.log('🔄 Onaylama işlemi başlatılıyor, Üye ID:', memberId);
-        
+
         // Update member status via API
         fetch('/api/admin/users/approve', {
             method: 'POST',
@@ -1142,7 +1173,7 @@ function approveMember(memberId) {
         .then(data => {
             console.log('✅ Onaylama başarılı:', data);
             showAlert(data.message || 'Üye başarıyla onaylandı! 🎉', 'success');
-            
+
             // Refresh all data
             loadUsersData();
             loadNewMembersData();
@@ -1163,7 +1194,7 @@ function approveUser(userId) {
 function rejectMember(memberId) {
     if (confirm('Bu üyeyi reddetmek istediğinizden emin misiniz? Bu işlem geri alınamaz!')) {
         console.log('🔄 Reddetme işlemi başlatılıyor, Üye ID:', memberId);
-        
+
         // Remove member via API
         fetch('/api/admin/users/reject', {
             method: 'POST',
@@ -1182,7 +1213,7 @@ function rejectMember(memberId) {
         .then(data => {
             console.log('✅ Reddetme başarılı:', data);
             showAlert(data.message || 'Üye başarıyla reddedildi.', 'success');
-            
+
             // Refresh all data
             loadUsersData();
             loadNewMembersData();
@@ -1367,7 +1398,7 @@ async function viewUserDetails(userId) {
 
         const data = await response.json();
         const users = data.users || [];
-        
+
         // Find user by ID (convert both to string for comparison)
         const user = users.find(u => 
             String(u.id) === String(userId) || 
@@ -1504,7 +1535,7 @@ async function editUser(userId) {
 
         const data = await response.json();
         const users = data.users || [];
-        
+
         // Find user by ID
         const user = users.find(u => 
             String(u.id) === String(userId) || 
@@ -1645,7 +1676,7 @@ async function saveUserChanges() {
     try {
         const saveBtn = document.querySelector('#editUserModal .btn-primary');
         const originalText = saveBtn.innerHTML;
-        
+
         // Show loading state
         saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Kaydediliyor...';
         saveBtn.disabled = true;
@@ -1672,13 +1703,13 @@ async function saveUserChanges() {
         }
 
         const data = await response.json();
-        
+
         // Success
         showAlert(data.message || 'Kullanıcı başarıyla güncellendi! 🎉', 'success');
-        
+
         // Close modal
         closeEditUserModal();
-        
+
         // Refresh data
         loadUsersData();
         loadNewMembersData();
@@ -1687,7 +1718,7 @@ async function saveUserChanges() {
     } catch (error) {
         console.error('❌ Kullanıcı güncelleme hatası:', error);
         showAlert(error.message || 'Kullanıcı güncellenirken bir hata oluştu.', 'error');
-        
+
         // Reset button
         const saveBtn = document.querySelector('#editUserModal .btn-primary');
         if (saveBtn) {

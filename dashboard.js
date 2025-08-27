@@ -562,15 +562,15 @@ function updatePrice() {
 function initializeSubmitButton() {
     const submitBtn = document.querySelector('.rating-submit-btn');
     if (submitBtn) {
-        submitBtn.addEventListener('click', function(e) {
+        submitBtn.addEventListener('click', async function(e) { // async eklendi
             e.preventDefault();
-            handleOrderSubmission();
+            await handleOrderSubmission(); // await eklendi
         });
     }
 }
 
 // Sipariş gönderme fonksiyonu
-function handleOrderSubmission() {
+async function handleOrderSubmission() { // async yapıldı
     // Form verilerini topla
     const productUrl = document.getElementById('productUrl')?.value;
     const customComment = document.getElementById('customComment')?.value;
@@ -638,11 +638,85 @@ function handleOrderSubmission() {
             user_id: localStorage.getItem('trustreviewz_user') ? JSON.parse(localStorage.getItem('trustreviewz_user')).id : 'guest'
         };
 
-        existingOrders.push(order);
-        localStorage.setItem('userOrders', JSON.stringify(existingOrders));
+        // Sipariş bilgilerini kaydet
+        // Sipariş verildikten sonra backend API'ye kaydetme
+        try {
+            // Backend API'ye sipariş gönder
+            const token = localStorage.getItem('auth_token'); // Dummy token, actual token needed
+            fetch('/api/orders', { // Assuming your API endpoint for orders is /api/orders
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    platform: order.platform,
+                    productUrl: order.productUrl,
+                    commentCount: order.commentCount,
+                    rating: order.rating,
+                    customComment: order.customComment,
+                    keywords: order.keywords,
+                    deliveryOption: order.delivery,
+                    totalPrice: order.totalPrice,
+                    // Include other relevant fields from order if needed by your API
+                    orderId: order.id, // Assuming API needs order ID for tracking
+                    userId: order.user_id // Assuming API needs user ID
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    // Handle API error response
+                    console.error('❌ Sipariş API hatası:', response.status, response.statusText);
+                    // Optionally show an error alert to the user
+                    // showAlert('Siparişiniz kaydedilirken bir hata oluştu. Lütfen daha sonra tekrar deneyin.', 'error');
+                    throw new Error('Sipariş kaydedilemedi');
+                }
+            })
+            .then(result => {
+                console.log('✅ Sipariş API\'ye kaydedildi:', result);
+                // If API returns updated order details (like an actual ID from the backend), update the local order object
+                if (result.order) {
+                    order.id = result.order.id; // Update local order ID with backend ID if available
+                    order.user_id = result.order.user_id; // Update user ID if provided by backend
+                    order.createdAt = result.order.created_at; // Update timestamp if provided by backend
+                }
 
-        // Admin panel için senkronizasyon
-        syncOrderToAdmin(order);
+                // Continue with local storage and admin sync after successful API call
+                saveOrderLocallyAndSync(order);
+            })
+            .catch(apiError => {
+                console.error('❌ Sipariş API bağlantı hatası:', apiError);
+                // Optionally show an error alert to the user
+                // showAlert('Siparişiniz kaydedilirken bir hata oluştu. Lütfen daha sonra tekrar deneyin.', 'error');
+                // Still save locally and sync even if API fails to avoid data loss
+                saveOrderLocallyAndSync(order);
+            });
+        } catch (apiError) {
+            console.error('❌ Sipariş API bağlantı hatası (try-catch):', apiError);
+            // Fallback: save locally and sync if fetch call itself throws an error
+            saveOrderLocallyAndSync(order);
+        }
+
+        // Helper function to save to local storage and sync with admin
+        function saveOrderLocallyAndSync(orderToSave) {
+            const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+            userOrders.push(orderToSave);
+            localStorage.setItem('userOrders', JSON.stringify(userOrders));
+
+            // Admin paneli için senkronizasyon sinyali gönder
+            localStorage.setItem('admin-order-sync', JSON.stringify({
+                action: 'order-created',
+                order: orderToSave,
+                timestamp: Date.now()
+            }));
+
+            showAlert('Sipariş başarıyla oluşturuldu! 🎉', 'success');
+            updateOrdersDisplay();
+            updateSpentBudget(); // Renamed from updateBudgetDisplay to match existing function
+            // closeModal('orderModal'); // Assuming orderModal is the ID of the modal to close
+        }
 
         // Bütçe istatistiklerini güncelle
         updateSpentBudget();
@@ -2158,13 +2232,13 @@ function syncOrderToAdmin(order) {
     try {
         // Admin panel orders listesi al
         const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
-        
+
         // Yeni siparişi ekle
         adminOrders.unshift(order);
-        
+
         // Admin orders'ı güncelle
         localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
-        
+
         // Admin panel senkronizasyon sinyali gönder
         const syncSignal = {
             action: 'order-created',
@@ -2172,15 +2246,15 @@ function syncOrderToAdmin(order) {
             order: order
         };
         localStorage.setItem('admin-order-sync', JSON.stringify(syncSignal));
-        
+
         console.log('📦 Sipariş admin panele senkronize edildi:', order.id);
-        
+
         // Custom event dispatch et
         const event = new CustomEvent('orderCreated', {
             detail: { order: order, action: 'created' }
         });
         document.dispatchEvent(event);
-        
+
     } catch (error) {
         console.error('❌ Admin senkronizasyon hatası:', error);
     }
