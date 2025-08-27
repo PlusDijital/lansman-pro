@@ -853,7 +853,6 @@ async function loadOrdersData() {
                             <span class="detail-value" style="font-family: monospace; color: #00d4aa;">${order.shipping_tracking_number}</span>
                         </div>
                         <div class="shipping-detail-row">
-                            <span class="detail-label">Durum:</span>
                             <span class="status ${getShippingStatusClass(order.shipping_status)}">${getShippingStatusText(order.shipping_status)}</span>
                         </div>
                         ${order.shipping_notes ? `
@@ -2267,11 +2266,11 @@ function showOrderDetailsModal(order) {
                         <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
                             <i class="fas fa-edit"></i> Manuel Bilgi Girişi - ${order.comment_count || 0} Yorum
                         </h4>
-                        
+
                         ${(() => {
                             const commentCount = order.comment_count || order.commentCount || 0;
                             console.log(`📝 Manuel bilgi girişi oluşturuluyor - Sipariş ID: ${order.id}, Yorum sayısı: ${commentCount}`);
-                            
+
                             if (commentCount === 0) {
                                 return `
                                 <div style="text-align: center; padding: 2rem; background: rgba(255, 107, 53, 0.1); border: 1px solid rgba(255, 107, 53, 0.3); border-radius: 8px;">
@@ -2281,9 +2280,9 @@ function showOrderDetailsModal(order) {
                                 </div>
                                 `;
                             }
-                            
+
                             let manualInfoHTML = '';
-                            
+
                             for (let i = 1; i <= commentCount; i++) {
                                 manualInfoHTML += `
                                 <div class="comment-manual-info" style="background: rgba(51, 51, 68, 0.2); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; border: 1px solid rgba(0, 212, 170, 0.2);">
@@ -2296,7 +2295,7 @@ function showOrderDetailsModal(order) {
                                             <i class="fas fa-comment"></i> ${i}/${commentCount}
                                         </span>
                                     </div>
-                                    
+
                                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                                         <div>
                                             <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
@@ -2313,7 +2312,7 @@ function showOrderDetailsModal(order) {
                                             <input type="text" id="manualTrackingNumber_${order.id}_${i}" value="" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" placeholder="TK${String(i).padStart(2, '0')}456789" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'">
                                         </div>
                                     </div>
-                                    
+
                                     <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
                                         <div>
                                             <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
@@ -2339,11 +2338,11 @@ function showOrderDetailsModal(order) {
                                 </div>
                                 `;
                             }
-                            
+
                             console.log(`✅ ${commentCount} adet yorum formu oluşturuldu`);
                             return manualInfoHTML;
                         })()}
-                        
+
                         <div style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 6px; padding: 0.75rem; margin-top: 1rem;">
                             <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--primary-color);">
                                 <i class="fas fa-info-circle"></i>
@@ -2354,16 +2353,16 @@ function showOrderDetailsModal(order) {
 
                     <!-- Action Buttons -->
                     <div style="display: flex; gap: 1rem; justify-content: flex-end;">
-                        <button onclick="saveManualOrderInfo('${order.id}')" class="btn btn-success" style="display: flex; align-items: center; gap: 0.5rem;">
+                        <button id="saveManualInfo" data-order-id="${order.id}" class="btn btn-success" style="display: flex; align-items: center; gap: 0.5rem;">
                             <i class="fas fa-save"></i> Bilgileri Kaydet
                         </button>
-                        <button onclick="updateOrderStatus('${order.id}', 'processing')" class="btn btn-primary" style="display: flex; align-items: center; gap: 0.5rem;">
+                        <button id="processOrder" data-order-id="${order.id}" class="btn btn-primary" style="display: flex; align-items: center; gap: 0.5rem;">
                             <i class="fas fa-play"></i> İşleme Al
                         </button>
-                        <button onclick="updateOrderStatus('${order.id}', 'completed')" class="btn btn-success" style="display: flex; align-items: center; gap: 0.5rem;">
+                        <button id="completeOrder" data-order-id="${order.id}" class="btn btn-success" style="display: flex; align-items: center; gap: 0.5rem;">
                             <i class="fas fa-check"></i> Tamamla
                         </button>
-                        <button onclick="closeOrderDetailsModal()" class="btn btn-outline">Kapat</button>
+                        <button id="closeModal" class="btn btn-outline">Kapat</button>
                     </div>
                 </div>
             </div>
@@ -2371,6 +2370,49 @@ function showOrderDetailsModal(order) {
     `;
 
     document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    // Modal butonlarına event listener ekle
+    const modal = document.getElementById('orderDetailsModal');
+    if (modal) {
+        // Bilgileri Kaydet butonu
+        const saveBtn = modal.querySelector('#saveManualInfo');
+        if (saveBtn) {
+            saveBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const orderId = this.getAttribute('data-order-id');
+                saveManualOrderInfo(orderId);
+            });
+        }
+
+        // İşleme Al butonu
+        const processBtn = modal.querySelector('#processOrder');
+        if (processBtn) {
+            processBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const orderId = this.getAttribute('data-order-id');
+                updateOrderStatus(orderId, 'processing');
+            });
+        }
+
+        // Tamamla butonu
+        const completeBtn = modal.querySelector('#completeOrder');
+        if (completeBtn) {
+            completeBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const orderId = this.getAttribute('data-order-id');
+                updateOrderStatus(orderId, 'completed');
+            });
+        }
+
+        // Kapat butonu
+        const closeBtn = modal.querySelector('#closeModal');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                closeOrderDetailsModal();
+            });
+        }
+    }
 }
 
 function closeOrderDetailsModal() {
