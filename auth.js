@@ -112,8 +112,29 @@ async function handleLogin(formData) {
         });
 
         console.log('Login response status:', response.status);
-        const data = await response.json();
-        console.log('Login response data:', data);
+        console.log('Login response headers:', response.headers.get('content-type'));
+        
+        // Check if response is actually JSON
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            console.error('Response is not JSON:', contentType);
+            const text = await response.text();
+            console.error('Response text:', text);
+            showMessage('Sunucu yanıt formatı hatalı. Lütfen tekrar deneyin.', 'error');
+            return;
+        }
+
+        let data;
+        try {
+            data = await response.json();
+            console.log('Login response data:', data);
+        } catch (jsonError) {
+            console.error('JSON parse error:', jsonError);
+            const text = await response.text();
+            console.error('Raw response:', text);
+            showMessage('Sunucu yanıtı işlenemiyor. Lütfen tekrar deneyin.', 'error');
+            return;
+        }
 
         if (response.ok) {
             // Store auth data
@@ -131,7 +152,18 @@ async function handleLogin(formData) {
         }
     } catch (error) {
         console.error('Login error:', error);
-        showMessage('Bağlantı hatası: ' + error.message, 'error');
+        
+        let errorMessage = 'Giriş sırasında bir hata oluştu';
+        
+        if (error.name === 'TypeError' && error.message.includes('fetch')) {
+            errorMessage = 'Sunucuya bağlanılamıyor. Lütfen internet bağlantınızı kontrol edin ve tekrar deneyin.';
+        } else if (error.message.includes('JSON')) {
+            errorMessage = 'Sunucu yanıtı bozuk. Lütfen sayfayı yenileyin ve tekrar deneyin.';
+        } else {
+            errorMessage = 'Bağlantı hatası: ' + error.message;
+        }
+        
+        showMessage(errorMessage, 'error');
     }
 }
 
@@ -151,8 +183,29 @@ async function handleRegister(formData) {
         });
 
         console.log('Register response status:', response.status);
-        const data = await response.json();
-        console.log('Register response data:', data);
+        console.log('Register response headers:', response.headers.get('content-type'));
+        
+        // Check if response is actually JSON
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            console.error('Response is not JSON:', contentType);
+            const text = await response.text();
+            console.error('Response text:', text);
+            showMessage('Sunucu yanıt formatı hatalı. Lütfen tekrar deneyin.', 'error');
+            return;
+        }
+
+        let data;
+        try {
+            data = await response.json();
+            console.log('Register response data:', data);
+        } catch (jsonError) {
+            console.error('JSON parse error:', jsonError);
+            const text = await response.text();
+            console.error('Raw response:', text);
+            showMessage('Sunucu yanıtı işlenemiyor. Lütfen tekrar deneyin.', 'error');
+            return;
+        }
 
         if (response.ok) {
             // Store auth data
@@ -174,7 +227,9 @@ async function handleRegister(formData) {
         let errorMessage = 'Kayıt sırasında bir hata oluştu';
         
         if (error.name === 'TypeError' && error.message.includes('fetch')) {
-            errorMessage = 'Sunucuya bağlanılamıyor. Lütfen sayfayı yenileyin ve tekrar deneyin.';
+            errorMessage = 'Sunucuya bağlanılamıyor. Lütfen internet bağlantınızı kontrol edin ve tekrar deneyin.';
+        } else if (error.message.includes('JSON')) {
+            errorMessage = 'Sunucu yanıtı bozuk. Lütfen sayfayı yenileyin ve tekrar deneyin.';
         } else {
             errorMessage = 'Bağlantı hatası: ' + error.message;
         }

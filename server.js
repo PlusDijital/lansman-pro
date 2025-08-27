@@ -87,11 +87,19 @@ app.get('*', (req, res, next) => {
 
 // Error handling middleware
 app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({ 
-    error: 'Something went wrong!',
-    message: process.env.NODE_ENV === 'development' ? err.message : 'Internal server error'
-  });
+  console.error('Error occurred:', err.stack);
+  
+  // Ensure we always send JSON response for API routes
+  if (req.path.startsWith('/api/')) {
+    res.status(err.status || 500).json({ 
+      error: 'Something went wrong!',
+      message: process.env.NODE_ENV === 'development' ? err.message : 'Internal server error',
+      timestamp: new Date().toISOString()
+    });
+  } else {
+    // For non-API routes, send to next middleware
+    next(err);
+  }
 });
 
 // 404 handler - sadece API istekleri için
