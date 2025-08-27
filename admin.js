@@ -319,6 +319,9 @@ function initializeAdminPanel() {
     // Set default active section
     showSection('dashboard');
 
+    // Geçmiş siparişleri migrate et
+    migrateExistingOrders();
+
     // Diğer veriler lazy loading ile yüklenecek
 
     // Listen for storage changes to update user data in real-time
@@ -1794,6 +1797,66 @@ function respondToTicket(ticketId) {
     const response = prompt('Ticket cevabınızı yazın:');
     if (response && response.trim()) {
         showAlert('Ticket cevabınız başarıyla gönderildi!', 'success');
+    }
+}
+
+// Migrate existing orders from localStorage to database
+async function migrateExistingOrders() {
+    try {
+        console.log('📦 Geçmiş siparişler kontrol ediliyor...');
+        
+        // localStorage'dan siparişleri al
+        const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+        
+        // Tüm siparişleri birleştir
+        const allOrders = [...userOrders, ...adminOrders];
+        
+        if (allOrders.length === 0) {
+            console.log('📦 Migrate edilecek sipariş bulunamadı');
+            return;
+        }
+        
+        // Zaten migrate edilmiş mi kontrol et
+        const migrated = localStorage.getItem('orders-migrated');
+        if (migrated === 'true') {
+            console.log('📦 Siparişler zaten migrate edilmiş');
+            return;
+        }
+        
+        console.log('📦 Migrate edilecek sipariş sayısı:', allOrders.length);
+        
+        // API'ye migrate isteği gönder
+        const response = await fetch('/api/orders/migrate-existing', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ orders: allOrders })
+        });
+        
+        if (response.ok) {
+            const result = await response.json();
+            console.log('✅ Siparişler başarıyla migrate edildi:', result);
+            
+            showAlert(`${result.migratedCount} sipariş veritabanına aktarıldı! 🎉`, 'success');
+            
+            // Migrate bayrağını set et
+            localStorage.setItem('orders-migrated', 'true');
+            
+            // Orders verilerini yenile
+            loadOrdersData();
+            loadDashboardData();
+            
+        } else {
+            const error = await response.json();
+            console.error('❌ Sipariş migrate hatası:', error);
+            showAlert('Siparişler migrate edilirken hata oluştu: ' + error.error, 'error');
+        }
+        
+    } catch (error) {
+        console.error('❌ Migrate fonksiyonu hatası:', error);
+        showAlert('Sipariş migrate işlemi başarısız: ' + error.message, 'error');
     }
 }
 

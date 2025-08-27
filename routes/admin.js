@@ -111,24 +111,40 @@ router.get('/users', async (req, res) => {
 // Get all orders
 router.get('/orders', async (req, res) => {
   try {
+    console.log('📦 Admin orders API çağrıldı');
+
     const db = await getDatabase();
     const orders = await db.all(`
-      SELECT orders.*, users.first_name, users.last_name, users.email
-      FROM orders 
-      LEFT JOIN users ON orders.user_id = users.id 
-      ORDER BY orders.created_at DESC
+      SELECT o.*, u.first_name, u.last_name, u.email 
+      FROM orders o 
+      LEFT JOIN users u ON o.user_id = u.id 
+      ORDER BY o.created_at DESC
     `);
+
+    console.log('📦 Veritabanından', orders.length, 'sipariş bulundu');
+
+    // Her siparişi logla
+    orders.forEach((order, index) => {
+      console.log(`Order ${index + 1}:`, {
+        id: order.id,
+        user: `${order.first_name || ''} ${order.last_name || ''}`.trim() || 'Unknown',
+        platform: order.platform,
+        total_price: order.total_price,
+        status: order.status,
+        created_at: order.created_at
+      });
+    });
 
     res.json({
       success: true,
       orders: orders,
-      total: orders.length
+      count: orders.length
     });
   } catch (error) {
-    console.error('Admin orders fetch error:', error);
+    console.error('Get orders error:', error);
     res.status(500).json({ 
-      error: 'Siparişler alınırken hata oluştu',
-      details: error.message 
+      error: 'Siparişler alınamadı: ' + error.message,
+      success: false 
     });
   }
 });
@@ -196,7 +212,7 @@ router.post('/users/approve', async (req, res) => {
         'SELECT id, first_name, last_name, email, status FROM users WHERE email = ?',
         [userId]
       );
-      
+
       if (!userByEmail) {
         console.log(`❌ Kullanıcı bulunamadı: ${userId}`);
         return res.status(404).json({ 
@@ -209,9 +225,9 @@ router.post('/users/approve', async (req, res) => {
           'UPDATE users SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE email = ?',
           ['active', userId]
         );
-        
+
         console.log(`✅ Kullanıcı ${userByEmail.email} (${userByEmail.id}) başarıyla onaylandı`);
-        
+
         return res.json({
           success: true,
           message: `${userByEmail.first_name} ${userByEmail.last_name} başarıyla onaylandı! 🎉`,

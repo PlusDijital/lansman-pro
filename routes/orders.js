@@ -59,24 +59,107 @@ router.patch('/:id/status', authenticateToken, async (req, res) => {
     const { status, progress } = req.body;
     const orderId = req.params.id;
 
-    const updatedOrder = await pool.query(
-      `UPDATE orders SET status = $1, progress = $2, updated_at = CURRENT_TIMESTAMP 
-       WHERE id = $3 AND user_id = $4 RETURNING *`,
-      [status, progress, orderId, req.user.id]
+    const db = await getDatabase();
+    const updatedOrder = await db.run(
+      `UPDATE orders SET status = ?, progress = ?, updated_at = CURRENT_TIMESTAMP 
+       WHERE id = ? AND user_id = ?`,
+      [status, progress, orderId, req.user.userId]
     );
 
-    if (updatedOrder.rows.length === 0) {
+    if (updatedOrder.changes === 0) {
       return res.status(404).json({ error: 'Sipariş bulunamadı' });
     }
 
+    const order = await db.get('SELECT * FROM orders WHERE id = ?', [orderId]);
+
     res.json({
       message: 'Sipariş durumu güncellendi',
-      order: updatedOrder.rows[0]
+      order: order
     });
 
   } catch (error) {
     console.error('Update order error:', error);
     res.status(500).json({ error: 'Sipariş güncellenemedi' });
+  }
+});
+
+// Migrate existing orders from localStorage to database
+router.post('/migrate-existing', async (req, res) => {
+  try {
+    const { orders } = req.body;
+    
+    console.log('📦 Geçmiş siparişler migrate ediliyor:', orders.length, 'adet');
+    
+    const db = await getDatabase();
+    let migratedCount = 0;
+    let errors = [];
+
+    for (const order of orders) {
+      try {
+        // Kullanıcı ID'sini bul veya varsayılan değer kullan
+        let userId = order.user_id || 1; // Default user ID
+        
+        // Eğer order'da email varsa, kullanıcıyı bul
+        if (order.email) {
+          const user = await db.get('SELECT id FROM users WHERE email = ?', [order.email]);
+          if (user) {
+            userId = user.id;
+          }
+        }
+
+        // Sipariş zaten var mı kontrol et
+        const existingOrder = await db.get(
+          'SELECT id FROM orders WHERE id = ? OR (platform = ? AND product_url = ? AND created_at = ?)',
+          [order.id, order.platform, order.productUrl, order.createdAt || order.timestamp]
+        );
+
+        if (existingOrder) {
+          console.log('⚠️ Sipariş zaten mevcut, atlanıyor:', order.id);
+          continue;
+        }
+
+        // Yeni sipariş ekle
+        await db.run(
+          `INSERT INTO orders (user_id, platform, product_url, comment_count, rating, custom_comment, keywords, delivery_option, total_price, status, progress, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            userId,
+            order.platform || 'etsy',
+            order.productUrl || order.product_url || '',
+            order.commentCount || order.comment_count || 5,
+            order.rating || 5,
+            order.customComment || order.custom_comment || '',
+            order.keywords || '',
+            order.delivery || order.delivery_option || '3days',
+            order.totalPrice || order.total_price || 0,
+            order.status || 'pending',
+            order.progress || 0,
+            order.createdAt || order.timestamp || new Date().toISOString()
+          ]
+        );
+
+        migratedCount++;
+        console.log('✅ Sipariş migrate edildi:', order.id);
+
+      } catch (orderError) {
+        console.error('❌ Sipariş migrate hatası:', orderError, order);
+        errors.push({
+          order: order.id,
+          error: orderError.message
+        });
+      }
+    }
+
+    res.json({
+      message: `${migratedCount} sipariş başarıyla migrate edildi`,
+      migratedCount,
+      totalOrders: orders.length,
+      errors: errors.length > 0 ? errors : undefined
+    });
+
+  } catch (error) {
+    console.error('Migrate orders error:', error);
+    res.status(500).json({ error: 'Siparişler migrate edilemedi: ' + error.message });
   }
 });
 

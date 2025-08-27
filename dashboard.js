@@ -642,8 +642,12 @@ async function handleOrderSubmission() { // async yapıldı
         // Sipariş verildikten sonra backend API'ye kaydetme
         try {
             // Backend API'ye sipariş gönder
-            const token = localStorage.getItem('auth_token'); // Dummy token, actual token needed
-            fetch('/api/orders', { // Assuming your API endpoint for orders is /api/orders
+            const token = localStorage.getItem('trustreviewz_token');
+            const userData = JSON.parse(localStorage.getItem('trustreviewz_user') || '{}');
+            
+            console.log('📦 API\'ye sipariş gönderiliyor:', order);
+            
+            fetch('/api/orders', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -651,51 +655,46 @@ async function handleOrderSubmission() { // async yapıldı
                 },
                 body: JSON.stringify({
                     platform: order.platform,
-                    productUrl: order.productUrl,
-                    commentCount: order.commentCount,
+                    product_url: order.productUrl,
+                    comment_count: order.commentCount,
                     rating: order.rating,
-                    customComment: order.customComment,
+                    custom_comment: order.customComment,
                     keywords: order.keywords,
-                    deliveryOption: order.delivery,
-                    totalPrice: order.totalPrice,
-                    // Include other relevant fields from order if needed by your API
-                    orderId: order.id, // Assuming API needs order ID for tracking
-                    userId: order.user_id // Assuming API needs user ID
+                    delivery_option: order.delivery,
+                    total_price: order.totalPrice
                 })
             })
             .then(response => {
+                console.log('📦 API Response Status:', response.status);
                 if (response.ok) {
                     return response.json();
                 } else {
-                    // Handle API error response
-                    console.error('❌ Sipariş API hatası:', response.status, response.statusText);
-                    // Optionally show an error alert to the user
-                    // showAlert('Siparişiniz kaydedilirken bir hata oluştu. Lütfen daha sonra tekrar deneyin.', 'error');
-                    throw new Error('Sipariş kaydedilemedi');
+                    // Hata durumunda bile local kayıt yap
+                    console.error('❌ Sipariş API hatası:', response.status);
+                    throw new Error('Sipariş API hatası: ' + response.status);
                 }
             })
             .then(result => {
                 console.log('✅ Sipariş API\'ye kaydedildi:', result);
-                // If API returns updated order details (like an actual ID from the backend), update the local order object
+                
+                // API'den gelen order ID ile güncelle
                 if (result.order) {
-                    order.id = result.order.id; // Update local order ID with backend ID if available
-                    order.user_id = result.order.user_id; // Update user ID if provided by backend
-                    order.createdAt = result.order.created_at; // Update timestamp if provided by backend
+                    order.id = result.order.id;
+                    order.user_id = result.order.user_id;
+                    order.createdAt = result.order.created_at;
                 }
 
-                // Continue with local storage and admin sync after successful API call
+                // Local storage'a kaydet ve admin sync yap
                 saveOrderLocallyAndSync(order);
             })
             .catch(apiError => {
-                console.error('❌ Sipariş API bağlantı hatası:', apiError);
-                // Optionally show an error alert to the user
-                // showAlert('Siparişiniz kaydedilirken bir hata oluştu. Lütfen daha sonra tekrar deneyin.', 'error');
-                // Still save locally and sync even if API fails to avoid data loss
+                console.error('❌ Sipariş API hatası:', apiError);
+                // API başarısız olsa bile local kayıt yap
                 saveOrderLocallyAndSync(order);
             });
-        } catch (apiError) {
-            console.error('❌ Sipariş API bağlantı hatası (try-catch):', apiError);
-            // Fallback: save locally and sync if fetch call itself throws an error
+        } catch (error) {
+            console.error('❌ Sipariş API bağlantı hatası:', error);
+            // Fallback: local kayıt yap
             saveOrderLocallyAndSync(order);
         }
 
