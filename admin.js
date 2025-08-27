@@ -2265,32 +2265,60 @@ function showOrderDetailsModal(order) {
                     <!-- Manual Order Info Section -->
                     <div class="manual-order-info" style="background: rgba(255, 107, 53, 0.05); border: 1px solid rgba(255, 107, 53, 0.2); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
                         <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
-                            <i class="fas fa-edit"></i> Manuel Bilgi Girişi
+                            <i class="fas fa-edit"></i> Manuel Bilgi Girişi - ${order.comment_count || 0} Yorum
                         </h4>
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-                            <div>
-                                <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Sipariş Numarası:</label>
-                                <input type="text" id="manualOrderNumber_${order.id}" value="${order.manual_order_number || ''}" style="width: 100%; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);" placeholder="ORD-12345">
-                            </div>
-                            <div>
-                                <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Kargo Takip No:</label>
-                                <input type="text" id="manualTrackingNumber_${order.id}" value="${order.shipping_tracking_number || ''}" style="width: 100%; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);" placeholder="TK123456789">
-                            </div>
-                        </div>
-                        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
-                            <div>
-                                <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Kargo Durumu:</label>
-                                <select id="manualShippingStatus_${order.id}" style="width: 100%; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);">
-                                    <option value="not_shipped" ${order.shipping_status === 'not_shipped' ? 'selected' : ''}>Henüz Kargoya Verilmedi</option>
-                                    <option value="preparing" ${order.shipping_status === 'preparing' ? 'selected' : ''}>Hazırlanıyor</option>
-                                    <option value="shipped" ${order.shipping_status === 'shipped' ? 'selected' : ''}>Kargoya Verildi</option>
-                                    <option value="in_transit" ${order.shipping_status === 'in_transit' ? 'selected' : ''}>Dağıtımda</option>
-                                    <option value="delivered" ${order.shipping_status === 'delivered' ? 'selected' : ''}>Teslim Edildi</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Kargo Notları:</label>
-                                <input type="text" id="manualShippingNotes_${order.id}" value="${order.shipping_notes || ''}" style="width: 100%; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);" placeholder="Kargo ile ilgili notlar...">
+                        
+                        ${(() => {
+                            const commentCount = order.comment_count || 0;
+                            let manualInfoHTML = '';
+                            
+                            for (let i = 1; i <= commentCount; i++) {
+                                manualInfoHTML += `
+                                <div class="comment-manual-info" style="background: rgba(51, 51, 68, 0.2); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; border: 1px solid rgba(0, 212, 170, 0.2);">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                                        <div style="width: 24px; height: 24px; background: var(--primary-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 0.75rem;">
+                                            ${i}
+                                        </div>
+                                        <span style="color: var(--text-primary); font-weight: 600;">${i}. Yorum</span>
+                                    </div>
+                                    
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                                        <div>
+                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Order No:</label>
+                                            <input type="text" id="manualOrderNumber_${order.id}_${i}" value="" style="width: 100%; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);" placeholder="ORD-${i}2345">
+                                        </div>
+                                        <div>
+                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Kargo Takip No:</label>
+                                            <input type="text" id="manualTrackingNumber_${order.id}_${i}" value="" style="width: 100%; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);" placeholder="TK12345678${i}">
+                                        </div>
+                                    </div>
+                                    
+                                    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
+                                        <div>
+                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Kargo Durumu:</label>
+                                            <select id="manualShippingStatus_${order.id}_${i}" style="width: 100%; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);">
+                                                <option value="not_shipped">Henüz Kargoya Verilmedi</option>
+                                                <option value="preparing">Hazırlanıyor</option>
+                                                <option value="shipped">Kargoya Verildi</option>
+                                                <option value="in_transit">Dağıtımda</option>
+                                                <option value="delivered">Teslim Edildi</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Kargo Notları:</label>
+                                            <input type="text" id="manualShippingNotes_${order.id}_${i}" value="" style="width: 100%; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);" placeholder="${i}. yorum kargo notları...">
+                                        </div>
+                                    </div>
+                                </div>
+                                `;
+                            }
+                            return manualInfoHTML;
+                        })()}
+                        
+                        <div style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 6px; padding: 0.75rem; margin-top: 1rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--primary-color);">
+                                <i class="fas fa-info-circle"></i>
+                                <small><strong>Not:</strong> Her yorum için ayrı Order No ve Kargo Takip numarası girin. Müşteri dashboard'ında bu bilgileri görebilecek.</small>
                             </div>
                         </div>
                     </div>
@@ -2325,13 +2353,42 @@ function closeOrderDetailsModal() {
 
 // Manuel sipariş bilgilerini kaydetme fonksiyonu
 async function saveManualOrderInfo(orderId) {
-    const orderNumber = document.getElementById(`manualOrderNumber_${orderId}`)?.value?.trim();
-    const trackingNumber = document.getElementById(`manualTrackingNumber_${orderId}`)?.value?.trim();
-    const shippingStatus = document.getElementById(`manualShippingStatus_${orderId}`)?.value;
-    const shippingNotes = document.getElementById(`manualShippingNotes_${orderId}`)?.value?.trim();
+    // Önce siparişteki yorum sayısını al
+    const response = await fetch('/api/admin/orders');
+    const data = await response.json();
+    const order = data.orders.find(o => String(o.id) === String(orderId));
+    const commentCount = order?.comment_count || 0;
 
-    if (!orderNumber && !trackingNumber) {
-        showAlert('En az sipariş numarası veya kargo takip numarası girilmelidir!', 'error');
+    if (commentCount === 0) {
+        showAlert('Bu siparişte yorum bulunamadı!', 'error');
+        return;
+    }
+
+    // Her yorum için bilgileri topla
+    const commentDetails = [];
+    let hasAnyInfo = false;
+
+    for (let i = 1; i <= commentCount; i++) {
+        const orderNumber = document.getElementById(`manualOrderNumber_${orderId}_${i}`)?.value?.trim();
+        const trackingNumber = document.getElementById(`manualTrackingNumber_${orderId}_${i}`)?.value?.trim();
+        const shippingStatus = document.getElementById(`manualShippingStatus_${orderId}_${i}`)?.value;
+        const shippingNotes = document.getElementById(`manualShippingNotes_${orderId}_${i}`)?.value?.trim();
+
+        if (orderNumber || trackingNumber) {
+            hasAnyInfo = true;
+        }
+
+        commentDetails.push({
+            commentIndex: i,
+            orderNumber,
+            trackingNumber,
+            shippingStatus,
+            shippingNotes
+        });
+    }
+
+    if (!hasAnyInfo) {
+        showAlert('En az bir yorum için sipariş numarası veya kargo takip numarası girilmelidir!', 'error');
         return;
     }
 
@@ -2344,23 +2401,20 @@ async function saveManualOrderInfo(orderId) {
         saveBtn.disabled = true;
 
         // Backend API'ye manuel bilgileri gönder
-        const response = await fetch('/api/admin/orders/manual-info', {
+        const response = await fetch('/api/admin/orders/manual-info-multiple', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
                 orderId,
-                manualOrderNumber: orderNumber,
-                trackingNumber,
-                shippingStatus,
-                shippingNotes
+                commentDetails
             })
         });
 
         if (response.ok) {
             const result = await response.json();
-            showAlert('📝 Sipariş bilgileri başarıyla güncellendi!', 'success');
+            showAlert(`📝 ${commentCount} yorum için bilgiler başarıyla güncellendi!`, 'success');
 
             // Refresh data
             loadOrdersData();
@@ -2385,13 +2439,13 @@ async function saveManualOrderInfo(orderId) {
         const orderIndex = orders.findIndex(o => String(o.id) === String(orderId));
 
         if (orderIndex !== -1) {
-            if (orderNumber) orders[orderIndex].manual_order_number = orderNumber;
-            if (trackingNumber) orders[orderIndex].shipping_tracking_number = trackingNumber;
-            if (shippingStatus) orders[orderIndex].shipping_status = shippingStatus;
-            if (shippingNotes) orders[orderIndex].shipping_notes = shippingNotes;
+            // Manuel bilgileri orders objesine comment_details olarak kaydet
+            orders[orderIndex].comment_details = commentDetails.filter(detail => 
+                detail.orderNumber || detail.trackingNumber
+            );
 
             localStorage.setItem('userOrders', JSON.stringify(orders));
-            showAlert('📝 Sipariş bilgileri güncellendi!', 'success');
+            showAlert(`📝 ${commentCount} yorum için bilgiler güncellendi!`, 'success');
 
             loadOrdersData();
             closeOrderDetailsModal();

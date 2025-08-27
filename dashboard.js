@@ -1852,7 +1852,6 @@ function viewOrderDetails(orderId) {
         </div>
     `;
 
-    // Modal'ı sayfaya ekle
     document.body.insertAdjacentHTML('beforeend', modalHTML);
 }
 
@@ -2371,7 +2370,7 @@ function submitSupportRequest() {
     loadSupportTickets();
 
     // Bildirim ekle
-    addNotification('success', 'Yeni Ticket Oluşturuldu',
+    addNotification('success', 'Yeni Ticket Oluşturuldu', 
         `#${ticketId} - ${subject} konulu destek talebiniz oluşturuldu.`);
 }
 
@@ -2727,7 +2726,7 @@ function checkOrderUpdates() {
             hasUpdates = true;
 
             // Bildirim ekle
-            addNotification('info', 'Sipariş Güncellendi',
+            addNotification('info', 'Sipariş Güncellendi', 
                 `Sipariş ${userOrder.id} durumu güncellendi. İlerleme: ${adminOrder.progress}%`);
         }
     });
@@ -2782,11 +2781,11 @@ window.addEventListener('storage', function(e) {
             const updateData = JSON.parse(e.newValue);
             if (updateData.action === 'manual-info-updated') {
                 console.log('📝 Manuel sipariş bilgisi güncellendi, veriler yenileniyor...');
-                
+
                 // Local storage'daki sipariş verilerini güncelle
                 const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
                 const orderIndex = userOrders.findIndex(o => o.id == updateData.orderId);
-                
+
                 if (orderIndex !== -1) {
                     // Manuel bilgileri güncelle
                     if (updateData.data.manual_order_number) {
@@ -2801,18 +2800,18 @@ window.addEventListener('storage', function(e) {
                     if (updateData.data.shipping_notes) {
                         userOrders[orderIndex].shipping_notes = updateData.data.shipping_notes;
                     }
-                    
+
                     // Güncellenen veriyi kaydet
                     localStorage.setItem('userOrders', JSON.stringify(userOrders));
-                    
+
                     // Bildirim göster
                     addNotification('success', 'Sipariş Güncellendi', 
                         `Sipariş ${updateData.orderId} için yeni bilgiler eklendi!`);
                 }
-                
+
                 updateOrdersDisplay();
                 updateDashboardStats();
-                
+
                 // Signal'i temizle
                 localStorage.removeItem('admin-order-update');
             }
