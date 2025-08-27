@@ -168,17 +168,17 @@ router.get('/health', (req, res) => {
 });
 
 // Approve user
-router.patch('/users/:id/approve', async (req, res) => {
+router.post('/users/approve', async (req, res) => {
   try {
-    const { id } = req.params;
-    console.log(`🔓 Kullanıcı onaylama isteği: ${id}`);
+    const { userId } = req.body;
+    console.log(`🔓 Kullanıcı onaylama isteği: ${userId}`);
 
     const db = await getDatabase();
 
     // Update user status to active
     const result = await db.run(
       'UPDATE users SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
-      ['active', id]
+      ['active', userId]
     );
 
     if (result.changes === 0) {
@@ -188,11 +188,11 @@ router.patch('/users/:id/approve', async (req, res) => {
       });
     }
 
-    console.log(`✅ Kullanıcı ${id} başarıyla onaylandı`);
+    console.log(`✅ Kullanıcı ${userId} başarıyla onaylandı`);
 
     res.json({
       success: true,
-      message: 'Kullanıcı başarıyla onaylandı'
+      message: 'Kullanıcı başarıyla onaylandı! 🎉'
     });
 
   } catch (error) {
@@ -200,6 +200,82 @@ router.patch('/users/:id/approve', async (req, res) => {
     res.status(500).json({ 
       success: false,
       error: 'Kullanıcı onaylanırken hata oluştu',
+      details: error.message 
+    });
+  }
+});
+
+// Reject user
+router.post('/users/reject', async (req, res) => {
+  try {
+    const { userId } = req.body;
+    console.log(`❌ Kullanıcı reddetme isteği: ${userId}`);
+
+    const db = await getDatabase();
+
+    // Delete user from database
+    const result = await db.run(
+      'DELETE FROM users WHERE id = ?',
+      [userId]
+    );
+
+    if (result.changes === 0) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'Kullanıcı bulunamadı' 
+      });
+    }
+
+    console.log(`🗑️ Kullanıcı ${userId} başarıyla silindi`);
+
+    res.json({
+      success: true,
+      message: 'Kullanıcı başarıyla reddedildi ve silindi.'
+    });
+
+  } catch (error) {
+    console.error('❌ Reject user error:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Kullanıcı reddedilirken hata oluştu',
+      details: error.message 
+    });
+  }
+});
+
+// Delete user
+router.post('/users/delete', async (req, res) => {
+  try {
+    const { userId } = req.body;
+    console.log(`🗑️ Kullanıcı silme isteği: ${userId}`);
+
+    const db = await getDatabase();
+
+    // Delete user from database
+    const result = await db.run(
+      'DELETE FROM users WHERE id = ?',
+      [userId]
+    );
+
+    if (result.changes === 0) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'Kullanıcı bulunamadı' 
+      });
+    }
+
+    console.log(`🗑️ Kullanıcı ${userId} başarıyla silindi`);
+
+    res.json({
+      success: true,
+      message: 'Kullanıcı başarıyla silindi!'
+    });
+
+  } catch (error) {
+    console.error('❌ Delete user error:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Kullanıcı silinirken hata oluştu',
       details: error.message 
     });
   }

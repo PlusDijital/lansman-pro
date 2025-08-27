@@ -1048,6 +1048,8 @@ function getTimeAgo(date) {
 
 function approveMember(memberId) {
     if (confirm('Bu üyeyi onaylamak istediğinizden emin misiniz?')) {
+        console.log('🔄 Onaylama işlemi başlatılıyor, Üye ID:', memberId);
+        
         // Update member status via API
         fetch('/api/admin/users/approve', {
             method: 'POST',
@@ -1055,25 +1057,39 @@ function approveMember(memberId) {
             body: JSON.stringify({ userId: memberId })
         })
         .then(response => {
+            console.log('API Response Status:', response.status);
             if (!response.ok) {
-                throw new Error('Onaylama başarısız!');
+                return response.json().then(err => {
+                    throw new Error(err.error || 'Onaylama başarısız!');
+                });
             }
             return response.json();
         })
         .then(data => {
+            console.log('✅ Onaylama başarılı:', data);
             showAlert(data.message || 'Üye başarıyla onaylandı! 🎉', 'success');
-            loadUsersData(); // Refresh the data
-            loadNewMembersData(); // Refresh new members data
+            
+            // Refresh all data
+            loadUsersData();
+            loadNewMembersData();
+            loadDashboardData();
         })
         .catch(error => {
-            console.error('Error approving member:', error);
+            console.error('❌ Onaylama hatası:', error);
             showAlert(error.message || 'Üye onaylanırken bir hata oluştu.', 'error');
         });
     }
 }
 
+function approveUser(userId) {
+    console.log('🔄 approveUser çağrıldı, User ID:', userId);
+    approveMember(userId);
+}
+
 function rejectMember(memberId) {
     if (confirm('Bu üyeyi reddetmek istediğinizden emin misiniz? Bu işlem geri alınamaz!')) {
+        console.log('🔄 Reddetme işlemi başlatılıyor, Üye ID:', memberId);
+        
         // Remove member via API
         fetch('/api/admin/users/reject', {
             method: 'POST',
@@ -1081,19 +1097,25 @@ function rejectMember(memberId) {
             body: JSON.stringify({ userId: memberId })
         })
         .then(response => {
+            console.log('API Response Status:', response.status);
             if (!response.ok) {
-                throw new Error('Reddetme başarısız!');
+                return response.json().then(err => {
+                    throw new Error(err.error || 'Reddetme başarısız!');
+                });
             }
             return response.json();
         })
         .then(data => {
+            console.log('✅ Reddetme başarılı:', data);
             showAlert(data.message || 'Üye başarıyla reddedildi.', 'success');
-            loadUsersData(); // Refresh the data
-            loadNewMembersData(); // Refresh new members data
-            loadDashboardData(); // Refresh dashboard
+            
+            // Refresh all data
+            loadUsersData();
+            loadNewMembersData();
+            loadDashboardData();
         })
         .catch(error => {
-            console.error('Error rejecting member:', error);
+            console.error('❌ Reddetme hatası:', error);
             showAlert(error.message || 'Üye reddedilirken bir hata oluştu.', 'error');
         });
     }
