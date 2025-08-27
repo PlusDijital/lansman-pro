@@ -289,6 +289,92 @@ router.post('/users/reject', async (req, res) => {
   }
 });
 
+// Update user
+router.post('/users/update', async (req, res) => {
+  try {
+    const { userId, firstName, lastName, email, phone, plan, status } = req.body;
+    console.log(`✏️ Kullanıcı güncelleme isteği: ${userId}`);
+
+    // Validation
+    if (!userId || !firstName || !lastName || !email) {
+      return res.status(400).json({ 
+        success: false,
+        error: 'Kullanıcı ID, ad, soyad ve e-posta gerekli' 
+      });
+    }
+
+    const db = await getDatabase();
+
+    // Check if user exists
+    const existingUser = await db.get(
+      'SELECT id FROM users WHERE id = ?',
+      [userId]
+    );
+
+    if (!existingUser) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'Kullanıcı bulunamadı' 
+      });
+    }
+
+    // Check if email is already used by another user
+    const emailCheck = await db.get(
+      'SELECT id FROM users WHERE email = ? AND id != ?',
+      [email, userId]
+    );
+
+    if (emailCheck) {
+      return res.status(400).json({ 
+        success: false,
+        error: 'Bu e-posta adresi başka bir kullanıcı tarafından kullanılıyor' 
+      });
+    }
+
+    // Update user
+    const result = await db.run(`
+      UPDATE users SET 
+        first_name = ?, 
+        last_name = ?, 
+        email = ?, 
+        phone = ?, 
+        plan = ?, 
+        status = ?, 
+        updated_at = CURRENT_TIMESTAMP 
+      WHERE id = ?
+    `, [firstName, lastName, email, phone, plan, status, userId]);
+
+    if (result.changes === 0) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'Kullanıcı güncellenemedi' 
+      });
+    }
+
+    // Get updated user data
+    const updatedUser = await db.get(
+      'SELECT id, first_name, last_name, email, phone, plan, status, created_at, updated_at FROM users WHERE id = ?',
+      [userId]
+    );
+
+    console.log(`✅ Kullanıcı ${firstName} ${lastName} (ID: ${userId}) başarıyla güncellendi`);
+
+    res.json({
+      success: true,
+      message: `${firstName} ${lastName} başarıyla güncellendi! 🎉`,
+      user: updatedUser
+    });
+
+  } catch (error) {
+    console.error('❌ Update user error:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Kullanıcı güncellenirken hata oluştu',
+      details: error.message 
+    });
+  }
+});
+
 // Delete user
 router.post('/users/delete', async (req, res) => {
   try {

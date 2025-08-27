@@ -1424,8 +1424,207 @@ function showAddUserModal() {
     alert('Kullanıcı ekleme özelliği yakında aktif olacak!');
 }
 
-function editUser(userId) {
-    alert(`Kullanıcı düzenleme özelliği yakında aktif olacak! User ID: ${userId}`);
+async function editUser(userId) {
+    try {
+        // Fetch user details from API
+        const response = await fetch('/api/admin/users');
+        if (!response.ok) {
+            throw new Error('Kullanıcı verileri alınamadı');
+        }
+
+        const data = await response.json();
+        const users = data.users || [];
+        
+        // Find user by ID
+        const user = users.find(u => 
+            String(u.id) === String(userId) || 
+            u.email === userId
+        );
+
+        if (!user) {
+            showAlert('Kullanıcı bulunamadı!', 'error');
+            return;
+        }
+
+        // Show edit user modal
+        showEditUserModal(user);
+
+    } catch (error) {
+        console.error('❌ Kullanıcı düzenleme hatası:', error);
+        showAlert('Kullanıcı bilgileri yüklenirken hata oluştu: ' + error.message, 'error');
+    }
+}
+
+function showEditUserModal(user) {
+    const modalHTML = `
+        <div class="edit-user-modal-overlay" id="editUserModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn 0.3s ease;">
+            <div class="edit-user-modal" style="background: linear-gradient(135deg, var(--card-bg), rgba(37, 38, 64, 0.95)); border: 2px solid var(--primary-color); border-radius: var(--border-radius); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto;">
+                <div class="modal-header" style="padding: 2rem; border-bottom: 2px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; background: rgba(0, 212, 170, 0.05);">
+                    <h3 style="color: var(--text-primary); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-user-edit"></i> Kullanıcı Düzenle
+                    </h3>
+                    <button onclick="closeEditUserModal()" style="background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <form id="editUserForm" class="modal-body" style="padding: 2rem;">
+                    <div class="user-profile-section" style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding: 1rem; background: rgba(0, 212, 170, 0.05); border-radius: 8px;">
+                        <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #00d4aa, #00b894); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.5rem;">
+                            ${(user.first_name || 'U').charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                            <h4 style="color: var(--text-primary); margin: 0;">Kullanıcı ID: ${user.id}</h4>
+                            <p style="color: var(--text-secondary); margin: 0.25rem 0 0 0;">Kayıt: ${user.created_at ? new Date(user.created_at).toLocaleDateString('tr-TR') : 'Bilinmiyor'}</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid" style="display: grid; gap: 1.5rem;">
+                        <div class="form-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-user"></i> Kişisel Bilgiler
+                            </h4>
+                            <div style="display: grid; gap: 1rem;">
+                                <div class="form-group">
+                                    <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Ad</label>
+                                    <input type="text" id="editFirstName" value="${user.first_name || ''}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 1rem;" placeholder="Adı girin">
+                                </div>
+                                <div class="form-group">
+                                    <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Soyad</label>
+                                    <input type="text" id="editLastName" value="${user.last_name || ''}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 1rem;" placeholder="Soyadı girin">
+                                </div>
+                                <div class="form-group">
+                                    <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">E-posta</label>
+                                    <input type="email" id="editEmail" value="${user.email || ''}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 1rem;" placeholder="E-posta adresi">
+                                </div>
+                                <div class="form-group">
+                                    <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Telefon</label>
+                                    <input type="tel" id="editPhone" value="${user.phone || ''}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 1rem;" placeholder="Telefon numarası">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-crown"></i> Hesap Ayarları
+                            </h4>
+                            <div style="display: grid; gap: 1rem;">
+                                <div class="form-group">
+                                    <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Plan</label>
+                                    <select id="editPlan" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 1rem;">
+                                        <option value="Basic" ${user.plan === 'Basic' ? 'selected' : ''}>Basic</option>
+                                        <option value="Pro" ${user.plan === 'Pro' ? 'selected' : ''}>Pro</option>
+                                        <option value="Premium" ${user.plan === 'Premium' ? 'selected' : ''}>Premium</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Durum</label>
+                                    <select id="editStatus" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 1rem;">
+                                        <option value="active" ${user.status === 'active' ? 'selected' : ''}>Aktif</option>
+                                        <option value="pending" ${user.status === 'pending' ? 'selected' : ''}>Onay Bekliyor</option>
+                                        <option value="inactive" ${user.status === 'inactive' ? 'selected' : ''}>Pasif</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="editUserId" value="${user.id}">
+                </form>
+
+                <div class="modal-footer" style="padding: 1.5rem 2rem; border-top: 2px solid var(--border-color); display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" onclick="saveUserChanges()" class="btn btn-primary" style="display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-save"></i> Değişiklikleri Kaydet
+                    </button>
+                    <button type="button" onclick="closeEditUserModal()" class="btn btn-outline">İptal</button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function closeEditUserModal() {
+    const modal = document.getElementById('editUserModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+async function saveUserChanges() {
+    const userId = document.getElementById('editUserId').value;
+    const firstName = document.getElementById('editFirstName').value.trim();
+    const lastName = document.getElementById('editLastName').value.trim();
+    const email = document.getElementById('editEmail').value.trim();
+    const phone = document.getElementById('editPhone').value.trim();
+    const plan = document.getElementById('editPlan').value;
+    const status = document.getElementById('editStatus').value;
+
+    // Validation
+    if (!firstName || !lastName || !email) {
+        showAlert('Ad, soyad ve e-posta alanları zorunludur!', 'error');
+        return;
+    }
+
+    if (!email.includes('@')) {
+        showAlert('Geçerli bir e-posta adresi girin!', 'error');
+        return;
+    }
+
+    try {
+        const saveBtn = document.querySelector('#editUserModal .btn-primary');
+        const originalText = saveBtn.innerHTML;
+        
+        // Show loading state
+        saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Kaydediliyor...';
+        saveBtn.disabled = true;
+
+        const response = await fetch('/api/admin/users/update', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                userId,
+                firstName,
+                lastName,
+                email,
+                phone,
+                plan,
+                status
+            })
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Güncelleme başarısız!');
+        }
+
+        const data = await response.json();
+        
+        // Success
+        showAlert(data.message || 'Kullanıcı başarıyla güncellendi! 🎉', 'success');
+        
+        // Close modal
+        closeEditUserModal();
+        
+        // Refresh data
+        loadUsersData();
+        loadNewMembersData();
+        loadDashboardData();
+
+    } catch (error) {
+        console.error('❌ Kullanıcı güncelleme hatası:', error);
+        showAlert(error.message || 'Kullanıcı güncellenirken bir hata oluştu.', 'error');
+        
+        // Reset button
+        const saveBtn = document.querySelector('#editUserModal .btn-primary');
+        if (saveBtn) {
+            saveBtn.innerHTML = '<i class="fas fa-save"></i> Değişiklikleri Kaydet';
+            saveBtn.disabled = false;
+        }
+    }
 }
 
 function deleteUser(userId) {
