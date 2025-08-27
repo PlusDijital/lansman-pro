@@ -968,8 +968,12 @@ function addDashboardStats(stats) {
     const dashboardSection = document.getElementById('dashboard');
     if (!dashboardSection) return;
 
+    // Mevcut extra stats ve platform summary'yi temizle
     let existingExtra = dashboardSection.querySelector('.extra-stats-grid');
     if (existingExtra) existingExtra.remove();
+    
+    let existingPlatform = dashboardSection.querySelector('.platform-summary');
+    if (existingPlatform) existingPlatform.remove();
 
     const extraStatsHTML = `
         <div class="extra-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 20px 0;">
@@ -1019,25 +1023,32 @@ function addDashboardStats(stats) {
         </div>
         
         <div class="platform-summary" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 1px solid rgba(51, 51, 68, 0.4); border-radius: 16px; padding: 24px; margin: 20px 0;">
-            <h3 style="color: #ffffff; margin-bottom: 20px;">Platform Dağılımı</h3>
-            <div style="text-align: center; padding: 20px; background: rgba(0, 212, 170, 0.1); border-radius: 12px;">
-                <div style="display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <i class="fas fa-shopping-bag" style="font-size: 20px; color: #ffa500;"></i>
-                        <span style="color: #ffffff; font-weight: 600;">${stats.platforms.etsy || 0} Etsy</span>
+            <h3 style="color: #ffffff; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-chart-pie" style="color: #00d4aa;"></i>
+                Platform Dağılımı
+            </h3>
+            <div style="background: rgba(0, 212, 170, 0.1); border-radius: 12px; padding: 20px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-bottom: 16px;">
+                    <div style="background: rgba(255, 165, 0, 0.1); border: 1px solid rgba(255, 165, 0, 0.3); border-radius: 8px; padding: 12px; text-align: center;">
+                        <i class="fas fa-shopping-bag" style="font-size: 24px; color: #ffa500; margin-bottom: 8px;"></i>
+                        <div style="color: #ffffff; font-weight: 700; font-size: 18px;">${stats.platforms.etsy || 0}</div>
+                        <div style="color: #ffa500; font-size: 12px; font-weight: 600;">Etsy Siparişi</div>
                     </div>
-                    <div style="width: 2px; height: 20px; background: rgba(255, 255, 255, 0.2);"></div>
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <i class="fas fa-gavel" style="font-size: 20px; color: #007bff;"></i>
-                        <span style="color: #ffffff; font-weight: 600;">${stats.platforms.ebay || 0} eBay</span>
+                    <div style="background: rgba(0, 123, 255, 0.1); border: 1px solid rgba(0, 123, 255, 0.3); border-radius: 8px; padding: 12px; text-align: center;">
+                        <i class="fas fa-gavel" style="font-size: 24px; color: #007bff; margin-bottom: 8px;"></i>
+                        <div style="color: #ffffff; font-weight: 700; font-size: 18px;">${stats.platforms.ebay || 0}</div>
+                        <div style="color: #007bff; font-size: 12px; font-weight: 600;">eBay Siparişi</div>
                     </div>
-                    <div style="width: 2px; height: 20px; background: rgba(255, 255, 255, 0.2);"></div>
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <i class="fas fa-briefcase" style="font-size: 20px; color: #28a745;"></i>
-                        <span style="color: #ffffff; font-weight: 600;">${stats.platforms.fiverr || 0} Fiverr</span>
+                    <div style="background: rgba(40, 167, 69, 0.1); border: 1px solid rgba(40, 167, 69, 0.3); border-radius: 8px; padding: 12px; text-align: center;">
+                        <i class="fas fa-briefcase" style="font-size: 24px; color: #28a745; margin-bottom: 8px;"></i>
+                        <div style="color: #ffffff; font-weight: 700; font-size: 18px;">${stats.platforms.fiverr || 0}</div>
+                        <div style="color: #28a745; font-size: 12px; font-weight: 600;">Fiverr Siparişi</div>
                     </div>
                 </div>
-                <div style="margin-top: 12px; color: #a0a0a0; font-size: 14px;">Toplam Platform Siparişleri</div>
+                <div style="text-align: center; color: #a0a0a0; font-size: 13px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 12px;">
+                    <i class="fas fa-info-circle" style="margin-right: 6px;"></i>
+                    Toplam ${(stats.platforms.etsy || 0) + (stats.platforms.ebay || 0) + (stats.platforms.fiverr || 0)} platform siparişi
+                </div>
             </div>
         </div>
     `;
