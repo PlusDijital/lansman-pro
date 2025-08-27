@@ -313,23 +313,13 @@ function updateActiveNavItem(activeItem, allItems) {
 function initializeAdminPanel() {
     console.log('🚀 Admin panel başlatılıyor...');
 
-    // Load dashboard data
+    // İlk yüklemede sadece dashboard verilerini yükle
     loadDashboardData();
-
-    // Load users data
-    loadUsersData();
-
-    // Load orders data
-    loadOrdersData();
-
-    // Load chat data
-    loadChatData();
-
-    // Load tickets data
-    loadTicketsData();
 
     // Set default active section
     showSection('dashboard');
+
+    // Diğer veriler lazy loading ile yüklenecek
 
     // Listen for storage changes to update user data in real-time
     window.addEventListener('storage', function(e) {
@@ -361,7 +351,7 @@ function initializeAdminPanel() {
         loadDashboardData();
     });
 
-    // Also check for changes periodically
+    // Also check for changes periodically with reduced frequency
     setInterval(() => {
         // Check for sync signals
         const syncSignal = localStorage.getItem('admin-user-sync');
@@ -386,27 +376,29 @@ function initializeAdminPanel() {
                 localStorage.removeItem('admin-user-sync'); // Clear corrupted signal
             }
         }
-
-        // Update current section if needed
-        if (currentSection === 'users' || currentSection === 'new-members') {
-            loadUsersData();
-            if (currentSection === 'new-members') {
-                loadNewMembersData();
-            }
-        }
-    }, 3000); // Check every 3 seconds
+    }, 30000); // Check every 30 seconds instead of 3 seconds
 
     console.log('✅ Admin panel başarıyla başlatıldı');
 }
 
 // Section Specific Features
 function initializeSectionFeatures(sectionName) {
+    // Rate limiting - aynı section'a hızlı geçişleri engelle
+    if (window.lastSectionLoad && Date.now() - window.lastSectionLoad < 1000) {
+        console.log('⏳ Section geçiş rate limit aktif');
+        return;
+    }
+    window.lastSectionLoad = Date.now();
+
     switch(sectionName) {
         case 'dashboard':
             loadDashboardData();
             break;
         case 'users':
-            loadUsersData();
+            // Sadece gerektiğinde yükle
+            if (sectionName !== currentSection) {
+                loadUsersData();
+            }
             break;
         case 'orders':
             loadOrdersData();
@@ -509,8 +501,20 @@ function loadRecentActivity() {
     `).join('');
 }
 
+// Rate limiting için son API çağrı zamanını sakla
+let lastApiCall = 0;
+const API_RATE_LIMIT = 2000; // 2 saniye minimum aralık
+
 // Users Data Functions
 async function loadUsersData() {
+    // Rate limiting kontrolü
+    const now = Date.now();
+    if (now - lastApiCall < API_RATE_LIMIT) {
+        console.log('⏳ API rate limit aktif, bekleniliyor...');
+        return;
+    }
+    lastApiCall = now;
+
     console.log('👥 API\'den kullanıcı verileri yükleniyor...');
 
     try {

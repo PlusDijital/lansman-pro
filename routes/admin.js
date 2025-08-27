@@ -171,28 +171,74 @@ router.get('/health', (req, res) => {
 router.post('/users/approve', async (req, res) => {
   try {
     const { userId } = req.body;
-    console.log(`🔓 Kullanıcı onaylama isteği: ${userId}`);
+    console.log(`🔓 Kullanıcı onaylama isteği: ${userId}, type: ${typeof userId}`);
+
+    if (!userId) {
+      return res.status(400).json({ 
+        success: false,
+        error: 'Kullanıcı ID gerekli' 
+      });
+    }
 
     const db = await getDatabase();
+
+    // First, check if user exists
+    const existingUser = await db.get(
+      'SELECT id, first_name, last_name, email, status FROM users WHERE id = ? OR id = ?',
+      [userId, parseInt(userId)]
+    );
+
+    console.log(`📊 Existing user check:`, existingUser);
+
+    if (!existingUser) {
+      // If not found by ID, try by email (backup check)
+      const userByEmail = await db.get(
+        'SELECT id, first_name, last_name, email, status FROM users WHERE email = ?',
+        [userId]
+      );
+      
+      if (!userByEmail) {
+        console.log(`❌ Kullanıcı bulunamadı: ${userId}`);
+        return res.status(404).json({ 
+          success: false,
+          error: `Kullanıcı bulunamadı (ID: ${userId})` 
+        });
+      } else {
+        // Use email-found user
+        const result = await db.run(
+          'UPDATE users SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE email = ?',
+          ['active', userId]
+        );
+        
+        console.log(`✅ Kullanıcı ${userByEmail.email} (${userByEmail.id}) başarıyla onaylandı`);
+        
+        return res.json({
+          success: true,
+          message: `${userByEmail.first_name} ${userByEmail.last_name} başarıyla onaylandı! 🎉`,
+          user: userByEmail
+        });
+      }
+    }
 
     // Update user status to active
     const result = await db.run(
       'UPDATE users SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
-      ['active', userId]
+      ['active', existingUser.id]
     );
 
     if (result.changes === 0) {
       return res.status(404).json({ 
         success: false,
-        error: 'Kullanıcı bulunamadı' 
+        error: 'Kullanıcı güncellenemedi' 
       });
     }
 
-    console.log(`✅ Kullanıcı ${userId} başarıyla onaylandı`);
+    console.log(`✅ Kullanıcı ${existingUser.first_name} ${existingUser.last_name} (ID: ${existingUser.id}) başarıyla onaylandı`);
 
     res.json({
       success: true,
-      message: 'Kullanıcı başarıyla onaylandı! 🎉'
+      message: `${existingUser.first_name} ${existingUser.last_name} başarıyla onaylandı! 🎉`,
+      user: existingUser
     });
 
   } catch (error) {
