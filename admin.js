@@ -333,10 +333,24 @@ function initializeAdminPanel() {
 
     // Listen for storage changes to update user data in real-time
     window.addEventListener('storage', function(e) {
-        if (e.key === 'trustreviewz-users' || e.key === 'registered-users' || e.key === 'admin-user-sync') {
+        if (e.key === 'trustreviewz-users' || e.key === 'registered-users' || e.key === 'admin-user-sync' || e.key === 'admin-notification') {
             console.log('📊 Kullanıcı verilerinde değişiklik tespit edildi, güncelleniyor...', e.key);
+            
+            if (e.key === 'admin-notification') {
+                try {
+                    const notification = JSON.parse(e.newValue || '{}');
+                    if (notification.action === 'user-registered') {
+                        console.log('🎉 Yeni kullanıcı kaydı bildirimi alındı:', notification.data);
+                        showAlert(`Yeni kullanıcı kaydoldu: ${notification.data.fullName}`, 'success');
+                    }
+                } catch (error) {
+                    console.error('Notification parse error:', error);
+                }
+            }
+            
             loadUsersData();
             loadDashboardData();
+            loadNewMembersData();
         }
     });
 
@@ -349,21 +363,38 @@ function initializeAdminPanel() {
 
     // Also check for changes periodically
     setInterval(() => {
-        if (currentSection === 'users') {
-            loadUsersData();
-        }
         // Check for sync signals
         const syncSignal = localStorage.getItem('admin-user-sync');
         if (syncSignal) {
-            const syncData = JSON.parse(syncSignal);
-            if (syncData.action === 'user-registered') {
-                console.log('📊 Sync signal alındı, veriler güncelleniyor...');
-                loadUsersData();
-                loadDashboardData();
-                localStorage.removeItem('admin-user-sync'); // Clear signal
+            try {
+                const syncData = JSON.parse(syncSignal);
+                if (syncData.action === 'user-registered') {
+                    console.log('📊 Sync signal alındı, veriler güncelleniyor...');
+                    loadUsersData();
+                    loadDashboardData();
+                    loadNewMembersData();
+                    
+                    // Show notification for new user
+                    if (syncData.user) {
+                        showAlert(`🎉 Yeni üye kaydoldu: ${syncData.user.fullName}`, 'success');
+                    }
+                    
+                    localStorage.removeItem('admin-user-sync'); // Clear signal
+                }
+            } catch (error) {
+                console.error('Sync signal parse error:', error);
+                localStorage.removeItem('admin-user-sync'); // Clear corrupted signal
             }
         }
-    }, 2000); // Check every 2 seconds
+        
+        // Update current section if needed
+        if (currentSection === 'users' || currentSection === 'new-members') {
+            loadUsersData();
+            if (currentSection === 'new-members') {
+                loadNewMembersData();
+            }
+        }
+    }, 3000); // Check every 3 seconds
 
     console.log('✅ Admin panel başarıyla başlatıldı');
 }

@@ -143,6 +143,9 @@ async function handleLogin(formData) {
             localStorage.setItem(CONFIG.TOKEN_KEY, data.token);
             localStorage.setItem(CONFIG.USER_KEY, JSON.stringify(data.user));
             
+            // Admin panel için kullanıcı verilerini kaydet
+            syncUserDataToAdmin(data.user);
+            
             showMessage('Giriş başarılı! Yönlendiriliyorsunuz...', 'success');
             
             // Redirect to dashboard
@@ -213,6 +216,9 @@ async function handleRegister(formData) {
             // Store auth data
             localStorage.setItem(CONFIG.TOKEN_KEY, data.token);
             localStorage.setItem(CONFIG.USER_KEY, JSON.stringify(data.user));
+            
+            // Admin panel için kullanıcı verilerini kaydet
+            syncUserDataToAdmin(data.user);
             
             showMessage('Kayıt başarılı! Yönlendiriliyorsunuz...', 'success');
             
@@ -461,11 +467,93 @@ function togglePassword(inputId) {
     }
 }
 
+// Admin Panel Senkronizasyon Fonksiyonları
+function syncUserDataToAdmin(user) {
+    try {
+        console.log('🔄 Admin panel için kullanıcı verisi senkronize ediliyor...', user);
+        
+        // Mevcut kullanıcıları al
+        const existingUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
+        const trustreviewzUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+        
+        // Kullanıcı formatını admin panel için uygun hale getir
+        const adminUser = {
+            id: user.id || Date.now().toString(),
+            firstName: user.firstName || user.first_name,
+            lastName: user.lastName || user.last_name,
+            fullName: (user.firstName || user.first_name) + ' ' + (user.lastName || user.last_name),
+            email: user.email,
+            phone: user.phone || 'Belirtilmemiş',
+            plan: user.plan || 'Basic',
+            status: 'Aktif',
+            registrationDate: new Date().toLocaleDateString('tr-TR'),
+            createdAt: new Date().toISOString()
+        };
+        
+        // Duplicate kontrolü
+        const isDuplicate = existingUsers.some(u => u.email === adminUser.email) ||
+                           trustreviewzUsers.some(u => u.email === adminUser.email);
+        
+        if (!isDuplicate) {
+            // registered-users listesine ekle
+            existingUsers.push(adminUser);
+            localStorage.setItem('registered-users', JSON.stringify(existingUsers));
+            
+            // trustreviewz-users listesine de ekle (ana liste)
+            trustreviewzUsers.push(adminUser);
+            localStorage.setItem('trustreviewz-users', JSON.stringify(trustreviewzUsers));
+            
+            // Admin panel için senkronizasyon sinyali gönder
+            const syncSignal = {
+                action: 'user-registered',
+                timestamp: new Date().toISOString(),
+                user: adminUser
+            };
+            localStorage.setItem('admin-user-sync', JSON.stringify(syncSignal));
+            
+            console.log('✅ Kullanıcı admin panele başarıyla senkronize edildi');
+            
+            // Custom event dispatch et
+            const event = new CustomEvent('userRegistered', {
+                detail: { user: adminUser, action: 'registered' }
+            });
+            document.dispatchEvent(event);
+        } else {
+            console.log('ℹ️ Kullanıcı zaten kayıtlı, senkronizasyon atlandı');
+        }
+        
+    } catch (error) {
+        console.error('❌ Admin panel senkronizasyon hatası:', error);
+    }
+}
+
+function notifyAdminPanel(action, data) {
+    // Storage event ile admin paneli bilgilendir
+    try {
+        const notification = {
+            action: action,
+            data: data,
+            timestamp: new Date().toISOString()
+        };
+        
+        localStorage.setItem('admin-notification', JSON.stringify(notification));
+        
+        // Immediately remove to trigger storage event
+        setTimeout(() => {
+            localStorage.removeItem('admin-notification');
+        }, 100);
+        
+    } catch (error) {
+        console.error('❌ Admin panel bilgilendirme hatası:', error);
+    }
+}
+
 // Export functions for global use
 window.logout = logout;
 window.getAuthToken = getAuthToken;
 window.getCurrentUser = getCurrentUser;
 window.showMessage = showMessage;
 window.togglePassword = togglePassword;
+window.syncUserDataToAdmin = syncUserDataToAdmin;
 
 console.log('Auth.js fully loaded');
