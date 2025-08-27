@@ -27,10 +27,10 @@ router.post('/register', async (req, res) => {
     // Hash password
     const passwordHash = await bcrypt.hash(password, 12);
 
-    // Create user
+    // Create user with pending status
     const result = await db.run(
-      'INSERT INTO users (first_name, last_name, email, phone, password_hash) VALUES (?, ?, ?, ?, ?)',
-      [firstName, lastName, email, phone || null, passwordHash]
+      'INSERT INTO users (first_name, last_name, email, phone, password_hash, status) VALUES (?, ?, ?, ?, ?, ?)',
+      [firstName, lastName, email, phone || null, passwordHash, 'pending']
     );
 
     const user = await db.get('SELECT id, first_name, last_name, email, phone, plan, status FROM users WHERE id = ?', [result.lastID]);

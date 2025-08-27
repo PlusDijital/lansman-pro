@@ -147,14 +147,20 @@
 
         async function loadUsers() {
             try {
+                console.log('🔄 Kullanıcılar yükleniyor...');
                 const response = await fetch(`${API_BASE}/admin/users`);
 
+                console.log('API Response Status:', response.status);
+
                 if (!response.ok) {
-                    throw new Error('Users yüklenemedi');
+                    throw new Error('Users API hatası: ' + response.status);
                 }
 
                 const data = await response.json();
+                console.log('Users API Response:', data);
+                
                 const users = data.users || [];
+                console.log('Toplam kullanıcı sayısı:', users.length);
 
                 // Update stats
                 document.getElementById('totalUsers').textContent = users.length;
@@ -164,11 +170,12 @@
                 tbody.innerHTML = '';
 
                 if (users.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #a0a0a0;">Kullanıcı bulunamadı</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #a0a0a0;">Henüz kullanıcı kaydı bulunmuyor.<br>Kullanıcılar kayıt olduktan sonra burada görünecektir.</td></tr>';
                     return;
                 }
 
-                users.forEach(user => {
+                users.forEach((user, index) => {
+                    console.log(`User ${index + 1}:`, user);
                     const row = document.createElement('tr');
                     row.innerHTML = `
                         <td>${user.id}</td>
@@ -176,17 +183,19 @@
                         <td>${user.last_name || 'N/A'}</td>
                         <td>${user.email}</td>
                         <td>${user.phone || 'N/A'}</td>
-                        <td><span class="plan ${user.plan || 'basic'}">${user.plan || 'basic'}</span></td>
-                        <td><span class="status ${user.status || 'active'}">${user.status || 'active'}</span></td>
+                        <td><span class="plan ${(user.plan || 'basic').toLowerCase()}">${user.plan || 'Basic'}</span></td>
+                        <td><span class="status ${(user.status || 'active').toLowerCase()}">${user.status || 'Aktif'}</span></td>
                         <td>${formatDate(user.created_at)}</td>
                     `;
                     tbody.appendChild(row);
                 });
 
+                console.log('✅ Kullanıcılar başarıyla yüklendi');
+
             } catch (error) {
-                console.error('Users yükleme hatası:', error);
+                console.error('❌ Users yükleme hatası:', error);
                 document.querySelector('#usersTable tbody').innerHTML = 
-                    '<tr><td colspan="8" style="text-align: center; color: #dc3545;">Kullanıcılar yüklenirken hata oluştu</td></tr>';
+                    '<tr><td colspan="8" style="text-align: center; color: #dc3545;">Kullanıcılar yüklenirken hata oluştu<br>API bağlantısını kontrol edin</td></tr>';
             }
         }
 

@@ -81,18 +81,28 @@ router.post('/login', async (req, res) => {
 // Get all users
 router.get('/users', async (req, res) => {
   try {
+    console.log('📊 Admin users API çağrıldı');
     const db = await getDatabase();
-    const users = await db.all('SELECT id, first_name, last_name, email, phone, plan, status, created_at FROM users ORDER BY created_at DESC');
+    const users = await db.all(
+      'SELECT id, first_name, last_name, email, phone, plan, status, created_at, updated_at FROM users ORDER BY created_at DESC'
+    );
 
-    res.json({ 
+    console.log(`📊 Veritabanından ${users.length} kullanıcı bulundu`);
+    users.forEach((user, index) => {
+      console.log(`User ${index + 1}: ${user.first_name} ${user.last_name} - ${user.email}`);
+    });
+
+    res.json({
       success: true,
       users: users,
-      total: users.length
+      count: users.length,
+      message: `${users.length} kullanıcı bulundu`
     });
   } catch (error) {
-    console.error('Admin users fetch error:', error);
+    console.error('❌ Get users error:', error);
     res.status(500).json({ 
-      error: 'Kullanıcılar alınırken hata oluştu',
+      success: false,
+      error: 'Kullanıcılar getirilemedi',
       details: error.message 
     });
   }
@@ -155,6 +165,44 @@ router.get('/health', (req, res) => {
     status: 'Admin API OK', 
     timestamp: new Date().toISOString() 
   });
+});
+
+// Approve user
+router.patch('/users/:id/approve', async (req, res) => {
+  try {
+    const { id } = req.params;
+    console.log(`🔓 Kullanıcı onaylama isteği: ${id}`);
+
+    const db = await getDatabase();
+
+    // Update user status to active
+    const result = await db.run(
+      'UPDATE users SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      ['active', id]
+    );
+
+    if (result.changes === 0) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'Kullanıcı bulunamadı' 
+      });
+    }
+
+    console.log(`✅ Kullanıcı ${id} başarıyla onaylandı`);
+
+    res.json({
+      success: true,
+      message: 'Kullanıcı başarıyla onaylandı'
+    });
+
+  } catch (error) {
+    console.error('❌ Approve user error:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Kullanıcı onaylanırken hata oluştu',
+      details: error.message 
+    });
+  }
 });
 
 module.exports = router;

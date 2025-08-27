@@ -335,7 +335,7 @@ function initializeAdminPanel() {
     window.addEventListener('storage', function(e) {
         if (e.key === 'trustreviewz-users' || e.key === 'registered-users' || e.key === 'admin-user-sync' || e.key === 'admin-notification') {
             console.log('📊 Kullanıcı verilerinde değişiklik tespit edildi, güncelleniyor...', e.key);
-            
+
             if (e.key === 'admin-notification') {
                 try {
                     const notification = JSON.parse(e.newValue || '{}');
@@ -347,7 +347,7 @@ function initializeAdminPanel() {
                     console.error('Notification parse error:', error);
                 }
             }
-            
+
             loadUsersData();
             loadDashboardData();
             loadNewMembersData();
@@ -373,12 +373,12 @@ function initializeAdminPanel() {
                     loadUsersData();
                     loadDashboardData();
                     loadNewMembersData();
-                    
+
                     // Show notification for new user
                     if (syncData.user) {
                         showAlert(`🎉 Yeni üye kaydoldu: ${syncData.user.fullName}`, 'success');
                     }
-                    
+
                     localStorage.removeItem('admin-user-sync'); // Clear signal
                 }
             } catch (error) {
@@ -386,7 +386,7 @@ function initializeAdminPanel() {
                 localStorage.removeItem('admin-user-sync'); // Clear corrupted signal
             }
         }
-        
+
         // Update current section if needed
         if (currentSection === 'users' || currentSection === 'new-members') {
             loadUsersData();
@@ -510,121 +510,106 @@ function loadRecentActivity() {
 }
 
 // Users Data Functions
-function loadUsersData() {
-    console.log('👥 Kullanıcı verileri yükleniyor...');
-
-    const usersTableBody = document.getElementById('users-table-body');
-    if (!usersTableBody) return;
-
-    // Get users from different sources - force refresh from localStorage
-    let users = [];
+async function loadUsersData() {
+    console.log('👥 API\'den kullanıcı verileri yükleniyor...');
 
     try {
-        const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
-        const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
+        const response = await fetch('/api/admin/users');
 
-        console.log('📊 Main users:', mainUsers.length);
-        console.log('📊 Auth users:', authUsers.length);
-        console.log('📊 Main users data:', mainUsers);
-        console.log('📊 Auth users data:', authUsers);
+        if (!response.ok) {
+            throw new Error(`API Error: ${response.status}`);
+        }
 
-        // Combine all user sources
-        users = [...mainUsers, ...authUsers];
+        const data = await response.json();
+        console.log('📊 API Response:', data);
 
-    } catch (error) {
-        console.error('❌ Kullanıcı verilerini yüklerken hata:', error);
-        users = [];
-    }
+        const users = data.users || [];
+        console.log('📊 API\'den gelen kullanıcılar:', users.length, 'adet');
 
-        // Remove duplicates based on email
-        const uniqueUsers = users.filter((user, index, self) => 
-            index === self.findIndex(u => {
-                // More robust duplicate checking
-                if (u.email && user.email) {
-                    return u.email.toLowerCase() === user.email.toLowerCase();
-                }
-                if (u.id && user.id) {
-                    return u.id === user.id;
-                }
-                return false;
-            })
-        );
+        const usersTableBody = document.getElementById('users-table-body');
+        if (!usersTableBody) {
+            console.log('❌ Users table body bulunamadı!');
+            return;
+        }
 
-        console.log('📊 Yüklenen kullanıcılar:', uniqueUsers.length, 'adet');
-        console.log('📊 Unique users data:', uniqueUsers);
+        usersTableBody.innerHTML = '';
 
-    // Clear existing table
-    usersTableBody.innerHTML = '';
+        users.forEach(user => {
+            const row = document.createElement('tr');
 
-    if (uniqueUsers.length === 0) {
-        usersTableBody.innerHTML = `
-            <tr>
-                <td colspan="7" style="text-align: center; color: #a0a0a0; padding: 2rem;">
-                    <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
-                        <i class="fas fa-users" style="font-size: 3rem; opacity: 0.3;"></i>
+            const userName = `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Bilinmiyor';
+            const userEmail = user.email || 'E-posta yok';
+            const userPhone = user.phone || 'Telefon yok';
+            const userPlan = user.plan || 'Basic';
+            const userStatus = user.status || 'active';
+            const userDate = user.created_at ? new Date(user.created_at).toLocaleDateString('tr-TR') : 'Bilinmiyor';
+            const userId = user.id;
+
+            // Status display
+            const statusText = userStatus === 'active' ? 'Aktif' : 
+                              userStatus === 'pending' ? 'Onay Bekliyor' : 'Pasif';
+            const statusClass = userStatus === 'active' ? 'active' : 
+                               userStatus === 'pending' ? 'pending' : 'inactive';
+
+            row.innerHTML = `
+                <td>
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #00d4aa, #00b894); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 0.875rem;">
+                            ${userName.charAt(0).toUpperCase()}
+                        </div>
                         <div>
-                            <h3 style="margin: 0; color: #ffffff;">Henüz kayıtlı kullanıcı bulunmuyor</h3>
-                            <p style="margin: 0.5rem 0 0 0;">Kullanıcılar kayıt olduğunda burada görünecekler.</p>
+                            <div style="font-weight: 600; color: #ffffff;">${userName}</div>
+                            <div style="font-size: 0.75rem; color: #a0a0a0;">ID: ${userId}</div>
                         </div>
                     </div>
                 </td>
-            </tr>
-        `;
-        return;
+                <td>
+                    <div style="color: #ffffff;">${userEmail}</div>
+                    <div style="font-size: 0.75rem; color: #a0a0a0;">${userPhone}</div>
+                </td>
+                <td><span class="plan ${userPlan.toLowerCase()}">${userPlan}</span></td>
+                <td style="color: #a0a0a0;">${userDate}</td>
+                <td><span class="status ${statusClass}">${statusText}</span></td>
+                <td>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-small btn-primary" onclick="viewUserDetails('${userId}')" title="Detayları Görüntüle">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        ${userStatus === 'pending' ? `
+                            <button class="btn btn-small btn-success" onclick="approveUser('${userId}')" title="Onayla">
+                                <i class="fas fa-check"></i>
+                            </button>
+                        ` : ''}
+                        <button class="btn btn-small btn-outline" onclick="editUser('${userId}')" title="Düzenle">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
+            usersTableBody.appendChild(row);
+        });
+
+        updateUserCount(users.length);
+        console.log('✅ Kullanıcı tablosu güncellendi');
+
+    } catch (error) {
+        console.error('❌ Kullanıcı verileri yüklenirken hata:', error);
+        const usersTableBody = document.getElementById('users-table-body');
+        if (usersTableBody) {
+            usersTableBody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align: center; color: #dc3545; padding: 2rem;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <br>
+                        Kullanıcılar yüklenirken hata oluştu
+                        <br>
+                        <small>${error.message}</small>
+                    </td>
+                </tr>
+            `;
+        }
+        showAlert('Kullanıcı verileri yüklenemedi: ' + error.message, 'error');
     }
-
-    // Add each user to table
-    uniqueUsers.forEach((user, index) => {
-        const row = document.createElement('tr');
-        row.style.animation = `fadeInUp 0.3s ease ${index * 0.1}s both`;
-
-        const userName = user.fullName || (user.firstName && user.lastName ? user.firstName + ' ' + user.lastName : '') || user.name || 'Bilinmiyor';
-        const userEmail = user.email || 'Bilinmiyor';
-        const userPhone = user.phone || 'Belirtilmemiş';
-        const userPlan = user.plan || 'Basic';
-        const userStatus = user.status || 'Aktif';
-        const userDate = user.registrationDate || (user.createdAt ? new Date(user.createdAt).toLocaleDateString('tr-TR') : new Date().toLocaleDateString('tr-TR'));
-        const userId = user.id || user.email || Date.now();
-
-        row.innerHTML = `
-            <td>
-                <div style="display: flex; align-items: center; gap: 0.75rem;">
-                    <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #00d4aa, #00b894); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 0.875rem;">
-                        ${userName.charAt(0).toUpperCase()}
-                    </div>
-                    <div>
-                        <div style="font-weight: 600; color: #ffffff;">${userName}</div>
-                        <div style="font-size: 0.75rem; color: #a0a0a0;">ID: ${userId.toString().substring(0, 8)}</div>
-                    </div>
-                </div>
-            </td>
-            <td>
-                <div style="color: #ffffff;">${userEmail}</div>
-                <div style="font-size: 0.75rem; color: #a0a0a0;">${userPhone}</div>
-            </td>
-            <td><span class="plan ${userPlan.toLowerCase()}">${userPlan}</span></td>
-            <td style="color: #a0a0a0;">${userDate}</td>
-            <td><span class="status ${userStatus === 'Aktif' ? 'active' : 'inactive'}">${userStatus}</span></td>
-            <td>
-                <div style="display: flex; gap: 0.5rem;">
-                    <button class="btn btn-outline btn-small" onclick="viewUserDetails('${userId}')" title="Detayları Görüntüle">
-                        <i class="fas fa-eye"></i>
-                    </button>
-                    <button class="btn btn-outline btn-small" onclick="editUser('${userId}')" title="Kullanıcıyı Düzenle">
-                        <i class="fas fa-edit"></i>
-                    </button>
-                    <button class="btn btn-outline btn-small" onclick="deleteUser('${userId}')" title="Kullanıcıyı Sil" style="color: #dc3545; border-color: #dc3545;">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                </div>
-            </td>
-        `;
-
-        usersTableBody.appendChild(row);
-    });
-
-    // Kullanıcı sayısını güncelle
-    updateUserCount(uniqueUsers.length);
 }
 
 // Orders Data Functions
@@ -1063,45 +1048,54 @@ function getTimeAgo(date) {
 
 function approveMember(memberId) {
     if (confirm('Bu üyeyi onaylamak istediğinizden emin misiniz?')) {
-        // Update member status
-        const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
-        const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
-
-        // Update in main users
-        const mainUserIndex = mainUsers.findIndex(u => u.id === memberId || u.email === memberId);
-        if (mainUserIndex !== -1) {
-            mainUsers[mainUserIndex].status = 'Aktif';
-            localStorage.setItem('trustreviewz-users', JSON.stringify(mainUsers));
-        }
-
-        // Update in auth users
-        const authUserIndex = authUsers.findIndex(u => u.id === memberId || u.email === memberId);
-        if (authUserIndex !== -1) {
-            authUsers[authUserIndex].status = 'Aktif';
-            localStorage.setItem('registered-users', JSON.stringify(authUsers));
-        }
-
-        showAlert('Üye başarıyla onaylandı! 🎉', 'success');
-        loadNewMembersData(); // Refresh the data
+        // Update member status via API
+        fetch('/api/admin/users/approve', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId: memberId })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Onaylama başarısız!');
+            }
+            return response.json();
+        })
+        .then(data => {
+            showAlert(data.message || 'Üye başarıyla onaylandı! 🎉', 'success');
+            loadUsersData(); // Refresh the data
+            loadNewMembersData(); // Refresh new members data
+        })
+        .catch(error => {
+            console.error('Error approving member:', error);
+            showAlert(error.message || 'Üye onaylanırken bir hata oluştu.', 'error');
+        });
     }
 }
 
 function rejectMember(memberId) {
     if (confirm('Bu üyeyi reddetmek istediğinizden emin misiniz? Bu işlem geri alınamaz!')) {
-        // Remove member
-        const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
-        const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
-
-        const filteredMainUsers = mainUsers.filter(u => u.id !== memberId && u.email !== memberId);
-        const filteredAuthUsers = authUsers.filter(u => u.id !== memberId && u.email !== memberId);
-
-        localStorage.setItem('trustreviewz-users', JSON.stringify(filteredMainUsers));
-        localStorage.setItem('registered-users', JSON.stringify(filteredAuthUsers));
-
-        showAlert('Üye başarıyla reddedildi.', 'success');
-        loadNewMembersData(); // Refresh the data
-        loadUsersData(); // Refresh users data
-        loadDashboardData(); // Refresh dashboard
+        // Remove member via API
+        fetch('/api/admin/users/reject', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId: memberId })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Reddetme başarısız!');
+            }
+            return response.json();
+        })
+        .then(data => {
+            showAlert(data.message || 'Üye başarıyla reddedildi.', 'success');
+            loadUsersData(); // Refresh the data
+            loadNewMembersData(); // Refresh new members data
+            loadDashboardData(); // Refresh dashboard
+        })
+        .catch(error => {
+            console.error('Error rejecting member:', error);
+            showAlert(error.message || 'Üye reddedilirken bir hata oluştu.', 'error');
+        });
     }
 }
 
@@ -1385,18 +1379,26 @@ function editUser(userId) {
 
 function deleteUser(userId) {
     if (confirm('Bu kullanıcıyı silmek istediğinizden emin misiniz?')) {
-        // Kullanıcıyı sil
-        const users = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
-        const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
-
-        const filteredUsers = users.filter(u => u.id !== userId && u.email !== userId);
-        const filteredAuthUsers = authUsers.filter(u => u.id !== userId && u.email !== userId);
-
-        localStorage.setItem('trustreviewz-users', JSON.stringify(filteredUsers));
-        localStorage.setItem('registered-users', JSON.stringify(filteredAuthUsers));
-
-        showAlert('Kullanıcı başarıyla silindi!', 'success');
-        loadUsersData(); // Tabloyu yenile
+        // Delete user via API
+        fetch('/api/admin/users/delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId: userId })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Silme başarısız!');
+            }
+            return response.json();
+        })
+        .then(data => {
+            showAlert(data.message || 'Kullanıcı başarıyla silindi!', 'success');
+            loadUsersData(); // Refresh the data
+        })
+        .catch(error => {
+            console.error('Error deleting user:', error);
+            showAlert(error.message || 'Kullanıcı silinirken bir hata oluştu.', 'error');
+        });
     }
 }
 
