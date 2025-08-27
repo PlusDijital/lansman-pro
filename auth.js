@@ -4,7 +4,7 @@ console.log('Auth.js loaded - Version 2.0');
 
 // Configuration
 const CONFIG = {
-    API_BASE_URL: `${window.location.protocol}//${window.location.hostname}:5000/api`,
+    API_BASE_URL: '/api',
     TOKEN_KEY: 'trustreviewz_token',
     USER_KEY: 'trustreviewz_user'
 };
@@ -170,7 +170,16 @@ async function handleRegister(formData) {
         }
     } catch (error) {
         console.error('Register error:', error);
-        showMessage('Bağlantı hatası: ' + error.message, 'error');
+        
+        let errorMessage = 'Kayıt sırasında bir hata oluştu';
+        
+        if (error.name === 'TypeError' && error.message.includes('fetch')) {
+            errorMessage = 'Sunucuya bağlanılamıyor. Lütfen sayfayı yenileyin ve tekrar deneyin.';
+        } else {
+            errorMessage = 'Bağlantı hatası: ' + error.message;
+        }
+        
+        showMessage(errorMessage, 'error');
     }
 }
 

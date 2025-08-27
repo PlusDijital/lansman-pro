@@ -22,13 +22,7 @@ app.use(helmet({
 }));
 
 app.use(cors({
-  origin: [
-    '*',
-    'http://localhost:3000',
-    'http://0.0.0.0:3000',
-    'https://trustreviewz.com',
-    `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
-  ].filter(Boolean),
+  origin: true,
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
