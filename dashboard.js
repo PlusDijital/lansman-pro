@@ -2771,46 +2771,38 @@ function syncOrderToAdmin(order) {
     }
 }
 
-// Periyodik sipariş durumu kontrolü
-setInterval(checkOrderUpdates, 15000); // 15 saniyede bir
+// Periyodik sipariş durumu kontrolü - daha sık güncelleme
+setInterval(checkOrderUpdates, 10000); // 10 saniyede bir
 
-// Listen for admin updates on manual order information
+// Focus olduğunda anında güncelle
+window.addEventListener('focus', function() {
+    console.log('👁️ Sayfa odaklandı, veriler anında yenileniyor...');
+    refreshAllData();
+});
+
+// Visibility change ile daha responsive güncellemeler
+document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) {
+        console.log('👁️ Sayfa görünür oldu, veriler yenileniyor...');
+        setTimeout(refreshAllData, 500); // Kısa gecikme ile güncelle
+    }
+});
+
+// Enhanced real-time updates listener
 window.addEventListener('storage', function(e) {
+    // Admin order updates
     if (e.key === 'admin-order-update') {
         try {
             const updateData = JSON.parse(e.newValue);
             if (updateData.action === 'manual-info-updated') {
                 console.log('📝 Manuel sipariş bilgisi güncellendi, veriler yenileniyor...');
 
-                // Local storage'daki sipariş verilerini güncelle
-                const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-                const orderIndex = userOrders.findIndex(o => o.id == updateData.orderId);
+                // Backend'den fresh data al
+                refreshOrderData(updateData.orderId);
 
-                if (orderIndex !== -1) {
-                    // Manuel bilgileri güncelle
-                    if (updateData.data.manual_order_number) {
-                        userOrders[orderIndex].manual_order_number = updateData.data.manual_order_number;
-                    }
-                    if (updateData.data.shipping_tracking_number) {
-                        userOrders[orderIndex].shipping_tracking_number = updateData.data.shipping_tracking_number;
-                    }
-                    if (updateData.data.shipping_status) {
-                        userOrders[orderIndex].shipping_status = updateData.data.shipping_status;
-                    }
-                    if (updateData.data.shipping_notes) {
-                        userOrders[orderIndex].shipping_notes = updateData.data.shipping_notes;
-                    }
-
-                    // Güncellenen veriyi kaydet
-                    localStorage.setItem('userOrders', JSON.stringify(userOrders));
-
-                    // Bildirim göster
-                    addNotification('success', 'Sipariş Güncellendi',
-                        `Sipariş ${updateData.orderId} için yeni bilgiler eklendi!`);
-                }
-
-                updateOrdersDisplay();
-                updateDashboardStats();
+                // Bildirim göster
+                addNotification('success', 'Sipariş Güncellendi',
+                    `Sipariş ${updateData.orderId} için yeni bilgiler eklendi!`);
 
                 // Signal'i temizle
                 localStorage.removeItem('admin-order-update');
@@ -2819,4 +2811,72 @@ window.addEventListener('storage', function(e) {
             console.error('Error parsing admin-order-update signal:', error);
         }
     }
+
+    // Order status changes
+    if (e.key === 'admin-order-status-change') {
+        try {
+            const statusData = JSON.parse(e.newValue);
+            console.log('🔄 Sipariş durumu değişti:', statusData);
+            
+            refreshOrderData(statusData.orderId);
+            addNotification('info', 'Sipariş Durumu Güncellendi',
+                `Sipariş ${statusData.orderId} durumu: ${statusData.newStatus}`);
+            
+            localStorage.removeItem('admin-order-status-change');
+        } catch (error) {
+            console.error('Error parsing admin-order-status-change signal:', error);
+        }
+    }
+
+    // New order notifications for admin
+    if (e.key === 'admin-order-sync') {
+        try {
+            const syncData = JSON.parse(e.newValue);
+            if (syncData.action === 'order-created') {
+                console.log('🎉 Admin: Yeni sipariş bildirimi alındı');
+                refreshAllData();
+            }
+        } catch (error) {
+            console.error('Error parsing admin-order-sync signal:', error);
+        }
+    }
 });
+
+// Fresh data alma fonksiyonu
+async function refreshOrderData(orderId) {
+    try {
+        // API'den güncel sipariş verisini al
+        const response = await fetch('/api/orders/user-orders', {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+            const orders = data.orders || [];
+
+            // LocalStorage'ı güncelle
+            localStorage.setItem('userOrders', JSON.stringify(orders));
+            
+            // Display'i güncelle
+            updateOrdersDisplay();
+            updateDashboardStats();
+            
+            console.log(`✅ Sipariş ${orderId} verileri backend'den güncellendi`);
+        }
+    } catch (error) {
+        console.error('❌ Sipariş verisi güncelleme hatası:', error);
+        // Fallback: localStorage'dan güncelle
+        updateOrdersDisplay();
+    }
+}
+
+// Tüm verileri yenileme
+async function refreshAllData() {
+    await refreshOrderData();
+    updateDashboardStats();
+    updateSpentBudget();
+}
