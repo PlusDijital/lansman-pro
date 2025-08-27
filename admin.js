@@ -2018,6 +2018,21 @@ setInterval(() => {
 }, 30000); // Check every 30 seconds
 
 // Initialize when document is ready
+// Form değişiklik işaretleme
+let formChanged = false;
+
+function markFormChanged() {
+    formChanged = true;
+    console.log('📝 Form değişikliği tespit edildi');
+    
+    // Save butonunu vurgula
+    const saveBtn = document.querySelector('#saveManualInfo');
+    if (saveBtn && !saveBtn.disabled) {
+        saveBtn.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+        saveBtn.innerHTML = '<i class="fas fa-save"></i> Değişiklikleri Kaydet (*)';
+    }
+}
+
 console.log('📋 Admin panel JavaScript yüklendi');
 
 // Migrate existing orders from localStorage to database
@@ -2284,6 +2299,15 @@ function showOrderDetailsModal(order) {
                             let manualInfoHTML = '';
 
                             for (let i = 1; i <= commentCount; i++) {
+                                // Mevcut veriyi kontrol et
+                                const existingDetail = order.comment_details ? 
+                                    order.comment_details.find(detail => detail.comment_index === i || detail.commentIndex === i) : null;
+
+                                const currentOrderNumber = existingDetail?.order_number || existingDetail?.orderNumber || '';
+                                const currentTrackingNumber = existingDetail?.tracking_number || existingDetail?.trackingNumber || '';
+                                const currentShippingStatus = existingDetail?.shipping_status || existingDetail?.shippingStatus || 'not_shipped';
+                                const currentShippingNotes = existingDetail?.shipping_notes || existingDetail?.shippingNotes || '';
+
                                 manualInfoHTML += `
                                 <div class="comment-manual-info" style="background: rgba(51, 51, 68, 0.2); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; border: 1px solid rgba(0, 212, 170, 0.2);">
                                     <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
@@ -2294,6 +2318,9 @@ function showOrderDetailsModal(order) {
                                         <span style="color: var(--text-secondary); font-size: 0.8rem; margin-left: auto;">
                                             <i class="fas fa-comment"></i> ${i}/${commentCount}
                                         </span>
+                                        ${currentOrderNumber || currentTrackingNumber ? 
+                                            '<span style="color: var(--primary-color); font-size: 0.7rem; background: rgba(0, 212, 170, 0.1); padding: 0.2rem 0.4rem; border-radius: 4px; margin-left: 0.5rem;"><i class="fas fa-check"></i> Kaydedildi</span>' : ''
+                                        }
                                     </div>
 
                                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
@@ -2302,14 +2329,14 @@ function showOrderDetailsModal(order) {
                                                 <i class="fas fa-receipt" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
                                                 Order No:
                                             </label>
-                                            <input type="text" id="manualOrderNumber_${order.id}_${i}" value="" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" placeholder="ORD-${String(i).padStart(2, '0')}2345" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'">
+                                            <input type="text" id="manualOrderNumber_${order.id}_${i}" value="${currentOrderNumber}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" placeholder="ORD-${String(i).padStart(2, '0')}2345" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'" onchange="markFormChanged()">
                                         </div>
                                         <div>
                                             <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
                                                 <i class="fas fa-truck" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
                                                 Kargo Takip No:
                                             </label>
-                                            <input type="text" id="manualTrackingNumber_${order.id}_${i}" value="" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" placeholder="TK${String(i).padStart(2, '0')}456789" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'">
+                                            <input type="text" id="manualTrackingNumber_${order.id}_${i}" value="${currentTrackingNumber}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" placeholder="TK${String(i).padStart(2, '0')}456789" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'" onchange="markFormChanged()">
                                         </div>
                                     </div>
 
@@ -2319,12 +2346,12 @@ function showOrderDetailsModal(order) {
                                                 <i class="fas fa-shipping-fast" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
                                                 Kargo Durumu:
                                             </label>
-                                            <select id="manualShippingStatus_${order.id}_${i}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'">
-                                                <option value="not_shipped" style="background: rgba(51, 51, 68, 0.9);">Henüz Kargoya Verilmedi</option>
-                                                <option value="preparing" style="background: rgba(51, 51, 68, 0.9);">Hazırlanıyor</option>
-                                                <option value="shipped" style="background: rgba(51, 51, 68, 0.9);">Kargoya Verildi</option>
-                                                <option value="in_transit" style="background: rgba(51, 51, 68, 0.9);">Dağıtımda</option>
-                                                <option value="delivered" style="background: rgba(51, 51, 68, 0.9);">Teslim Edildi</option>
+                                            <select id="manualShippingStatus_${order.id}_${i}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'" onchange="markFormChanged()">
+                                                <option value="not_shipped" ${currentShippingStatus === 'not_shipped' ? 'selected' : ''} style="background: rgba(51, 51, 68, 0.9);">Henüz Kargoya Verilmedi</option>
+                                                <option value="preparing" ${currentShippingStatus === 'preparing' ? 'selected' : ''} style="background: rgba(51, 51, 68, 0.9);">Hazırlanıyor</option>
+                                                <option value="shipped" ${currentShippingStatus === 'shipped' ? 'selected' : ''} style="background: rgba(51, 51, 68, 0.9);">Kargoya Verildi</option>
+                                                <option value="in_transit" ${currentShippingStatus === 'in_transit' ? 'selected' : ''} style="background: rgba(51, 51, 68, 0.9);">Dağıtımda</option>
+                                                <option value="delivered" ${currentShippingStatus === 'delivered' ? 'selected' : ''} style="background: rgba(51, 51, 68, 0.9);">Teslim Edildi</option>
                                             </select>
                                         </div>
                                         <div>
@@ -2332,7 +2359,7 @@ function showOrderDetailsModal(order) {
                                                 <i class="fas fa-sticky-note" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
                                                 Kargo Notları:
                                             </label>
-                                            <input type="text" id="manualShippingNotes_${order.id}_${i}" value="" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" placeholder="${i}. yorum için kargo notları..." onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'">
+                                            <input type="text" id="manualShippingNotes_${order.id}_${i}" value="${currentShippingNotes}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" placeholder="${i}. yorum için kargo notları..." onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'" onchange="markFormChanged()">
                                         </div>
                                     </div>
                                 </div>
@@ -2424,106 +2451,144 @@ function closeOrderDetailsModal() {
 
 // Manuel sipariş bilgilerini kaydetme fonksiyonu
 async function saveManualOrderInfo(orderId) {
+    console.log(`💾 Manuel bilgiler kaydediliyor - Sipariş ID: ${orderId}`);
+
     // Önce siparişteki yorum sayısını al
-    const response = await fetch('/api/admin/orders');
-    const data = await response.json();
-    const order = data.orders.find(o => String(o.id) === String(orderId));
-    const commentCount = order?.comment_count || 0;
+    try {
+        const response = await fetch('/api/admin/orders');
+        const data = await response.json();
+        const order = data.orders.find(o => String(o.id) === String(orderId));
+        const commentCount = order?.comment_count || 0;
 
-    if (commentCount === 0) {
-        showAlert('Bu siparişte yorum bulunamadı!', 'error');
-        return;
-    }
-
-    // Her yorum için bilgileri topla
-    const commentDetails = [];
-    let hasAnyInfo = false;
-
-    for (let i = 1; i <= commentCount; i++) {
-        const orderNumber = document.getElementById(`manualOrderNumber_${orderId}_${i}`)?.value?.trim();
-        const trackingNumber = document.getElementById(`manualTrackingNumber_${orderId}_${i}`)?.value?.trim();
-        const shippingStatus = document.getElementById(`manualShippingStatus_${orderId}_${i}`)?.value;
-        const shippingNotes = document.getElementById(`manualShippingNotes_${orderId}_${i}`)?.value?.trim();
-
-        if (orderNumber || trackingNumber) {
-            hasAnyInfo = true;
+        if (commentCount === 0) {
+            showAlert('Bu siparişte yorum bulunamadı!', 'error');
+            return;
         }
 
-        commentDetails.push({
-            commentIndex: i,
-            orderNumber,
-            trackingNumber,
-            shippingStatus,
-            shippingNotes
-        });
-    }
+        // Her yorum için bilgileri topla - sadece dolu alanları al
+        const commentDetails = [];
+        let hasAnyInfo = false;
 
-    if (!hasAnyInfo) {
-        showAlert('En az bir yorum için sipariş numarası veya kargo takip numarası girilmelidir!', 'error');
-        return;
-    }
+        for (let i = 1; i <= commentCount; i++) {
+            const orderNumberEl = document.getElementById(`manualOrderNumber_${orderId}_${i}`);
+            const trackingNumberEl = document.getElementById(`manualTrackingNumber_${orderId}_${i}`);
+            const shippingStatusEl = document.getElementById(`manualShippingStatus_${orderId}_${i}`);
+            const shippingNotesEl = document.getElementById(`manualShippingNotes_${orderId}_${i}`);
 
-    try {
-        const saveBtn = document.querySelector('.btn-success');
+            const orderNumber = orderNumberEl?.value?.trim() || '';
+            const trackingNumber = trackingNumberEl?.value?.trim() || '';
+            const shippingStatus = shippingStatusEl?.value || 'not_shipped';
+            const shippingNotes = shippingNotesEl?.value?.trim() || '';
+
+            console.log(`📝 ${i}. yorum verileri:`, {
+                orderNumber,
+                trackingNumber,
+                shippingStatus,
+                shippingNotes
+            });
+
+            // Sadece en az bir bilgi girilmişse ekle
+            if (orderNumber || trackingNumber || shippingNotes) {
+                hasAnyInfo = true;
+                commentDetails.push({
+                    commentIndex: i,
+                    orderNumber: orderNumber || null,
+                    trackingNumber: trackingNumber || null,
+                    shippingStatus: shippingStatus,
+                    shippingNotes: shippingNotes || null
+                });
+            }
+        }
+
+        if (!hasAnyInfo) {
+            showAlert('En az bir yorum için bilgi girilmelidir!', 'error');
+            return;
+        }
+
+        console.log(`📝 Kaydedilecek yorum sayısı: ${commentDetails.length}/${commentCount}`);
+
+        const saveBtn = document.querySelector('#saveManualInfo');
         const originalText = saveBtn.innerHTML;
 
         // Show loading state
         saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Kaydediliyor...';
         saveBtn.disabled = true;
 
-        // Backend API'ye manuel bilgileri gönder
-        const response = await fetch('/api/admin/orders/manual-info-multiple', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                orderId,
-                commentDetails
-            })
-        });
+        try {
+            // Backend API'ye manuel bilgileri gönder
+            const apiResponse = await fetch('/api/admin/orders/manual-info-multiple', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    orderId,
+                    commentDetails
+                })
+            });
 
-        if (response.ok) {
-            const result = await response.json();
-            showAlert(`📝 ${commentCount} yorum için bilgiler başarıyla güncellendi!`, 'success');
+            if (apiResponse.ok) {
+                const result = await apiResponse.json();
+                console.log('✅ API yanıtı:', result);
+                
+                showAlert(`📝 ${commentDetails.length} yorum için bilgiler başarıyla kaydedildi!`, 'success');
 
-            // Refresh data
-            loadOrdersData();
-            closeOrderDetailsModal();
+                // Orders listesini güncelle - sadece gerekirse
+                await loadOrdersData();
 
-            // Dashboard senkronizasyonu için localStorage güncelle
-            localStorage.setItem('admin-order-update', JSON.stringify({
-                action: 'manual-info-updated',
-                orderId: orderId,
-                timestamp: Date.now()
-            }));
+                // Modal'ı kapat
+                setTimeout(() => {
+                    closeOrderDetailsModal();
+                }, 1500);
 
-        } else {
-            throw new Error('API hatası');
+                // Dashboard senkronizasyonu
+                localStorage.setItem('admin-order-update', JSON.stringify({
+                    action: 'manual-info-updated',
+                    orderId: orderId,
+                    commentDetails: commentDetails,
+                    timestamp: Date.now()
+                }));
+
+            } else {
+                const errorData = await apiResponse.json();
+                throw new Error(errorData.error || 'API hatası');
+            }
+
+        } catch (apiError) {
+            console.error('❌ API hatası:', apiError);
+
+            // Fallback: localStorage güncelle
+            const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+            const orderIndex = orders.findIndex(o => String(o.id) === String(orderId));
+
+            if (orderIndex !== -1) {
+                // Manuel bilgileri orders objesine comment_details olarak kaydet
+                orders[orderIndex].comment_details = commentDetails;
+                orders[orderIndex].updated_at = new Date().toISOString();
+
+                localStorage.setItem('userOrders', JSON.stringify(orders));
+                console.log('✅ Fallback: localStorage güncellendi');
+
+                showAlert(`📝 ${commentDetails.length} yorum için bilgiler kaydedildi! (Local)`, 'success');
+
+                await loadOrdersData();
+                
+                setTimeout(() => {
+                    closeOrderDetailsModal();
+                }, 1500);
+            }
         }
+
+        // Reset button state
+        saveBtn.innerHTML = originalText;
+        saveBtn.disabled = false;
 
     } catch (error) {
-        console.error('Manuel bilgi kaydetme hatası:', error);
-
-        // Fallback: localStorage güncelle
-        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        const orderIndex = orders.findIndex(o => String(o.id) === String(orderId));
-
-        if (orderIndex !== -1) {
-            // Manuel bilgileri orders objesine comment_details olarak kaydet
-            orders[orderIndex].comment_details = commentDetails.filter(detail => 
-                detail.orderNumber || detail.trackingNumber
-            );
-
-            localStorage.setItem('userOrders', JSON.stringify(orders));
-            showAlert(`📝 ${commentCount} yorum için bilgiler güncellendi!`, 'success');
-
-            loadOrdersData();
-            closeOrderDetailsModal();
-        }
+        console.error('❌ Genel hata:', error);
+        showAlert('Bilgiler kaydedilirken bir hata oluştu: ' + error.message, 'error');
 
         // Reset button
-        const saveBtn = document.querySelector('.btn-success');
+        const saveBtn = document.querySelector('#saveManualInfo');
         if (saveBtn) {
             saveBtn.innerHTML = '<i class="fas fa-save"></i> Bilgileri Kaydet';
             saveBtn.disabled = false;

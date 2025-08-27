@@ -112,25 +112,48 @@ router.get('/users', async (req, res) => {
 router.get('/orders', async (req, res) => {
   try {
     console.log('📦 Admin orders API çağrıldı');
-
     const db = await getDatabase();
+
+    // Get orders with user information
     const orders = await db.all(`
-      SELECT o.*, u.first_name, u.last_name, u.email 
-      FROM orders o 
-      LEFT JOIN users u ON o.user_id = u.id 
+      SELECT 
+        o.*,
+        COALESCE(u.first_name || ' ' || u.last_name, 'Kullanıcı Bulunamadı') as user,
+        u.email as user_email
+      FROM orders o
+      LEFT JOIN users u ON o.user_id = u.id
       ORDER BY o.created_at DESC
     `);
 
-    console.log('📦 Veritabanından', orders.length, 'sipariş bulundu');
+    console.log(`📦 Veritabanından ${orders.length} sipariş bulundu`);
 
-    // Her siparişi logla
+    // Her sipariş için comment_details verilerini al
+    for (let order of orders) {
+      try {
+        const commentDetails = await db.all(
+          'SELECT * FROM order_comment_details WHERE order_id = ? ORDER BY comment_index',
+          [order.id]
+        );
+
+        if (commentDetails.length > 0) {
+          order.comment_details = commentDetails;
+          console.log(`📝 Sipariş ${order.id} için ${commentDetails.length} yorum detayı yüklendi`);
+        }
+      } catch (detailError) {
+        console.error(`❌ Sipariş ${order.id} comment_details hatası:`, detailError);
+        // Hata varsa boş array ekle
+        order.comment_details = [];
+      }
+    }
+
     orders.forEach((order, index) => {
       console.log(`Order ${index + 1}:`, {
         id: order.id,
-        user: `${order.first_name || ''} ${order.last_name || ''}`.trim() || 'Unknown',
+        user: order.user,
         platform: order.platform,
         total_price: order.total_price,
         status: order.status,
+        comment_details_count: order.comment_details?.length || 0,
         created_at: order.created_at
       });
     });
@@ -140,11 +163,12 @@ router.get('/orders', async (req, res) => {
       orders: orders,
       count: orders.length
     });
+
   } catch (error) {
-    console.error('Get orders error:', error);
-    res.status(500).json({ 
-      error: 'Siparişler alınamadı: ' + error.message,
-      success: false 
+    console.error('❌ Admin orders API hatası:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Siparişler yüklenirken hata oluştu: ' + error.message
     });
   }
 });
@@ -505,7 +529,7 @@ router.post('/orders/manual-info', async (req, res) => {
     console.log(`📝 Manuel sipariş bilgileri güncelleniyor - Sipariş ID: ${orderId}`);
 
     const db = await getDatabase();
-    
+
     // Update query parts
     const updateParts = [];
     const params = [];
@@ -534,7 +558,7 @@ router.post('/orders/manual-info', async (req, res) => {
     params.push(orderId);
 
     const updateQuery = `UPDATE orders SET ${updateParts.join(', ')} WHERE id = ?`;
-    
+
     const result = await db.run(updateQuery, params);
 
     if (result.changes === 0) {
@@ -578,7 +602,7 @@ router.post('/orders/manual-info-multiple', async (req, res) => {
     console.log(`📝 Yorum sayısı: ${commentDetails.length}`);
 
     const db = await getDatabase();
-    
+
     // Önce sipariş için comment_details tablosunu oluştur (eğer yoksa)
     await db.run(`
       CREATE TABLE IF NOT EXISTS order_comment_details (
