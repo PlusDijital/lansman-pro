@@ -342,6 +342,26 @@ function initializeAdminPanel() {
             loadDashboardData();
             loadNewMembersData();
         }
+        
+        // Sipariş senkronizasyonu
+        if (e.key === 'userOrders' || e.key === 'admin-orders' || e.key === 'admin-order-sync') {
+            console.log('📦 Sipariş verilerinde değişiklik tespit edildi, güncelleniyor...', e.key);
+            
+            if (e.key === 'admin-order-sync') {
+                try {
+                    const syncData = JSON.parse(e.newValue || '{}');
+                    if (syncData.action === 'order-created') {
+                        console.log('🎉 Yeni sipariş bildirimi alındı:', syncData.order);
+                        showAlert(`Yeni sipariş alındı: ${syncData.order.id}`, 'success');
+                    }
+                } catch (error) {
+                    console.error('Order sync parse error:', error);
+                }
+            }
+            
+            loadOrdersData();
+            loadDashboardData();
+        }
     });
 
     // Custom event listener for same-tab updates
@@ -351,15 +371,22 @@ function initializeAdminPanel() {
         loadDashboardData();
     });
 
+    // Order created event listener
+    document.addEventListener('orderCreated', function(event) {
+        console.log('📦 Yeni sipariş oluşturuldu, veriler güncelleniyor...', event.detail);
+        loadOrdersData();
+        loadDashboardData();
+    });
+
     // Also check for changes periodically with reduced frequency
     setInterval(() => {
-        // Check for sync signals
+        // Check for user sync signals
         const syncSignal = localStorage.getItem('admin-user-sync');
         if (syncSignal) {
             try {
                 const syncData = JSON.parse(syncSignal);
                 if (syncData.action === 'user-registered') {
-                    console.log('📊 Sync signal alındı, veriler güncelleniyor...');
+                    console.log('📊 User sync signal alındı, veriler güncelleniyor...');
                     loadUsersData();
                     loadDashboardData();
                     loadNewMembersData();
@@ -372,8 +399,31 @@ function initializeAdminPanel() {
                     localStorage.removeItem('admin-user-sync'); // Clear signal
                 }
             } catch (error) {
-                console.error('Sync signal parse error:', error);
+                console.error('User sync signal parse error:', error);
                 localStorage.removeItem('admin-user-sync'); // Clear corrupted signal
+            }
+        }
+        
+        // Check for order sync signals
+        const orderSyncSignal = localStorage.getItem('admin-order-sync');
+        if (orderSyncSignal) {
+            try {
+                const syncData = JSON.parse(orderSyncSignal);
+                if (syncData.action === 'order-created') {
+                    console.log('📦 Order sync signal alındı, veriler güncelleniyor...');
+                    loadOrdersData();
+                    loadDashboardData();
+
+                    // Show notification for new order
+                    if (syncData.order) {
+                        showAlert(`🛒 Yeni sipariş alındı: ${syncData.order.id}`, 'success');
+                    }
+
+                    localStorage.removeItem('admin-order-sync'); // Clear signal
+                }
+            } catch (error) {
+                console.error('Order sync signal parse error:', error);
+                localStorage.removeItem('admin-order-sync'); // Clear corrupted signal
             }
         }
     }, 30000); // Check every 30 seconds instead of 3 seconds
@@ -620,7 +670,23 @@ async function loadUsersData() {
 function loadOrdersData() {
     console.log('📦 Sipariş verileri yükleniyor...');
 
-    const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    // Hem userOrders hem de admin-orders'dan veri al
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+    
+    // Siparişleri birleştir ve deduplicate et
+    const allOrders = [...adminOrders, ...userOrders];
+    const uniqueOrders = allOrders.filter((order, index, self) => 
+        index === self.findIndex(o => o.id === order.id)
+    );
+    
+    // Tarihe göre sırala (en yeni önce)
+    const orders = uniqueOrders.sort((a, b) => {
+        const dateA = new Date(a.createdAt || a.timestamp || 0);
+        const dateB = new Date(b.createdAt || b.timestamp || 0);
+        return dateB - dateA;
+    });
+    
     const ordersContainer = document.getElementById('admin-orders-container');
 
     updateElement('admin-orders-total', orders.length);
@@ -667,7 +733,11 @@ function loadOrdersData() {
                 <div class="order-details">
                     <div class="order-detail-row">
                         <span class="detail-label">Müşteri:</span>
-                        <span class="detail-value">Kullanıcı</span>
+                        <span class="detail-value">${order.customerName || 'Dashboard Kullanıcısı'}</span>
+                    </div>
+                    <div class="order-detail-row">
+                        <span class="detail-label">Platform:</span>
+                        <span class="detail-value">${order.platform.toUpperCase()}</span>
                     </div>
                     <div class="order-detail-row">
                         <span class="detail-label">Yorum Sayısı:</span>

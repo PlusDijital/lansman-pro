@@ -634,11 +634,15 @@ function handleOrderSubmission() {
             totalPrice: totalPrice,
             status: 'pending',
             createdAt: new Date().toISOString(),
-            progress: 0
+            progress: 0,
+            user_id: localStorage.getItem('trustreviewz_user') ? JSON.parse(localStorage.getItem('trustreviewz_user')).id : 'guest'
         };
 
         existingOrders.push(order);
         localStorage.setItem('userOrders', JSON.stringify(existingOrders));
+
+        // Admin panel için senkronizasyon
+        syncOrderToAdmin(order);
 
         // Bütçe istatistiklerini güncelle
         updateSpentBudget();
@@ -2146,6 +2150,39 @@ function checkOrderUpdates() {
         localStorage.setItem('userOrders', JSON.stringify(userOrders));
         updateOrdersDisplay();
         updateDashboardStats();
+    }
+}
+
+// Sipariş admin senkronizasyonu
+function syncOrderToAdmin(order) {
+    try {
+        // Admin panel orders listesi al
+        const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+        
+        // Yeni siparişi ekle
+        adminOrders.unshift(order);
+        
+        // Admin orders'ı güncelle
+        localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
+        
+        // Admin panel senkronizasyon sinyali gönder
+        const syncSignal = {
+            action: 'order-created',
+            timestamp: new Date().toISOString(),
+            order: order
+        };
+        localStorage.setItem('admin-order-sync', JSON.stringify(syncSignal));
+        
+        console.log('📦 Sipariş admin panele senkronize edildi:', order.id);
+        
+        // Custom event dispatch et
+        const event = new CustomEvent('orderCreated', {
+            detail: { order: order, action: 'created' }
+        });
+        document.dispatchEvent(event);
+        
+    } catch (error) {
+        console.error('❌ Admin senkronizasyon hatası:', error);
     }
 }
 
