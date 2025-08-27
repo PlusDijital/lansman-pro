@@ -12,7 +12,7 @@ deploymentTarget = "static"
 run = ["sh", "-c", "node server.js"]
 
 [workflows]
-runButton = "Full Stack"
+runButton = "Backend Server"
 
 [[workflows.workflow]]
 name = "Serve static"
