@@ -1115,7 +1115,7 @@ function updateOrdersDisplay() {
                     </div>
                     <div class="order-detail-row">
                         <span class="detail-label">Yorum Sayısı:</span>
-                        <span class="detail-value">${order.commentCount} yorum</span>
+                        <span class="detail-value">${order.commentCount || order.comment_count || 0} yorum</span>
                     </div>
                     <div class="order-detail-row">
                         <span class="detail-label">Rating:</span>
@@ -1138,7 +1138,7 @@ function updateOrdersDisplay() {
                 ${order.shipping_tracking_number ? `
                 <div class="shipping-tracking" style="background: linear-gradient(135deg, rgba(0, 212, 170, 0.1), rgba(0, 184, 148, 0.1)); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 12px; padding: 1rem; margin: 1rem 0;">
                     <h4 style="color: #00d4aa; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem;">
-                        <i class="fas fa-truck"></i> 
+                        <i class="fas fa-truck"></i>
                         Kargo Takip
                     </h4>
                     <div class="tracking-info">
@@ -1243,7 +1243,7 @@ function getShippingStatusText(status) {
 function getShippingStatusClass(status) {
     const classMap = {
         'not_shipped': 'pending',
-        'preparing': 'processing', 
+        'preparing': 'processing',
         'shipped': 'processing',
         'in_transit': 'processing',
         'delivered': 'completed'
@@ -2370,7 +2370,7 @@ function submitSupportRequest() {
     loadSupportTickets();
 
     // Bildirim ekle
-    addNotification('success', 'Yeni Ticket Oluşturuldu', 
+    addNotification('success', 'Yeni Ticket Oluşturuldu',
         `#${ticketId} - ${subject} konulu destek talebiniz oluşturuldu.`);
 }
 
@@ -2726,7 +2726,7 @@ function checkOrderUpdates() {
             hasUpdates = true;
 
             // Bildirim ekle
-            addNotification('info', 'Sipariş Güncellendi', 
+            addNotification('info', 'Sipariş Güncellendi',
                 `Sipariş ${userOrder.id} durumu güncellendi. İlerleme: ${adminOrder.progress}%`);
         }
     });
@@ -2805,7 +2805,7 @@ window.addEventListener('storage', function(e) {
                     localStorage.setItem('userOrders', JSON.stringify(userOrders));
 
                     // Bildirim göster
-                    addNotification('success', 'Sipariş Güncellendi', 
+                    addNotification('success', 'Sipariş Güncellendi',
                         `Sipariş ${updateData.orderId} için yeni bilgiler eklendi!`);
                 }
 

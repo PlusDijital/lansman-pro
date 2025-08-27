@@ -2269,49 +2269,78 @@ function showOrderDetailsModal(order) {
                         </h4>
                         
                         ${(() => {
-                            const commentCount = order.comment_count || 0;
+                            const commentCount = order.comment_count || order.commentCount || 0;
+                            console.log(`📝 Manuel bilgi girişi oluşturuluyor - Sipariş ID: ${order.id}, Yorum sayısı: ${commentCount}`);
+                            
+                            if (commentCount === 0) {
+                                return `
+                                <div style="text-align: center; padding: 2rem; background: rgba(255, 107, 53, 0.1); border: 1px solid rgba(255, 107, 53, 0.3); border-radius: 8px;">
+                                    <i class="fas fa-exclamation-triangle" style="font-size: 2rem; color: #ff6b35; margin-bottom: 1rem;"></i>
+                                    <h4 style="color: var(--text-primary); margin-bottom: 0.5rem;">Yorum Bilgisi Bulunamadı</h4>
+                                    <p style="color: var(--text-secondary); margin: 0;">Bu sipariş için yorum sayısı belirtilmemiş.</p>
+                                </div>
+                                `;
+                            }
+                            
                             let manualInfoHTML = '';
                             
                             for (let i = 1; i <= commentCount; i++) {
                                 manualInfoHTML += `
                                 <div class="comment-manual-info" style="background: rgba(51, 51, 68, 0.2); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; border: 1px solid rgba(0, 212, 170, 0.2);">
                                     <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
-                                        <div style="width: 24px; height: 24px; background: var(--primary-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 0.75rem;">
+                                        <div style="width: 28px; height: 28px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0, 212, 170, 0.3);">
                                             ${i}
                                         </div>
-                                        <span style="color: var(--text-primary); font-weight: 600;">${i}. Yorum</span>
+                                        <span style="color: var(--text-primary); font-weight: 600; font-size: 1rem;">${i}. Yorum Bilgileri</span>
+                                        <span style="color: var(--text-secondary); font-size: 0.8rem; margin-left: auto;">
+                                            <i class="fas fa-comment"></i> ${i}/${commentCount}
+                                        </span>
                                     </div>
                                     
                                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                                         <div>
-                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Order No:</label>
-                                            <input type="text" id="manualOrderNumber_${order.id}_${i}" value="" style="width: 100%; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);" placeholder="ORD-${i}2345">
+                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
+                                                <i class="fas fa-receipt" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
+                                                Order No:
+                                            </label>
+                                            <input type="text" id="manualOrderNumber_${order.id}_${i}" value="" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" placeholder="ORD-${String(i).padStart(2, '0')}2345" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'">
                                         </div>
                                         <div>
-                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Kargo Takip No:</label>
-                                            <input type="text" id="manualTrackingNumber_${order.id}_${i}" value="" style="width: 100%; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);" placeholder="TK12345678${i}">
+                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
+                                                <i class="fas fa-truck" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
+                                                Kargo Takip No:
+                                            </label>
+                                            <input type="text" id="manualTrackingNumber_${order.id}_${i}" value="" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" placeholder="TK${String(i).padStart(2, '0')}456789" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'">
                                         </div>
                                     </div>
                                     
                                     <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
                                         <div>
-                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Kargo Durumu:</label>
-                                            <select id="manualShippingStatus_${order.id}_${i}" style="width: 100%; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);">
-                                                <option value="not_shipped">Henüz Kargoya Verilmedi</option>
-                                                <option value="preparing">Hazırlanıyor</option>
-                                                <option value="shipped">Kargoya Verildi</option>
-                                                <option value="in_transit">Dağıtımda</option>
-                                                <option value="delivered">Teslim Edildi</option>
+                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
+                                                <i class="fas fa-shipping-fast" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
+                                                Kargo Durumu:
+                                            </label>
+                                            <select id="manualShippingStatus_${order.id}_${i}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'">
+                                                <option value="not_shipped" style="background: rgba(51, 51, 68, 0.9);">Henüz Kargoya Verilmedi</option>
+                                                <option value="preparing" style="background: rgba(51, 51, 68, 0.9);">Hazırlanıyor</option>
+                                                <option value="shipped" style="background: rgba(51, 51, 68, 0.9);">Kargoya Verildi</option>
+                                                <option value="in_transit" style="background: rgba(51, 51, 68, 0.9);">Dağıtımda</option>
+                                                <option value="delivered" style="background: rgba(51, 51, 68, 0.9);">Teslim Edildi</option>
                                             </select>
                                         </div>
                                         <div>
-                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Kargo Notları:</label>
-                                            <input type="text" id="manualShippingNotes_${order.id}_${i}" value="" style="width: 100%; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);" placeholder="${i}. yorum kargo notları...">
+                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
+                                                <i class="fas fa-sticky-note" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
+                                                Kargo Notları:
+                                            </label>
+                                            <input type="text" id="manualShippingNotes_${order.id}_${i}" value="" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" placeholder="${i}. yorum için kargo notları..." onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'">
                                         </div>
                                     </div>
                                 </div>
                                 `;
                             }
+                            
+                            console.log(`✅ ${commentCount} adet yorum formu oluşturuldu`);
                             return manualInfoHTML;
                         })()}
                         
