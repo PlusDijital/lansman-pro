@@ -1519,6 +1519,22 @@ function initializeNotifications() {
         });
     }
 
+    // User menu functionality
+    const userMenuBtn = document.querySelector('.user-menu-btn');
+    if (userMenuBtn) {
+        userMenuBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            toggleUserMenu();
+        });
+    }
+
+    // Close menus when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.user-menu') && !e.target.closest('.notification-btn')) {
+            closeAllMenus();
+        }
+    });
+
     // Bildirim sayısını güncelle
     updateNotificationCount();
 
@@ -1693,6 +1709,146 @@ function clearAllNotifications() {
 
     updateNotificationCount();
     showAlert('Tüm bildirimler temizlendi!', 'success');
+}
+
+function toggleUserMenu() {
+    // Mevcut user menu panelini kaldır
+    const existingMenu = document.querySelector('.user-menu-panel');
+    if (existingMenu) {
+        existingMenu.remove();
+        return;
+    }
+
+    // Notification panelini kapat
+    const notificationPanel = document.querySelector('.notification-panel');
+    if (notificationPanel) {
+        notificationPanel.remove();
+    }
+
+    // User menu paneli oluştur
+    const userMenuPanel = document.createElement('div');
+    userMenuPanel.className = 'user-menu-panel';
+    userMenuPanel.innerHTML = `
+        <div class="user-menu-header">
+            <div class="user-menu-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="user-menu-info">
+                <h4>Ahmet Yılmaz</h4>
+                <p>ahmet.yilmaz@email.com</p>
+                <span class="user-plan-badge">Pro Plan</span>
+            </div>
+        </div>
+        <div class="user-menu-items">
+            <a href="#profile" class="user-menu-item" data-section="profile">
+                <i class="fas fa-user"></i>
+                <span>Profil Ayarları</span>
+            </a>
+            <a href="#orders" class="user-menu-item" data-section="orders">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Siparişlerim</span>
+            </a>
+            <div class="user-menu-item" onclick="showAccountSettings()">
+                <i class="fas fa-cog"></i>
+                <span>Hesap Ayarları</span>
+            </div>
+            <div class="user-menu-item" onclick="showBillingInfo()">
+                <i class="fas fa-credit-card"></i>
+                <span>Fatura & Ödeme</span>
+            </div>
+            <div class="user-menu-divider"></div>
+            <div class="user-menu-item" onclick="showHelp()">
+                <i class="fas fa-question-circle"></i>
+                <span>Yardım</span>
+            </div>
+            <div class="user-menu-item logout-item" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Çıkış Yap</span>
+            </div>
+        </div>
+    `;
+
+    // Paneli header'ın altına ekle
+    const header = document.querySelector('.dashboard-header');
+    if (header) {
+        header.appendChild(userMenuPanel);
+    }
+
+    // Animasyon ekle
+    setTimeout(() => {
+        userMenuPanel.classList.add('active');
+    }, 10);
+
+    // Menu item click handlers
+    const menuItems = userMenuPanel.querySelectorAll('.user-menu-item[data-section]');
+    menuItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            const sectionName = this.getAttribute('data-section');
+            if (sectionName) {
+                showSection(sectionName);
+                
+                // Update navigation
+                const navItems = document.querySelectorAll('.nav-item');
+                navItems.forEach(nav => nav.classList.remove('active'));
+                const targetNavItem = document.querySelector(`.nav-item[data-section="${sectionName}"]`);
+                if (targetNavItem) {
+                    targetNavItem.classList.add('active');
+                }
+
+                // Close menu
+                userMenuPanel.remove();
+            }
+        });
+    });
+}
+
+function closeAllMenus() {
+    const notificationPanel = document.querySelector('.notification-panel');
+    const userMenuPanel = document.querySelector('.user-menu-panel');
+    
+    if (notificationPanel) {
+        notificationPanel.classList.remove('active');
+        setTimeout(() => {
+            if (notificationPanel) notificationPanel.remove();
+        }, 300);
+    }
+    
+    if (userMenuPanel) {
+        userMenuPanel.classList.remove('active');
+        setTimeout(() => {
+            if (userMenuPanel) userMenuPanel.remove();
+        }, 300);
+    }
+}
+
+function showAccountSettings() {
+    showSection('profile');
+    closeAllMenus();
+    showAlert('Hesap ayarlarına yönlendiriliyorsunuz...', 'info');
+}
+
+function showBillingInfo() {
+    showAlert('Fatura bilgileri yakında eklenecek!', 'info');
+    closeAllMenus();
+}
+
+function showHelp() {
+    showSection('support');
+    closeAllMenus();
+    showAlert('Yardım merkezine yönlendiriliyorsunuz...', 'info');
+}
+
+function logout() {
+    if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+        localStorage.removeItem('trustreviewz_token');
+        localStorage.removeItem('trustreviewz_user');
+        showAlert('Başarıyla çıkış yapıldı!', 'success');
+        setTimeout(() => {
+            window.location.href = 'auth.html';
+        }, 1000);
+    }
+    closeAllMenus();
 }
 
 function markNotificationAsRead(notificationId) {

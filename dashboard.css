@@ -1944,6 +1944,121 @@ td {
     transform: translateY(0);
 }
 
+/* User Menu Panel */
+.user-menu-panel {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 280px;
+    background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%);
+    border: 1px solid rgba(51, 51, 68, 0.4);
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    z-index: 1000;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.user-menu-panel.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.user-menu-header {
+    padding: 20px;
+    border-bottom: 1px solid rgba(51, 51, 68, 0.4);
+    background: rgba(0, 212, 170, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-menu-avatar {
+    width: 48px;
+    height: 48px;
+    background: rgba(0, 212, 170, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #00d4aa;
+    font-size: 20px;
+    border: 2px solid rgba(0, 212, 170, 0.3);
+}
+
+.user-menu-info h4 {
+    margin: 0 0 4px 0;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.user-menu-info p {
+    margin: 0 0 8px 0;
+    color: #a0a0a0;
+    font-size: 13px;
+}
+
+.user-plan-badge {
+    background: rgba(0, 212, 170, 0.2);
+    color: #00d4aa;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid rgba(0, 212, 170, 0.3);
+}
+
+.user-menu-items {
+    padding: 8px 0;
+}
+
+.user-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    color: #a0a0a0;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+}
+
+.user-menu-item:hover {
+    background: rgba(51, 51, 68, 0.3);
+    color: #ffffff;
+    border-left-color: #00d4aa;
+}
+
+.user-menu-item.logout-item {
+    color: #dc3545;
+}
+
+.user-menu-item.logout-item:hover {
+    background: rgba(220, 53, 69, 0.1);
+    border-left-color: #dc3545;
+}
+
+.user-menu-item i {
+    width: 16px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.user-menu-item span {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.user-menu-divider {
+    height: 1px;
+    background: rgba(51, 51, 68, 0.4);
+    margin: 8px 0;
+}
+
 .notification-header {
     display: flex;
     justify-content: space-between;
