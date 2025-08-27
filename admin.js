@@ -1983,3 +1983,56 @@ setInterval(() => {
 
 // Initialize when document is ready
 console.log('📋 Admin panel JavaScript yüklendi');
+
+// Migrate existing orders from localStorage to database
+function migrateExistingOrders() {
+    console.log('📦 Geçmiş siparişler migrate ediliyor...');
+
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+
+    // Siparişleri birleştir ve deduplicate et
+    const allOrders = [...adminOrders, ...userOrders];
+    const uniqueOrders = allOrders.filter((order, index, self) => 
+        index === self.findIndex(o => (o.id || o.timestamp) === (order.id || order.timestamp))
+    );
+
+    if (uniqueOrders.length > 0) {
+        console.log(`📦 ${uniqueOrders.length} adet sipariş migrate edilecek`);
+
+        // Backend API'ye migrate et
+        fetch('/api/orders/migrate-existing', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                orders: uniqueOrders
+            })
+        })
+        .then(response => {
+            if (response.ok) {
+                return response.json();
+            }
+            throw new Error('Migration failed');
+        })
+        .then(result => {
+            console.log('✅ Siparişler migrate edildi:', result);
+            localStorage.setItem('migration-completed', 'true');
+        })
+        .catch(error => {
+            console.error('❌ Migration hatası:', error);
+        });
+    } else {
+        console.log('📦 Migrate edilecek sipariş bulunamadı');
+    }
+}
+
+// Function to view order details
+function viewOrderDetails(orderId) {
+    console.log(`🔍 Sipariş detayları görüntüleniyor, ID: ${orderId}`);
+
+    // Fetch order details from API or localStorage
+    // This is a placeholder, you'll need to implement the actual data fetching and modal display
+    alert(`Sipariş detayları için modal gösterilecek. Sipariş ID: ${orderId}`);
+}
