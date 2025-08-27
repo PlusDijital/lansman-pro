@@ -756,6 +756,13 @@ async function loadOrdersData() {
                     <div class="order-header">
                         <div class="order-info">
                             <h4>Sipariş #${orderId}</h4>
+                            ${order.manual_order_number ? `
+                            <div class="manual-order-badge" style="background: rgba(0, 212, 170, 0.1); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 6px; padding: 0.25rem 0.5rem; margin: 0.5rem 0; display: inline-block;">
+                                <span style="color: #00d4aa; font-size: 0.8rem; font-weight: 600;">
+                                    <i class="fas fa-receipt"></i> Order No: ${order.manual_order_number}
+                                </span>
+                            </div>
+                            ` : ''}
                             <span class="order-status ${statusClass}">${getStatusText(order.status)}</span>
                         </div>
                         <div class="order-actions">
@@ -2097,6 +2104,11 @@ function showOrderDetailsModal(order) {
                                     <strong style="color: var(--text-secondary);">Sipariş ID:</strong>
                                     <span style="color: var(--text-primary); font-family: monospace;">${order.id}</span>
 
+                                    ${order.manual_order_number ? `
+                                    <strong style="color: var(--text-secondary);">Order No:</strong>
+                                    <span style="color: var(--primary-color); font-weight: 700; background: rgba(0, 212, 170, 0.1); padding: 0.25rem 0.5rem; border-radius: 4px;">${order.manual_order_number}</span>
+                                    ` : ''}
+
                                     <strong style="color: var(--text-secondary);">Kullanıcı:</strong>
                                     <span style="color: var(--text-primary);">${order.user || 'Bilinmiyor'}</span>
 
@@ -2219,14 +2231,53 @@ function showOrderDetailsModal(order) {
                     </div>
                 </div>
 
-                <div class="modal-footer" style="padding: 1.5rem 2rem; border-top: 2px solid var(--border-color); display: flex; gap: 1rem; justify-content: flex-end;">
-                    <button onclick="updateOrderStatus('${order.id}', 'processing')" class="btn btn-primary" style="display: flex; align-items: center; gap: 0.5rem;">
-                        <i class="fas fa-play"></i> İşleme Al
-                    </button>
-                    <button onclick="updateShippingInfo('${order.id}')" class="btn btn-outline" style="display: flex; align-items: center; gap: 0.5rem;">
-                        <i class="fas fa-truck"></i> Kargo Takip
-                    </button>
-                    <button onclick="closeOrderDetailsModal()" class="btn btn-outline">Kapat</button>
+                <div class="modal-footer" style="padding: 1.5rem 2rem; border-top: 2px solid var(--border-color);">
+                    <!-- Manual Order Info Section -->
+                    <div class="manual-order-info" style="background: rgba(255, 107, 53, 0.05); border: 1px solid rgba(255, 107, 53, 0.2); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                        <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-edit"></i> Manuel Bilgi Girişi
+                        </h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                            <div>
+                                <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Sipariş Numarası:</label>
+                                <input type="text" id="manualOrderNumber_${order.id}" value="${order.manual_order_number || ''}" style="width: 100%; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);" placeholder="ORD-12345">
+                            </div>
+                            <div>
+                                <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Kargo Takip No:</label>
+                                <input type="text" id="manualTrackingNumber_${order.id}" value="${order.shipping_tracking_number || ''}" style="width: 100%; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);" placeholder="TK123456789">
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
+                            <div>
+                                <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Kargo Durumu:</label>
+                                <select id="manualShippingStatus_${order.id}" style="width: 100%; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);">
+                                    <option value="not_shipped" ${order.shipping_status === 'not_shipped' ? 'selected' : ''}>Henüz Kargoya Verilmedi</option>
+                                    <option value="preparing" ${order.shipping_status === 'preparing' ? 'selected' : ''}>Hazırlanıyor</option>
+                                    <option value="shipped" ${order.shipping_status === 'shipped' ? 'selected' : ''}>Kargoya Verildi</option>
+                                    <option value="in_transit" ${order.shipping_status === 'in_transit' ? 'selected' : ''}>Dağıtımda</option>
+                                    <option value="delivered" ${order.shipping_status === 'delivered' ? 'selected' : ''}>Teslim Edildi</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Kargo Notları:</label>
+                                <input type="text" id="manualShippingNotes_${order.id}" value="${order.shipping_notes || ''}" style="width: 100%; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 4px; color: var(--text-primary);" placeholder="Kargo ile ilgili notlar...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button onclick="saveManualOrderInfo('${order.id}')" class="btn btn-success" style="display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-save"></i> Bilgileri Kaydet
+                        </button>
+                        <button onclick="updateOrderStatus('${order.id}', 'processing')" class="btn btn-primary" style="display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-play"></i> İşleme Al
+                        </button>
+                        <button onclick="updateOrderStatus('${order.id}', 'completed')" class="btn btn-success" style="display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-check"></i> Tamamla
+                        </button>
+                        <button onclick="closeOrderDetailsModal()" class="btn btn-outline">Kapat</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2239,5 +2290,88 @@ function closeOrderDetailsModal() {
     const modal = document.getElementById('orderDetailsModal');
     if (modal) {
         modal.remove();
+    }
+}
+
+// Manuel sipariş bilgilerini kaydetme fonksiyonu
+async function saveManualOrderInfo(orderId) {
+    const orderNumber = document.getElementById(`manualOrderNumber_${orderId}`)?.value?.trim();
+    const trackingNumber = document.getElementById(`manualTrackingNumber_${orderId}`)?.value?.trim();
+    const shippingStatus = document.getElementById(`manualShippingStatus_${orderId}`)?.value;
+    const shippingNotes = document.getElementById(`manualShippingNotes_${orderId}`)?.value?.trim();
+
+    if (!orderNumber && !trackingNumber) {
+        showAlert('En az sipariş numarası veya kargo takip numarası girilmelidir!', 'error');
+        return;
+    }
+
+    try {
+        const saveBtn = document.querySelector('.btn-success');
+        const originalText = saveBtn.innerHTML;
+
+        // Show loading state
+        saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Kaydediliyor...';
+        saveBtn.disabled = true;
+
+        // Backend API'ye manuel bilgileri gönder
+        const response = await fetch('/api/admin/orders/manual-info', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                orderId,
+                manualOrderNumber: orderNumber,
+                trackingNumber,
+                shippingStatus,
+                shippingNotes
+            })
+        });
+
+        if (response.ok) {
+            const result = await response.json();
+            showAlert('📝 Sipariş bilgileri başarıyla güncellendi!', 'success');
+            
+            // Refresh data
+            loadOrdersData();
+            closeOrderDetailsModal();
+            
+            // Dashboard senkronizasyonu için localStorage güncelle
+            localStorage.setItem('admin-order-update', JSON.stringify({
+                action: 'manual-info-updated',
+                orderId: orderId,
+                timestamp: Date.now()
+            }));
+
+        } else {
+            throw new Error('API hatası');
+        }
+
+    } catch (error) {
+        console.error('Manuel bilgi kaydetme hatası:', error);
+
+        // Fallback: localStorage güncelle
+        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const orderIndex = orders.findIndex(o => String(o.id) === String(orderId));
+
+        if (orderIndex !== -1) {
+            if (orderNumber) orders[orderIndex].manual_order_number = orderNumber;
+            if (trackingNumber) orders[orderIndex].shipping_tracking_number = trackingNumber;
+            if (shippingStatus) orders[orderIndex].shipping_status = shippingStatus;
+            if (shippingNotes) orders[orderIndex].shipping_notes = shippingNotes;
+
+            localStorage.setItem('userOrders', JSON.stringify(orders));
+            showAlert('📝 Sipariş bilgileri güncellendi!', 'success');
+            
+            loadOrdersData();
+            closeOrderDetailsModal();
+        }
+
+        // Reset button
+        const saveBtn = document.querySelector('.btn-success');
+        if (saveBtn) {
+            saveBtn.innerHTML = '<i class="fas fa-save"></i> Bilgileri Kaydet';
+            saveBtn.disabled = false;
+        }
     }
 }

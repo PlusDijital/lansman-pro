@@ -52,27 +52,38 @@ async function initializeTables() {
 
     // Orders table
     await db.exec(`
-      CREATE TABLE IF NOT EXISTS orders (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER,
-        platform TEXT NOT NULL,
-        product_url TEXT NOT NULL,
-        comment_count INTEGER NOT NULL,
-        rating INTEGER NOT NULL,
-        custom_comment TEXT,
-        keywords TEXT,
-        delivery_option TEXT,
-        total_price REAL NOT NULL,
-        status TEXT DEFAULT 'pending',
-        progress INTEGER DEFAULT 0,
-        shipping_tracking_number TEXT,
-        shipping_status TEXT DEFAULT 'not_shipped',
-        shipping_notes TEXT,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (user_id) REFERENCES users(id)
-      )
-    `);
+        CREATE TABLE IF NOT EXISTS orders (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id INTEGER NOT NULL,
+          platform TEXT NOT NULL,
+          product_url TEXT,
+          comment_count INTEGER DEFAULT 5,
+          rating INTEGER DEFAULT 5,
+          custom_comment TEXT,
+          keywords TEXT,
+          delivery_option TEXT DEFAULT '3days',
+          total_price DECIMAL(10,2) DEFAULT 0,
+          status TEXT DEFAULT 'pending',
+          progress INTEGER DEFAULT 0,
+          manual_order_number TEXT,
+          shipping_tracking_number TEXT,
+          shipping_status TEXT DEFAULT 'not_shipped',
+          shipping_notes TEXT,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY (user_id) REFERENCES users (id)
+        )
+      `);
+
+      // Add manual_order_number column if it doesn't exist
+      try {
+        await db.exec(`ALTER TABLE orders ADD COLUMN manual_order_number TEXT`);
+        console.log('✅ Manual order number column added to orders table');
+      } catch (error) {
+        if (!error.message.includes('duplicate column name')) {
+          console.error('❌ Error adding manual_order_number column:', error);
+        }
+      }
 
     console.log('✅ Database tables initialized successfully!');
   } catch (error) {

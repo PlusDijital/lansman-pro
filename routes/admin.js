@@ -489,7 +489,85 @@ router.post('/orders/shipping', async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Update shipping error:', error);
+    console.error('Shipping update error:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Kargo bilgileri güncellenirken hata oluştu' 
+    });
+  }
+});
+
+// Manuel sipariş bilgilerini güncelleme
+router.post('/orders/manual-info', async (req, res) => {
+  try {
+    const { orderId, manualOrderNumber, trackingNumber, shippingStatus, shippingNotes } = req.body;
+
+    console.log(`📝 Manuel sipariş bilgileri güncelleniyor - Sipariş ID: ${orderId}`);
+
+    const db = await getDatabase();
+    
+    // Update query parts
+    const updateParts = [];
+    const params = [];
+
+    if (manualOrderNumber) {
+      updateParts.push('manual_order_number = ?');
+      params.push(manualOrderNumber);
+    }
+
+    if (trackingNumber) {
+      updateParts.push('shipping_tracking_number = ?');
+      params.push(trackingNumber);
+    }
+
+    if (shippingStatus) {
+      updateParts.push('shipping_status = ?');
+      params.push(shippingStatus);
+    }
+
+    if (shippingNotes !== undefined) {
+      updateParts.push('shipping_notes = ?');
+      params.push(shippingNotes);
+    }
+
+    updateParts.push('updated_at = CURRENT_TIMESTAMP');
+    params.push(orderId);
+
+    const updateQuery = `UPDATE orders SET ${updateParts.join(', ')} WHERE id = ?`;
+    
+    const result = await db.run(updateQuery, params);
+
+    if (result.changes === 0) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'Manuel bilgiler güncellenemedi' 
+      });
+    }
+
+    // Get updated order data
+    const updatedOrder = await db.get(
+      'SELECT * FROM orders WHERE id = ?',
+      [orderId]
+    );
+
+    console.log(`✅ Sipariş ${orderId} manuel bilgileri güncellendi`);
+    console.log(`📝 Sipariş Numarası: ${manualOrderNumber || 'değiştirilmedi'}`);
+    console.log(`📦 Kargo Takip: ${trackingNumber || 'değiştirilmedi'}`);
+
+    res.json({
+      success: true,
+      message: 'Sipariş bilgileri başarıyla güncellendi! 📝',
+      order: updatedOrder
+    });
+
+  } catch (error) {
+    console.error('Manual info update error:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Manuel bilgiler güncellenirken hata oluştu' 
+    });
+  }
+});onsole.error('❌ Update shipping error:', error);
     res.status(500).json({ 
       success: false,
       error: 'Kargo bilgileri güncellenirken hata oluştu',
