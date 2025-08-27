@@ -562,40 +562,192 @@ body {
 
 /* Responsive Design */
 @media (max-width: 768px) {
-    .auth-header {
-        padding: 16px 20px;
-    }
-
-    .auth-content {
-        padding: 0 20px 20px;
+    .auth-container {
+        padding: 20px 16px;
+        min-height: 100vh;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
     }
 
     .auth-card {
-        padding: 24px;
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        padding: 24px 20px;
+        border-radius: 16px;
+        box-sizing: border-box;
     }
 
     .form-row {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
-
-    .form-options {
         flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
+        gap: 16px;
+        width: 100%;
     }
 
-    .checkbox-wrapper {
-        font-size: 13px;
+    .form-row .form-group {
+        width: 100%;
+        box-sizing: border-box;
     }
 
     .btn {
-        padding: 14px 20px;
+        width: 100%;
+        padding: 14px;
+        font-size: 16px;
+        box-sizing: border-box;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        border-radius: 8px;
+        touch-action: manipulation;
     }
 
-    .success-card {
-        padding: 32px 24px;
-        margin: 20px;
+    .auth-tabs {
+        gap: 8px;
+        width: 100%;
+        display: flex;
+    }
+
+    .auth-tab {
+        flex: 1;
+        padding: 12px 16px;
+        font-size: 14px;
+        box-sizing: border-box;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .form-title {
+        font-size: 24px;
+        margin-bottom: 8px;
+    }
+
+    .form-subtitle {
+        font-size: 14px;
+        margin-bottom: 24px;
+    }
+
+    .input-wrapper {
+        padding: 12px 16px;
+        width: 100%;
+        box-sizing: border-box;
+        position: relative;
+    }
+
+    .input-wrapper input {
+        font-size: 16px; /* Prevents zoom on iOS */
+        width: 100%;
+        box-sizing: border-box;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        border: none;
+        background: transparent;
+        outline: none;
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #a0a0a0;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        padding: 8px;
+    }
+
+    .checkbox-wrapper {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        width: 100%;
+        box-sizing: border-box;
+        touch-action: manipulation;
+    }
+
+    .checkbox-wrapper input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        margin: 0;
+    }
+
+    .checkbox-wrapper span {
+        font-size: 13px;
+        line-height: 1.4;
+        flex: 1;
+    }
+
+    .password-strength {
+        margin-top: 8px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .auth-footer {
+        margin-top: 32px;
+        font-size: 12px;
+    }
+
+    /* Form specific mobile fixes */
+    .auth-form {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .form-group {
+        width: 100%;
+        box-sizing: border-box;
+        margin-bottom: 16px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        width: 100%;
+    }
+
+    .form-options {
+        width: 100%;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 16px 0;
+    }
+
+    /* Mobile Safari specific fixes */
+    input[type="email"],
+    input[type="password"],
+    input[type="text"],
+    input[type="tel"] {
+        -webkit-appearance: none;
+        -webkit-border-radius: 0;
+        border-radius: 8px;
+    }
+
+    /* Prevent zoom on input focus */
+    input, select, textarea {
+        font-size: 16px !important;
+    }
+
+    /* Touch improvements */
+    button, input, select, textarea {
+        touch-action: manipulation;
+    }
+
+    /* Prevent horizontal scroll */
+    body {
+        overflow-x: hidden;
+        width: 100%;
+        max-width: 100%;
     }
 }
 

@@ -27,24 +27,37 @@ document.addEventListener('DOMContentLoaded', function() {
 // Initialize form handlers
 function initializeForms() {
     console.log('Initializing forms...');
+    console.log('📱 Mobil form kurulumu başlatılıyor...');
     
-    // Tab switching
+    // Tab switching with mobile support
     const authTabs = document.querySelectorAll('.auth-tab');
     const authForms = document.querySelectorAll('.auth-form');
     
     authTabs.forEach(tab => {
-        tab.addEventListener('click', function() {
-            const targetTab = this.getAttribute('data-tab');
-            
-            // Remove active classes
-            authTabs.forEach(t => t.classList.remove('active'));
-            authForms.forEach(f => f.classList.remove('active'));
-            
-            // Add active classes
-            this.classList.add('active');
-            document.getElementById(targetTab + '-form').classList.add('active');
+        // Touch and click events for mobile
+        tab.addEventListener('click', function(e) {
+            e.preventDefault();
+            switchTab(this);
+        });
+        
+        tab.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            switchTab(this);
         });
     });
+    
+    function switchTab(tab) {
+        const targetTab = tab.getAttribute('data-tab');
+        console.log('📱 Tab değiştiriliyor:', targetTab);
+        
+        // Remove active classes
+        authTabs.forEach(t => t.classList.remove('active'));
+        authForms.forEach(f => f.classList.remove('active'));
+        
+        // Add active classes
+        tab.classList.add('active');
+        document.getElementById(targetTab + '-form').classList.add('active');
+    }
     
     // Login form
     const loginForm = document.querySelector('.login-form');
@@ -65,23 +78,47 @@ function initializeForms() {
         });
     }
 
-    // Register form
+    // Register form with mobile support
     const registerForm = document.querySelector('.register-form');
     if (registerForm) {
         registerForm.addEventListener('submit', async function(e) {
             e.preventDefault();
-            console.log('Register form submitted');
+            console.log('📱 Register form submitted');
             
-            const firstName = document.getElementById('register-firstname').value;
-            const lastName = document.getElementById('register-lastname').value;
-            const email = document.getElementById('register-email').value;
-            const phone = document.getElementById('register-phone').value;
+            // Mobil klavyeyi kapat
+            document.activeElement.blur();
+            
+            const firstName = document.getElementById('register-firstname').value.trim();
+            const lastName = document.getElementById('register-lastname').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const phone = document.getElementById('register-phone').value.trim();
             const password = document.getElementById('register-password').value;
             const confirmPassword = document.getElementById('register-confirm-password').value;
+            
+            console.log('📱 Form verileri:', { firstName, lastName, email, phone });
+            
+            // Validation
+            if (!firstName || !lastName || !email || !password) {
+                showMessage('Lütfen tüm gerekli alanları doldurun!', 'error');
+                return;
+            }
+            
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showMessage('Geçerli bir email adresi girin!', 'error');
+                return;
+            }
             
             // Password confirmation check
             if (password !== confirmPassword) {
                 showMessage('Şifreler eşleşmiyor!', 'error');
+                return;
+            }
+            
+            // Password length check
+            if (password.length < 6) {
+                showMessage('Şifre en az 6 karakter olmalıdır!', 'error');
                 return;
             }
             
@@ -93,7 +130,22 @@ function initializeForms() {
                 password: password
             };
             
+            console.log('📱 Kayıt verisi gönderiliyor:', data);
             await handleRegister(data);
+        });
+        
+        // Mobile input improvements
+        const inputs = registerForm.querySelectorAll('input');
+        inputs.forEach(input => {
+            // Prevent zoom on iOS
+            input.addEventListener('focus', function() {
+                this.style.fontSize = '16px';
+            });
+            
+            // Mobile-friendly input handling
+            input.addEventListener('input', function() {
+                this.value = this.value.trimStart(); // Remove leading spaces
+            });
         });
     }
 }
@@ -175,14 +227,21 @@ async function handleLogin(formData) {
 // Handle Register
 async function handleRegister(formData) {
     console.log('Attempting registration...');
+    console.log('📱 Mobil kayıt işlemi başlatılıyor...', formData);
     
     try {
         showMessage('Kayıt yapılıyor...', 'info');
+        
+        // Mobil cihaz kontrolü
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        console.log('📱 Mobil cihaz:', isMobile);
         
         const response = await fetch(`${CONFIG.API_BASE_URL}/auth/register`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
             },
             body: JSON.stringify(formData)
         });
