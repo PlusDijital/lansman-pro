@@ -704,7 +704,27 @@ async function loadOrdersData() {
             return dateB - dateA;
         });
 
-        const ordersContainer = document.getElementById('admin-orders-container');
+        let ordersContainer = document.getElementById('admin-orders-container');
+        
+        // Eğer container yoksa oluştur
+        if (!ordersContainer) {
+            const ordersSection = document.getElementById('orders');
+            if (ordersSection) {
+                const existingContainer = ordersSection.querySelector('.orders-stats');
+                if (existingContainer) {
+                    const newContainer = document.createElement('div');
+                    newContainer.id = 'admin-orders-container';
+                    newContainer.className = 'admin-orders-list';
+                    existingContainer.insertAdjacentElement('afterend', newContainer);
+                    ordersContainer = newContainer;
+                }
+            }
+        }
+
+        if (!ordersContainer) {
+            console.error('❌ Orders container bulunamadı!');
+            return;
+        }
 
         updateElement('admin-orders-total', orders.length);
         updateElement('admin-orders-pending', orders.filter(o => o.status === 'pending').length);
@@ -1360,6 +1380,37 @@ function getStatusText(status) {
         'cancelled': 'İptal Edildi'
     };
     return statusMap[status] || 'Bilinmiyor';
+}
+
+function getStatusClass(status) {
+    const classMap = {
+        'pending': 'pending',
+        'processing': 'processing',
+        'completed': 'completed',
+        'cancelled': 'cancelled'
+    };
+    return classMap[status] || 'pending';
+}
+
+function getPlatformIcon(platform) {
+    const iconMap = {
+        'etsy': 'fas fa-shopping-bag',
+        'ebay': 'fas fa-gavel',
+        'fiverr': 'fas fa-briefcase'
+    };
+    return iconMap[platform] || 'fas fa-shopping-cart';
+}
+
+function formatOrderDate(dateString) {
+    if (!dateString) return 'Bilinmiyor';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('tr-TR', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
 }
 
 function showAlert(message, type = 'success') {
