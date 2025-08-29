@@ -787,7 +787,7 @@ async function loadOrdersData() {
                         <div class="order-info">
                             <h4>Sipariş #${orderId}</h4>
                             ${order.manual_order_number ? `
-                            <div class="manual-order-badge" style="background: rgba(0, 212, 170, 0.1); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 6px; padding: 0.25rem 0.5rem; margin: 0.5rem 0; display: inline-block;">
+                            <div class="manual-order-badge" style="background: rgba(0, 212, 170, 0.1); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 6px; padding: 0.25rem 0.5rem; display: inline-block;">
                                 <span style="color: #00d4aa; font-size: 0.8rem; font-weight: 600;">
                                     <i class="fas fa-receipt"></i> Order No: ${order.manual_order_number}
                                 </span>
@@ -2024,7 +2024,7 @@ let formChanged = false;
 function markFormChanged() {
     formChanged = true;
     console.log('📝 Form değişikliği tespit edildi');
-    
+
     // Save butonunu vurgula
     const saveBtn = document.querySelector('#saveManualInfo');
     if (saveBtn && !saveBtn.disabled) {
@@ -2530,7 +2530,7 @@ async function saveManualOrderInfo(orderId) {
             if (apiResponse.ok) {
                 const result = await apiResponse.json();
                 console.log('✅ API yanıtı:', result);
-                
+
                 showAlert(`📝 ${commentDetails.length} yorum için bilgiler başarıyla kaydedildi!`, 'success');
 
                 // Orders listesini güncelle - sadece gerekirse
@@ -2572,7 +2572,7 @@ async function saveManualOrderInfo(orderId) {
                 showAlert(`📝 ${commentDetails.length} yorum için bilgiler kaydedildi! (Local)`, 'success');
 
                 await loadOrdersData();
-                
+
                 setTimeout(() => {
                     closeOrderDetailsModal();
                 }, 1500);
