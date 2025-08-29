@@ -2993,32 +2993,64 @@ function displayProductInfo(product) {
 
 function updatePriceFromProduct(productPrice) {
     const commentCount = parseInt(document.getElementById('commentCount')?.value || 5);
-    let basePrice = commentCount * 8; // Varsayılan yorum başına fiyat
+    let basePrice = commentCount * 8; // Yorum başına $8
 
-    // Ürün fiyatını baz alarak hesaplama yap
-    // Örneğin, ürün fiyatının %X'i kadar işlem ücreti alabilirsiniz.
-    // Şimdilik sadece ürün fiyatını bir referans olarak gösteriyoruz.
-    // Gerçek fiyatlandırma mantığı buraya eklenmeli.
+    // İndirim hesaplama
+    let discountPercent = 0;
+    let discountAmount = 0;
 
-    // Örnek: Ürün fiyatının yarısı kadar işlem ücreti
-    const serviceFee = productPrice * 0.5;
-    const totalPrice = basePrice + serviceFee;
+    if (parseInt(commentCount) >= 30) {
+        discountPercent = 15;
+    } else if (parseInt(commentCount) >= 25) {
+        discountPercent = 10;
+    } else if (parseInt(commentCount) >= 15) {
+        discountPercent = 5;
+    }
+
+    if (discountPercent > 0) {
+        discountAmount = Math.round((basePrice * discountPercent) / 100);
+        basePrice = basePrice - discountAmount;
+    }
+
+    // Teslimat ücreti
+    const deliveryRadios = document.querySelectorAll('input[name="delivery"]:checked');
+    const selectedDelivery = deliveryRadios[0]?.value || '3days';
+    let deliveryPrice = selectedDelivery === '24h' ? 20 : 0;
+
+    const totalPrice = basePrice + deliveryPrice;
 
     // Fiyat alanlarını güncelle
     const basePriceElement = document.getElementById('basePrice');
-    const serviceFeeElement = document.getElementById('serviceFee'); // Yeni alan eklendi
+    const deliveryPriceElement = document.getElementById('deliveryPrice');
     const totalPriceElement = document.getElementById('totalPrice');
+    const discountElement = document.getElementById('discountPrice');
+    const discountRowElement = document.getElementById('discountRow');
 
     if (basePriceElement) {
-        basePriceElement.textContent = `$${basePrice}`; // Temel yorum fiyatı
-    }
-    if (serviceFeeElement) {
-        serviceFeeElement.textContent = `$${serviceFee.toFixed(2)}`;
-        serviceFeeElement.parentElement.style.display = 'flex'; // Satırı görünür yap
-    }
-    if (totalPriceElement) {
-        totalPriceElement.textContent = `$${totalPrice.toFixed(2)}`;
+        if (discountPercent > 0) {
+            const originalPrice = parseInt(commentCount) * 8;
+            basePriceElement.innerHTML = `<span style="text-decoration: line-through; color: #a0a0a0;">$${originalPrice}</span> $${basePrice}`;
+        } else {
+            basePriceElement.textContent = `$${basePrice}`;
+        }
     }
 
-    console.log(`💰 Fiyatlar güncellendi: Temel Yorum Fiyatı: $${basePrice}, Hizmet Ücreti: $${serviceFee.toFixed(2)}, Toplam: $${totalPrice.toFixed(2)}`);
+    if (discountElement && discountRowElement) {
+        if (discountPercent > 0) {
+            discountElement.textContent = `-$${discountAmount} (%${discountPercent} indirim)`;
+            discountRowElement.style.display = 'flex';
+        } else {
+            discountRowElement.style.display = 'none';
+        }
+    }
+
+    if (deliveryPriceElement) {
+        deliveryPriceElement.textContent = `$${deliveryPrice}`;
+    }
+    
+    if (totalPriceElement) {
+        totalPriceElement.textContent = `$${totalPrice}`;
+    }
+
+    console.log(`💰 Fiyatlar güncellendi - Ürün Fiyatı: $${productPrice}, Yorum Fiyatı: $${basePrice}, Toplam: $${totalPrice}`);
 }
