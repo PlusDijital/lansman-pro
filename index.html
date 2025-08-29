@@ -115,8 +115,12 @@
 
                 <!-- Desktop Header Buttons -->
                 <div class="header-buttons desktop-only">
-                    <a href="auth.html" class="btn btn-outline">Giriş Yap</a>
-                    <a href="auth.html" class="btn btn-primary pulse-animation">Kayıt Ol</a>
+                    <div class="header-right" id="headerAuth">
+                    <a href="auth.html" class="btn btn-outline" id="loginBtn">Giriş Yap</a>
+                    <a href="auth.html" class="btn btn-primary" id="registerBtn">Kayıt Ol</a>
+                    <a href="dashboard.html" class="btn btn-primary" id="dashboardBtn" style="display: none;">Dashboard</a>
+                    <button onclick="logoutFromHome()" class="btn btn-outline" id="logoutBtn" style="display: none;">Çıkış Yap</button>
+                </div>
                 </div>
 
                 <!-- Mobile Header Buttons -->

@@ -317,11 +317,21 @@ function checkAuthStatus() {
     const token = localStorage.getItem(CONFIG.TOKEN_KEY);
     const user = localStorage.getItem(CONFIG.USER_KEY);
     
-    if (token && user) {
+    // URL parametrelerini kontrol et - eğer kullanıcı manual giriş yapmak istiyorsa
+    const urlParams = new URLSearchParams(window.location.search);
+    const forceLogin = urlParams.get('force') === 'true';
+    
+    if (token && user && !forceLogin) {
         // User is logged in, redirect to dashboard if on auth page
         if (window.location.pathname.includes('auth.html') || window.location.pathname === '/') {
             console.log('User already logged in, redirecting to dashboard');
-            window.location.href = 'dashboard.html';
+            
+            // Kullanıcıya bilgi ver
+            showMessage('Zaten giriş yapmışsınız. Dashboard\'a yönlendiriliyorsunuz...', 'info');
+            
+            setTimeout(() => {
+                window.location.href = 'dashboard.html';
+            }, 1500);
         }
     }
 }

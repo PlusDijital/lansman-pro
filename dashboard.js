@@ -2166,9 +2166,14 @@ function logout() {
     if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
         localStorage.removeItem('trustreviewz_token');
         localStorage.removeItem('trustreviewz_user');
+        
+        // Tüm ilgili verileri temizle
+        localStorage.removeItem('userOrders');
+        localStorage.removeItem('notifications');
+        
         showAlert('Başarıyla çıkış yapıldı!', 'success');
         setTimeout(() => {
-            window.location.href = 'auth.html';
+            window.location.href = 'auth.html?force=true';
         }, 1000);
     }
     closeAllMenus();

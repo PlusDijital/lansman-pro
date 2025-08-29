@@ -387,12 +387,15 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // Button click handlers
 document.addEventListener('DOMContentLoaded', function() {
+    // Giriş durumunu kontrol et
+    checkUserStatus();
+
     // Login buttons
     const loginButtons = document.querySelectorAll('.btn');
     loginButtons.forEach(button => {
         if (button.textContent.includes('Giriş Yap')) {
             button.addEventListener('click', function() {
-                alert('Giriş formu yakında açılacak!');
+                window.location.href = 'auth.html';
             });
         }
     });
@@ -403,10 +406,8 @@ document.addEventListener('DOMContentLoaded', function() {
         if (button.textContent.includes('Kayıt Ol') || button.textContent.includes('Hemen Kayıt')) {
             button.addEventListener('click', function() {
                 window.location.href = 'auth.html';
-            });
-        }
+        });
     });
-});
 
     // Package selection buttons
     const packageButtons = document.querySelectorAll('.pricing-btn');
@@ -416,6 +417,47 @@ document.addEventListener('DOMContentLoaded', function() {
             alert(`${packageTitle} paketi seçildi! Ödeme sayfası yakında açılacak.`);
         });
     });
+});
+
+    // Giriş durumu kontrolü
+    function checkUserStatus() {
+        const token = localStorage.getItem('trustreviewz_token');
+        const user = localStorage.getItem('trustreviewz_user');
+
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const dashboardBtn = document.getElementById('dashboardBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        if (token && user) {
+            // Kullanıcı giriş yapmış
+            if (loginBtn) loginBtn.style.display = 'none';
+            if (registerBtn) registerBtn.style.display = 'none';
+            if (dashboardBtn) dashboardBtn.style.display = 'inline-block';
+            if (logoutBtn) logoutBtn.style.display = 'inline-block';
+        } else {
+            // Kullanıcı giriş yapmamış
+            if (loginBtn) loginBtn.style.display = 'inline-block';
+            if (registerBtn) registerBtn.style.display = 'inline-block';
+            if (dashboardBtn) dashboardBtn.style.display = 'none';
+            if (logoutBtn) logoutBtn.style.display = 'none';
+        }
+    }
+
+    // Ana sayfadan çıkış yapma
+    function logoutFromHome() {
+        if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+            localStorage.removeItem('trustreviewz_token');
+            localStorage.removeItem('trustreviewz_user');
+            localStorage.removeItem('userOrders');
+            localStorage.removeItem('notifications');
+
+            // Butonları güncelle
+            checkUserStatus();
+
+            alert('Başarıyla çıkış yapıldı!');
+        }
+    }
 
 // Load admin data and apply to site
 function loadAdminData() {
@@ -525,8 +567,7 @@ function applyAdminData(data) {
 
         if (ctaTitle && data.cta.title) ctaTitle.innerHTML = data.cta.title.replace(/\n/g, '<br>');
         if (ctaDescription && data.cta.description) ctaDescription.textContent = data.cta.description;
-        if (ctaUrgency && data.cta.urgency) ctaUrgency.textContent = data.cta.urgency;
-        if (ctaGuarantee && data.cta.guarantee) ctaGuarantee.textContent = data.cta.guarantee;
+        if (ctaUrgency && data.cta.urgency) ctaUrgency.textContent = data.cta.urgency;        if (ctaGuarantee && data.cta.guarantee) ctaGuarantee.textContent = data.cta.guarantee;
 
         // Apply CTA stats
         if (data.cta.stats && data.cta.stats.length > 0) {
@@ -885,3 +926,7 @@ function setDefaultValues() {
     const ctaUrgency = getValue('cta-urgency') || 'Sınırlı Süre İçin!';
     const ctaGuarantee = getValue('cta-guarantee') || '30 Gün Para İade Garantisi';
 }
+// Loading Animation
+window.addEventListener('load', function() {
+    document.body.classList.add('loaded');
+});
