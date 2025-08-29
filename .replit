@@ -1,6 +1,6 @@
 
 entrypoint = "index.html"
-modules = ["web", "nodejs-20"]
+modules = ["web", "nodejs-20", "postgresql-16"]
 
 [nix]
 channel = "stable-24_11"
