@@ -1435,6 +1435,121 @@ function viewOrderDetails(orderId) {
                             </div>
                         </div>
                         ` : ''}
+
+                        <!-- Yorum Bilgileri Bölümü -->
+                        ${(() => {
+                            const commentCount = order.commentCount || 0;
+                            console.log(`📝 Dashboard detaylarında ${commentCount} yorum için kart oluşturuluyor`);
+
+                            if (commentCount === 0) {
+                                return '';
+                            }
+
+                            let commentCardsHTML = `
+                            <div class="detail-section">
+                                <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-comments"></i> Yorum Bilgileri - ${commentCount} Adet
+                                </h4>
+                                <div style="display: grid; gap: 1rem;">
+                            `;
+
+                            for (let i = 1; i <= commentCount; i++) {
+                                // Comment details verisini kontrol et
+                                const commentDetail = order.comment_details ? 
+                                    order.comment_details.find(detail => 
+                                        (detail.comment_index === i || detail.commentIndex === i)
+                                    ) : null;
+
+                                const orderNumber = commentDetail?.order_number || commentDetail?.orderNumber || null;
+                                const trackingNumber = commentDetail?.tracking_number || commentDetail?.trackingNumber || null;
+                                const shippingStatus = commentDetail?.shipping_status || commentDetail?.shippingStatus || 'not_shipped';
+                                const shippingNotes = commentDetail?.shipping_notes || commentDetail?.shippingNotes || null;
+
+                                const hasData = orderNumber || trackingNumber || shippingNotes;
+
+                                commentCardsHTML += `
+                                <div class="comment-info-card" style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 8px; padding: 1rem; position: relative;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                                        <div style="width: 28px; height: 28px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 0.8rem;">
+                                            ${i}
+                                        </div>
+                                        <span style="color: var(--text-primary); font-weight: 600; font-size: 1rem;">${i}. Yorum</span>
+                                        <span style="color: var(--text-secondary); font-size: 0.8rem; margin-left: auto;">
+                                            <i class="fas fa-comment"></i> ${i}/${commentCount}
+                                        </span>
+                                        ${hasData ? 
+                                            '<span style="color: var(--primary-color); font-size: 0.7rem; background: rgba(0, 212, 170, 0.1); padding: 0.2rem 0.4rem; border-radius: 4px; margin-left: 0.5rem;"><i class="fas fa-check"></i> Bilgiler Mevcut</span>' : 
+                                            '<span style="color: var(--text-secondary); font-size: 0.7rem; background: rgba(255, 255, 255, 0.05); padding: 0.2rem 0.4rem; border-radius: 4px; margin-left: 0.5rem;"><i class="fas fa-clock"></i> Bilgi Bekleniyor</span>'
+                                        }
+                                    </div>
+
+                                    ${hasData ? `
+                                    <div style="display: grid; gap: 0.75rem;">
+                                        ${orderNumber ? `
+                                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                                            <span style="color: var(--text-secondary); font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                                                <i class="fas fa-receipt" style="color: var(--primary-color);"></i>
+                                                Order No:
+                                            </span>
+                                            <span style="color: var(--primary-color); font-family: monospace; font-weight: 700; background: rgba(0, 212, 170, 0.1); padding: 0.25rem 0.5rem; border-radius: 4px;">${orderNumber}</span>
+                                        </div>
+                                        ` : ''}
+
+                                        ${trackingNumber ? `
+                                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                                            <span style="color: var(--text-secondary); font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                                                <i class="fas fa-truck" style="color: var(--primary-color);"></i>
+                                                Kargo Takip:
+                                            </span>
+                                            <span style="color: var(--primary-color); font-family: monospace; font-weight: 700;">${trackingNumber}</span>
+                                        </div>
+                                        ` : ''}
+
+                                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                                            <span style="color: var(--text-secondary); font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                                                <i class="fas fa-shipping-fast" style="color: var(--primary-color);"></i>
+                                                Durum:
+                                            </span>
+                                            <span class="shipping-status ${getShippingStatusClass(shippingStatus)}" style="font-size: 0.8rem; padding: 0.25rem 0.5rem;">${getShippingStatusText(shippingStatus)}</span>
+                                        </div>
+
+                                        ${shippingNotes ? `
+                                        <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 0.75rem; margin-top: 0.25rem;">
+                                            <span style="color: var(--text-secondary); font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                                                <i class="fas fa-sticky-note" style="color: var(--primary-color);"></i>
+                                                Notlar:
+                                            </span>
+                                            <div style="color: var(--text-primary); font-style: italic; background: rgba(51, 51, 68, 0.3); padding: 0.5rem; border-radius: 4px; font-size: 0.9rem;">
+                                                "${shippingNotes}"
+                                            </div>
+                                        </div>
+                                        ` : ''}
+                                    </div>
+                                    ` : `
+                                    <div style="text-align: center; padding: 1.5rem; background: rgba(255, 255, 255, 0.02); border: 1px dashed rgba(255, 255, 255, 0.1); border-radius: 6px;">
+                                        <i class="fas fa-clock" style="font-size: 1.5rem; color: var(--text-secondary); margin-bottom: 0.5rem;"></i>
+                                        <p style="color: var(--text-secondary); margin: 0; font-size: 0.9rem;">Bu yorum için henüz bilgi girilmemiş</p>
+                                        <small style="color: var(--text-secondary); opacity: 0.7;">Admin panelden Order No ve Kargo Takip bilgileri eklenecek</small>
+                                    </div>
+                                    `}
+                                </div>
+                                `;
+                            }
+
+                            commentCardsHTML += `
+                                </div>
+                                <div style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 6px; padding: 0.75rem; margin-top: 1rem;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--primary-color);">
+                                        <i class="fas fa-info-circle"></i>
+                                        <small><strong>Bilgi:</strong> Her yorum için ayrı Order No ve Kargo Takip numarası admin tarafından atanacaktır.</small>
+                                    </div>
+                                </div>
+                            </div>
+                            `;
+
+                            console.log(`✅ ${commentCount} adet yorum kartı oluşturuldu`);
+                            return commentCardsHTML;
+                        })()}
                     </div>
                 </div>
 
@@ -1839,6 +1954,121 @@ function viewOrderDetails(orderId) {
                             </div>
                         </div>
                         ` : ''}
+
+                        <!-- Yorum Bilgileri Bölümü -->
+                        ${(() => {
+                            const commentCount = order.commentCount || 0;
+                            console.log(`📝 Dashboard detaylarında ${commentCount} yorum için kart oluşturuluyor`);
+
+                            if (commentCount === 0) {
+                                return '';
+                            }
+
+                            let commentCardsHTML = `
+                            <div class="detail-section">
+                                <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-comments"></i> Yorum Bilgileri - ${commentCount} Adet
+                                </h4>
+                                <div style="display: grid; gap: 1rem;">
+                            `;
+
+                            for (let i = 1; i <= commentCount; i++) {
+                                // Comment details verisini kontrol et
+                                const commentDetail = order.comment_details ? 
+                                    order.comment_details.find(detail => 
+                                        (detail.comment_index === i || detail.commentIndex === i)
+                                    ) : null;
+
+                                const orderNumber = commentDetail?.order_number || commentDetail?.orderNumber || null;
+                                const trackingNumber = commentDetail?.tracking_number || commentDetail?.trackingNumber || null;
+                                const shippingStatus = commentDetail?.shipping_status || commentDetail?.shippingStatus || 'not_shipped';
+                                const shippingNotes = commentDetail?.shipping_notes || commentDetail?.shippingNotes || null;
+
+                                const hasData = orderNumber || trackingNumber || shippingNotes;
+
+                                commentCardsHTML += `
+                                <div class="comment-info-card" style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 8px; padding: 1rem; position: relative;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                                        <div style="width: 28px; height: 28px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 0.8rem;">
+                                            ${i}
+                                        </div>
+                                        <span style="color: var(--text-primary); font-weight: 600; font-size: 1rem;">${i}. Yorum</span>
+                                        <span style="color: var(--text-secondary); font-size: 0.8rem; margin-left: auto;">
+                                            <i class="fas fa-comment"></i> ${i}/${commentCount}
+                                        </span>
+                                        ${hasData ? 
+                                            '<span style="color: var(--primary-color); font-size: 0.7rem; background: rgba(0, 212, 170, 0.1); padding: 0.2rem 0.4rem; border-radius: 4px; margin-left: 0.5rem;"><i class="fas fa-check"></i> Bilgiler Mevcut</span>' : 
+                                            '<span style="color: var(--text-secondary); font-size: 0.7rem; background: rgba(255, 255, 255, 0.05); padding: 0.2rem 0.4rem; border-radius: 4px; margin-left: 0.5rem;"><i class="fas fa-clock"></i> Bilgi Bekleniyor</span>'
+                                        }
+                                    </div>
+
+                                    ${hasData ? `
+                                    <div style="display: grid; gap: 0.75rem;">
+                                        ${orderNumber ? `
+                                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                                            <span style="color: var(--text-secondary); font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                                                <i class="fas fa-receipt" style="color: var(--primary-color);"></i>
+                                                Order No:
+                                            </span>
+                                            <span style="color: var(--primary-color); font-family: monospace; font-weight: 700; background: rgba(0, 212, 170, 0.1); padding: 0.25rem 0.5rem; border-radius: 4px;">${orderNumber}</span>
+                                        </div>
+                                        ` : ''}
+
+                                        ${trackingNumber ? `
+                                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                                            <span style="color: var(--text-secondary); font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                                                <i class="fas fa-truck" style="color: var(--primary-color);"></i>
+                                                Kargo Takip:
+                                            </span>
+                                            <span style="color: var(--primary-color); font-family: monospace; font-weight: 700;">${trackingNumber}</span>
+                                        </div>
+                                        ` : ''}
+
+                                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                                            <span style="color: var(--text-secondary); font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                                                <i class="fas fa-shipping-fast" style="color: var(--primary-color);"></i>
+                                                Durum:
+                                            </span>
+                                            <span class="shipping-status ${getShippingStatusClass(shippingStatus)}" style="font-size: 0.8rem; padding: 0.25rem 0.5rem;">${getShippingStatusText(shippingStatus)}</span>
+                                        </div>
+
+                                        ${shippingNotes ? `
+                                        <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 0.75rem; margin-top: 0.25rem;">
+                                            <span style="color: var(--text-secondary); font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                                                <i class="fas fa-sticky-note" style="color: var(--primary-color);"></i>
+                                                Notlar:
+                                            </span>
+                                            <div style="color: var(--text-primary); font-style: italic; background: rgba(51, 51, 68, 0.3); padding: 0.5rem; border-radius: 4px; font-size: 0.9rem;">
+                                                "${shippingNotes}"
+                                            </div>
+                                        </div>
+                                        ` : ''}
+                                    </div>
+                                    ` : `
+                                    <div style="text-align: center; padding: 1.5rem; background: rgba(255, 255, 255, 0.02); border: 1px dashed rgba(255, 255, 255, 0.1); border-radius: 6px;">
+                                        <i class="fas fa-clock" style="font-size: 1.5rem; color: var(--text-secondary); margin-bottom: 0.5rem;"></i>
+                                        <p style="color: var(--text-secondary); margin: 0; font-size: 0.9rem;">Bu yorum için henüz bilgi girilmemiş</p>
+                                        <small style="color: var(--text-secondary); opacity: 0.7;">Admin panelden Order No ve Kargo Takip bilgileri eklenecek</small>
+                                    </div>
+                                    `}
+                                </div>
+                                `;
+                            }
+
+                            commentCardsHTML += `
+                                </div>
+                                <div style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 6px; padding: 0.75rem; margin-top: 1rem;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--primary-color);">
+                                        <i class="fas fa-info-circle"></i>
+                                        <small><strong>Bilgi:</strong> Her yorum için ayrı Order No ve Kargo Takip numarası admin tarafından atanacaktır.</small>
+                                    </div>
+                                </div>
+                            </div>
+                            `;
+
+                            console.log(`✅ ${commentCount} adet yorum kartı oluşturuldu`);
+                            return commentCardsHTML;
+                        })()}
                     </div>
                 </div>
 
@@ -2817,11 +3047,11 @@ window.addEventListener('storage', function(e) {
         try {
             const statusData = JSON.parse(e.newValue);
             console.log('🔄 Sipariş durumu değişti:', statusData);
-            
+
             refreshOrderData(statusData.orderId);
             addNotification('info', 'Sipariş Durumu Güncellendi',
                 `Sipariş ${statusData.orderId} durumu: ${statusData.newStatus}`);
-            
+
             localStorage.removeItem('admin-order-status-change');
         } catch (error) {
             console.error('Error parsing admin-order-status-change signal:', error);
@@ -2860,11 +3090,11 @@ async function refreshOrderData(orderId) {
 
             // LocalStorage'ı güncelle
             localStorage.setItem('userOrders', JSON.stringify(orders));
-            
+
             // Display'i güncelle
             updateOrdersDisplay();
             updateDashboardStats();
-            
+
             console.log(`✅ Sipariş ${orderId} verileri backend'den güncellendi`);
         }
     } catch (error) {
