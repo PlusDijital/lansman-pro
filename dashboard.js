@@ -2958,14 +2958,24 @@ function initializeProductFetcher() {
             productInfoPreview.style.display = 'block';
 
             try {
+                console.log('🔄 API isteği gönderiliyor:', { url, platform: selectedPlatform });
+                
+                // Timeout kontrolü ekle
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 saniye timeout
+
                 const response = await fetch('/api/products/fetch', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`
                     },
-                    body: JSON.stringify({ url: url, platform: selectedPlatform })
+                    body: JSON.stringify({ url: url, platform: selectedPlatform }),
+                    signal: controller.signal
                 });
+
+                clearTimeout(timeoutId);
+                console.log('📡 API yanıtı alındı, status:', response.status);
 
                 if (!response.ok) {
                     const errorData = await response.json();
@@ -2984,8 +2994,16 @@ function initializeProductFetcher() {
 
             } catch (error) {
                 console.error('❌ Ürün çekme hatası:', error);
-                showAlert(`Hata: ${error.message}`, 'error');
-                productInfoPreview.innerHTML = `<p style="color: red;">${error.message}</p>`;
+                
+                let errorMessage = 'Ürün bilgileri alınamadı';
+                if (error.name === 'AbortError') {
+                    errorMessage = 'İstek zaman aşımına uğradı. Lütfen tekrar deneyin.';
+                } else if (error.message) {
+                    errorMessage = error.message;
+                }
+                
+                showAlert(`Hata: ${errorMessage}`, 'error');
+                productInfoPreview.innerHTML = `<p style="color: red;">${errorMessage}</p>`;
             } finally {
                 // Reset button state
                 fetchProductBtn.innerHTML = '<i class="fas fa-search"></i>';

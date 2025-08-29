@@ -51,6 +51,8 @@ router.post('/fetch', async (req, res) => {
 
 // Etsy ürün bilgilerini çek
 async function fetchEtsyProduct(url) {
+  console.log('🔍 Etsy ürün verisi çekiliyor:', url);
+  
   if (!url.includes('etsy.com')) {
     throw new Error('Geçerli bir Etsy URL\'si girin');
   }
@@ -62,9 +64,12 @@ async function fetchEtsyProduct(url) {
   }
 
   const listingId = listingIdMatch[1];
+  console.log('📋 Listing ID bulundu:', listingId);
 
   // Mock data - gerçek projede web scraping veya API kullanılacak
-  await new Promise(resolve => setTimeout(resolve, 1500));
+  console.log('⏱️ Simülasyon başlıyor...');
+  await new Promise(resolve => setTimeout(resolve, 800)); // Daha kısa timeout
+  console.log('✅ Simülasyon tamamlandı');
 
   const mockProducts = [
     {
@@ -122,7 +127,9 @@ async function fetchEbayProduct(url) {
 
   const itemId = itemIdMatch[1];
 
-  await new Promise(resolve => setTimeout(resolve, 1200));
+  console.log('⏱️ eBay simülasyon başlıyor...');
+  await new Promise(resolve => setTimeout(resolve, 600));
+  console.log('✅ eBay simülasyon tamamlandı');
 
   const mockProducts = [
     {
@@ -161,7 +168,9 @@ async function fetchFiverrProduct(url) {
     throw new Error('Geçerli bir Fiverr URL\'si girin');
   }
 
-  await new Promise(resolve => setTimeout(resolve, 1000));
+  console.log('⏱️ Fiverr simülasyon başlıyor...');
+  await new Promise(resolve => setTimeout(resolve, 500));
+  console.log('✅ Fiverr simülasyon tamamlandı');
 
   const mockServices = [
     {
