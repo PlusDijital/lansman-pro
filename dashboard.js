@@ -1266,10 +1266,16 @@ function updateOrderStats(orders) {
 }
 
 function viewOrderDetails(orderId) {
+    console.log('🔍 Sipariş detayı görüntüleniyor:', orderId);
+    
     const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-    const order = orders.find(o => o.id === orderId);
+    console.log('📦 Mevcut siparişler:', orders.length);
+    
+    const order = orders.find(o => o.id === orderId || o.id.toString() === orderId.toString());
+    console.log('🎯 Bulunan sipariş:', order);
 
     if (!order) {
+        console.error('❌ Sipariş bulunamadı:', orderId);
         showAlert('Sipariş bulunamadı!', 'error');
         return;
     }
@@ -1438,11 +1444,22 @@ function viewOrderDetails(orderId) {
 
                         <!-- Yorum Bilgileri Bölümü -->
                         ${(() => {
-                            const commentCount = order.commentCount || 0;
+                            const commentCount = parseInt(order.commentCount || order.comment_count || 0);
                             console.log(`📝 Dashboard detaylarında ${commentCount} yorum için kart oluşturuluyor`);
+                            console.log('📋 Sipariş objesi:', order);
 
                             if (commentCount === 0) {
-                                return '';
+                                return `
+                                <div class="detail-section">
+                                    <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                        <i class="fas fa-comments"></i> Yorum Bilgileri
+                                    </h4>
+                                    <div style="text-align: center; padding: 2rem; background: rgba(255, 255, 255, 0.02); border-radius: 8px;">
+                                        <i class="fas fa-info-circle" style="font-size: 2rem; color: var(--text-secondary); margin-bottom: 1rem;"></i>
+                                        <p style="color: var(--text-secondary);">Bu sipariş için yorum bilgisi bulunmuyor.</p>
+                                    </div>
+                                </div>
+                                `;
                             }
 
                             let commentCardsHTML = `
@@ -1460,8 +1477,10 @@ function viewOrderDetails(orderId) {
                                         (detail.comment_index === i || detail.commentIndex === i)
                                     ) : null;
 
-                                const orderNumber = commentDetail?.order_number || commentDetail?.orderNumber || null;
-                                const trackingNumber = commentDetail?.tracking_number || commentDetail?.trackingNumber || null;
+                                console.log(`🔍 Yorum ${i} detayı:`, commentDetail);
+
+                                const orderNumber = commentDetail?.order_number || commentDetail?.orderNumber || commentDetail?.manual_order_number || null;
+                                const trackingNumber = commentDetail?.tracking_number || commentDetail?.trackingNumber || commentDetail?.shipping_tracking_number || null;
                                 const shippingStatus = commentDetail?.shipping_status || commentDetail?.shippingStatus || 'not_shipped';
                                 const shippingNotes = commentDetail?.shipping_notes || commentDetail?.shippingNotes || null;
 
@@ -2816,8 +2835,10 @@ window.addEventListener('storage', function(e) {
 // Fresh data alma fonksiyonu
 async function refreshOrderData(orderId) {
     try {
+        console.log('🔄 Sipariş verileri yenileniyor...', orderId || 'tüm siparişler');
+        
         // API'den güncel sipariş verisini al
-        const response = await fetch('/api/orders/user-orders', {
+        const response = await fetch('/api/orders', {
             method: 'GET',
             headers: {
                 'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`,
@@ -2826,8 +2847,8 @@ async function refreshOrderData(orderId) {
         });
 
         if (response.ok) {
-            const data = await response.json();
-            const orders = data.orders || [];
+            const orders = await response.json();
+            console.log('✅ API\'den sipariş verileri alındı:', orders.length);
 
             // LocalStorage'ı güncelle
             localStorage.setItem('userOrders', JSON.stringify(orders));
@@ -2836,7 +2857,11 @@ async function refreshOrderData(orderId) {
             updateOrdersDisplay();
             updateDashboardStats();
 
-            console.log(`✅ Sipariş ${orderId} verileri backend'den güncellendi`);
+            console.log(`✅ Sipariş verileri backend'den güncellendi`);
+        } else {
+            console.log('⚠️ API başarısız, localStorage kullanılıyor');
+            // Fallback: localStorage'dan güncelle
+            updateOrdersDisplay();
         }
     } catch (error) {
         console.error('❌ Sipariş verisi güncelleme hatası:', error);
