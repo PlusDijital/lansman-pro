@@ -3047,7 +3047,7 @@ function updatePriceFromProduct(productPrice) {
     if (deliveryPriceElement) {
         deliveryPriceElement.textContent = `$${deliveryPrice}`;
     }
-    
+
     if (totalPriceElement) {
         totalPriceElement.textContent = `$${totalPrice}`;
     }

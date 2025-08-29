@@ -654,6 +654,37 @@ body {
     transform: translateY(-1px);
 }
 
+/* URL Input Group */
+.url-input-group {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+}
+
+.url-input-group .form-input {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.fetch-product-btn {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    border: none;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    font-size: 0.9rem;
+    min-width: 160px;
+}
+
+.fetch-product-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0, 212, 170, 0.3);
+}
+
 .fetch-product-btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
