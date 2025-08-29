@@ -92,22 +92,13 @@ function initializeDashboard() {
 function initializeCharts() {
     console.log('📊 Initializing charts...');
 
-    // View chart
-    const viewCanvas = document.getElementById('viewChart');
-    if (viewCanvas) {
-        console.log('✅ View chart canvas found');
-        createViewChart(viewCanvas);
+    // Sales chart
+    const salesCanvas = document.getElementById('salesChart');
+    if (salesCanvas) {
+        console.log('✅ Sales chart canvas found');
+        // Chart kodu buraya eklenebilir
     } else {
-        console.log('❌ View chart canvas not found');
-    }
-
-    // Purchase chart
-    const purchaseCanvas = document.getElementById('purchaseChart');
-    if (purchaseCanvas) {
-        console.log('✅ Purchase chart canvas found');
-        createPurchaseChart(purchaseCanvas);
-    } else {
-        console.log('❌ Purchase chart canvas not found');
+        console.log('❌ Sales chart canvas not found');
     }
 
     // Platform chart
@@ -118,122 +109,6 @@ function initializeCharts() {
     } else {
         console.log('❌ Platform chart canvas not found');
     }
-}
-
-function createViewChart(canvas) {
-    const ctx = canvas.getContext('2d');
-    
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-            datasets: [{
-                label: 'View Count',
-                data: [0.2, 0.5, 0.3, 0.8, 0.6, 0.9, 0.4, 0.7],
-                borderColor: '#ffc107',
-                backgroundColor: 'rgba(255, 193, 7, 0.1)',
-                borderWidth: 2,
-                fill: true,
-                tension: 0.4,
-                pointBackgroundColor: '#ffc107',
-                pointBorderColor: '#ffc107',
-                pointRadius: 4
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    display: false
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    max: 1.0,
-                    ticks: {
-                        color: '#a0a0a0',
-                        font: {
-                            size: 10
-                        }
-                    },
-                    grid: {
-                        color: 'rgba(255, 255, 255, 0.1)'
-                    }
-                },
-                x: {
-                    ticks: {
-                        color: '#a0a0a0',
-                        font: {
-                            size: 10
-                        }
-                    },
-                    grid: {
-                        color: 'rgba(255, 255, 255, 0.1)'
-                    }
-                }
-            }
-        }
-    });
-}
-
-function createPurchaseChart(canvas) {
-    const ctx = canvas.getContext('2d');
-    
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
-            datasets: [{
-                label: 'Purchase Count',
-                data: [0.1, 0.3, 0.2, 0.6, 0.4, 0.7, 0.3, 0.5],
-                borderColor: '#00d4aa',
-                backgroundColor: 'rgba(0, 212, 170, 0.1)',
-                borderWidth: 2,
-                fill: true,
-                tension: 0.4,
-                pointBackgroundColor: '#00d4aa',
-                pointBorderColor: '#00d4aa',
-                pointRadius: 4
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    display: false
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    max: 1.0,
-                    ticks: {
-                        color: '#a0a0a0',
-                        font: {
-                            size: 10
-                        }
-                    },
-                    grid: {
-                        color: 'rgba(255, 255, 255, 0.1)'
-                    }
-                },
-                x: {
-                    ticks: {
-                        color: '#a0a0a0',
-                        font: {
-                            size: 10
-                        }
-                    },
-                    grid: {
-                        color: 'rgba(255, 255, 255, 0.1)'
-                    }
-                }
-            }
-        }
-    });
 }
 
 // Sidebar yönetimi

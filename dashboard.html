@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TrustReviewz Dashboard - Kullanıcı Paneli</title>
+    <title>Revumesh Dashboard - Kullanıcı Paneli</title>
     <link rel="stylesheet" href="dashboard.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -18,7 +18,7 @@
                 <div class="logo-icon">
                     <i class="fas fa-chart-line"></i>
                 </div>
-                <span class="logo-text">TrustReviewz</span>
+                <span class="logo-text">Revumesh</span>
             </div>
             <button class="sidebar-toggle" id="sidebarToggle">
                 <i class="fas fa-bars"></i>
@@ -28,13 +28,13 @@
         <nav class="sidebar-nav">
             <div class="nav-section">
                 <h3 class="nav-section-title">Ana Panel</h3>
-                <a href="#dashboard" class="nav-item" data-section="dashboard">
-                    <i class="fas fa-tachometer-alt"></i>
-                    <span>Dashboard</span>
-                </a>
                 <a href="#rating-maker" class="nav-item active" data-section="rating-maker">
                     <i class="fas fa-star-half-alt"></i>
                     <span>Yorum & Rating Yap</span>
+                </a>
+                <a href="#dashboard" class="nav-item" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Ana Sayfa</span>
                 </a>
             </div>
 
@@ -44,14 +44,6 @@
                     <i class="fas fa-shopping-cart"></i>
                     <span>Siparişlerim</span>
                 </a>
-                <a href="#analytics" class="nav-item" data-section="analytics">
-                    <i class="fas fa-chart-bar"></i>
-                    <span>Analitik</span>
-                </a>
-                <a href="#campaigns" class="nav-item" data-section="campaigns">
-                    <i class="fas fa-bullhorn"></i>
-                    <span>Kampanyalar</span>
-                </a>
             </div>
 
             <div class="nav-section">
@@ -59,10 +51,6 @@
                 <a href="#profile" class="nav-item" data-section="profile">
                     <i class="fas fa-user"></i>
                     <span>Profil</span>
-                </a>
-                <a href="#billing" class="nav-item" data-section="billing">
-                    <i class="fas fa-credit-card"></i>
-                    <span>Faturalar</span>
                 </a>
                 <a href="#support" class="nav-item" data-section="support">
                     <i class="fas fa-headset"></i>
@@ -92,14 +80,14 @@
                 <button class="mobile-menu-btn" id="mobileMenuBtn">
                     <i class="fas fa-bars"></i>
                 </button>
-                <h1 class="page-title">Dashboard</h1>
+                <h1 class="page-title">Ana Sayfa</h1>
             </div>
             <div class="header-right">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Ara...">
+                </div>
                 <div class="header-actions">
-                    <button class="btn btn-primary btn-action">
-                        <i class="fas fa-plus"></i>
-                        <span>Yeni Kampanya</span>
-                    </button>
                     <button class="notification-btn">
                         <i class="fas fa-bell"></i>
                         <span class="notification-badge">3</span>
@@ -120,142 +108,74 @@
         <div class="dashboard-content">
             <!-- Dashboard Section -->
             <section id="dashboard" class="content-section">
-                <!-- General Information Header -->
-                <div class="section-info">
-                    <h2 class="section-title">Genel Bilgiler</h2>
-                    <div class="section-actions">
-                        <button class="btn btn-outline btn-small">
-                            <i class="fas fa-eye"></i>
-                            Tutorial İzle
-                        </button>
-                    </div>
-                </div>
-
                 <!-- Stats Cards -->
-                <div class="stats-grid-professional">
-                    <div class="stat-card-pro stat-card-blue">
-                        <div class="stat-card-header">
-                            <div class="stat-icon-pro">
-                                <i class="fas fa-clipboard-list"></i>
-                            </div>
-                            <div class="stat-actions">
-                                <button class="btn-stat-action">
-                                    <i class="fas fa-plus"></i>
-                                    Create
-                                </button>
-                            </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-comment"></i>
                         </div>
-                        <div class="stat-content">
-                            <h3 class="stat-label-pro">PRODUCT PROMOTION</h3>
-                            <div class="stat-number-large">1</div>
+                        <div class="stat-info">
+                            <h3 class="stat-number">0</h3>
+                            <p class="stat-label">Toplam Yorumlar</p>
+                            <span class="stat-change positive">+0% bu ay</span>
                         </div>
                     </div>
 
-                    <div class="stat-card-pro stat-card-orange">
-                        <div class="stat-card-header">
-                            <div class="stat-icon-pro">
-                                <i class="fas fa-key"></i>
-                            </div>
-                            <div class="stat-actions">
-                                <button class="btn-stat-action">
-                                    <i class="fas fa-plus"></i>
-                                    Create
-                                </button>
-                            </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-star"></i>
                         </div>
-                        <div class="stat-content">
-                            <h3 class="stat-label-pro">KEYWORD ANALYSIS</h3>
-                            <div class="stat-number-large">0</div>
+                        <div class="stat-info">
+                            <h3 class="stat-number">0.0</h3>
+                            <p class="stat-label">Ortalama Rating</p>
+                            <span class="stat-change positive">+0.0 bu ay</span>
                         </div>
                     </div>
 
-                    <div class="stat-card-pro stat-card-teal">
-                        <div class="stat-card-header">
-                            <div class="stat-icon-pro">
-                                <i class="fas fa-chart-pie"></i>
-                            </div>
-                            <div class="stat-actions">
-                                <button class="btn-stat-action">
-                                    <i class="fas fa-plus"></i>
-                                    Create
-                                </button>
-                            </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-credit-card"></i>
                         </div>
-                        <div class="stat-content">
-                            <h3 class="stat-label-pro">PPC OPTIMIZATION</h3>
-                            <div class="stat-number-large">0</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card-pro stat-card-red">
-                        <div class="stat-card-header">
-                            <div class="stat-icon-pro">
-                                <i class="fas fa-star"></i>
-                            </div>
-                            <div class="stat-actions">
-                                <button class="btn-stat-action">
-                                    <i class="fas fa-plus"></i>
-                                    Create
-                                </button>
-                            </div>
-                        </div>
-                        <div class="stat-content">
-                            <h3 class="stat-label-pro">Deals</h3>
-                            <div class="stat-number-large">0</div>
+                        <div class="stat-info">
+                            <h3 class="stat-number">$0</h3>
+                            <p class="stat-label">Harcanan Bütçe</p>
+                            <span class="stat-change neutral">Bu ay toplam</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Charts Section -->
-                <div class="charts-section">
-                    <div class="chart-container">
-                        <div class="chart-header">
-                            <h3>View Count</h3>
-                        </div>
-                        <div class="chart-content">
-                            <canvas id="viewChart" width="400" height="200"></canvas>
-                        </div>
-                    </div>
-
-                    <div class="chart-container">
-                        <div class="chart-header">
-                            <h3>Purchase Count</h3>
-                        </div>
-                        <div class="chart-content">
-                            <canvas id="purchaseChart" width="400" height="200"></canvas>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Info Tables Section -->
-                <div class="info-tables">
-                    <div class="info-table-container">
-                        <div class="table-header">
-                            <div class="table-tabs">
-                                <button class="tab-btn active">Picture</button>
-                                <button class="tab-btn">Information</button>
-                                <button class="tab-btn">Schedules</button>
-                            </div>
-                        </div>
-                        <div class="table-content">
-                            <div class="empty-state">
-                                <p>No Campaigns Yet</p>
-                                <small>Lightshot Screenshot</small>
+                <!-- Recent Activity -->
+                <div class="activity-section">
+                    <div class="activity-card">
+                        <h3>Son Aktiviteler</h3>
+                        <div class="activity-list">
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-info"></i>
+                                </div>
+                                <div class="activity-info">
+                                    <p><strong>Hoş geldiniz!</strong> - İlk siparişinizi vererek başlayın</p>
+                                    <span class="activity-time">Şimdi</span>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="info-table-container">
-                        <div class="table-header">
-                            <div class="table-tabs">
-                                <button class="tab-btn active">About Order</button>
-                                <button class="tab-btn">Product</button>
-                            </div>
-                        </div>
-                        <div class="table-content">
-                            <div class="empty-state">
-                                <p>No rebukes yet.</p>
-                            </div>
+                    <div class="quick-actions-card">
+                        <h3>Hızlı İşlemler</h3>
+                        <div class="quick-actions">
+                            <button class="quick-action-btn" data-section="rating-maker">
+                                <i class="fas fa-plus"></i>
+                                <span>Yeni Sipariş</span>
+                            </button>
+                            <button class="quick-action-btn" data-section="orders">
+                                <i class="fas fa-chart-bar"></i>
+                                <span>Siparişlerim</span>
+                            </button>
+                            <button class="quick-action-btn" data-section="support">
+                                <i class="fas fa-headset"></i>
+                                <span>Destek Talebi</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -720,6 +640,71 @@
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Security -->
+                        <div class="profile-section-card">
+                            <div class="profile-section-header">
+                                <h3>Güvenlik</h3>
+                            </div>
+                            <div class="security-list">
+                                <div class="security-item">
+                                    <div class="security-info">
+                                        <h4>Şifre Değiştir</h4>
+                                        <p>Son değişiklik: Hiç değiştirilmemiş</p>
+                                    </div>
+                                    <button class="btn btn-outline btn-small">
+                                        Değiştir
+                                    </button>
+                                </div>
+                                <div class="security-item">
+                                    <div class="security-info">
+                                        <h4>İki Faktörlü Doğrulama</h4>
+                                        <p>Hesap güvenliği için ek koruma</p>
+                                    </div>
+                                    <button class="btn btn-primary btn-small">
+                                        Etkinleştir
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Subscription Info -->
+                        <div class="profile-section-card">
+                            <div class="profile-section-header">
+                                <h3>Abonelik Bilgileri</h3>
+                            </div>
+                            <div class="subscription-info">
+                                <div class="subscription-plan">
+                                    <div class="plan-header">
+                                        <h4>Pro Plan</h4>
+                                        <span class="plan-price">₺99/ay</span>
+                                    </div>
+                                    <p class="plan-status">Aktif - Sonraki ödeme: 15 Şubat 2024</p>
+                                    <div class="plan-features">
+                                        <div class="plan-feature">
+                                            <i class="fas fa-check"></i>
+                                            <span>Sınırsız yorum</span>
+                                        </div>
+                                        <div class="plan-feature">
+                                            <i class="fas fa-check"></i>
+                                            <span>Tüm platformlar</span>
+                                        </div>
+                                        <div class="plan-feature">
+                                            <i class="fas fa-check"></i>
+                                            <span>Öncelikli destek</span>
+                                        </div>
+                                    </div>
+                                    <div class="plan-actions">
+                                        <button class="btn btn-outline btn-small">
+                                            Plan Değiştir
+                                        </button>
+                                        <button class="btn btn-outline btn-small">
+                                            İptal Et
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -787,6 +772,109 @@
                             </div>
                             <h3>Henüz destek talebiniz yok</h3>
                             <p>Bir sorunuz olduğunda buradan bizimle iletişime geçebilirsiniz.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ Section -->
+                <div class="faq-section" id="faqSection" style="display: none;">
+                    <h3>Sık Sorulan Sorular</h3>
+                    <div class="faq-list">
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                <span>Siparişim ne kadar sürede teslim edilir?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Siparişleriniz seçtiğiniz teslimat seçeneğine göre 24 saat ile 7 gün arasında teslim
+                                    edilir. Express teslimat 24 saat, standart teslimat 3 gün, ekonomik teslimat 7 gün
+                                    sürmektedir.</p>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                <span>Hangi platformları destekliyorsunuz?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Şu anda Etsy, eBay ve Fiverr platformlarını destekliyoruz. Yakında Amazon ve diğer
+                                    platformlar da eklenecek.</p>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                <span>Yorumlarınızın güvenilirliği nasıl sağlanıyor?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Tüm yorumlarımız gerçek hesaplardan yapılır ve AI destekli doğal dil işleme
+                                    teknolojisi kullanılarak platform kurallarına uygun şekilde oluşturulur. Her yorum
+                                    benzersizdir ve spam algılama sistemlerini geçecek şekilde optimize edilmiştir.</p>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                <span>İş akışınız nasıl çalışıyor?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>1) Siparişinizi oluşturduktan sonra ödeme yaparsınız 2) Uzman ekibimiz ürününüzü
+                                    analiz eder 3) Yorumlar platformkurallarına uygun şekilde zamanlı olarak dağıtılır
+                                    4) Her aşamada size bilgi verilir ve ilerleme takip edilir 5) Sipariş
+                                    tamamlandığında detaylı rapor alırsınız.</p>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                <span>Hesabımın güvenliği nasıl korunuyor?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Hiçbir zaman hesap bilgilerinizi talep etmiyoruz. Sadece ürün URL'si ile çalışıyoruz.
+                                    Tüm verileriniz SSL şifreleme ile korunur ve platform algoritmaları tarafından
+                                    tespit edilmeyecek şekilde doğal yorum dağıtımı yapılır.</p>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                <span>Para iadesi politikanız nedir?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Eğer siparişiniz belirtilen sürede tamamlanmazsa veya platformlar tarafından tespit
+                                    edilirse %100 para iadesi yapılır. İade işlemi 3-5 iş günü içinde hesabınıza geçer.
+                                    Memnuniyetiniz bizim önceliğimizdir.</p>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                <span>Toplu sipariş indirimleri var mı?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Evet! 15+ yorum siparişlerinde %5, 25+ yorumda %10, 50+ yorumda %15, 100+ yorumda %20
+                                    indirim kazanırsınız. Ayrıca aylık paketlerimiz ve kurumsal müşteriler için özel
+                                    fiyatlandırma seçeneklerimiz bulunmaktadır.</p>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                <span>Yorum kalitesi nasıl kontrol ediliyor?</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Her yorum gönderilmeden önce deneyimli editörlerimiz tarafından kontrol edilir. Doğal
+                                    dil akışı, platform terimleri kullanımı ve müşteri deneyimi açısından
+                                    değerlendirilir. Ayrıca yapay zeka destekli kalite kontrol sistemimiz düşük kaliteli
+                                    içerikleri otomatik olarak filtreler.</p>
+                            </div>
                         </div>
                     </div>
                 </div>
