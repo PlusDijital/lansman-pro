@@ -2968,6 +2968,13 @@ td {
     transform: translateY(-1px);
 }
 
+.btn-track-order:hover {
+    background: rgba(220, 53, 69, 0.2);
+    border-color: #dc3545;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
 .btn-report {
     background: rgba(255, 107, 53, 0.1);
     color: var(--primary-color);

@@ -1171,11 +1171,11 @@ function updateOrdersDisplay() {
                 </div>
 
                 <div class="order-actions">
-                    <button class="btn btn-outline btn-small" onclick="viewOrderDetails('${order.id}')">
+                    <button class="btn-details" onclick="viewOrderDetails('${order.id}')" style="background: rgba(23, 162, 184, 0.1); color: #17a2b8; border: 1px solid rgba(23, 162, 184, 0.3); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; transition: all 0.3s ease; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem;">
                         <i class="fas fa-eye"></i>
                         Detaylar
                     </button>
-                    <button class="btn btn-outline btn-small" onclick="downloadOrderReport('${order.id}')">
+                    <button class="btn-outline btn-small" onclick="downloadOrderReport('${order.id}')">
                         <i class="fas fa-download"></i>
                         Rapor
                     </button>
