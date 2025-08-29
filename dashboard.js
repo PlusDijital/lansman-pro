@@ -309,15 +309,38 @@ function initializePlatformSelector() {
                 updateUrlPlaceholder(selectedPlatform, productUrlInput);
             }
 
-            // Fetch butonunu görünür yap (eğer platform seçildiyse)
-            if (fetchProductBtn) {
-                fetchProductBtn.style.display = selectedPlatform ? 'block' : 'none';
-            }
+            // Fetch butonunu görünür yap
+            showFetchButton();
 
             console.log('🌐 Platform seçildi:', selectedPlatform);
             updatePrice();
         });
     });
+
+    // URL input değiştiğinde de kontrol et
+    if (productUrlInput) {
+        productUrlInput.addEventListener('input', function() {
+            showFetchButton();
+        });
+    }
+}
+
+function showFetchButton() {
+    const fetchProductBtn = document.getElementById('fetchProductBtn');
+    const productUrlInput = document.getElementById('productUrl');
+    
+    if (fetchProductBtn && productUrlInput) {
+        const hasUrl = productUrlInput.value.trim().length > 0;
+        const hasPlatform = selectedPlatform !== null;
+        
+        if (hasUrl && hasPlatform) {
+            fetchProductBtn.style.display = 'block';
+            console.log('✅ Fetch buton görünür yapıldı');
+        } else {
+            fetchProductBtn.style.display = 'none';
+            console.log('❌ Fetch buton gizlendi - URL:', hasUrl, 'Platform:', hasPlatform);
+        }
+    }
 }
 
 function updateUrlPlaceholder(platform, inputElement) {

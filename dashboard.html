@@ -220,9 +220,20 @@
                         <!-- Product URL -->
                         <div class="form-group">
                             <label class="form-label">Ürün/Hizmet URL'si</label>
-                            <input type="url" class="form-input" placeholder="Önce bir platform seçin..."
-                                id="productUrl">
+                            <div class="url-input-group">
+                                <input type="url" class="form-input" placeholder="Önce bir platform seçin..."
+                                    id="productUrl">
+                                <button type="button" class="fetch-product-btn" id="fetchProductBtn" style="display: none;">
+                                    <i class="fas fa-search"></i>
+                                    Ürün Bilgilerini Çek
+                                </button>
+                            </div>
                             <small class="form-hint">Platform seçtikten sonra o platforma uygun URL formatını girebilirsiniz</small>
+                            
+                            <!-- Product Info Preview -->
+                            <div class="product-info-preview" id="productInfoPreview" style="display: none;">
+                                <!-- Ürün bilgileri buraya yüklenecek -->
+                            </div>
                         </div>
 
                         <!-- Custom Comment -->
