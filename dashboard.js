@@ -1810,9 +1810,19 @@ function initializeNotifications() {
     if (userMenuBtn) {
         userMenuBtn.addEventListener('click', function(e) {
             e.stopPropagation();
+            e.preventDefault();
             toggleUserMenu();
         });
     }
+
+    // User menu click handler - alternative approach
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.user-menu-btn')) {
+            e.stopPropagation();
+            e.preventDefault();
+            toggleUserMenu();
+        }
+    });
 
     // Close menus when clicking outside
     document.addEventListener('click', function(e) {
@@ -1998,9 +2008,12 @@ function clearAllNotifications() {
 }
 
 function toggleUserMenu() {
+    console.log('🔄 User menu toggle tetiklendi');
+    
     // Mevcut user menu panelini kaldır
     const existingMenu = document.querySelector('.user-menu-panel');
     if (existingMenu) {
+        console.log('❌ User menu kapatılıyor');
         existingMenu.remove();
         return;
     }
@@ -2011,6 +2024,11 @@ function toggleUserMenu() {
         notificationPanel.remove();
     }
 
+    console.log('✅ User menu açılıyor');
+
+    // User data al
+    const userData = getUserData();
+
     // User menu paneli oluştur
     const userMenuPanel = document.createElement('div');
     userMenuPanel.className = 'user-menu-panel';
@@ -2020,9 +2038,9 @@ function toggleUserMenu() {
                 <i class="fas fa-user"></i>
             </div>
             <div class="user-menu-info">
-                <h4>Ahmet Yılmaz</h4>
-                <p>ahmet.yilmaz@email.com</p>
-                <span class="user-plan-badge">Pro Plan</span>
+                <h4>${userData.name}</h4>
+                <p>${userData.email}</p>
+                <span class="user-plan-badge">${userData.plan}</span>
             </div>
         </div>
         <div class="user-menu-items">
@@ -2460,6 +2478,29 @@ function showAlert(message, type = 'info') {
             }, 300);
         }
     }, 5000);
+}
+
+// User data helper function
+function getUserData() {
+    const storedUser = localStorage.getItem('trustreviewz_user');
+    if (storedUser) {
+        try {
+            const user = JSON.parse(storedUser);
+            return {
+                name: `${user.first_name || 'Kullanıcı'} ${user.last_name || ''}`.trim(),
+                email: user.email || 'user@example.com',
+                plan: user.plan || 'Pro Plan'
+            };
+        } catch (error) {
+            console.error('User data parse hatası:', error);
+        }
+    }
+    
+    return {
+        name: 'Ahmet Yılmaz',
+        email: 'ahmet.yilmaz@email.com', 
+        plan: 'Pro Plan'
+    };
 }
 
 // Window resize handler
