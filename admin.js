@@ -2373,7 +2373,7 @@ function showOrderDetailsModal(order) {
                         <div style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 6px; padding: 0.75rem; margin-top: 1rem;">
                             <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--primary-color);">
                                 <i class="fas fa-info-circle"></i>
-                                <small><strong>Not:</strong> Her yorum için ayrı Order No ve Kargo Takip numarası girin. Müşteri dashboard'ında bu bilgileri görebilecek.</small>
+                                <small style="color: var(--text-secondary); opacity: 0.7;">Müşteri her yorum için ayrı Order No ve Kargo Takip numarası görecektir</small>
                             </div>
                         </div>
                     </div>
