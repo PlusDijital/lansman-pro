@@ -59,6 +59,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/products', require('./routes/products'));
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -93,7 +94,7 @@ app.get('*', (req, res, next) => {
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error('Error occurred:', err.stack);
-  
+
   // Ensure we always send JSON response for API routes
   if (req.path.startsWith('/api/')) {
     res.status(err.status || 500).json({ 

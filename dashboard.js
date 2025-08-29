@@ -287,11 +287,13 @@ function initializeRatingMaker() {
     initializeDeliveryOptions();
     initializePriceCalculator();
     initializeSubmitButton();
+    initializeProductFetcher(); // Yeni fonksiyon eklendi
 }
 
 function initializePlatformSelector() {
     const platformOptions = document.querySelectorAll('.platform-option');
     const productUrlInput = document.getElementById('productUrl');
+    const fetchProductBtn = document.getElementById('fetchProductBtn');
 
     platformOptions.forEach(option => {
         option.addEventListener('click', function() {
@@ -305,6 +307,11 @@ function initializePlatformSelector() {
             // Platform'a göre URL placeholder'ını güncelle
             if (productUrlInput) {
                 updateUrlPlaceholder(selectedPlatform, productUrlInput);
+            }
+
+            // Fetch butonunu görünür yap (eğer platform seçildiyse)
+            if (fetchProductBtn) {
+                fetchProductBtn.style.display = selectedPlatform ? 'block' : 'none';
             }
 
             console.log('🌐 Platform seçildi:', selectedPlatform);
@@ -763,6 +770,8 @@ function resetRatingForm() {
     const customComment = document.getElementById('customComment');
     const keywords = document.getElementById('keywords');
     const commentCount = document.getElementById('commentCount');
+    const productInfoPreview = document.getElementById('productInfoPreview');
+    const fetchProductBtn = document.getElementById('fetchProductBtn');
 
     if (productUrl) productUrl.value = '';
     if (customComment) customComment.value = '';
@@ -773,6 +782,17 @@ function resetRatingForm() {
     const platformOptions = document.querySelectorAll('.platform-option');
     platformOptions.forEach(option => option.classList.remove('active'));
     selectedPlatform = null;
+
+    // Fetch butonunu gizle
+    if (fetchProductBtn) {
+        fetchProductBtn.style.display = 'none';
+    }
+
+    // Preview alanını temizle
+    if (productInfoPreview) {
+        productInfoPreview.style.display = 'none';
+        productInfoPreview.innerHTML = '';
+    }
 
     // Rating'i sıfırla
     selectedRating = 5;
@@ -1267,10 +1287,10 @@ function updateOrderStats(orders) {
 
 function viewOrderDetails(orderId) {
     console.log('🔍 Sipariş detayı görüntüleniyor:', orderId);
-    
+
     const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
     console.log('📦 Mevcut siparişler:', orders.length);
-    
+
     const order = orders.find(o => o.id === orderId || o.id.toString() === orderId.toString());
     console.log('🎯 Bulunan sipariş:', order);
 
@@ -1472,8 +1492,8 @@ function viewOrderDetails(orderId) {
 
                             for (let i = 1; i <= commentCount; i++) {
                                 // Comment details verisini kontrol et
-                                const commentDetail = order.comment_details ? 
-                                    order.comment_details.find(detail => 
+                                const commentDetail = order.comment_details ?
+                                    order.comment_details.find(detail =>
                                         (detail.comment_index === i || detail.commentIndex === i)
                                     ) : null;
 
@@ -1496,8 +1516,8 @@ function viewOrderDetails(orderId) {
                                         <span style="color: var(--text-secondary); font-size: 0.8rem; margin-left: auto;">
                                             <i class="fas fa-comment"></i> ${i}/${commentCount}
                                         </span>
-                                        ${hasData ? 
-                                            '<span style="color: var(--primary-color); font-size: 0.7rem; background: rgba(0, 212, 170, 0.1); padding: 0.2rem 0.4rem; border-radius: 4px; margin-left: 0.5rem;"><i class="fas fa-check"></i> Bilgiler Mevcut</span>' : 
+                                        ${hasData ?
+                                            '<span style="color: var(--primary-color); font-size: 0.7rem; background: rgba(0, 212, 170, 0.1); padding: 0.2rem 0.4rem; border-radius: 4px; margin-left: 0.5rem;"><i class="fas fa-check"></i> Bilgiler Mevcut</span>' :
                                             '<span style="color: var(--text-secondary); font-size: 0.7rem; background: rgba(255, 255, 255, 0.05); padding: 0.2rem 0.4rem; border-radius: 4px; margin-left: 0.5rem;"><i class="fas fa-clock"></i> Bilgi Bekleniyor</span>'
                                         }
                                     </div>
@@ -2028,7 +2048,7 @@ function clearAllNotifications() {
 
 function toggleUserMenu() {
     console.log('🔄 User menu toggle tetiklendi');
-    
+
     // Mevcut user menu panelini kaldır
     const existingMenu = document.querySelector('.user-menu-panel');
     if (existingMenu) {
@@ -2166,11 +2186,11 @@ function logout() {
     if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
         localStorage.removeItem('trustreviewz_token');
         localStorage.removeItem('trustreviewz_user');
-        
+
         // Tüm ilgili verileri temizle
         localStorage.removeItem('userOrders');
         localStorage.removeItem('notifications');
-        
+
         showAlert('Başarıyla çıkış yapıldı!', 'success');
         setTimeout(() => {
             window.location.href = 'auth.html?force=true';
@@ -2519,10 +2539,10 @@ function getUserData() {
             console.error('User data parse hatası:', error);
         }
     }
-    
+
     return {
         name: 'Ahmet Yılmaz',
-        email: 'ahmet.yilmaz@email.com', 
+        email: 'ahmet.yilmaz@email.com',
         plan: 'Pro Plan'
     };
 }
@@ -2841,7 +2861,7 @@ window.addEventListener('storage', function(e) {
 async function refreshOrderData(orderId) {
     try {
         console.log('🔄 Sipariş verileri yenileniyor...', orderId || 'tüm siparişler');
-        
+
         // API'den güncel sipariş verisini al
         const response = await fetch('/api/orders', {
             method: 'GET',
@@ -2880,4 +2900,125 @@ async function refreshAllData() {
     await refreshOrderData();
     updateDashboardStats();
     updateSpentBudget();
+}
+
+// Product fetcher fonksiyonu
+function initializeProductFetcher() {
+    const productUrlInput = document.getElementById('productUrl');
+    const fetchProductBtn = document.getElementById('fetchProductBtn');
+    const productInfoPreview = document.getElementById('productInfoPreview');
+
+    if (productUrlInput && fetchProductBtn && productInfoPreview) {
+        // Input değiştiğinde fetch butonunu görünür yap (eğer platform seçiliyse)
+        productUrlInput.addEventListener('input', function() {
+            fetchProductBtn.style.display = selectedPlatform && this.value ? 'block' : 'none';
+            // Preview'ı temizle
+            productInfoPreview.style.display = 'none';
+            productInfoPreview.innerHTML = '';
+            // Fiyatı sıfırla
+            document.getElementById('productName').textContent = 'Ürün Adı';
+            document.getElementById('productPrice').textContent = '$0.00';
+        });
+
+        // Butona tıklandığında ürün bilgilerini çek
+        fetchProductBtn.addEventListener('click', async function() {
+            const url = productUrlInput.value;
+            if (!url || !selectedPlatform) {
+                showAlert('Lütfen geçerli bir URL ve platform seçin!', 'warning');
+                return;
+            }
+
+            // Loading state
+            fetchProductBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            fetchProductBtn.disabled = true;
+            productInfoPreview.innerHTML = '<p>Ürün bilgileri çekiliyor...</p>';
+            productInfoPreview.style.display = 'block';
+
+            try {
+                const response = await fetch('/api/products/fetch', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`
+                    },
+                    body: JSON.stringify({ url: url, platform: selectedPlatform })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || 'Ürün bilgileri çekilemedi.');
+                }
+
+                const productData = await response.json();
+                console.log('✅ Ürün bilgileri alındı:', productData);
+
+                // UI'yı güncelle
+                displayProductInfo(productData);
+
+                // Fiyatı güncelle
+                updatePriceFromProduct(productData.price);
+
+
+            } catch (error) {
+                console.error('❌ Ürün çekme hatası:', error);
+                showAlert(`Hata: ${error.message}`, 'error');
+                productInfoPreview.innerHTML = `<p style="color: red;">${error.message}</p>`;
+            } finally {
+                // Reset button state
+                fetchProductBtn.innerHTML = '<i class="fas fa-search"></i>';
+                fetchProductBtn.disabled = false;
+            }
+        });
+    }
+}
+
+function displayProductInfo(product) {
+    const productInfoPreview = document.getElementById('productInfoPreview');
+    const productNameElement = document.getElementById('productName');
+    const productPriceElement = document.getElementById('productPrice');
+
+    if (productInfoPreview && productNameElement && productPriceElement) {
+        productInfoPreview.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 15px; background: rgba(0, 212, 170, 0.1); padding: 10px; border-radius: 8px;">
+                ${product.imageUrl ? `<img src="${product.imageUrl}" alt="Product Image" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">` : '<div style="width: 50px; height: 50px; background: rgba(255, 255, 255, 0.1); border-radius: 4px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-image" style="font-size: 24px; color: rgba(255, 255, 255, 0.5);"></i></div>'}
+                <div style="flex-grow: 1;">
+                    <h4 id="productName" style="color: var(--text-primary); margin: 0 0 5px 0; font-size: 1.1rem;">${product.name || 'Ürün Adı Bulunamadı'}</h4>
+                    <p id="productPrice" style="color: var(--primary-color); margin: 0; font-size: 1.2rem; font-weight: 700;">$${product.price ? product.price.toFixed(2) : '0.00'}</p>
+                </div>
+            </div>
+        `;
+        productInfoPreview.style.display = 'block';
+    }
+}
+
+function updatePriceFromProduct(productPrice) {
+    const commentCount = parseInt(document.getElementById('commentCount')?.value || 5);
+    let basePrice = commentCount * 8; // Varsayılan yorum başına fiyat
+
+    // Ürün fiyatını baz alarak hesaplama yap
+    // Örneğin, ürün fiyatının %X'i kadar işlem ücreti alabilirsiniz.
+    // Şimdilik sadece ürün fiyatını bir referans olarak gösteriyoruz.
+    // Gerçek fiyatlandırma mantığı buraya eklenmeli.
+
+    // Örnek: Ürün fiyatının yarısı kadar işlem ücreti
+    const serviceFee = productPrice * 0.5;
+    const totalPrice = basePrice + serviceFee;
+
+    // Fiyat alanlarını güncelle
+    const basePriceElement = document.getElementById('basePrice');
+    const serviceFeeElement = document.getElementById('serviceFee'); // Yeni alan eklendi
+    const totalPriceElement = document.getElementById('totalPrice');
+
+    if (basePriceElement) {
+        basePriceElement.textContent = `$${basePrice}`; // Temel yorum fiyatı
+    }
+    if (serviceFeeElement) {
+        serviceFeeElement.textContent = `$${serviceFee.toFixed(2)}`;
+        serviceFeeElement.parentElement.style.display = 'flex'; // Satırı görünür yap
+    }
+    if (totalPriceElement) {
+        totalPriceElement.textContent = `$${totalPrice.toFixed(2)}`;
+    }
+
+    console.log(`💰 Fiyatlar güncellendi: Temel Yorum Fiyatı: $${basePrice}, Hizmet Ücreti: $${serviceFee.toFixed(2)}, Toplam: $${totalPrice.toFixed(2)}`);
 }
