@@ -330,11 +330,12 @@ function showFetchButton() {
     const productUrlInput = document.getElementById('productUrl');
     
     if (fetchProductBtn && productUrlInput) {
-        const hasUrl = productUrlInput.value.trim().length > 0;
+        const hasUrl = productUrlInput.value.trim().length > 10;
         const hasPlatform = selectedPlatform !== null;
         
         if (hasUrl && hasPlatform) {
             fetchProductBtn.style.display = 'block';
+            fetchProductBtn.innerHTML = '<i class="fas fa-search"></i> Bilgi Çek';
             console.log('✅ Fetch buton görünür yapıldı');
         } else {
             fetchProductBtn.style.display = 'none';
@@ -2932,103 +2933,243 @@ function initializeProductFetcher() {
     const productInfoPreview = document.getElementById('productInfoPreview');
 
     if (productUrlInput && fetchProductBtn && productInfoPreview) {
-        // Input değiştiğinde fetch butonunu görünür yap (eğer platform seçiliyse)
+        // Input değiştiğinde URL doğrula ve platform otomatik seç
         productUrlInput.addEventListener('input', function() {
-            fetchProductBtn.style.display = selectedPlatform && this.value ? 'block' : 'none';
+            const url = this.value.trim();
+            
+            // URL'den platform otomatik seç
+            if (url) {
+                autoSelectPlatform(url);
+            }
+            
+            // Buton görünürlüğü
+            const shouldShowButton = selectedPlatform && url.length > 10;
+            fetchProductBtn.style.display = shouldShowButton ? 'block' : 'none';
+            
+            // Platform seçili değilse uyarı göster
+            if (url.length > 10 && !selectedPlatform) {
+                showAlert('Lütfen önce platform seçin veya desteklenen bir URL girin!', 'warning');
+            }
+            
             // Preview'ı temizle
             productInfoPreview.style.display = 'none';
             productInfoPreview.innerHTML = '';
-            // Fiyatı sıfırla
-            document.getElementById('productName').textContent = 'Ürün Adı';
-            document.getElementById('productPrice').textContent = '$0.00';
         });
 
         // Butona tıklandığında ürün bilgilerini çek
         fetchProductBtn.addEventListener('click', async function() {
-            const url = productUrlInput.value;
-            if (!url || !selectedPlatform) {
-                showAlert('Lütfen geçerli bir URL ve platform seçin!', 'warning');
-                return;
-            }
+            await fetchProductInfo();
+        });
 
-            // Loading state
-            fetchProductBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-            fetchProductBtn.disabled = true;
-            productInfoPreview.innerHTML = '<p>Ürün bilgileri çekiliyor...</p>';
-            productInfoPreview.style.display = 'block';
-
-            try {
-                console.log('🔄 API isteği gönderiliyor:', { url, platform: selectedPlatform });
-                
-                // Timeout kontrolü ekle
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 saniye timeout
-
-                const response = await fetch('/api/products/fetch', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`
-                    },
-                    body: JSON.stringify({ url: url, platform: selectedPlatform }),
-                    signal: controller.signal
-                });
-
-                clearTimeout(timeoutId);
-                console.log('📡 API yanıtı alındı, status:', response.status);
-
-                if (!response.ok) {
-                    const errorData = await response.json();
-                    throw new Error(errorData.message || 'Ürün bilgileri çekilemedi.');
-                }
-
-                const productData = await response.json();
-                console.log('✅ Ürün bilgileri alındı:', productData);
-
-                // UI'yı güncelle
-                displayProductInfo(productData);
-
-                // Fiyatı güncelle
-                updatePriceFromProduct(productData.price);
-
-
-            } catch (error) {
-                console.error('❌ Ürün çekme hatası:', error);
-                
-                let errorMessage = 'Ürün bilgileri alınamadı';
-                if (error.name === 'AbortError') {
-                    errorMessage = 'İstek zaman aşımına uğradı. Lütfen tekrar deneyin.';
-                } else if (error.message) {
-                    errorMessage = error.message;
-                }
-                
-                showAlert(`Hata: ${errorMessage}`, 'error');
-                productInfoPreview.innerHTML = `<p style="color: red;">${errorMessage}</p>`;
-            } finally {
-                // Reset button state
-                fetchProductBtn.innerHTML = '<i class="fas fa-search"></i>';
-                fetchProductBtn.disabled = false;
+        // Enter tuşu ile de çekebilsin
+        productUrlInput.addEventListener('keypress', async function(e) {
+            if (e.key === 'Enter' && selectedPlatform && this.value.trim()) {
+                e.preventDefault();
+                await fetchProductInfo();
             }
         });
+    }
+
+    // Ürün çekme fonksiyonu
+    async function fetchProductInfo() {
+        const url = productUrlInput.value.trim();
+        
+        // Validasyon
+        if (!url) {
+            showAlert('Lütfen ürün URL\'si girin!', 'warning');
+            productUrlInput.focus();
+            return;
+        }
+
+        if (!selectedPlatform) {
+            showAlert('Lütfen platform seçin!', 'warning');
+            return;
+        }
+
+        // URL format kontrolü
+        if (!isValidUrl(url, selectedPlatform)) {
+            showAlert(`Geçerli bir ${selectedPlatform.toUpperCase()} URL\'si girin!`, 'error');
+            return;
+        }
+
+        // Loading state
+        fetchProductBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Çekiliyor...';
+        fetchProductBtn.disabled = true;
+        productInfoPreview.innerHTML = `
+            <div style="text-align: center; padding: 20px; background: rgba(0, 212, 170, 0.1); border-radius: 8px;">
+                <i class="fas fa-spinner fa-spin" style="font-size: 24px; color: var(--primary-color); margin-bottom: 10px;"></i>
+                <p style="color: var(--primary-color); margin: 0; font-weight: 600;">Ürün bilgileri ${selectedPlatform.toUpperCase()}'den çekiliyor...</p>
+                <small style="color: var(--text-secondary);">Bu işlem birkaç saniye sürebilir</small>
+            </div>
+        `;
+        productInfoPreview.style.display = 'block';
+
+        try {
+            console.log('🔄 API isteği gönderiliyor:', { url, platform: selectedPlatform });
+            
+            // Timeout kontrolü - daha uzun süre
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 saniye timeout
+
+            const response = await fetch('/api/products/fetch', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`
+                },
+                body: JSON.stringify({ url: url, platform: selectedPlatform }),
+                signal: controller.signal
+            });
+
+            clearTimeout(timeoutId);
+            console.log('📡 API yanıtı alındı, status:', response.status);
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ message: 'Sunucu hatası' }));
+                throw new Error(errorData.message || `HTTP ${response.status} hatası`);
+            }
+
+            const productData = await response.json();
+            console.log('✅ Ürün bilgileri alındı:', productData);
+
+            if (!productData.success) {
+                throw new Error(productData.message || 'Ürün bilgileri alınamadı');
+            }
+
+            // UI'yı güncelle
+            displayProductInfo(productData);
+            showAlert('✅ Ürün bilgileri başarıyla çekildi!', 'success');
+
+        } catch (error) {
+            console.error('❌ Ürün çekme hatası:', error);
+            
+            let errorMessage = 'Ürün bilgileri alınamadı';
+            if (error.name === 'AbortError') {
+                errorMessage = 'İstek zaman aşımına uğradı. Lütfen tekrar deneyin.';
+            } else if (error.message) {
+                errorMessage = error.message;
+            }
+            
+            showAlert(`❌ ${errorMessage}`, 'error');
+            productInfoPreview.innerHTML = `
+                <div style="text-align: center; padding: 20px; background: rgba(220, 53, 69, 0.1); border: 1px solid rgba(220, 53, 69, 0.3); border-radius: 8px;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 24px; color: #dc3545; margin-bottom: 10px;"></i>
+                    <p style="color: #dc3545; margin: 0; font-weight: 600;">${errorMessage}</p>
+                    <small style="color: var(--text-secondary);">Farklı bir URL deneyin veya destek ile iletişime geçin</small>
+                </div>
+            `;
+        } finally {
+            // Reset button state
+            fetchProductBtn.innerHTML = '<i class="fas fa-search"></i> Bilgi Çek';
+            fetchProductBtn.disabled = false;
+        }
+    }
+
+    // URL'den platform otomatik seçimi
+    function autoSelectPlatform(url) {
+        const platformOptions = document.querySelectorAll('.platform-option');
+        
+        if (url.includes('etsy.com')) {
+            selectPlatformOption('etsy', platformOptions);
+        } else if (url.includes('ebay.com')) {
+            selectPlatformOption('ebay', platformOptions);
+        } else if (url.includes('fiverr.com')) {
+            selectPlatformOption('fiverr', platformOptions);
+        }
+    }
+
+    // Platform seçim yardımcı fonksiyonu
+    function selectPlatformOption(platform, platformOptions) {
+        platformOptions.forEach(opt => opt.classList.remove('active'));
+        const targetOption = document.querySelector(`.platform-option[data-platform="${platform}"]`);
+        if (targetOption) {
+            targetOption.classList.add('active');
+            selectedPlatform = platform;
+            console.log('🌐 Platform otomatik seçildi:', platform);
+        }
+    }
+
+    // URL validasyon fonksiyonu
+    function isValidUrl(url, platform) {
+        const patterns = {
+            'etsy': /etsy\.com\/listing\/\d+/,
+            'ebay': /ebay\.com\/itm\/\d+/,
+            'fiverr': /fiverr\.com\/[^\/]+\/[^\/]+/
+        };
+        
+        return patterns[platform] ? patterns[platform].test(url) : false;
     }
 }
 
 function displayProductInfo(product) {
     const productInfoPreview = document.getElementById('productInfoPreview');
-    const productNameElement = document.getElementById('productName');
-    const productPriceElement = document.getElementById('productPrice');
-
-    if (productInfoPreview && productNameElement && productPriceElement) {
+    
+    if (productInfoPreview) {
+        const productName = product.name || 'Ürün Adı Bulunamadı';
+        const productPrice = product.price || 0;
+        const platform = product.platform || selectedPlatform;
+        const currency = product.currency || 'USD';
+        
         productInfoPreview.innerHTML = `
-            <div style="display: flex; align-items: center; gap: 15px; background: rgba(0, 212, 170, 0.1); padding: 10px; border-radius: 8px;">
-                ${product.imageUrl ? `<img src="${product.imageUrl}" alt="Product Image" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">` : '<div style="width: 50px; height: 50px; background: rgba(255, 255, 255, 0.1); border-radius: 4px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-image" style="font-size: 24px; color: rgba(255, 255, 255, 0.5);"></i></div>'}
-                <div style="flex-grow: 1;">
-                    <h4 id="productName" style="color: var(--text-primary); margin: 0 0 5px 0; font-size: 1.1rem;">${product.name || 'Ürün Adı Bulunamadı'}</h4>
-                    <p id="productPrice" style="color: var(--primary-color); margin: 0; font-size: 1.2rem; font-weight: 700;">$${product.price ? product.price.toFixed(2) : '0.00'}</p>
+            <div style="background: linear-gradient(135deg, rgba(0, 212, 170, 0.1), rgba(0, 184, 148, 0.1)); border: 1px solid rgba(0, 212, 170, 0.3); padding: 1rem; border-radius: 12px; margin: 1rem 0;">
+                <h4 style="color: var(--primary-color); margin: 0 0 1rem 0; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-check-circle"></i>
+                    Ürün Bilgileri Çekildi
+                </h4>
+                
+                <div style="display: flex; align-items: flex-start; gap: 1rem;">
+                    ${product.imageUrl ? 
+                        `<img src="${product.imageUrl}" alt="Product Image" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid rgba(0, 212, 170, 0.3);">` : 
+                        `<div style="width: 80px; height: 80px; background: rgba(255, 255, 255, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255, 255, 255, 0.2);">
+                            <i class="fas fa-image" style="font-size: 2rem; color: rgba(255, 255, 255, 0.5);"></i>
+                        </div>`
+                    }
+                    
+                    <div style="flex: 1;">
+                        <h5 style="color: var(--text-primary); margin: 0 0 0.5rem 0; font-size: 1.1rem; line-height: 1.3;">${productName}</h5>
+                        
+                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                            <span style="color: var(--primary-color); font-size: 1.3rem; font-weight: 700;">
+                                ${currency === 'USD' ? '$' : currency}${productPrice.toFixed(2)}
+                            </span>
+                            <span style="background: rgba(0, 212, 170, 0.2); color: var(--primary-color); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; text-transform: uppercase; font-weight: 600;">
+                                ${platform}
+                            </span>
+                        </div>
+                        
+                        ${product.rating ? `
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <div style="color: #ffd700;">
+                                ${'★'.repeat(Math.floor(product.rating))}${'☆'.repeat(5 - Math.floor(product.rating))}
+                            </div>
+                            <span style="color: var(--text-primary); font-weight: 600;">${product.rating}/5</span>
+                            ${product.reviewCount ? `<span style="color: var(--text-secondary); font-size: 0.9rem;">(${product.reviewCount} yorum)</span>` : ''}
+                        </div>
+                        ` : ''}
+                        
+                        ${product.shopName || product.sellerName ? `
+                        <div style="color: var(--text-secondary); font-size: 0.9rem;">
+                            <i class="fas fa-store" style="margin-right: 0.5rem;"></i>
+                            ${product.shopName || product.sellerName}
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                    <p style="color: var(--text-secondary); margin: 0; font-size: 0.85rem; text-align: center;">
+                        <i class="fas fa-info-circle" style="margin-right: 0.5rem;"></i>
+                        Ürün bilgileri başarıyla çekildi. Şimdi yorum ayarlarınızı yapabilirsiniz.
+                    </p>
                 </div>
             </div>
         `;
         productInfoPreview.style.display = 'block';
+        
+        // Fiyat hesaplamalarını güncelle
+        updatePriceFromProduct(productPrice);
+        
+        console.log(`✅ Ürün bilgileri görüntülendi: ${productName} - $${productPrice}`);
     }
 }
 
