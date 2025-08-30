@@ -735,6 +735,11 @@ async function handleOrderSubmission() { // async yapıldı
             userOrders.push(orderToSave);
             localStorage.setItem('userOrders', JSON.stringify(userOrders));
 
+            // Admin paneli cache'ini de güncelle
+            const adminOrders = JSON.parse(localStorage.getItem('admin-orders-cache') || '[]');
+            adminOrders.push(orderToSave);
+            localStorage.setItem('admin-orders-cache', JSON.stringify(adminOrders));
+
             // Admin paneli için senkronizasyon sinyali gönder
             localStorage.setItem('admin-order-sync', JSON.stringify({
                 action: 'order-created',
@@ -742,10 +747,21 @@ async function handleOrderSubmission() { // async yapıldı
                 timestamp: Date.now()
             }));
 
+            // Cross-tab communication için storage event tetikle
+            window.dispatchEvent(new StorageEvent('storage', {
+                key: 'admin-order-sync',
+                newValue: JSON.stringify({
+                    action: 'order-created',
+                    order: orderToSave,
+                    timestamp: Date.now()
+                })
+            }));
+
             showAlert('Sipariş başarıyla oluşturuldu! 🎉', 'success');
             updateOrdersDisplay();
-            updateSpentBudget(); // Renamed from updateBudgetDisplay to match existing function
-            // closeModal('orderModal'); // Assuming orderModal is the ID of the modal to close
+            updateSpentBudget();
+            
+            console.log('📦 Sipariş admin paneli ile senkronize edildi:', orderToSave.id);
         }
 
         // Bütçe istatistiklerini güncelle

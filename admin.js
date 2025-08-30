@@ -1,3 +1,262 @@
+
+// Gerçek zamanlı senkronizasyon sistemi
+function initializeRealTimeSync() {
+    console.log('🔄 Gerçek zamanlı senkronizasyon başlatılıyor...');
+    
+    // Her 5 saniyede bir siparişleri kontrol et
+    setInterval(async () => {
+        await checkForNewOrders();
+    }, 5000);
+    
+    // Her 10 saniyede bir kullanıcıları kontrol et
+    setInterval(async () => {
+        await checkForNewUsers();
+    }, 10000);
+}
+
+// Yeni siparişleri kontrol et
+async function checkForNewOrders() {
+    try {
+        const response = await fetch('/api/admin/orders');
+        if (response.ok) {
+            const data = await response.json();
+            const orders = data.orders || [];
+            
+            // Local storage'daki sipariş sayısı ile karşılaştır
+            const localOrders = JSON.parse(localStorage.getItem('admin-orders-cache') || '[]');
+            
+            if (orders.length > localOrders.length) {
+                console.log('🎉 Yeni sipariş tespit edildi!');
+                
+                // Yeni siparişleri bul
+                const newOrders = orders.filter(order => 
+                    !localOrders.find(local => local.id === order.id)
+                );
+                
+                // Her yeni sipariş için bildirim ekle
+                newOrders.forEach(order => {
+                    addAdminNotification(
+                        'order', 
+                        `Yeni sipariş: ${order.platform?.toUpperCase()} - $${order.total_price} - ${order.user || 'Bilinmeyen kullanıcı'}`,
+                        order.id
+                    );
+                });
+                
+                // Cache'i güncelle
+                localStorage.setItem('admin-orders-cache', JSON.stringify(orders));
+                
+                // UI'yi güncelle
+                if (currentSection === 'orders') {
+                    loadOrdersData();
+                }
+                loadDashboardData();
+                
+                // Ana alert göster
+                const newOrdersCount = orders.length - localOrders.length;
+                showAlert(`${newOrdersCount} yeni sipariş alındı! 🛒`, 'success');
+            }
+        }
+    } catch (error) {
+        console.error('❌ Sipariş kontrol hatası:', error);
+    }
+}
+
+
+// Admin bildirim sistemi
+let adminNotifications = [];
+
+function toggleAdminNotifications() {
+    const panel = document.getElementById('adminNotificationPanel');
+    if (panel.style.display === 'none' || !panel.style.display) {
+        panel.style.display = 'block';
+        markAllNotificationsAsRead();
+    } else {
+        panel.style.display = 'none';
+    }
+}
+
+function closeAdminNotifications() {
+    const panel = document.getElementById('adminNotificationPanel');
+    panel.style.display = 'none';
+}
+
+function addAdminNotification(type, message, orderId = null) {
+    const notification = {
+        id: Date.now(),
+        type: type,
+        message: message,
+        orderId: orderId,
+        timestamp: new Date(),
+        read: false
+    };
+    
+    adminNotifications.unshift(notification);
+    
+    // En fazla 20 bildirim sakla
+    if (adminNotifications.length > 20) {
+        adminNotifications = adminNotifications.slice(0, 20);
+    }
+    
+    updateNotificationDisplay();
+    updateNotificationBadge();
+    
+    console.log('📢 Admin bildirimi eklendi:', message);
+}
+
+function updateNotificationDisplay() {
+    const list = document.getElementById('adminNotificationList');
+    if (!list) return;
+    
+    if (adminNotifications.length === 0) {
+        list.innerHTML = `
+            <div class="empty-notification" style="text-align: center; color: #a0a0a0; padding: 2rem;">
+                <i class="fas fa-info-circle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                <p>Henüz bildirim yok</p>
+            </div>
+        `;
+        return;
+    }
+    
+    let html = '';
+    adminNotifications.forEach(notification => {
+        const timeAgo = getTimeAgo(notification.timestamp);
+        const typeIcon = notification.type === 'order' ? 'fas fa-shopping-cart' : 
+                        notification.type === 'user' ? 'fas fa-user-plus' : 'fas fa-info-circle';
+        const typeColor = notification.type === 'order' ? '#00d4aa' : 
+                         notification.type === 'user' ? '#ffc107' : '#17a2b8';
+        
+        html += `
+            <div class="admin-notification-item" style="padding: 0.75rem; margin-bottom: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 8px; border-left: 3px solid ${typeColor}; ${!notification.read ? 'background: rgba(0, 212, 170, 0.05);' : ''}">
+                <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
+                    <i class="${typeIcon}" style="color: ${typeColor}; margin-top: 0.25rem;"></i>
+                    <div style="flex: 1;">
+                        <p style="color: #ffffff; margin: 0 0 0.25rem 0; font-size: 0.9rem;">${notification.message}</p>
+                        <small style="color: #a0a0a0; font-size: 0.75rem;">${timeAgo}</small>
+                        ${notification.orderId ? `
+                            <button onclick="viewOrderFromNotification('${notification.orderId}')" style="background: none; border: 1px solid ${typeColor}; color: ${typeColor}; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.7rem; margin-top: 0.5rem; cursor: pointer;">
+                                Siparişi Görüntüle
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    list.innerHTML = html;
+}
+
+function updateNotificationBadge() {
+    const badge = document.getElementById('adminNotificationBadge');
+    if (!badge) return;
+    
+    const unreadCount = adminNotifications.filter(n => !n.read).length;
+    
+    if (unreadCount > 0) {
+        badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+        badge.style.display = 'flex';
+    } else {
+        badge.style.display = 'none';
+    }
+}
+
+function markAllNotificationsAsRead() {
+    adminNotifications.forEach(n => n.read = true);
+    updateNotificationDisplay();
+    updateNotificationBadge();
+}
+
+function viewOrderFromNotification(orderId) {
+    // Orders bölümüne git ve ilgili siparişi görüntüle
+    showSection('orders');
+    
+    // Nav'i güncelle
+    const navItems = document.querySelectorAll('.nav-item');
+    navItems.forEach(item => item.classList.remove('active'));
+    const ordersNavItem = document.querySelector('.nav-item[data-section="orders"]');
+    if (ordersNavItem) {
+        ordersNavItem.classList.add('active');
+    }
+    
+    // Bildirim panelini kapat
+    closeAdminNotifications();
+    
+    setTimeout(() => {
+        // Siparişi vurgula
+        const orderElement = document.querySelector(`[data-order-id="${orderId}"]`);
+        if (orderElement) {
+            orderElement.style.border = '2px solid #00d4aa';
+            orderElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }, 500);
+}
+
+function getTimeAgo(timestamp) {
+    const now = new Date();
+    const diff = now - timestamp;
+    const minutes = Math.floor(diff / 60000);
+    const hours = Math.floor(diff / 3600000);
+    const days = Math.floor(diff / 86400000);
+    
+    if (minutes < 1) return 'Az önce';
+    if (minutes < 60) return `${minutes} dk önce`;
+    if (hours < 24) return `${hours} sa önce`;
+    return `${days} gün önce`;
+}
+
+
+// Yeni kullanıcıları kontrol et
+async function checkForNewUsers() {
+    try {
+        const response = await fetch('/api/admin/users');
+        if (response.ok) {
+            const data = await response.json();
+            const users = data.users || [];
+            
+            // Local storage'daki kullanıcı sayısı ile karşılaştır
+            const localUsers = JSON.parse(localStorage.getItem('admin-users-cache') || '[]');
+            
+            if (users.length > localUsers.length) {
+                console.log('🎉 Yeni kullanıcı tespit edildi!');
+                
+                // Yeni kullanıcıları bul
+                const newUsers = users.filter(user => 
+                    !localUsers.find(local => local.id === user.id)
+                );
+                
+                // Her yeni kullanıcı için bildirim ekle
+                newUsers.forEach(user => {
+                    const userName = `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Bilinmeyen';
+                    addAdminNotification(
+                        'user', 
+                        `Yeni kullanıcı kaydı: ${userName} (${user.email}) - ${user.plan || 'Basic'} plan`,
+                        null
+                    );
+                });
+                
+                // Cache'i güncelle
+                localStorage.setItem('admin-users-cache', JSON.stringify(users));
+                
+                // UI'yi güncelle
+                if (currentSection === 'users') {
+                    loadUsersData();
+                }
+                if (currentSection === 'new-members') {
+                    loadNewMembersData();
+                }
+                loadDashboardData();
+                
+                // Ana alert göster
+                const newUsersCount = users.length - localUsers.length;
+                showAlert(`${newUsersCount} yeni kullanıcı kaydoldu! 👥`, 'success');
+            }
+        }
+    } catch (error) {
+        console.error('❌ Kullanıcı kontrol hatası:', error);
+    }
+}
+
+
 // Admin Panel JavaScript - Dashboard Uyumlu Versiyon
 
 // API Base URL  
@@ -322,7 +581,8 @@ function initializeAdminPanel() {
     // Geçmiş siparişleri migrate et
     migrateExistingOrders();
 
-    // Diğer veriler lazy loading ile yüklenecek
+    // Gerçek zamanlı sipariş senkronizasyonu başlat
+    initializeRealTimeSync();
 
     // Listen for storage changes to update user data in real-time
     window.addEventListener('storage', function(e) {
@@ -782,7 +1042,7 @@ async function loadOrdersData() {
             const orderId = order.id || 'order_' + (order.timestamp || Date.now());
 
             ordersHTML += `
-                <div class="order-card">
+                <div class="order-card" data-order-id="${orderId}">
                     <div class="order-header">
                         <div class="order-info">
                             <h4>Sipariş #${orderId}</h4>
