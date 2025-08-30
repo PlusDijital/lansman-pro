@@ -1010,6 +1010,55 @@ function toggleFAQ(element) {
     }
 }
 
+// Language dropdown toggle function
+function toggleLanguageDropdown() {
+    const dropdown = document.getElementById('languageDropdown');
+    if (dropdown) {
+        dropdown.classList.toggle('active');
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function closeDropdown(e) {
+        const languageSelector = document.querySelector('.language-selector');
+        if (languageSelector && !languageSelector.contains(e.target)) {
+            dropdown.classList.remove('active');
+            document.removeEventListener('click', closeDropdown);
+        }
+    });
+}
+
+// Change language function
+function changeLanguage(langCode) {
+    const currentLangElement = document.getElementById('currentLanguage');
+    const dropdown = document.getElementById('languageDropdown');
+    
+    if (currentLangElement) {
+        switch(langCode) {
+            case 'tr':
+                currentLangElement.textContent = 'TR';
+                break;
+            case 'en':
+                currentLangElement.textContent = 'EN';
+                break;
+            case 'de':
+                currentLangElement.textContent = 'DE';
+                break;
+            case 'es':
+                currentLangElement.textContent = 'ES';
+                break;
+        }
+    }
+    
+    if (dropdown) {
+        dropdown.classList.remove('active');
+    }
+
+    // Trigger language change if language system is available
+    if (typeof setLanguage === 'function') {
+        setLanguage(langCode);
+    }
+}
+
 // Initialize site
 function initializeSite() {
     console.log('TrustReviewz site initialized');

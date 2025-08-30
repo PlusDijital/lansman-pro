@@ -332,18 +332,25 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 12px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     min-width: 150px;
-    z-index: 1000;
+    z-index: 2000;
     opacity: 0;
     visibility: hidden;
     transform: translateY(-10px);
     transition: all 0.3s ease;
     backdrop-filter: blur(20px);
+    margin-top: 8px;
 }
 
 .language-dropdown.active {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
+}
+
+.language-selector {
+    position: relative;
+    margin-right: 16px;
+    z-index: 2000;
 }
 
 .language-option {
