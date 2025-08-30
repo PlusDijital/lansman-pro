@@ -227,7 +227,7 @@ const LANGUAGES = {
 };
 
 // Language management functions
-let currentLanguage = localStorage.getItem('preferred_language') || 'en';
+let currentLanguage = 'en';
 
 function getCurrentLanguage() {
     return currentLanguage;
@@ -383,17 +383,13 @@ function showLanguageChangeMessage(message) {
 
 // Initialize language system
 function initializeLanguageSystem() {
-    // Set initial language from localStorage or browser
-    const browserLang = navigator.language.substring(0, 2);
+    // Set initial language from localStorage or default to English
     const savedLang = localStorage.getItem('preferred_language');
     
     if (savedLang && LANGUAGES[savedLang]) {
         currentLanguage = savedLang;
-    } else if (LANGUAGES[browserLang]) {
-        currentLanguage = browserLang;
-        localStorage.setItem('preferred_language', browserLang);
     } else {
-        // Default to English if no preference found
+        // Always default to English on first visit
         currentLanguage = 'en';
         localStorage.setItem('preferred_language', 'en');
     }
