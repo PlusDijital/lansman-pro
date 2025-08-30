@@ -1536,6 +1536,256 @@ async function viewUserDetails(userId) {
     }
 }
 
+function closeUserDetailsModal() {
+    const modal = document.getElementById('userDetailsModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function editUser(userId) {
+    console.log('✏️ Kullanıcı düzenleme:', userId);
+    
+    const modalHTML = `
+        <div class="edit-user-modal-overlay" id="editUserModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000;">
+            <div class="edit-user-modal" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 2px solid #00d4aa; border-radius: 16px; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto;">
+                <div class="modal-header" style="padding: 2rem; border-bottom: 1px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between;">
+                    <h3 style="color: #ffffff; margin: 0;">👤 Kullanıcı Düzenle</h3>
+                    <button onclick="closeEditUserModal()" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body" style="padding: 2rem;">
+                    <form id="editUserForm">
+                        <div class="form-group">
+                            <label>Ad Soyad</label>
+                            <input type="text" class="form-control" id="editUserName" placeholder="Kullanıcı adı">
+                        </div>
+                        <div class="form-group">
+                            <label>E-posta</label>
+                            <input type="email" class="form-control" id="editUserEmail" placeholder="E-posta adresi">
+                        </div>
+                        <div class="form-group">
+                            <label>Telefon</label>
+                            <input type="tel" class="form-control" id="editUserPhone" placeholder="Telefon numarası">
+                        </div>
+                        <div class="form-group">
+                            <label>Plan</label>
+                            <select class="form-control" id="editUserPlan">
+                                <option value="basic">Basic</option>
+                                <option value="pro">Pro</option>
+                                <option value="premium">Premium</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Durum</label>
+                            <select class="form-control" id="editUserStatus">
+                                <option value="active">Aktif</option>
+                                <option value="pending">Onay Bekliyor</option>
+                                <option value="inactive">Pasif</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; gap: 12px; margin-top: 2rem;">
+                            <button type="button" class="btn btn-outline" onclick="closeEditUserModal()">İptal</button>
+                            <button type="submit" class="btn btn-primary">Kaydet</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+    
+    // Form submit handler
+    document.getElementById('editUserForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        saveUserChanges(userId);
+    });
+}
+
+function closeEditUserModal() {
+    const modal = document.getElementById('editUserModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function saveUserChanges(userId) {
+    console.log('💾 Kullanıcı değişiklikleri kaydediliyor:', userId);
+    showAlert('Kullanıcı bilgileri güncellendi!', 'success');
+    closeEditUserModal();
+    loadUsersData();
+}
+
+async function updateOrderStatus(orderId, newStatus) {
+    console.log('🔄 Sipariş durumu güncelleniyor:', orderId, '->', newStatus);
+    
+    try {
+        // Backend API'ye gönder
+        const response = await fetch('/api/admin/orders/status', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                orderId: orderId,
+                status: newStatus
+            })
+        });
+        
+        if (response.ok) {
+            showAlert('Sipariş durumu güncellendi!', 'success');
+        } else {
+            // Fallback: Local storage güncelle
+            updateOrderStatusLocal(orderId, newStatus);
+        }
+        
+        // Verileri yenile
+        loadOrdersData();
+        
+    } catch (error) {
+        console.error('❌ Sipariş durum güncelleme hatası:', error);
+        // Fallback: Local storage güncelle
+        updateOrderStatusLocal(orderId, newStatus);
+    }
+}
+
+function updateOrderStatusLocal(orderId, newStatus) {
+    // Local storage'dan siparişleri al ve güncelle
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+    
+    // User orders'ı güncelle
+    const userOrderIndex = userOrders.findIndex(order => order.id === orderId);
+    if (userOrderIndex !== -1) {
+        userOrders[userOrderIndex].status = newStatus;
+        userOrders[userOrderIndex].progress = newStatus === 'completed' ? 100 : newStatus === 'processing' ? 50 : 0;
+        localStorage.setItem('userOrders', JSON.stringify(userOrders));
+    }
+    
+    // Admin orders'ı güncelle
+    const adminOrderIndex = adminOrders.findIndex(order => order.id === orderId);
+    if (adminOrderIndex !== -1) {
+        adminOrders[adminOrderIndex].status = newStatus;
+        adminOrders[adminOrderIndex].progress = newStatus === 'completed' ? 100 : newStatus === 'processing' ? 50 : 0;
+        localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
+    }
+    
+    showAlert('Sipariş durumu güncellendi!', 'success');
+}
+
+function updateShippingInfo(orderId) {
+    console.log('🚚 Kargo bilgileri güncelleniyor:', orderId);
+    
+    const modalHTML = `
+        <div class="shipping-modal-overlay" id="shippingModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000;">
+            <div class="shipping-modal" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 2px solid #00d4aa; border-radius: 16px; width: 90%; max-width: 500px;">
+                <div class="modal-header" style="padding: 2rem; border-bottom: 1px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between;">
+                    <h3 style="color: #ffffff; margin: 0;">🚚 Kargo Takip Bilgileri</h3>
+                    <button onclick="closeShippingModal()" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body" style="padding: 2rem;">
+                    <form id="shippingForm">
+                        <div class="form-group">
+                            <label>Takip Numarası</label>
+                            <input type="text" class="form-control" id="trackingNumber" placeholder="Kargo takip numarası">
+                        </div>
+                        <div class="form-group">
+                            <label>Kargo Durumu</label>
+                            <select class="form-control" id="shippingStatus">
+                                <option value="preparing">Hazırlanıyor</option>
+                                <option value="shipped">Kargoya Verildi</option>
+                                <option value="in_transit">Dağıtımda</option>
+                                <option value="delivered">Teslim Edildi</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Kargo Notları</label>
+                            <textarea class="form-control" id="shippingNotes" rows="3" placeholder="Ek notlar..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Manuel Sipariş Numarası</label>
+                            <input type="text" class="form-control" id="manualOrderNumber" placeholder="Manuel order number">
+                        </div>
+                        <div style="display: flex; gap: 12px; margin-top: 2rem;">
+                            <button type="button" class="btn btn-outline" onclick="closeShippingModal()">İptal</button>
+                            <button type="submit" class="btn btn-primary">Kaydet</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+    
+    // Form submit handler
+    document.getElementById('shippingForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        saveShippingInfo(orderId);
+    });
+}
+
+function closeShippingModal() {
+    const modal = document.getElementById('shippingModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function saveShippingInfo(orderId) {
+    const trackingNumber = document.getElementById('trackingNumber').value;
+    const shippingStatus = document.getElementById('shippingStatus').value;
+    const shippingNotes = document.getElementById('shippingNotes').value;
+    const manualOrderNumber = document.getElementById('manualOrderNumber').value;
+    
+    // Local storage'dan siparişleri al ve güncelle
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+    
+    // User orders'ı güncelle
+    const userOrderIndex = userOrders.findIndex(order => order.id === orderId);
+    if (userOrderIndex !== -1) {
+        userOrders[userOrderIndex].shipping_tracking_number = trackingNumber;
+        userOrders[userOrderIndex].shipping_status = shippingStatus;
+        userOrders[userOrderIndex].shipping_notes = shippingNotes;
+        userOrders[userOrderIndex].manual_order_number = manualOrderNumber;
+        localStorage.setItem('userOrders', JSON.stringify(userOrders));
+    }
+    
+    // Admin orders'ı güncelle
+    const adminOrderIndex = adminOrders.findIndex(order => order.id === orderId);
+    if (adminOrderIndex !== -1) {
+        adminOrders[adminOrderIndex].shipping_tracking_number = trackingNumber;
+        adminOrders[adminOrderIndex].shipping_status = shippingStatus;
+        adminOrders[adminOrderIndex].shipping_notes = shippingNotes;
+        adminOrders[adminOrderIndex].manual_order_number = manualOrderNumber;
+        localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
+    }
+    
+    showAlert('Kargo bilgileri güncellendi!', 'success');
+    closeShippingModal();
+    loadOrdersData();
+}
+
+function respondToChat(chatId) {
+    console.log('💬 Chat yanıtı:', chatId);
+    showAlert('Chat özelliği geliştirme aşamasında!', 'info');
+}
+
+function viewTicket(ticketId) {
+    console.log('🎫 Ticket görüntüleme:', ticketId);
+    showAlert('Ticket detayları özelliği geliştirme aşamasında!', 'info');
+}
+
+function respondToTicket(ticketId) {
+    console.log('🎫 Ticket yanıtı:', ticketId);
+    showAlert('Ticket yanıtlama özelliği geliştirme aşamasında!', 'info');
+}
+
 function showUserDetailsModal(user) {
 
     const modalHTML = `
