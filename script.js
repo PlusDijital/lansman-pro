@@ -967,10 +967,67 @@ function initializeAnimations() {
     console.log('Animations initialized');
 }
 
-// Load testimonials
-function loadTestimonials() {
+// Initialize testimonials
+function initializeTestimonials() {
     // Testimonials are loaded from admin data
-    console.log('Testimonials loaded');
+    console.log('Testimonials initialized');
+}
+
+// Initialize mobile auth buttons
+function initializeMobileAuthButtons() {
+    // Mobile auth buttons are already handled by general header logic
+    console.log('Mobile auth buttons initialized');
+}
+
+// Function to get the current language from the URL
+function getCurrentLanguageFromURL() {
+    const pathSegments = window.location.pathname.split('/').filter(segment => segment !== '');
+    // Assuming language code is the first segment, e.g., /en/page or /tr/page
+    if (pathSegments.length > 0 && ['en', 'tr', 'de', 'es'].includes(pathSegments[0])) {
+        return pathSegments[0];
+    }
+    // Default to English if no language code is found in the URL
+    return 'en';
+}
+
+// Function to update the active language link in the dropdown
+function updateActiveLanguageLink() {
+    const currentLang = getCurrentLanguageFromURL();
+    const languageLinks = document.querySelectorAll('#languageDropdown .language-option');
+
+    languageLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('data-lang') === currentLang) {
+            link.classList.add('active');
+        }
+    });
+
+    // Update the current language display in the button
+    const currentLangDisplay = document.getElementById('currentLanguage');
+    if (currentLangDisplay) {
+        let langText;
+        switch(currentLang) {
+            case 'tr': langText = 'TR'; break;
+            case 'en': langText = 'EN'; break;
+            case 'de': langText = 'DE'; break;
+            case 'es': langText = 'ES'; break;
+            default: langText = 'EN';
+        }
+        currentLangDisplay.textContent = langText;
+    }
+}
+
+// Initialize language system (assuming this function exists and handles translation loading)
+function initializeLanguageSystem() {
+    const lang = getCurrentLanguageFromURL();
+    console.log(`🌍 Initializing language system for: ${lang}`);
+    // In a real scenario, you would load translation files based on 'lang' here.
+    // For this example, we'll just log.
+    if (typeof setLanguage === 'function') {
+        setLanguage(lang); // Assuming setLanguage exists and applies translations
+    } else {
+        console.log('⚠️ setLanguage function not found. Translation might not be applied.');
+    }
 }
 
 // View order function for admin panel
@@ -1014,12 +1071,12 @@ function toggleFAQ(element) {
 function toggleLanguageDropdown() {
     const dropdown = document.getElementById('languageDropdown');
     const languageBtn = document.querySelector('.language-btn');
-    
+
     console.log('🌍 Dil dropdown toggle:', dropdown ? 'bulundu' : 'bulunamadı');
-    
+
     if (dropdown && languageBtn) {
         const isActive = dropdown.classList.contains('active');
-        
+
         if (!isActive) {
             // Calculate position relative to button
             const btnRect = languageBtn.getBoundingClientRect();
@@ -1028,7 +1085,7 @@ function toggleLanguageDropdown() {
             dropdown.style.right = (window.innerWidth - btnRect.right) + 'px';
             dropdown.style.left = 'auto';
         }
-        
+
         dropdown.classList.toggle('active');
         console.log('🌍 Dropdown durumu:', isActive ? 'kapatıldı' : 'açıldı');
     }
@@ -1049,10 +1106,10 @@ function toggleLanguageDropdown() {
 // Change language function
 function changeLanguage(langCode) {
     console.log('🌍 Dil değiştirme fonksiyonu çağrıldı:', langCode);
-    
+
     const currentLangElement = document.getElementById('currentLanguage');
     const dropdown = document.getElementById('languageDropdown');
-    
+
     if (currentLangElement) {
         let newLang;
         switch(langCode) {
@@ -1074,7 +1131,7 @@ function changeLanguage(langCode) {
         currentLangElement.textContent = newLang;
         console.log('🌍 Dil göstergesi güncellendi:', newLang);
     }
-    
+
     if (dropdown) {
         dropdown.classList.remove('active');
         console.log('🌍 Dropdown kapatıldı');
@@ -1087,7 +1144,20 @@ function changeLanguage(langCode) {
     } else {
         console.log('⚠️ setLanguage fonksiyonu bulunamadı');
     }
-    
+
+    // Update the URL to reflect the new language
+    const currentPath = window.location.pathname;
+    const basePath = currentPath.split('/').filter(segment => segment !== '' && !['tr', 'en', 'de', 'es'].includes(segment)).join('/');
+    const newPath = `/${langCode}${basePath ? '/' + basePath : ''}${window.location.search}${window.location.hash}`;
+
+    if (window.location.pathname !== newPath) {
+        window.history.pushState({}, '', newPath);
+        console.log(`🌍 URL güncellendi: ${newPath}`);
+    }
+
+    // Update the active link in the language dropdown
+    updateActiveLanguageLink();
+
     // Show success message
     console.log('✅ Dil başarıyla değiştirildi:', langCode);
 }
@@ -1095,30 +1165,30 @@ function changeLanguage(langCode) {
 // Test language button functionality
 function testLanguageButton() {
     console.log('🧪 Dil butonu testi başlatılıyor...');
-    
+
     // Test elements
     const languageBtn = document.querySelector('.language-btn');
     const dropdown = document.getElementById('languageDropdown');
     const currentLang = document.getElementById('currentLanguage');
-    
+
     console.log('🔍 Test sonuçları:');
     console.log('  - Dil butonu:', languageBtn ? '✅ Bulundu' : '❌ Bulunamadı');
     console.log('  - Dropdown menü:', dropdown ? '✅ Bulundu' : '❌ Bulunamadı');
     console.log('  - Mevcut dil göstergesi:', currentLang ? '✅ Bulundu' : '❌ Bulunamadı');
-    
+
     if (languageBtn && dropdown) {
         // Test dropdown toggle
         console.log('🧪 Dropdown toggle testi...');
         toggleLanguageDropdown();
-        
+
         setTimeout(() => {
             const isActive = dropdown.classList.contains('active');
             console.log('  - Dropdown açıldı:', isActive ? '✅ Evet' : '❌ Hayır');
-            
+
             // Test language change
             console.log('🧪 Dil değiştirme testi...');
             changeLanguage('tr');
-            
+
             setTimeout(() => {
                 const langText = currentLang ? currentLang.textContent : 'N/A';
                 console.log('  - Dil göstergesi:', langText === 'TR' ? '✅ Doğru (TR)' : `❌ Yanlış (${langText})`);
@@ -1133,7 +1203,7 @@ function testLanguageButton() {
 // Initialize site
 function initializeSite() {
     console.log('TrustReviewz site initialized');
-    
+
     // Otomatik dil butonu testi (isteğe bağlı)
     setTimeout(() => {
         testLanguageButton();
@@ -1146,6 +1216,11 @@ document.addEventListener('DOMContentLoaded', function() {
         initializeLanguageSystem();
     }
 
+    // Update active language link
+    setTimeout(() => {
+        updateActiveLanguageLink();
+    }, 200);
+
     // Load admin data first
     loadAdminData();
 
@@ -1156,7 +1231,9 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeModalHandlers();
     initializeFormValidation();
     initializeAnimations();
-    loadTestimonials();
+    initializeTestimonials();
+    initializeMobileAuthButtons();
+    initializeCharts();
 
     // Listen for admin data updates
     window.addEventListener('adminDataUpdated', function(event) {

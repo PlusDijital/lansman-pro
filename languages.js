@@ -381,37 +381,123 @@ function showLanguageChangeMessage(message) {
     }, 3000);
 }
 
-// Initialize language system
-function initializeLanguageSystem() {
-    // Set initial language from localStorage or default to English
-    const savedLang = localStorage.getItem('preferred_language');
+// Get language from URL path
+function getLanguageFromURL() {
+    const path = window.location.pathname;
     
-    if (savedLang && LANGUAGES[savedLang]) {
-        currentLanguage = savedLang;
-    } else {
-        // Always default to English on first visit
-        currentLanguage = 'en';
-        localStorage.setItem('preferred_language', 'en');
+    // Check if URL starts with language code
+    if (path.startsWith('/tr/') || path === '/tr') {
+        return 'tr';
+    } else if (path.startsWith('/de/') || path === '/de') {
+        return 'de';
+    } else if (path.startsWith('/es/') || path === '/es') {
+        return 'es';
     }
+    
+    // Default to English for root path or other paths
+    return 'en';
+}
+
+// Update page meta tags based on language and URL
+function updatePageMetaForURL() {
+    const lang = currentLanguage;
+    
+    const titles = {
+        tr: 'Revumesh - Tek Panelde E-ticaret Başarısı',
+        en: 'Revumesh - E-commerce Success in One Panel',
+        de: 'Revumesh - E-Commerce Erfolg in einem Panel',
+        es: 'Revumesh - Éxito en E-commerce en Un Panel'
+    };
+    
+    const descriptions = {
+        tr: 'Etsy, eBay ve Fiverr\'da satışlarınızı artırmak için güvenilir yorumlar ve yüksek ratingler alın.',
+        en: 'Get reliable reviews and high ratings to boost your sales on Etsy, eBay, and Fiverr.',
+        de: 'Erhalten Sie zuverlässige Bewertungen und hohe Ratings, um Ihre Verkäufe auf Etsy, eBay und Fiverr zu steigern.',
+        es: 'Obtén reseñas confiables y altas calificaciones para aumentar tus ventas en Etsy, eBay y Fiverr.'
+    };
+    
+    // Update document language
+    document.documentElement.lang = lang;
+    
+    // Update title
+    document.title = titles[lang];
+    
+    // Update meta description
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+        metaDesc.setAttribute('content', descriptions[lang]);
+    }
+    
+    // Update OG tags
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) {
+        ogTitle.setAttribute('content', titles[lang]);
+    }
+    
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) {
+        ogDesc.setAttribute('content', descriptions[lang]);
+    }
+    
+    // Update canonical URL
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) {
+        const baseURL = 'https://revumesh.com';
+        const canonicalURL = lang === 'en' ? baseURL : `${baseURL}/${lang}`;
+        canonical.setAttribute('href', canonicalURL);
+    }
+}
+
+// Initialize language system based on URL
+function initializeLanguageSystem() {
+    // Get language from URL path
+    currentLanguage = getLanguageFromURL();
+    
+    // Store in localStorage for consistency
+    localStorage.setItem('preferred_language', currentLanguage);
     
     // Apply translations
     setTimeout(() => {
         translatePage();
+        updatePageMetaForURL();
     }, 100);
     
-    // Close dropdown when clicking outside
-    document.addEventListener('click', function(event) {
-        const dropdown = document.getElementById('languageDropdown');
-        const languageBtn = document.querySelector('.language-btn');
-        
-        if (dropdown && languageBtn && 
-            !dropdown.contains(event.target) && 
-            !languageBtn.contains(event.target)) {
-            dropdown.classList.remove('active');
-        }
-    });
+    console.log(`🌍 Dil sistemi başlatıldı. URL'den tespit edilen dil: ${currentLanguage.toUpperCase()}`);
+    console.log(`🌍 Mevcut URL: ${window.location.pathname}`);
+}
+
+// Language redirect function
+function redirectToLanguage(langCode) {
+    const currentPath = window.location.pathname;
+    const currentSearch = window.location.search;
+    const currentHash = window.location.hash;
     
-    console.log(`🌍 Dil sistemi başlatıldı. Aktif dil: ${currentLanguage.toUpperCase()}`);
+    let newPath;
+    
+    if (langCode === 'en') {
+        // For English, use root path
+        if (currentPath.startsWith('/tr/') || currentPath.startsWith('/de/') || currentPath.startsWith('/es/')) {
+            newPath = currentPath.substring(3) || '/';
+        } else if (currentPath === '/tr' || currentPath === '/de' || currentPath === '/es') {
+            newPath = '/';
+        } else {
+            newPath = currentPath;
+        }
+    } else {
+        // For other languages, add language prefix
+        if (currentPath.startsWith('/tr/') || currentPath.startsWith('/de/') || currentPath.startsWith('/es/')) {
+            newPath = `/${langCode}${currentPath.substring(3)}`;
+        } else if (currentPath === '/tr' || currentPath === '/de' || currentPath === '/es') {
+            newPath = `/${langCode}`;
+        } else if (currentPath === '/') {
+            newPath = `/${langCode}`;
+        } else {
+            newPath = `/${langCode}${currentPath}`;
+        }
+    }
+    
+    const newURL = newPath + currentSearch + currentHash;
+    window.location.href = newURL;
 }
 
 // Export functions for global use

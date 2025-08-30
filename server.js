@@ -70,8 +70,34 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Root route - ana sayfayı serve et
+// Root route - English version
 app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+// Language-specific routes
+app.get('/tr', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+app.get('/de', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+app.get('/es', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+// Language-specific sub-routes
+app.get('/tr/*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+app.get('/de/*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+app.get('/es/*', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
