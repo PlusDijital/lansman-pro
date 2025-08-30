@@ -1016,6 +1016,11 @@ function initializeSite() {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Load language system first
+    if (typeof initializeLanguageSystem === 'function') {
+        initializeLanguageSystem();
+    }
+
     // Load admin data first
     loadAdminData();
 
