@@ -23,8 +23,8 @@ app.use(helmet({
 
 app.use(cors({
   origin: [
-    'https://trustreviewz.com',
-    'https://www.trustreviewz.com',
+    'https://revumesh.com',
+    'https://www.revumesh.com',
     /\.replit\.dev$/,
     /\.replit\.app$/
   ],
@@ -66,7 +66,7 @@ app.get('/api/health', (req, res) => {
   res.json({ 
     status: 'OK', 
     timestamp: new Date().toISOString(),
-    message: 'TrustReviewz Backend is running!'
+    message: 'Revumesh Backend is running!'
   });
 });
 
@@ -120,7 +120,7 @@ app.use('/api/*', (req, res) => {
 });
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`🚀 TrustReviewz Backend Server running on port ${PORT}`);
+  console.log(`🚀 Revumesh Backend Server running on port ${PORT}`);
   console.log(`📊 Health check: http://0.0.0.0:${PORT}/api/health`);
   console.log(`🌐 Frontend URL: ${process.env.FRONTEND_URL}`);
 });
