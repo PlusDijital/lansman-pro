@@ -460,10 +460,24 @@ function initializeLanguageSystem() {
     setTimeout(() => {
         translatePage();
         updatePageMetaForURL();
+        updateActiveLangLink();
     }, 100);
     
     console.log(`🌍 Dil sistemi başlatıldı. URL'den tespit edilen dil: ${currentLanguage.toUpperCase()}`);
     console.log(`🌍 Mevcut URL: ${window.location.pathname}`);
+}
+
+// Update active language link
+function updateActiveLangLink() {
+    const langLinks = document.querySelectorAll('.lang-link');
+    const currentLang = getCurrentLanguage();
+    
+    langLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('data-lang') === currentLang) {
+            link.classList.add('active');
+        }
+    });
 }
 
 // Language redirect function

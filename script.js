@@ -1067,147 +1067,13 @@ function toggleFAQ(element) {
     }
 }
 
-// Language dropdown toggle function
-function toggleLanguageDropdown() {
-    const dropdown = document.getElementById('languageDropdown');
-    const languageBtn = document.querySelector('.language-btn');
+// Language system is now URL-based, no dropdown needed
 
-    console.log('🌍 Dil dropdown toggle:', dropdown ? 'bulundu' : 'bulunamadı');
-
-    if (dropdown && languageBtn) {
-        const isActive = dropdown.classList.contains('active');
-
-        if (!isActive) {
-            // Calculate position relative to button
-            const btnRect = languageBtn.getBoundingClientRect();
-            dropdown.style.position = 'fixed';
-            dropdown.style.top = (btnRect.bottom + 8) + 'px';
-            dropdown.style.right = (window.innerWidth - btnRect.right) + 'px';
-            dropdown.style.left = 'auto';
-        }
-
-        dropdown.classList.toggle('active');
-        console.log('🌍 Dropdown durumu:', isActive ? 'kapatıldı' : 'açıldı');
-    }
-
-    // Close dropdown when clicking outside
-    document.addEventListener('click', function closeDropdown(e) {
-        const languageSelector = document.querySelector('.language-selector');
-        if (languageSelector && !languageSelector.contains(e.target)) {
-            if (dropdown) {
-                dropdown.classList.remove('active');
-                console.log('🌍 Dropdown dışarı tıklamayla kapatıldı');
-            }
-            document.removeEventListener('click', closeDropdown);
-        }
-    });
-}
-
-// Change language function
-function changeLanguage(langCode) {
-    console.log('🌍 Dil değiştirme fonksiyonu çağrıldı:', langCode);
-
-    const currentLangElement = document.getElementById('currentLanguage');
-    const dropdown = document.getElementById('languageDropdown');
-
-    if (currentLangElement) {
-        let newLang;
-        switch(langCode) {
-            case 'tr':
-                newLang = 'TR';
-                break;
-            case 'en':
-                newLang = 'EN';
-                break;
-            case 'de':
-                newLang = 'DE';
-                break;
-            case 'es':
-                newLang = 'ES';
-                break;
-            default:
-                newLang = 'EN';
-        }
-        currentLangElement.textContent = newLang;
-        console.log('🌍 Dil göstergesi güncellendi:', newLang);
-    }
-
-    if (dropdown) {
-        dropdown.classList.remove('active');
-        console.log('🌍 Dropdown kapatıldı');
-    }
-
-    // Trigger language change if language system is available
-    if (typeof setLanguage === 'function') {
-        console.log('🌍 setLanguage fonksiyonu çağrılıyor...');
-        setLanguage(langCode);
-    } else {
-        console.log('⚠️ setLanguage fonksiyonu bulunamadı');
-    }
-
-    // Update the URL to reflect the new language
-    const currentPath = window.location.pathname;
-    const basePath = currentPath.split('/').filter(segment => segment !== '' && !['tr', 'en', 'de', 'es'].includes(segment)).join('/');
-    const newPath = `/${langCode}${basePath ? '/' + basePath : ''}${window.location.search}${window.location.hash}`;
-
-    if (window.location.pathname !== newPath) {
-        window.history.pushState({}, '', newPath);
-        console.log(`🌍 URL güncellendi: ${newPath}`);
-    }
-
-    // Update the active link in the language dropdown
-    updateActiveLanguageLink();
-
-    // Show success message
-    console.log('✅ Dil başarıyla değiştirildi:', langCode);
-}
-
-// Test language button functionality
-function testLanguageButton() {
-    console.log('🧪 Dil butonu testi başlatılıyor...');
-
-    // Test elements
-    const languageBtn = document.querySelector('.language-btn');
-    const dropdown = document.getElementById('languageDropdown');
-    const currentLang = document.getElementById('currentLanguage');
-
-    console.log('🔍 Test sonuçları:');
-    console.log('  - Dil butonu:', languageBtn ? '✅ Bulundu' : '❌ Bulunamadı');
-    console.log('  - Dropdown menü:', dropdown ? '✅ Bulundu' : '❌ Bulunamadı');
-    console.log('  - Mevcut dil göstergesi:', currentLang ? '✅ Bulundu' : '❌ Bulunamadı');
-
-    if (languageBtn && dropdown) {
-        // Test dropdown toggle
-        console.log('🧪 Dropdown toggle testi...');
-        toggleLanguageDropdown();
-
-        setTimeout(() => {
-            const isActive = dropdown.classList.contains('active');
-            console.log('  - Dropdown açıldı:', isActive ? '✅ Evet' : '❌ Hayır');
-
-            // Test language change
-            console.log('🧪 Dil değiştirme testi...');
-            changeLanguage('tr');
-
-            setTimeout(() => {
-                const langText = currentLang ? currentLang.textContent : 'N/A';
-                console.log('  - Dil göstergesi:', langText === 'TR' ? '✅ Doğru (TR)' : `❌ Yanlış (${langText})`);
-                console.log('🎉 Dil butonu testi tamamlandı!');
-            }, 100);
-        }, 100);
-    } else {
-        console.log('❌ Gerekli elementler bulunamadı, test yapılamıyor');
-    }
-}
+// URL-based language system - no testing needed
 
 // Initialize site
 function initializeSite() {
-    console.log('TrustReviewz site initialized');
-
-    // Otomatik dil butonu testi (isteğe bağlı)
-    setTimeout(() => {
-        testLanguageButton();
-    }, 2000);
+    console.log('Revumesh site initialized');
 }
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -1216,9 +1082,11 @@ document.addEventListener('DOMContentLoaded', function() {
         initializeLanguageSystem();
     }
 
-    // Update active language link
+    // Update active language link (if language system is loaded)
     setTimeout(() => {
-        updateActiveLanguageLink();
+        if (typeof updateActiveLangLink === 'function') {
+            updateActiveLangLink();
+        }
     }, 200);
 
     // Load admin data first
