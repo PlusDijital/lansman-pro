@@ -1,10 +1,9 @@
 
-entrypoint = "index.html"
-modules = ["web", "nodejs-20", "postgresql-16"]
+modules = ["nodejs-20", "postgresql-16"]
 
 [nix]
 channel = "stable-24_11"
-packages = ["static-web-server", "nodejs", "npm"]
+packages = ["nodejs", "npm"]
 
 [deployment]
 run = ["sh", "-c", "node server.js"]
