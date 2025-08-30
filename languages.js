@@ -179,7 +179,7 @@ const LANGUAGES = {
 };
 
 // Language management functions
-let currentLanguage = localStorage.getItem('preferred_language') || 'tr';
+let currentLanguage = localStorage.getItem('preferred_language') || 'en';
 
 function getCurrentLanguage() {
     return currentLanguage;
@@ -195,7 +195,7 @@ function setLanguage(lang) {
 }
 
 function getTranslation(key) {
-    return LANGUAGES[currentLanguage][key] || LANGUAGES['tr'][key] || key;
+    return LANGUAGES[currentLanguage][key] || LANGUAGES['en'][key] || key;
 }
 
 function translatePage() {
@@ -344,6 +344,10 @@ function initializeLanguageSystem() {
     } else if (LANGUAGES[browserLang]) {
         currentLanguage = browserLang;
         localStorage.setItem('preferred_language', browserLang);
+    } else {
+        // Default to English if no preference found
+        currentLanguage = 'en';
+        localStorage.setItem('preferred_language', 'en');
     }
     
     // Apply translations
