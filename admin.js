@@ -2506,14 +2506,16 @@ function respondToTicket(ticketId) {
     }
 }
 
-// Session timeout check (6 hours)
+// Session timeout check (24 hours)
 setInterval(() => {
     const loginTime = localStorage.getItem('admin-login-time');
-    if (loginTime) {
-        const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000);
+    const isLoggedIn = localStorage.getItem('admin-logged-in');
+    
+    if (loginTime && isLoggedIn === 'true') {
+        const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
         const loginDate = new Date(loginTime);
 
-        if (loginDate < sixHoursAgo) {
+        if (loginDate < twentyFourHoursAgo) {
             console.log('⏰ Session timeout!');
             showAlert('Oturumunuz güvenlik nedeniyle sonlandırıldı. Lütfen tekrar giriş yapın.', 'error');
             setTimeout(() => {
@@ -2521,7 +2523,7 @@ setInterval(() => {
             }, 2000);
         }
     }
-}, 30000); // Check every 30 seconds
+}, 60000); // Check every minute
 
 // Initialize when document is ready
 // Form değişiklik işaretleme

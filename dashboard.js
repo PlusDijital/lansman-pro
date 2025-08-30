@@ -290,6 +290,71 @@ function initializeRatingMaker() {
     initializeProductFetcher(); // Yeni fonksiyon eklendi
 }
 
+// Product Fetcher fonksiyonu
+function initializeProductFetcher() {
+    const fetchProductBtn = document.getElementById('fetchProductBtn');
+    
+    if (fetchProductBtn) {
+        fetchProductBtn.addEventListener('click', async function() {
+            const productUrl = document.getElementById('productUrl')?.value;
+            
+            if (!productUrl || !selectedPlatform) {
+                showAlert('Lütfen platform seçin ve ürün URL\'si girin!', 'error');
+                return;
+            }
+            
+            // Loading state
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Bilgiler Çekiliyor...';
+            this.disabled = true;
+            
+            try {
+                // Simulated product fetch - gerçek API entegrasyonu için değiştirilebilir
+                setTimeout(() => {
+                    const productInfo = {
+                        title: 'Ürün Başlığı (Demo)',
+                        price: '$29.99',
+                        rating: '4.8',
+                        reviews: '156'
+                    };
+                    
+                    displayProductInfo(productInfo);
+                    showAlert('Ürün bilgileri başarıyla çekildi!', 'success');
+                    
+                    // Reset button
+                    this.innerHTML = '<i class="fas fa-check"></i> Bilgiler Çekildi';
+                    this.disabled = false;
+                }, 2000);
+                
+            } catch (error) {
+                console.error('Product fetch error:', error);
+                showAlert('Ürün bilgileri çekilirken hata oluştu!', 'error');
+                
+                // Reset button
+                this.innerHTML = '<i class="fas fa-search"></i> Bilgi Çek';
+                this.disabled = false;
+            }
+        });
+    }
+}
+
+function displayProductInfo(info) {
+    const previewContainer = document.getElementById('productInfoPreview');
+    if (previewContainer) {
+        previewContainer.innerHTML = `
+            <div class="product-info-card" style="background: rgba(0, 212, 170, 0.1); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 8px; padding: 1rem; margin: 1rem 0;">
+                <h4 style="color: #00d4aa; margin-bottom: 0.5rem;">📦 Ürün Bilgileri</h4>
+                <div style="display: grid; gap: 0.5rem;">
+                    <div><strong>Başlık:</strong> ${info.title}</div>
+                    <div><strong>Fiyat:</strong> ${info.price}</div>
+                    <div><strong>Rating:</strong> ${info.rating} ⭐</div>
+                    <div><strong>Yorum Sayısı:</strong> ${info.reviews}</div>
+                </div>
+            </div>
+        `;
+        previewContainer.style.display = 'block';
+    }
+}
+
 function initializePlatformSelector() {
     const platformOptions = document.querySelectorAll('.platform-option');
     const productUrlInput = document.getElementById('productUrl');

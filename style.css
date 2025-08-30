@@ -2242,6 +2242,33 @@ html {
     .mobile-full-width {
         width: 100% !important;
     }
+    
+    /* Additional mobile optimizations */
+    .container {
+        padding: 0 15px;
+    }
+    
+    .btn {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .features-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .pricing-cards {
+        flex-direction: column;
+    }
+    
+    .hero h1 {
+        font-size: 2rem;
+    }
+    
+    .section-title {
+        font-size: 1.8rem;
+    }
 }
 
 /* Animation optimizations */
