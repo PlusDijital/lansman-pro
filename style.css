@@ -324,9 +324,9 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .language-dropdown {
-    position: absolute;
-    top: 100%;
-    right: 0;
+    position: fixed;
+    top: 70px;
+    right: 20px;
     background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%);
     border: 1px solid rgba(51, 51, 68, 0.4);
     border-radius: 12px;
@@ -338,7 +338,7 @@ h1, h2, h3, h4, h5, h6 {
     transform: translateY(-10px);
     transition: all 0.3s ease;
     backdrop-filter: blur(20px);
-    margin-top: 8px;
+    margin-top: 0;
 }
 
 .language-dropdown.active {
@@ -350,6 +350,11 @@ h1, h2, h3, h4, h5, h6 {
 .language-selector {
     position: relative;
     margin-right: 16px;
+    z-index: 999999;
+}
+
+.language-selector .language-btn {
+    position: relative;
     z-index: 999999;
 }
 
@@ -1612,6 +1617,20 @@ window.addEventListener('load', function() {
         width: 100%;
         max-width: 100vw;
         overflow-x: hidden;
+    }
+
+    .language-dropdown {
+        position: fixed;
+        top: 60px;
+        right: 10px;
+        left: auto;
+        min-width: 140px;
+        max-width: 160px;
+    }
+
+    .language-btn {
+        padding: 6px 10px;
+        font-size: 13px;
     }
 
     .header {

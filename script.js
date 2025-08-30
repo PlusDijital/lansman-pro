@@ -1013,10 +1013,22 @@ function toggleFAQ(element) {
 // Language dropdown toggle function
 function toggleLanguageDropdown() {
     const dropdown = document.getElementById('languageDropdown');
+    const languageBtn = document.querySelector('.language-btn');
+    
     console.log('🌍 Dil dropdown toggle:', dropdown ? 'bulundu' : 'bulunamadı');
     
-    if (dropdown) {
+    if (dropdown && languageBtn) {
         const isActive = dropdown.classList.contains('active');
+        
+        if (!isActive) {
+            // Calculate position relative to button
+            const btnRect = languageBtn.getBoundingClientRect();
+            dropdown.style.position = 'fixed';
+            dropdown.style.top = (btnRect.bottom + 8) + 'px';
+            dropdown.style.right = (window.innerWidth - btnRect.right) + 'px';
+            dropdown.style.left = 'auto';
+        }
+        
         dropdown.classList.toggle('active');
         console.log('🌍 Dropdown durumu:', isActive ? 'kapatıldı' : 'açıldı');
     }
