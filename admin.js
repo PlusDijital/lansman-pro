@@ -869,10 +869,6 @@ async function loadOrdersData() {
                             <i class="fas fa-play"></i>
                             Başlat
                         </button>
-                        <button class="btn btn-success btn-small" onclick="updateShippingInfo('${orderId}')">
-                            <i class="fas fa-truck"></i>
-                            Kargo Takip
-                        </button>
                         <button class="btn btn-primary btn-small" onclick="updateOrderStatus('${orderId}', 'completed')">
                             <i class="fas fa-check"></i>
                             Tamamla
