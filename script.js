@@ -406,7 +406,8 @@ document.addEventListener('DOMContentLoaded', function() {
         if (button.textContent.includes('Kayıt Ol') || button.textContent.includes('Hemen Kayıt')) {
             button.addEventListener('click', function() {
                 window.location.href = 'auth.html';
-        });
+            });
+        }
     });
 
     // Package selection buttons
@@ -589,29 +590,29 @@ function applyAdminData(data) {
             if (existingHeadCode) {
                 existingHeadCode.remove();
             }
-            
+
             // Add new head code
-            const headCodeElement = document.createElement('script');
-            headCodeElement.id = 'custom-head-code';
-            headCodeElement.innerHTML = data.codes.headCode;
-            document.head.appendChild(headCodeElement);
+            const headCodeDiv = document.createElement('div');
+            headCodeDiv.id = 'custom-head-code';
+            headCodeDiv.innerHTML = data.codes.headCode;
+            document.head.appendChild(headCodeDiv);
         }
-        
+
         if (data.codes.footerCode) {
             // Remove existing custom footer code
             const existingFooterCode = document.getElementById('custom-footer-code');
             if (existingFooterCode) {
                 existingFooterCode.remove();
             }
-            
-            // Add new footer code
-            const footerCodeElement = document.createElement('script');
-            footerCodeElement.id = 'custom-footer-code';
-            footerCodeElement.innerHTML = data.codes.footerCode;
-            document.body.appendChild(footerCodeElement);
+
+            // Add new footer code before closing body tag
+            const footerCodeDiv = document.createElement('div');
+            footerCodeDiv.id = 'custom-footer-code';
+            footerCodeDiv.innerHTML = data.codes.footerCode;
+            document.body.appendChild(footerCodeDiv);
         }
     }
-    
+
     console.log('✅ Site içeriği başarıyla güncellendi');
 }
 
@@ -711,7 +712,7 @@ function updateFooterSections(sections) {
         const logoSection = footerContent.querySelector('.footer-section:first-child');
         footerContent.innerHTML = '';
         if (logoSection) footerContent.appendChild(logoSection);
-        
+
         sections.forEach(section => {
             const sectionElement = document.createElement('div');
             sectionElement.className = 'footer-section';
@@ -756,30 +757,6 @@ function updateLiveStatsData(liveStats) {
             `;
             liveStatsContainer.appendChild(statElement);
         });
-    }ode) {
-                existingHeadCode.remove();
-            }
-
-            // Add new head code
-            const headCodeDiv = document.createElement('div');
-            headCodeDiv.id = 'custom-head-code';
-            headCodeDiv.innerHTML = data.codes.headCode;
-            document.head.appendChild(headCodeDiv);
-        }
-
-        if (data.codes.footerCode) {
-            // Remove existing custom footer code
-            const existingFooterCode = document.getElementById('custom-footer-code');
-            if (existingFooterCode) {
-                existingFooterCode.remove();
-            }
-
-            // Add new footer code before closing body tag
-            const footerCodeDiv = document.createElement('div');
-            footerCodeDiv.id = 'custom-footer-code';
-            footerCodeDiv.innerHTML = data.codes.footerCode;
-            document.body.appendChild(footerCodeDiv);
-        }
     }
 }
 
