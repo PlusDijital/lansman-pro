@@ -420,8 +420,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-    });
-
 // Giriş durumu kontrolü
 function checkUserStatus() {
     const token = localStorage.getItem('trustreviewz_token');
@@ -447,7 +445,7 @@ function checkUserStatus() {
     }
 }
 
-    // Ana sayfadan çıkış yapma
+// Ana sayfadan çıkış yapma
 function logoutFromHome() {
     if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
         localStorage.removeItem('trustreviewz_token');
