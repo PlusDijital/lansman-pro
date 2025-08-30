@@ -420,45 +420,47 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-    // Giriş durumu kontrolü
-    function checkUserStatus() {
-        const token = localStorage.getItem('trustreviewz_token');
-        const user = localStorage.getItem('trustreviewz_user');
+    });
 
-        const loginBtn = document.getElementById('loginBtn');
-        const registerBtn = document.getElementById('registerBtn');
-        const dashboardBtn = document.getElementById('dashboardBtn');
-        const logoutBtn = document.getElementById('logoutBtn');
+// Giriş durumu kontrolü
+function checkUserStatus() {
+    const token = localStorage.getItem('trustreviewz_token');
+    const user = localStorage.getItem('trustreviewz_user');
 
-        if (token && user) {
-            // Kullanıcı giriş yapmış
-            if (loginBtn) loginBtn.style.display = 'none';
-            if (registerBtn) registerBtn.style.display = 'none';
-            if (dashboardBtn) dashboardBtn.style.display = 'inline-block';
-            if (logoutBtn) logoutBtn.style.display = 'inline-block';
-        } else {
-            // Kullanıcı giriş yapmamış
-            if (loginBtn) loginBtn.style.display = 'inline-block';
-            if (registerBtn) registerBtn.style.display = 'inline-block';
-            if (dashboardBtn) dashboardBtn.style.display = 'none';
-            if (logoutBtn) logoutBtn.style.display = 'none';
-        }
+    const loginBtn = document.getElementById('loginBtn');
+    const registerBtn = document.getElementById('registerBtn');
+    const dashboardBtn = document.getElementById('dashboardBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    if (token && user) {
+        // Kullanıcı giriş yapmış
+        if (loginBtn) loginBtn.style.display = 'none';
+        if (registerBtn) registerBtn.style.display = 'none';
+        if (dashboardBtn) dashboardBtn.style.display = 'inline-block';
+        if (logoutBtn) logoutBtn.style.display = 'inline-block';
+    } else {
+        // Kullanıcı giriş yapmamış
+        if (loginBtn) loginBtn.style.display = 'inline-block';
+        if (registerBtn) registerBtn.style.display = 'inline-block';
+        if (dashboardBtn) dashboardBtn.style.display = 'none';
+        if (logoutBtn) logoutBtn.style.display = 'none';
     }
+}
 
     // Ana sayfadan çıkış yapma
-    function logoutFromHome() {
-        if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
-            localStorage.removeItem('trustreviewz_token');
-            localStorage.removeItem('trustreviewz_user');
-            localStorage.removeItem('userOrders');
-            localStorage.removeItem('notifications');
+function logoutFromHome() {
+    if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+        localStorage.removeItem('trustreviewz_token');
+        localStorage.removeItem('trustreviewz_user');
+        localStorage.removeItem('userOrders');
+        localStorage.removeItem('notifications');
 
-            // Butonları güncelle
-            checkUserStatus();
+        // Butonları güncelle
+        checkUserStatus();
 
-            alert('Başarıyla çıkış yapıldı!');
-        }
+        alert('Başarıyla çıkış yapıldı!');
     }
+}
 
 // Load admin data and apply to site
 function loadAdminData() {
