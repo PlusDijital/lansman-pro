@@ -803,9 +803,6 @@ function updatePricingPackages(packages) {
             <button class="btn btn-primary">Başla</button>
         `;
         pricingCards.appendChild(pricingCard);
-    });button>
-        `;
-        pricingCards.appendChild(pricingCard);
     });
 }
 
