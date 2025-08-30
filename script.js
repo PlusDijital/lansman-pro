@@ -567,7 +567,8 @@ function applyAdminData(data) {
 
         if (ctaTitle && data.cta.title) ctaTitle.innerHTML = data.cta.title.replace(/\n/g, '<br>');
         if (ctaDescription && data.cta.description) ctaDescription.textContent = data.cta.description;
-        if (ctaUrgency && data.cta.urgency) ctaUrgency.textContent = data.cta.urgency;        if (ctaGuarantee && data.cta.guarantee) ctaGuarantee.textContent = data.cta.guarantee;
+        if (ctaUrgency && data.cta.urgency) ctaUrgency.textContent = data.cta.urgency;
+        if (ctaGuarantee && data.cta.guarantee) ctaGuarantee.textContent = data.cta.guarantee;
 
         // Apply CTA stats
         if (data.cta.stats && data.cta.stats.length > 0) {
@@ -586,6 +587,176 @@ function applyAdminData(data) {
             // Remove existing custom head code
             const existingHeadCode = document.getElementById('custom-head-code');
             if (existingHeadCode) {
+                existingHeadCode.remove();
+            }
+            
+            // Add new head code
+            const headCodeElement = document.createElement('script');
+            headCodeElement.id = 'custom-head-code';
+            headCodeElement.innerHTML = data.codes.headCode;
+            document.head.appendChild(headCodeElement);
+        }
+        
+        if (data.codes.footerCode) {
+            // Remove existing custom footer code
+            const existingFooterCode = document.getElementById('custom-footer-code');
+            if (existingFooterCode) {
+                existingFooterCode.remove();
+            }
+            
+            // Add new footer code
+            const footerCodeElement = document.createElement('script');
+            footerCodeElement.id = 'custom-footer-code';
+            footerCodeElement.innerHTML = data.codes.footerCode;
+            document.body.appendChild(footerCodeElement);
+        }
+    }
+    
+    console.log('✅ Site içeriği başarıyla güncellendi');
+}
+
+// Helper functions
+function updateHeroStats(stats) {
+    const statsContainer = document.querySelector('.hero-stats');
+    if (statsContainer && stats.length > 0) {
+        statsContainer.innerHTML = '';
+        stats.forEach(stat => {
+            const statElement = document.createElement('div');
+            statElement.className = 'stat-item';
+            statElement.innerHTML = `
+                <div class="stat-number">${stat.number}</div>
+                <div class="stat-label">${stat.label}</div>
+            `;
+            statsContainer.appendChild(statElement);
+        });
+    }
+}
+
+function updateServiceCards(services) {
+    const servicesContainer = document.querySelector('.services-grid');
+    if (servicesContainer && services.length > 0) {
+        servicesContainer.innerHTML = '';
+        services.forEach(service => {
+            const serviceElement = document.createElement('div');
+            serviceElement.className = 'service-card';
+            serviceElement.innerHTML = `
+                <div class="service-icon">
+                    <i class="${service.icon}"></i>
+                </div>
+                <h3>${service.title}</h3>
+                <p>${service.description}</p>
+                <div class="service-price">${service.price}</div>
+            `;
+            servicesContainer.appendChild(serviceElement);
+        });
+    }
+}
+
+function updateTestimonials(testimonials) {
+    const testimonialsContainer = document.querySelector('.testimonials-grid');
+    if (testimonialsContainer && testimonials.length > 0) {
+        testimonialsContainer.innerHTML = '';
+        testimonials.forEach(testimonial => {
+            const testimonialElement = document.createElement('div');
+            testimonialElement.className = 'testimonial-card';
+            testimonialElement.innerHTML = `
+                <div class="testimonial-content">
+                    <p>"${testimonial.content}"</p>
+                </div>
+                <div class="testimonial-author">
+                    <img src="${testimonial.avatar}" alt="${testimonial.name}">
+                    <div class="author-info">
+                        <h4>${testimonial.name}</h4>
+                        <span>${testimonial.role}</span>
+                    </div>
+                </div>
+                <div class="testimonial-rating">
+                    ${'★'.repeat(testimonial.rating)}
+                </div>
+            `;
+            testimonialsContainer.appendChild(testimonialElement);
+        });
+    }
+}
+
+function updatePricingCards(pricing) {
+    const pricingContainer = document.querySelector('.pricing-grid');
+    if (pricingContainer && pricing.length > 0) {
+        pricingContainer.innerHTML = '';
+        pricing.forEach(plan => {
+            const planElement = document.createElement('div');
+            planElement.className = `pricing-card ${plan.featured ? 'featured' : ''}`;
+            planElement.innerHTML = `
+                ${plan.featured ? '<div class="featured-badge">En Popüler</div>' : ''}
+                <h3>${plan.name}</h3>
+                <div class="price">
+                    <span class="currency">$</span>
+                    <span class="amount">${plan.price}</span>
+                    <span class="period">/${plan.period}</span>
+                </div>
+                <ul class="features">
+                    ${plan.features.map(feature => `<li><i class="fas fa-check"></i> ${feature}</li>`).join('')}
+                </ul>
+                <button class="btn btn-primary">Başla</button>
+            `;
+            pricingContainer.appendChild(planElement);
+        });
+    }
+}
+
+function updateFooterSections(sections) {
+    const footerContent = document.querySelector('.footer-content');
+    if (footerContent && sections.length > 0) {
+        // Keep logo section, update others
+        const logoSection = footerContent.querySelector('.footer-section:first-child');
+        footerContent.innerHTML = '';
+        if (logoSection) footerContent.appendChild(logoSection);
+        
+        sections.forEach(section => {
+            const sectionElement = document.createElement('div');
+            sectionElement.className = 'footer-section';
+            sectionElement.innerHTML = `
+                <h4 class="footer-title">${section.title}</h4>
+                <ul class="footer-links">
+                    ${section.links.map(link => `<li><a href="${link.url}">${link.text}</a></li>`).join('')}
+                </ul>
+            `;
+            footerContent.appendChild(sectionElement);
+        });
+    }
+}
+
+function updateCtaStats(stats) {
+    const ctaStatsContainer = document.querySelector('.cta-stats');
+    if (ctaStatsContainer && stats.length > 0) {
+        ctaStatsContainer.innerHTML = '';
+        stats.forEach(stat => {
+            const statElement = document.createElement('div');
+            statElement.className = 'cta-stat';
+            statElement.innerHTML = `
+                <div class="stat-number">${stat.number}</div>
+                <div class="stat-label">${stat.label}</div>
+            `;
+            ctaStatsContainer.appendChild(statElement);
+        });
+    }
+}
+
+function updateLiveStatsData(liveStats) {
+    const liveStatsContainer = document.querySelector('.live-stats');
+    if (liveStatsContainer && liveStats.length > 0) {
+        liveStatsContainer.innerHTML = '';
+        liveStats.forEach(stat => {
+            const statElement = document.createElement('div');
+            statElement.className = 'live-stat-item';
+            statElement.innerHTML = `
+                <span class="stat-icon">${stat.icon}</span>
+                <span class="stat-text">${stat.text}</span>
+                <span class="stat-value">${stat.value}</span>
+            `;
+            liveStatsContainer.appendChild(statElement);
+        });
+    }ode) {
                 existingHeadCode.remove();
             }
 
