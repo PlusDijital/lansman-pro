@@ -332,7 +332,7 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 12px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     min-width: 150px;
-    z-index: 2000;
+    z-index: 9999;
     opacity: 0;
     visibility: hidden;
     transform: translateY(-10px);
@@ -350,7 +350,7 @@ h1, h2, h3, h4, h5, h6 {
 .language-selector {
     position: relative;
     margin-right: 16px;
-    z-index: 2000;
+    z-index: 9999;
 }
 
 .language-option {
