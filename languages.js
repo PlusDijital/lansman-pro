@@ -41,6 +41,18 @@ const LANGUAGES = {
         btn_login: 'Giriş Yap',
         btn_start_now: 'Hemen Kayıt Ol',
         
+        // Feature Cards
+        feature_detailed_analysis: 'Ayrıntılı Veri Analizi',
+        feature_detailed_analysis_desc: 'Detaylı raporlar sayesinde kampanya ve stratejilerin başarısını ölçümle.',
+        feature_ai_optimization: 'AI Tabanlı Optimizasyon',
+        feature_ai_optimization_desc: 'Mağazanızı Öne Çıkarın. Aligoritmayı optimize ederek performansı artırın.',
+        feature_current_reports: 'Güncel Raporlar',
+        feature_current_reports_desc: 'Gelişmiş raporlama sistemi ile Anlık takip Sistemi',
+        feature_review_rating_boost: 'Yorum ve Rating ile Satışlarını Artır',
+        feature_review_rating_boost_desc: 'Müşteri yorumları ve yüksek puanlarla güven kazanın, satışlarınızı artırın.',
+        feature_real_transactions: 'Gerçek İşlemlerle Satış Artışı',
+        feature_real_transactions_desc: 'Gerçek işlemler ve hesabının performansıyla satışlarını sürekli artır.',
+        
         // Messages
         language_changed: 'Dil Türkçe olarak değiştirildi'
     },
@@ -84,6 +96,18 @@ const LANGUAGES = {
         btn_register: 'Sign Up',
         btn_login: 'Sign In',
         btn_start_now: 'Register Now',
+        
+        // Feature Cards
+        feature_detailed_analysis: 'Detailed Data Analysis',
+        feature_detailed_analysis_desc: 'Measure the success of campaigns and strategies with detailed reports.',
+        feature_ai_optimization: 'AI-Based Optimization',
+        feature_ai_optimization_desc: 'Highlight Your Store. Optimize the algorithm to increase performance.',
+        feature_current_reports: 'Current Reports',
+        feature_current_reports_desc: 'Advanced reporting system with instant tracking system',
+        feature_review_rating_boost: 'Boost Sales with Reviews and Ratings',
+        feature_review_rating_boost_desc: 'Gain trust with customer reviews and high scores, increase your sales.',
+        feature_real_transactions: 'Sales Increase with Real Transactions',
+        feature_real_transactions_desc: 'Continuously increase your sales with real transactions and account performance.',
         
         // Messages
         language_changed: 'Language changed to English'
@@ -129,6 +153,18 @@ const LANGUAGES = {
         btn_login: 'Anmelden',
         btn_start_now: 'Jetzt Registrieren',
         
+        // Feature Cards
+        feature_detailed_analysis: 'Detaillierte Datenanalyse',
+        feature_detailed_analysis_desc: 'Messen Sie den Erfolg von Kampagnen und Strategien mit detaillierten Berichten.',
+        feature_ai_optimization: 'KI-basierte Optimierung',
+        feature_ai_optimization_desc: 'Heben Sie Ihren Shop hervor. Optimieren Sie den Algorithmus zur Leistungssteigerung.',
+        feature_current_reports: 'Aktuelle Berichte',
+        feature_current_reports_desc: 'Erweiterte Berichterstattung mit sofortigem Tracking-System',
+        feature_review_rating_boost: 'Verkäufe mit Bewertungen und Ratings steigern',
+        feature_review_rating_boost_desc: 'Gewinnen Sie Vertrauen durch Kundenbewertungen und hohe Bewertungen, steigern Sie Ihre Verkäufe.',
+        feature_real_transactions: 'Verkaufssteigerung durch echte Transaktionen',
+        feature_real_transactions_desc: 'Steigern Sie kontinuierlich Ihre Verkäufe mit echten Transaktionen und Kontoleistung.',
+        
         // Messages
         language_changed: 'Sprache auf Deutsch geändert'
     },
@@ -172,6 +208,18 @@ const LANGUAGES = {
         btn_register: 'Registrarse',
         btn_login: 'Iniciar Sesión',
         btn_start_now: 'Registrarse Ahora',
+        
+        // Feature Cards
+        feature_detailed_analysis: 'Análisis Detallado de Datos',
+        feature_detailed_analysis_desc: 'Mide el éxito de campañas y estrategias con informes detallados.',
+        feature_ai_optimization: 'Optimización Basada en IA',
+        feature_ai_optimization_desc: 'Destaca tu Tienda. Optimiza el algoritmo para aumentar el rendimiento.',
+        feature_current_reports: 'Informes Actuales',
+        feature_current_reports_desc: 'Sistema de informes avanzado con sistema de seguimiento instantáneo',
+        feature_review_rating_boost: 'Aumenta Ventas con Reseñas y Calificaciones',
+        feature_review_rating_boost_desc: 'Gana confianza con reseñas de clientes y puntuaciones altas, aumenta tus ventas.',
+        feature_real_transactions: 'Aumento de Ventas con Transacciones Reales',
+        feature_real_transactions_desc: 'Aumenta continuamente tus ventas con transacciones reales y rendimiento de cuenta.',
         
         // Messages
         language_changed: 'Idioma cambiado a Español'
