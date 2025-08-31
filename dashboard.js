@@ -1872,13 +1872,16 @@ function initializeNotifications() {
     const notificationBtn = document.querySelector('.notification-btn');
     if (notificationBtn) {
         notificationBtn.addEventListener('click', function() {
-            showNotifications();
+            toggleNotifications();
         });
     }
+
+    // Sayfa yüklendiğinde bildirim sayısını güncelle
+    updateNotificationCount();
 }
 
 function showNotifications() {
-    showAlert('Bildirim sistemi geliştirme aşamasında!', 'info');
+    toggleNotifications();
 }
 
 function showPaymentWhatsAppPopup(orderData, totalPrice) {
@@ -1961,6 +1964,96 @@ Toplam Tutar: ${document.getElementById('totalPrice')?.textContent}
     window.open(whatsappUrl, '_blank');
 
     closePaymentModal();
+}
+
+function getNotifications() {
+    return JSON.parse(localStorage.getItem('notifications') || '[]');
+}
+
+function generateNotificationItems() {
+    const notifications = getNotifications();
+    
+    if (notifications.length === 0) {
+        return `
+            <div class="empty-notifications" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                <i class="fas fa-bell-slash" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                <p>Henüz bildiriminiz yok</p>
+            </div>
+        `;
+    }
+
+    return notifications.map(notification => `
+        <div class="notification-item ${notification.read ? 'read' : 'unread'}" style="padding: 1rem; border-bottom: 1px solid var(--border-color); background: ${notification.read ? 'transparent' : 'rgba(0, 212, 170, 0.05)'};">
+            <div style="display: flex; align-items: flex-start; gap: 1rem;">
+                <div style="color: var(--primary-color); font-size: 1.2rem;">
+                    <i class="fas fa-${getNotificationIcon(notification.type)}"></i>
+                </div>
+                <div style="flex: 1;">
+                    <h5 style="color: var(--text-primary); margin: 0 0 0.5rem 0; font-size: 0.9rem;">${notification.title}</h5>
+                    <p style="color: var(--text-secondary); margin: 0 0 0.5rem 0; font-size: 0.8rem; line-height: 1.4;">${notification.message}</p>
+                    <span style="color: var(--text-secondary); font-size: 0.7rem;">${formatTime(notification.timestamp)}</span>
+                </div>
+                <button onclick="removeNotification('${notification.id}')" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; padding: 0.25rem;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function toggleNotifications() {
+    console.log('🔔 Notification toggle tetiklendi');
+
+    // Mevcut notification panelini kaldır
+    const existingPanel = document.querySelector('.notification-panel');
+    if (existingPanel) {
+        console.log('❌ Notification panel kapatılıyor');
+        existingPanel.remove();
+        return;
+    }
+
+    // User menu panelini kapat
+    const userMenuPanel = document.querySelector('.user-menu-panel');
+    if (userMenuPanel) {
+        userMenuPanel.remove();
+    }
+
+    console.log('✅ Notification panel açılıyor');
+
+    // Notification paneli oluştur
+    const notificationPanel = document.createElement('div');
+    notificationPanel.className = 'notification-panel';
+    notificationPanel.innerHTML = `
+        <div class="notification-header">
+            <h4>🔔 Bildirimler</h4>
+            <button onclick="clearAllNotifications()" class="clear-all-btn">
+                <i class="fas fa-trash"></i>
+                Tümünü Temizle
+            </button>
+        </div>
+        <div class="notification-list" id="notificationList">
+            ${generateNotificationItems()}
+        </div>
+    `;
+
+    // Paneli header'ın altına ekle
+    const header = document.querySelector('.dashboard-header');
+    if (header) {
+        header.appendChild(notificationPanel);
+    }
+
+    // Animasyon ekle
+    setTimeout(() => {
+        notificationPanel.classList.add('active');
+    }, 10);
+
+    // Bildirimleri okundu olarak işaretle
+    const notifications = getNotifications();
+    notifications.forEach(notification => {
+        notification.read = true;
+    });
+    localStorage.setItem('notifications', JSON.stringify(notifications));
+    updateNotificationCount();
 }
 
 function addNotification(type, title, message) {
