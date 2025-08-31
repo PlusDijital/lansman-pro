@@ -4,6 +4,7 @@ modules = ["nodejs-20", "web"]
 channel = "stable-24_05"
 
 [workflows]
+runButton = "Run"
 
 [[workflows.workflow]]
 name = "Start Server"
@@ -14,11 +15,15 @@ mode = "sequential"
 task = "shell.exec"
 args = "node server.js"
 
-[deployment]
-build = ""
-publicDir = "."
-deploymentTarget = "static"
+[[workflows.workflow]]
+name = "Run"
+author = 41739649
+mode = "sequential"
 
-[[deployment.rewrites]]
-from = "/*"
-to = "/index.html"
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "node server.js"
+
+[deployment]
+run = ["sh", "-c", "node server.js"]
+deploymentTarget = "autoscale"
