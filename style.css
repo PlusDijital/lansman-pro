@@ -282,7 +282,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Mobile Menu Button */
 .mobile-menu-btn {
-    display: none;
+    display: none !important;
     background: none;
     border: none;
     color: #a0a0a0;
@@ -303,7 +303,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .nav-mobile {
-    display: none;
+    display: none !important;
     flex-direction: column;
     gap: 16px;
     padding: 16px 0;
@@ -311,7 +311,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .nav-mobile.active {
-    display: flex;
+    display: flex !important;
 }
 
 .mobile-buttons {
@@ -1641,11 +1641,11 @@ window.addEventListener('load', function() {
     }
 
     .nav-desktop {
-        display: none;
+        display: none !important;
     }
 
     .mobile-menu-btn {
-        display: block;
+        display: none !important;
     }
 
     .desktop-only {
