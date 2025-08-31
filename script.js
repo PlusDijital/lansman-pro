@@ -986,8 +986,8 @@ function getCurrentLanguageFromURL() {
     if (pathSegments.length > 0 && ['en', 'tr', 'de', 'es'].includes(pathSegments[0])) {
         return pathSegments[0];
     }
-    // Default to English if no language code is found in the URL
-    return 'en';
+    // Default to Turkish if no language code is found in the URL
+    return 'tr';
 }
 
 // Function to update the active language link in the dropdown
