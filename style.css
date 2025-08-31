@@ -282,7 +282,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Mobile Menu Button */
 .mobile-menu-btn {
-    display: none !important;
+    display: none;
     background: none;
     border: none;
     color: #a0a0a0;
@@ -1645,7 +1645,7 @@ window.addEventListener('load', function() {
     }
 
     .mobile-menu-btn {
-        display: none !important;
+        display: block;
     }
 
     .desktop-only {
