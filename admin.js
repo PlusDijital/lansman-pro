@@ -2056,14 +2056,29 @@ async function updateOrderStatus(orderId, newStatus) {
         });
         
         if (response.ok) {
-            showAlert('Sipariş durumu güncellendi!', 'success');
+            showAlert(`Sipariş durumu ${getStatusText(newStatus)} olarak güncellendi!`, 'success');
+            
+            // Dashboard'a güncelleme bildirimi gönder
+            localStorage.setItem('admin-order-update', JSON.stringify({
+                action: 'status-updated',
+                orderId: orderId,
+                newStatus: newStatus,
+                timestamp: Date.now()
+            }));
+            
         } else {
             // Fallback: Local storage güncelle
             updateOrderStatusLocal(orderId, newStatus);
         }
         
         // Verileri yenile
-        loadOrdersData();
+        await loadOrdersData();
+        
+        // Modal'ı kapat (eğer açıksa)
+        const modal = document.getElementById('orderDetailsModal');
+        if (modal) {
+            closeOrderDetailsModal();
+        }
         
     } catch (error) {
         console.error('❌ Sipariş durum güncelleme hatası:', error);
@@ -3056,12 +3071,21 @@ function showOrderDetailsModal(order) {
                         <button id="saveManualInfo" data-order-id="${order.id}" class="btn btn-success" style="display: flex; align-items: center; gap: 0.5rem;">
                             <i class="fas fa-save"></i> Bilgileri Kaydet
                         </button>
+                        ${order.status === 'pending' ? `
                         <button id="processOrder" data-order-id="${order.id}" class="btn btn-primary" style="display: flex; align-items: center; gap: 0.5rem;">
-                            <i class="fas fa-play"></i> İşleme Al
+                            <i class="fas fa-play"></i> Başlat
                         </button>
+                        ` : ''}
+                        ${order.status === 'processing' ? `
                         <button id="completeOrder" data-order-id="${order.id}" class="btn btn-success" style="display: flex; align-items: center; gap: 0.5rem;">
                             <i class="fas fa-check"></i> Tamamla
                         </button>
+                        ` : ''}
+                        ${order.status === 'completed' ? `
+                        <span style="color: #28a745; font-weight: 600; padding: 0.75rem 1rem; background: rgba(40, 167, 69, 0.1); border-radius: 8px;">
+                            <i class="fas fa-check-circle"></i> Tamamlandı
+                        </span>
+                        ` : ''}
                         <button id="closeModal" class="btn btn-outline">Kapat</button>
                     </div>
                 </div>
