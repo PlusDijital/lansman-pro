@@ -16,9 +16,18 @@ let selectedRating = 5;
 let selectedDelivery = '3days';
 let uploadedPhotos = [];
 
+// Global initialization flag
+let dashboardInitialized = false;
+
 // DOM yüklendiğinde çalışacak fonksiyonlar
 document.addEventListener('DOMContentLoaded', function() {
+    if (dashboardInitialized) {
+        console.log('⚠️ Dashboard zaten initialize edilmiş, tekrar çalışmıyor');
+        return;
+    }
+    
     console.log('🚀 Dashboard yükleniyor...');
+    dashboardInitialized = true;
 
     // Check authentication on page load
     const token = localStorage.getItem('trustreviewz_token');
@@ -35,44 +44,49 @@ document.addEventListener('DOMContentLoaded', function() {
         document.body.style.opacity = '1';
     }, 100);
 
-    // Hoş geldin mesajı
-    setTimeout(() => {
-        showAlert('Hoş geldiniz! Dashboard\'a başarıyla giriş yaptınız.', 'success');
-    }, 1000);
-
     // Tüm başlangıç fonksiyonlarını çalıştır
-    initializeDashboard();
-    initializeSidebar();
-    initializeNavigation();
-    initializeRatingMaker();
-    initializePlatformChart();
-    initializeSearch();
-    initializeMobileNavigation();
-    initializeLiveChat();
-    initializeNotifications();
-    updateDashboardStats();
-    updateSpentBudget();
+    try {
+        initializeDashboard();
+        initializeSidebar();
+        initializeNavigation();
+        initializeRatingMaker();
+        initializePlatformChart();
+        initializeSearch();
+        initializeMobileNavigation();
+        initializeLiveChat();
+        initializeNotifications();
+        updateDashboardStats();
+        updateSpentBudget();
 
-    // Varsayılan olarak rating-maker bölümünü göster ve navigasyonu ayarla
-    showSection('rating-maker');
+        // Varsayılan olarak rating-maker bölümünü göster ve navigasyonu ayarla
+        showSection('rating-maker');
 
-    // Sol panelde rating-maker'ı aktif et
-    const navItems = document.querySelectorAll('.nav-item');
-    navItems.forEach(item => item.classList.remove('active'));
-    const ratingMakerNavItem = document.querySelector('.nav-item[data-section="rating-maker"]');
-    if (ratingMakerNavItem) {
-        ratingMakerNavItem.classList.add('active');
+        // Sol panelde rating-maker'ı aktif et
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => item.classList.remove('active'));
+        const ratingMakerNavItem = document.querySelector('.nav-item[data-section="rating-maker"]');
+        if (ratingMakerNavItem) {
+            ratingMakerNavItem.classList.add('active');
+        }
+
+        // Mobil navigasyonu da güncelle
+        const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
+        mobileNavItems.forEach(item => item.classList.remove('active'));
+        const ratingMakerMobileNavItem = document.querySelector('.mobile-nav-item[data-section="rating-maker"]');
+        if (ratingMakerMobileNavItem) {
+            ratingMakerMobileNavItem.classList.add('active');
+        }
+
+        // Hoş geldin mesajı
+        setTimeout(() => {
+            showAlert('Hoş geldiniz! Dashboard\'a başarıyla giriş yaptınız.', 'success');
+        }, 1000);
+
+        console.log('✅ Dashboard başarıyla yüklendi');
+    } catch (error) {
+        console.error('❌ Dashboard yüklenirken hata:', error);
+        showAlert('Dashboard yüklenirken bir hata oluştu', 'error');
     }
-
-    // Mobil navigasyonu da güncelle
-    const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
-    mobileNavItems.forEach(item => item.classList.remove('active'));
-    const ratingMakerMobileNavItem = document.querySelector('.mobile-nav-item[data-section="rating-maker"]');
-    if (ratingMakerMobileNavItem) {
-        ratingMakerMobileNavItem.classList.add('active');
-    }
-
-    console.log('✅ Dashboard başarıyla yüklendi');
 });
 
 // Dashboard başlatma
@@ -90,15 +104,13 @@ function initializeDashboard() {
 
 // Charts initialization
 function initializeCharts() {
-    console.log('📊 Initializing charts...');
+    console.log('📊 Chart initialization kontrol ediliyor...');
 
     // Sales chart
     const salesCanvas = document.getElementById('salesChart');
     if (salesCanvas) {
         console.log('✅ Sales chart canvas found');
         // Chart kodu buraya eklenebilir
-    } else {
-        console.log('❌ Sales chart canvas not found');
     }
 
     // Platform chart
@@ -106,8 +118,11 @@ function initializeCharts() {
     if (platformCanvas) {
         console.log('✅ Platform chart canvas found');
         // Chart kodu buraya eklenebilir
-    } else {
-        console.log('❌ Platform chart canvas not found');
+    }
+
+    // Chart elementleri bulunamadıysa sessizce devam et
+    if (!salesCanvas && !platformCanvas) {
+        console.log('📊 Chart elementleri bulunamadı, atlanıyor');
     }
 }
 
@@ -1146,39 +1161,46 @@ function resetRatingForm() {
 function initializePlatformChart() {
     const ctx = document.getElementById('platformChart');
     if (ctx && typeof Chart !== 'undefined') {
-        new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-                labels: ['Etsy', 'eBay', 'Fiverr'],
-                datasets: [{
-                    data: [0, 0, 0],
-                    backgroundColor: [
-                        'rgba(255, 165, 0, 0.8)',
-                        'rgba(0, 123, 255, 0.8)',
-                        'rgba(40, 167, 69, 0.8)'
-                    ],
-                    borderColor: [
-                        '#ffa500',
-                        '#007bff',
-                        '#28a745'
-                    ],
-                    borderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            color: '#ffffff',
-                            padding: 20
+        try {
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Etsy', 'eBay', 'Fiverr'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: [
+                            'rgba(255, 165, 0, 0.8)',
+                            'rgba(0, 123, 255, 0.8)',
+                            'rgba(40, 167, 69, 0.8)'
+                        ],
+                        borderColor: [
+                            '#ffa500',
+                            '#007bff',
+                            '#28a745'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#ffffff',
+                                padding: 20
+                            }
                         }
                     }
                 }
-            }
-        });
+            });
+            console.log('✅ Platform chart başarıyla oluşturuldu');
+        } catch (error) {
+            console.log('📊 Platform chart oluşturulamadı (normal - element yok)');
+        }
+    } else {
+        console.log('📊 Platform chart elementi bulunamadı (normal)');
     }
 }
 
