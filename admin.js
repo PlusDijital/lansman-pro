@@ -2975,21 +2975,21 @@ function showOrderDetailsModal(order) {
                                 const currentShippingNotes = existingDetail?.shipping_notes || existingDetail?.shippingNotes || '';
 
                                 console.log(`📝 ${i}. yorum verileri:`, {
-                                    orderNumber,
-                                    trackingNumber,
-                                    shippingStatus,
-                                    shippingNotes
+                                    orderNumber: currentOrderNumber,
+                                    trackingNumber: currentTrackingNumber,
+                                    shippingStatus: currentShippingStatus,
+                                    shippingNotes: currentShippingNotes
                                 });
 
                                 // Sadece en az bir bilgi girilmişse ekle
-                                if (orderNumber || trackingNumber || shippingNotes) {
+                                if (currentOrderNumber || currentTrackingNumber || currentShippingNotes) {
                                     hasAnyInfo = true;
                                     commentDetails.push({
                                         commentIndex: i,
-                                        orderNumber: orderNumber || null,
-                                        trackingNumber: trackingNumber || null,
-                                        shippingStatus: shippingStatus,
-                                        shippingNotes: shippingNotes || null
+                                        orderNumber: currentOrderNumber || null,
+                                        trackingNumber: currentTrackingNumber || null,
+                                        shippingStatus: currentShippingStatus,
+                                        shippingNotes: currentShippingNotes || null
                                     });
                                 }
 
