@@ -3180,8 +3180,60 @@ function syncOrderToAdmin(order) {
     }
 }
 
+// Specific order refresh function
+function refreshOrderData(orderId) {
+    console.log(`🔄 Dashboard: Sipariş ${orderId} verileri yenileniyor...`);
+    
+    // Admin'den gelen güncellemeleri al
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+    
+    // Admin orders'dan güncellemeyi al
+    const adminOrder = adminOrders.find(order => order.id === orderId);
+    if (adminOrder) {
+        const userOrderIndex = userOrders.findIndex(order => order.id === orderId);
+        if (userOrderIndex !== -1) {
+            // Progress ve status'u güncelle
+            userOrders[userOrderIndex].progress = adminOrder.progress || 0;
+            userOrders[userOrderIndex].status = adminOrder.status || 'pending';
+            
+            // Manuel sipariş bilgilerini de güncelle
+            if (adminOrder.manual_order_number) {
+                userOrders[userOrderIndex].manual_order_number = adminOrder.manual_order_number;
+            }
+            if (adminOrder.shipping_tracking_number) {
+                userOrders[userOrderIndex].shipping_tracking_number = adminOrder.shipping_tracking_number;
+                userOrders[userOrderIndex].shipping_status = adminOrder.shipping_status;
+                userOrders[userOrderIndex].shipping_notes = adminOrder.shipping_notes;
+            }
+            if (adminOrder.comment_details) {
+                userOrders[userOrderIndex].comment_details = adminOrder.comment_details;
+            }
+            
+            localStorage.setItem('userOrders', JSON.stringify(userOrders));
+            console.log(`✅ Dashboard: Sipariş ${orderId} güncellendi - Progress: ${adminOrder.progress}%`);
+            
+            // UI'yi yenile
+            if (currentSection === 'orders') {
+                updateOrdersDisplay();
+            }
+            updateDashboardStats();
+        }
+    }
+}
+
+// Tüm verileri yenileme fonksiyonu
+function refreshAllData() {
+    console.log('🔄 Dashboard: Tüm veriler yenileniyor...');
+    
+    updateDashboardStats();
+    if (currentSection === 'orders') {
+        updateOrdersDisplay();
+    }
+}
+
 // Periyodik sipariş durumu kontrolü - daha sık güncelleme
-setInterval(checkOrderUpdates, 10000); // 10 saniyede bir
+setInterval(checkOrderUpdates, 5000); // 5 saniyede bir kontrol et
 
 // Focus olduğunda anında güncelle
 window.addEventListener('focus', function() {
