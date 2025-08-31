@@ -770,4 +770,255 @@ router.post('/orders/manual-info-multiple', async (req, res) => {
   }
 });
 
+// Payment system endpoints
+router.post('/payments/create-invoice', async (req, res) => {
+  try {
+    const { orderId, userId, amount, currency = 'USD' } = req.body;
+    
+    const db = await getDatabase();
+    
+    // Create invoice
+    const invoiceNumber = `INV-${Date.now()}`;
+    const result = await db.run(
+      `INSERT INTO invoices (invoice_number, order_id, user_id, amount, currency, status, created_at)
+       VALUES (?, ?, ?, ?, ?, 'pending', CURRENT_TIMESTAMP)`,
+      [invoiceNumber, orderId, userId, amount, currency]
+    );
+
+    const invoice = await db.get('SELECT * FROM invoices WHERE id = ?', [result.lastID]);
+
+    res.json({
+      success: true,
+      invoice: invoice,
+      message: 'Fatura başarıyla oluşturuldu'
+    });
+
+  } catch (error) {
+    console.error('Create invoice error:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Fatura oluşturulamadı' 
+    });
+  }
+});
+
+router.post('/payments/process', async (req, res) => {
+  try {
+    const { invoiceId, paymentMethod, paymentData } = req.body;
+    
+    const db = await getDatabase();
+    
+    // Get invoice
+    const invoice = await db.get('SELECT * FROM invoices WHERE id = ?', [invoiceId]);
+    if (!invoice) {
+      return res.status(404).json({ success: false, error: 'Fatura bulunamadı' });
+    }
+
+    // Process payment (integrate with actual payment provider)
+    const paymentResult = await processPayment(invoice, paymentMethod, paymentData);
+    
+    if (paymentResult.success) {
+      // Update invoice status
+      await db.run(
+        `UPDATE invoices SET status = 'paid', payment_method = ?, payment_id = ?, paid_at = CURRENT_TIMESTAMP WHERE id = ?`,
+        [paymentMethod, paymentResult.transactionId, invoiceId]
+      );
+
+      // Update order status
+      await db.run(
+        `UPDATE orders SET status = 'processing', payment_status = 'paid' WHERE id = ?`,
+        [invoice.order_id]
+      );
+
+      res.json({
+        success: true,
+        message: 'Ödeme başarıyla işlendi',
+        transactionId: paymentResult.transactionId
+      });
+    } else {
+      res.status(400).json({
+        success: false,
+        error: 'Ödeme işlenemedi: ' + paymentResult.error
+      });
+    }
+
+  } catch (error) {
+    console.error('Process payment error:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Ödeme işlenirken hata oluştu' 
+    });
+  }
+});
+
+router.get('/payments/invoices', async (req, res) => {
+  try {
+    const db = await getDatabase();
+    const invoices = await db.all(`
+      SELECT i.*, o.platform, u.first_name, u.last_name, u.email
+      FROM invoices i
+      LEFT JOIN orders o ON i.order_id = o.id
+      LEFT JOIN users u ON i.user_id = u.id
+      ORDER BY i.created_at DESC
+    `);
+
+    res.json({
+      success: true,
+      invoices: invoices
+    });
+
+  } catch (error) {
+    console.error('Get invoices error:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Faturalar getirilemedi' 
+    });
+  }
+});
+
+// Subscription management
+router.post('/subscriptions/create', async (req, res) => {
+  try {
+    const { userId, planId, interval = 'monthly' } = req.body;
+    
+    const db = await getDatabase();
+    
+    // Create subscription
+    const result = await db.run(
+      `INSERT INTO subscriptions (user_id, plan_id, interval, status, created_at, next_billing_date)
+       VALUES (?, ?, ?, 'active', CURRENT_TIMESTAMP, date('now', '+1 month'))`,
+      [userId, planId, interval]
+    );
+
+    const subscription = await db.get('SELECT * FROM subscriptions WHERE id = ?', [result.lastID]);
+
+    res.json({
+      success: true,
+      subscription: subscription,
+      message: 'Abonelik başarıyla oluşturuldu'
+    });
+
+  } catch (error) {
+    console.error('Create subscription error:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Abonelik oluşturulamadı' 
+    });
+  }
+});
+
+// Auto billing for subscriptions
+router.post('/subscriptions/auto-bill', async (req, res) => {
+  try {
+    const db = await getDatabase();
+    
+    // Get subscriptions due for billing
+    const dueSubscriptions = await db.all(`
+      SELECT s.*, u.email, u.first_name, u.last_name
+      FROM subscriptions s
+      JOIN users u ON s.user_id = u.id
+      WHERE s.status = 'active' AND s.next_billing_date <= date('now')
+    `);
+
+    let processedCount = 0;
+    let errorCount = 0;
+
+    for (const subscription of dueSubscriptions) {
+      try {
+        // Create invoice for subscription
+        const invoiceNumber = `SUB-${subscription.id}-${Date.now()}`;
+        const planAmount = getSubscriptionAmount(subscription.plan_id, subscription.interval);
+        
+        await db.run(
+          `INSERT INTO invoices (invoice_number, subscription_id, user_id, amount, currency, status, created_at)
+           VALUES (?, ?, ?, ?, 'USD', 'pending', CURRENT_TIMESTAMP)`,
+          [invoiceNumber, subscription.id, subscription.user_id, planAmount]
+        );
+
+        // Update next billing date
+        const nextDate = subscription.interval === 'monthly' ? "+1 month" : "+1 year";
+        await db.run(
+          `UPDATE subscriptions SET next_billing_date = date('now', ?) WHERE id = ?`,
+          [nextDate, subscription.id]
+        );
+
+        processedCount++;
+
+      } catch (subError) {
+        console.error(`Subscription ${subscription.id} billing error:`, subError);
+        errorCount++;
+      }
+    }
+
+    res.json({
+      success: true,
+      message: `${processedCount} abonelik faturalandırıldı, ${errorCount} hata`,
+      processed: processedCount,
+      errors: errorCount
+    });
+
+  } catch (error) {
+    console.error('Auto billing error:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Otomatik faturalandırma hatası' 
+    });
+  }
+});
+
+// Helper functions
+async function processPayment(invoice, paymentMethod, paymentData) {
+  // Simulated payment processing
+  // In production, integrate with Stripe, PayPal, etc.
+  
+  if (paymentMethod === 'stripe') {
+    return processStripePayment(invoice, paymentData);
+  } else if (paymentMethod === 'paypal') {
+    return processPayPalPayment(invoice, paymentData);
+  } else {
+    return { success: false, error: 'Desteklenmeyen ödeme yöntemi' };
+  }
+}
+
+async function processStripePayment(invoice, paymentData) {
+  try {
+    // Stripe integration would go here
+    // const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+    
+    // Simulated success
+    return {
+      success: true,
+      transactionId: 'stripe_' + Date.now(),
+      message: 'Stripe ödeme başarılı'
+    };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
+
+async function processPayPalPayment(invoice, paymentData) {
+  try {
+    // PayPal integration would go here
+    
+    // Simulated success
+    return {
+      success: true,
+      transactionId: 'paypal_' + Date.now(),
+      message: 'PayPal ödeme başarılı'
+    };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
+
+function getSubscriptionAmount(planId, interval) {
+  const plans = {
+    'basic': { monthly: 29, yearly: 290 },
+    'pro': { monthly: 59, yearly: 590 },
+    'premium': { monthly: 99, yearly: 990 }
+  };
+  
+  return plans[planId]?.[interval] || 29;
+}
+
 module.exports = router;
