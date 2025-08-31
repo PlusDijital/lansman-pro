@@ -1185,55 +1185,69 @@ async function loadOrdersData() {
             const progress = order.progress || 0;
             const orderId = order.id || 'order_' + (order.timestamp || Date.now());
 
-            ordersHTML += `
-                <div class="order-card" data-order-id="${orderId}">
-                    <div class="order-header">
-                        <div class="order-info">
-                            <h4>Sipariş #${orderId}</h4>
+            // Kullanıcı verilerini al
+        const orderUser = order.user || order.first_name + ' ' + order.last_name || order.user_email || 'Bilinmeyen Kullanıcı';
+        const orderUserEmail = order.user_email || order.email || 'Email bulunamadı';
+
+        ordersHTML += `
+                <div class="order-card" data-order-id="${orderId}" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 1px solid rgba(51, 51, 68, 0.4); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; transition: all 0.3s ease;">
+                    <div class="order-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div class="order-info" style="flex: 1;">
+                            <h4 style="color: #ffffff; margin: 0 0 0.5rem 0; font-size: 1.1rem;">Sipariş #${orderId}</h4>
+                            
+                            <div class="order-user-info" style="margin: 0.75rem 0; padding: 0.75rem; background: rgba(0, 212, 170, 0.08); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 8px;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                                    <i class="fas fa-user" style="color: #00d4aa; font-size: 0.9rem;"></i>
+                                    <span style="color: #ffffff; font-weight: 600; font-size: 0.95rem;">${orderUser}</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-envelope" style="color: #a0a0a0; font-size: 0.8rem;"></i>
+                                    <span style="color: #a0a0a0; font-size: 0.85rem;">${orderUserEmail}</span>
+                                </div>
+                            </div>
+
                             ${order.manual_order_number ? `
-                            <div class="manual-order-badge" style="background: rgba(0, 212, 170, 0.1); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 6px; padding: 0.25rem 0.5rem; display: inline-block;">
-                                <span style="color: #00d4aa; font-size: 0.8rem; font-weight: 600;">
+                            <div class="manual-order-badge" style="background: rgba(0, 212, 170, 0.1); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 6px; padding: 0.5rem; margin: 0.5rem 0; display: inline-block;">
+                                <span style="color: #00d4aa; font-size: 0.85rem; font-weight: 600;">
                                     <i class="fas fa-receipt"></i> Order No: ${order.manual_order_number}
                                 </span>
                             </div>
                             ` : ''}
-                            <span class="order-status ${statusClass}">${getStatusText(order.status)}</span>
+                            
+                            <div class="platform-info" style="display: flex; align-items: center; gap: 0.5rem; margin: 0.5rem 0;">
+                                <i class="${getPlatformIcon(order.platform)}" style="color: #00d4aa;"></i>
+                                <span style="color: #ffffff; font-weight: 600;">${order.platform?.toUpperCase() || 'N/A'}</span>
+                            </div>
                         </div>
-                        <div class="order-actions">
-                            <button class="btn btn-outline btn-small" onclick="viewOrderDetails('${orderId}')">
-                                <i class="fas fa-eye"></i>
-                                Detaylar
-                            </button>
+                        <div class="order-status-section" style="text-align: right;">
+                            <span class="order-status ${statusClass}" style="padding: 0.5rem 1rem; border-radius: 8px; font-weight: 600; font-size: 0.8rem;">${getStatusText(order.status)}</span>
+                            <div style="margin-top: 0.5rem;">
+                                <button class="btn btn-outline btn-small" onclick="viewOrderDetails('${orderId}')" style="padding: 0.5rem 1rem; font-size: 0.8rem;">
+                                    <i class="fas fa-eye"></i>
+                                    Detaylar
+                                </button>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="order-details">
-                        <div class="order-detail-row">
-                            <span class="detail-label">Kullanıcı:</span>
-                            <span class="detail-value">${(order.first_name || '') + ' ' + (order.last_name || '') || 'N/A'}</span>
-                        </div>
-                        <div class="order-detail-row">
-                            <span class="detail-label">Platform:</span>
-                            <span class="detail-value">
-                                <i class="${getPlatformIcon(order.platform)}"></i>
-                                ${order.platform?.toUpperCase() || 'N/A'}
-                            </span>
-                        </div>
-                        <div class="order-detail-row">
-                            <span class="detail-label">Yorum Sayısı:</span>
-                            <span class="detail-value">${order.comment_count || order.commentCount || 0}</span>
-                        </div>
-                        <div class="order-detail-row">
-                            <span class="detail-label">Rating:</span>
-                            <span class="detail-value">${'★'.repeat(order.rating || 0)}</span>
-                        </div>
-                        <div class="order-detail-row">
-                            <span class="detail-label">Tutar:</span>
-                            <span class="detail-value">$${order.total_price || order.totalPrice}</span>
-                        </div>
-                        <div class="order-detail-row">
-                            <span class="detail-label">Tarih:</span>
-                            <span class="detail-value">${orderDate}</span>
+                    <div class="order-details" style="margin-bottom: 1rem;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem;">
+                            <div class="order-detail-row" style="display: flex; justify-content: space-between; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 6px;">
+                                <span class="detail-label" style="color: #a0a0a0; font-size: 0.85rem;">Yorum Sayısı:</span>
+                                <span class="detail-value" style="color: #ffffff; font-weight: 600;">${order.comment_count || order.commentCount || 0}</span>
+                            </div>
+                            <div class="order-detail-row" style="display: flex; justify-content: space-between; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 6px;">
+                                <span class="detail-label" style="color: #a0a0a0; font-size: 0.85rem;">Rating:</span>
+                                <span class="detail-value" style="color: #ffffff; font-weight: 600;">${'★'.repeat(order.rating || 0)}</span>
+                            </div>
+                            <div class="order-detail-row" style="display: flex; justify-content: space-between; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 6px;">
+                                <span class="detail-label" style="color: #a0a0a0; font-size: 0.85rem;">Tutar:</span>
+                                <span class="detail-value" style="color: #00d4aa; font-weight: 700; font-size: 0.95rem;">$${order.total_price || order.totalPrice}</span>
+                            </div>
+                            <div class="order-detail-row" style="display: flex; justify-content: space-between; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 6px;">
+                                <span class="detail-label" style="color: #a0a0a0; font-size: 0.85rem;">Tarih:</span>
+                                <span class="detail-value" style="color: #ffffff; font-weight: 600;">${orderDate}</span>
+                            </div>
                         </div>
                     </div>
 
@@ -1285,6 +1299,13 @@ async function loadOrdersData() {
                 </div>
             `;
         });
+
+        // Orders container'a CSS stilleri ekle
+        ordersContainer.style.cssText = `
+            display: grid;
+            gap: 1.5rem;
+            padding: 1rem 0;
+        `;
 
         ordersContainer.innerHTML = ordersHTML;
 
