@@ -2139,8 +2139,37 @@ async function startOrderProcessing(orderId) {
         startButton.style.opacity = '0.7';
     }
     
+    // Hemen status'u processing olarak güncelle ve progress'i 15% yap
+    console.log('🚀 Sipariş durumu processing olarak güncelleniyor...');
+    updateOrderStatusLocal(orderId, 'processing', 15);
+    
+    // Başarı bildirimi göster
+    showAlert(`🚀 Sipariş #${orderId} başarıyla başlatıldı! İşleme alınıyor...`, 'success');
+    
+    // Admin bildirimi ekle
+    addAdminNotification(
+        'order', 
+        `✅ Sipariş #${orderId} başarıyla başlatıldı ve işleme alındı!`,
+        orderId
+    );
+    
+    // Hemen progress simülasyonu başlat
+    console.log('📈 Progress simülasyonu hemen başlatılıyor...');
+    startOrderProgressSimulation(orderId);
+    
+    // Dashboard'a anında progress güncellemesi gönder
+    setTimeout(() => {
+        localStorage.setItem('admin-progress-update', JSON.stringify({
+            action: 'progress-update',
+            orderId: orderId,
+            progress: 15,
+            status: 'processing',
+            timestamp: Date.now()
+        }));
+    }, 100);
+    
     try {
-        // Backend API'ye başlatma isteği gönder
+        // Backend API'ye başlatma isteği gönder (arka planda)
         const response = await fetch('/api/admin/orders/start', {
             method: 'POST',
             headers: {
@@ -2156,58 +2185,34 @@ async function startOrderProcessing(orderId) {
             const result = await response.json();
             console.log('✅ API yanıtı başarılı:', result);
         } else {
-            console.log('⚠️ API hatası, fallback kullanılacak');
+            console.log('⚠️ API hatası, local işlem devam ediyor');
         }
         
     } catch (error) {
         console.error('❌ Sipariş başlatma API hatası:', error);
-        console.log('⚠️ Fallback mode aktif');
+        console.log('⚠️ Local işlem devam ediyor');
     }
     
-    // Her durumda local işlemi yap - Başlangıç progress'i ayarla
-    updateOrderStatusLocal(orderId, 'processing', 10);
-    
-    // Dashboard'a progress güncellemesi gönder
-    localStorage.setItem('admin-progress-update', JSON.stringify({
-        action: 'progress-update',
-        orderId: orderId,
-        progress: 10,
-        status: 'processing',
-        timestamp: Date.now()
-    }));
-    
-    // Başarı bildirimi
-    showAlert(`🚀 Sipariş #${orderId} başarıyla başlatıldı! İlerleme takibi başlıyor...`, 'success');
-    
-    // Admin bildirimi ekle
-    addAdminNotification(
-        'order', 
-        `✅ Sipariş #${orderId} başarıyla başlatıldı ve işleme alındı!`,
-        orderId
-    );
-    
-    // Progress simülasyonu başlat
-    setTimeout(() => {
-        startOrderProgressSimulation(orderId);
-    }, 1000);
-    
-    // Verileri hemen yenile
+    // UI'yi hemen yenile
     setTimeout(async () => {
         await loadOrdersData();
         console.log('📦 Admin panel sipariş listesi yenilendi');
-    }, 500);
+    }, 300);
 }
 
 // Progress simülasyonu başlat
 function startOrderProgressSimulation(orderId) {
     console.log(`📈 Sipariş ${orderId} için progress simülasyonu başlatılıyor...`);
     
-    let currentProgress = 10; // Başlangıç progress'i 10% olarak ayarla
+    let currentProgress = 15; // Başlangıçta 15% olarak başla
+    
+    // İlk güncellemeyi hemen yap
+    updateOrderProgressLocal(orderId, currentProgress, 'processing');
     
     const progressInterval = setInterval(() => {
         if (currentProgress < 100) {
-            // Gerçekçi progress artışı: 5-15% arası rastgele
-            const increment = Math.random() * 10 + 5;
+            // Daha hızlı ve tutarlı progress artışı: 8-15% arası
+            const increment = Math.random() * 7 + 8;
             currentProgress += increment;
             
             if (currentProgress > 100) currentProgress = 100;
@@ -2215,58 +2220,8 @@ function startOrderProgressSimulation(orderId) {
             const progressPercent = Math.floor(currentProgress);
             const newStatus = progressPercent >= 100 ? 'completed' : 'processing';
             
-            // Backend API'ye progress güncellemeyi gönder
-            fetch('/api/admin/orders/progress', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    orderId: orderId,
-                    progress: progressPercent,
-                    status: newStatus
-                })
-            }).catch(error => {
-                console.log('⚠️ API progress güncelleme hatası:', error);
-            });
-            
-            // Local storage güncelle
-            const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-            const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
-            
-            const userOrderIndex = userOrders.findIndex(order => order.id === orderId);
-            if (userOrderIndex !== -1) {
-                userOrders[userOrderIndex].progress = progressPercent;
-                userOrders[userOrderIndex].status = newStatus;
-                localStorage.setItem('userOrders', JSON.stringify(userOrders));
-                console.log(`📊 User order ${orderId} progress: ${progressPercent}%`);
-            }
-            
-            const adminOrderIndex = adminOrders.findIndex(order => order.id === orderId);
-            if (adminOrderIndex !== -1) {
-                adminOrders[adminOrderIndex].progress = progressPercent;
-                adminOrders[adminOrderIndex].status = newStatus;
-                localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
-                console.log(`📊 Admin order ${orderId} progress: ${progressPercent}%`);
-            }
-            
-            // Dashboard'a progress güncellemesi gönder
-            localStorage.setItem('admin-progress-update', JSON.stringify({
-                action: 'progress-update',
-                orderId: orderId,
-                progress: progressPercent,
-                status: newStatus,
-                timestamp: Date.now()
-            }));
-            
-            // Dashboard'a senkronizasyon sinyali gönder
-            localStorage.setItem('admin-order-update', JSON.stringify({
-                action: 'order-progress',
-                orderId: orderId,
-                progress: progressPercent,
-                status: newStatus,
-                timestamp: Date.now()
-            }));
+            // Local storage ve UI'yi güncelle
+            updateOrderProgressLocal(orderId, progressPercent, newStatus);
             
             console.log(`📊 Progress güncellendi: Sipariş ${orderId} - ${progressPercent}%`);
             
@@ -2282,30 +2237,75 @@ function startOrderProgressSimulation(orderId) {
                 addAdminNotification('order', `🎉 Sipariş #${orderId}: Tamamlandı! Tüm yorumlar gönderildi`, orderId);
                 clearInterval(progressInterval);
                 showAlert(`🎉 Sipariş #${orderId} başarıyla tamamlandı!`, 'success');
-                
-                // Final güncelleme
-                setTimeout(() => {
-                    localStorage.setItem('admin-progress-update', JSON.stringify({
-                        action: 'progress-update',
-                        orderId: orderId,
-                        progress: 100,
-                        status: 'completed',
-                        timestamp: Date.now()
-                    }));
-                }, 1000);
             }
             
-            // Admin panel UI'yi hemen yenile
+            // Admin panel UI'yi yenile
             if (currentSection === 'orders') {
                 setTimeout(() => {
                     loadOrdersData();
-                }, 200);
+                }, 100);
             }
             
         } else {
             clearInterval(progressInterval);
         }
-    }, 1500 + Math.random() * 1000); // 1.5-2.5 saniye arası güncelleme
+    }, 1200 + Math.random() * 800); // 1.2-2.0 saniye arası daha hızlı güncelleme
+}
+
+// Progress güncelleme helper fonksiyonu
+function updateOrderProgressLocal(orderId, progress, status) {
+    // Backend API'ye progress güncellemeyi gönder
+    fetch('/api/admin/orders/progress', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            orderId: orderId,
+            progress: progress,
+            status: status
+        })
+    }).catch(error => {
+        console.log('⚠️ API progress güncelleme hatası:', error);
+    });
+    
+    // Local storage güncelle
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+    
+    const userOrderIndex = userOrders.findIndex(order => order.id == orderId);
+    if (userOrderIndex !== -1) {
+        userOrders[userOrderIndex].progress = progress;
+        userOrders[userOrderIndex].status = status;
+        localStorage.setItem('userOrders', JSON.stringify(userOrders));
+        console.log(`📊 User order ${orderId} progress: ${progress}%`);
+    }
+    
+    const adminOrderIndex = adminOrders.findIndex(order => order.id == orderId);
+    if (adminOrderIndex !== -1) {
+        adminOrders[adminOrderIndex].progress = progress;
+        adminOrders[adminOrderIndex].status = status;
+        localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
+        console.log(`📊 Admin order ${orderId} progress: ${progress}%`);
+    }
+    
+    // Dashboard'a progress güncellemesi gönder
+    localStorage.setItem('admin-progress-update', JSON.stringify({
+        action: 'progress-update',
+        orderId: orderId,
+        progress: progress,
+        status: status,
+        timestamp: Date.now()
+    }));
+    
+    // Dashboard'a senkronizasyon sinyali gönder
+    localStorage.setItem('admin-order-update', JSON.stringify({
+        action: 'order-progress',
+        orderId: orderId,
+        progress: progress,
+        status: status,
+        timestamp: Date.now()
+    }));
 }
 
 async function updateOrderStatus(orderId, newStatus) {
@@ -2357,35 +2357,58 @@ async function updateOrderStatus(orderId, newStatus) {
 }
 
 function updateOrderStatusLocal(orderId, newStatus, progress = null) {
-    // Local storage'dan siparişleri al ve güncelle
-    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
-    
     // Progress değerini hesapla
     let progressValue = progress;
     if (progressValue === null) {
         progressValue = newStatus === 'completed' ? 100 : 
-                        newStatus === 'processing' ? 10 : 
+                        newStatus === 'processing' ? 15 : 
                         newStatus === 'cancelled' ? 0 : 0;
     }
     
-    // User orders'ı güncelle
-    const userOrderIndex = userOrders.findIndex(order => order.id === orderId);
+    console.log(`🔄 Sipariş ${orderId} güncelleniyor: status=${newStatus}, progress=${progressValue}%`);
+    
+    // Local storage'dan siparişleri al ve güncelle
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+    
+    // User orders'ı güncelle (ID karşılaştırmasını daha esnek yap)
+    const userOrderIndex = userOrders.findIndex(order => order.id == orderId || order.id === orderId);
     if (userOrderIndex !== -1) {
         userOrders[userOrderIndex].status = newStatus;
         userOrders[userOrderIndex].progress = progressValue;
+        userOrders[userOrderIndex].updated_at = new Date().toISOString();
         localStorage.setItem('userOrders', JSON.stringify(userOrders));
         console.log(`📦 User order ${orderId} güncellendi: status=${newStatus}, progress=${progressValue}%`);
+    } else {
+        console.log(`⚠️ User order ${orderId} bulunamadı`);
     }
     
-    // Admin orders'ı güncelle
-    const adminOrderIndex = adminOrders.findIndex(order => order.id === orderId);
+    // Admin orders'ı güncelle (ID karşılaştırmasını daha esnek yap)
+    const adminOrderIndex = adminOrders.findIndex(order => order.id == orderId || order.id === orderId);
     if (adminOrderIndex !== -1) {
         adminOrders[adminOrderIndex].status = newStatus;
         adminOrders[adminOrderIndex].progress = progressValue;
+        adminOrders[adminOrderIndex].updated_at = new Date().toISOString();
         localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
         console.log(`📦 Admin order ${orderId} güncellendi: status=${newStatus}, progress=${progressValue}%`);
+    } else {
+        console.log(`⚠️ Admin order ${orderId} bulunamadı`);
     }
+    
+    // Backend API'ye güncelleme gönder
+    fetch('/api/admin/orders/progress', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            orderId: orderId,
+            progress: progressValue,
+            status: newStatus
+        })
+    }).catch(error => {
+        console.log('⚠️ API güncelleme hatası:', error);
+    });
     
     // Dashboard'a hemen güncelleme sinyali gönder
     const updateSignal = {
@@ -2397,18 +2420,14 @@ function updateOrderStatusLocal(orderId, newStatus, progress = null) {
     };
     localStorage.setItem('admin-progress-update', JSON.stringify(updateSignal));
     
-    // Dashboard'ın refreshAllData fonksiyonunu tetikle
-    setTimeout(() => {
-        localStorage.setItem('admin-order-update', JSON.stringify({
-            action: 'order-progress',
-            orderId: orderId,
-            progress: progressValue,
-            status: newStatus,
-            timestamp: Date.now()
-        }));
-    }, 100);
+    // Hemen UI'yi yenile
+    if (currentSection === 'orders') {
+        setTimeout(() => {
+            loadOrdersData();
+        }, 100);
+    }
     
-    showAlert('Sipariş durumu güncellendi!', 'success');
+    console.log(`✅ Sipariş ${orderId} başarıyla güncellendi!`);
 }
 
 function updateShippingInfo(orderId) {
