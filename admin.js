@@ -645,6 +645,34 @@ function initializeAdminPanel() {
                 loadDashboardData();
             }, 100);
         }
+
+        // Progress güncellemeleri için özel listener
+        if (e.key === 'admin-progress-update') {
+            console.log('📈 Progress güncelleme sinyali alındı...');
+            
+            try {
+                const updateData = JSON.parse(e.newValue || '{}');
+                if (updateData.action === 'progress-update') {
+                    console.log(`📊 Sipariş ${updateData.orderId} progress: ${updateData.progress}%`);
+                    
+                    // Admin panelinde hemen güncelle
+                    if (currentSection === 'orders') {
+                        loadOrdersData();
+                    }
+                    
+                    // Dashboard stats'ları güncelle
+                    loadDashboardData();
+                    
+                    // Progress bildirimi göster
+                    if (updateData.progress >= 100) {
+                        showAlert(`🎉 Sipariş #${updateData.orderId} tamamlandı!`, 'success');
+                        addAdminNotification('order', `🎉 Sipariş #${updateData.orderId} başarıyla tamamlandı!`, updateData.orderId);
+                    }
+                }
+            } catch (error) {
+                console.error('Progress update parse error:', error);
+            }
+        }
     });
 
     // Custom event listener for same-tab updates
@@ -1663,6 +1691,60 @@ function getTimeAgo(date) {
     return `${diffDays} gün önce`;
 }
 
+// Admin panel için progress simülasyonu
+function startOrderProgressSimulation(orderId) {
+    console.log(`📈 Admin panel: Sipariş ${orderId} için progress simülasyonu başlatılıyor...`);
+    
+    let currentProgress = 10;
+    
+    const progressInterval = setInterval(() => {
+        if (currentProgress < 100) {
+            currentProgress += Math.random() * 8 + 4; // 4-12 arası artış
+            if (currentProgress > 100) currentProgress = 100;
+            
+            // Local storage güncelle
+            const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+            const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+            
+            const userOrderIndex = userOrders.findIndex(order => order.id === orderId);
+            if (userOrderIndex !== -1) {
+                userOrders[userOrderIndex].progress = Math.floor(currentProgress);
+                userOrders[userOrderIndex].status = currentProgress >= 100 ? 'completed' : 'processing';
+                localStorage.setItem('userOrders', JSON.stringify(userOrders));
+            }
+            
+            const adminOrderIndex = adminOrders.findIndex(order => order.id === orderId);
+            if (adminOrderIndex !== -1) {
+                adminOrders[adminOrderIndex].progress = Math.floor(currentProgress);
+                adminOrders[adminOrderIndex].status = currentProgress >= 100 ? 'completed' : 'processing';
+                localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
+            }
+            
+            console.log(`📊 Progress güncellendi: Sipariş ${orderId} - ${Math.floor(currentProgress)}%`);
+            
+            // Milestone bildirimleri
+            const progressMilestone = Math.floor(currentProgress);
+            if (progressMilestone === 25 || progressMilestone === 50 || progressMilestone === 75) {
+                addAdminNotification('order', `📊 Sipariş #${orderId}: %${progressMilestone} tamamlandı`, orderId);
+            } else if (progressMilestone >= 100) {
+                addAdminNotification('order', `🎉 Sipariş #${orderId}: Tamamlandı! Tüm yorumlar gönderildi`, orderId);
+                clearInterval(progressInterval);
+                showAlert(`🎉 Sipariş #${orderId} tamamlandı!`, 'success');
+            }
+            
+            // Admin panel UI'yi hemen yenile
+            if (currentSection === 'orders') {
+                setTimeout(() => {
+                    loadOrdersData();
+                }, 200);
+            }
+            
+        } else {
+            clearInterval(progressInterval);
+        }
+    }, 1800 + Math.random() * 800); // 1.8-2.6 saniye arası
+}
+
 function approveMember(memberId) {
     if (confirm('Bu üyeyi onaylamak istediğinizden emin misiniz?')) {
         console.log('🔄 Onaylama işlemi başlatılıyor, Üye ID:', memberId);
@@ -2072,51 +2154,37 @@ async function startOrderProcessing(orderId) {
         
         if (response.ok) {
             const result = await response.json();
-            
-            // Başarı bildirimi
-            showAlert(`🚀 Sipariş #${orderId} başarıyla başlatıldı! İşlem devam ediyor...`, 'success');
-            
-            // Admin bildirimi ekle
-            addAdminNotification(
-                'order', 
-                `✅ Sipariş #${orderId} başarıyla başlatıldı ve işleme alındı!`,
-                orderId
-            );
-            
-            // Local storage güncelle
-            updateOrderStatusLocal(orderId, 'processing');
-            
-            // Progress başlat
-            startOrderProgressSimulation(orderId);
-            
+            console.log('✅ API yanıtı başarılı:', result);
         } else {
-            throw new Error('Başlatma API hatası');
+            console.log('⚠️ API hatası, fallback kullanılacak');
         }
         
     } catch (error) {
-        console.error('❌ Sipariş başlatma hatası:', error);
-        
-        // Fallback: Local storage güncelle
-        updateOrderStatusLocal(orderId, 'processing');
-        
-        // Başarı mesajı (fallback durumunda da)
-        showAlert(`🚀 Sipariş #${orderId} başarıyla başlatıldı! İşlem devam ediyor...`, 'success');
-        
-        // Admin bildirimi ekle
-        addAdminNotification(
-            'order', 
-            `✅ Sipariş #${orderId} başarıyla başlatıldı ve işleme alındı!`,
-            orderId
-        );
-        
-        // Progress başlat
-        startOrderProgressSimulation(orderId);
+        console.error('❌ Sipariş başlatma API hatası:', error);
+        console.log('⚠️ Fallback mode aktif');
     }
     
-    // Verileri yenile
+    // Her durumda local işlemi yap
+    updateOrderStatusLocal(orderId, 'processing');
+    
+    // Başarı bildirimi
+    showAlert(`🚀 Sipariş #${orderId} başarıyla başlatıldı! İlerleme takibi başlıyor...`, 'success');
+    
+    // Admin bildirimi ekle
+    addAdminNotification(
+        'order', 
+        `✅ Sipariş #${orderId} başarıyla başlatıldı ve işleme alındı!`,
+        orderId
+    );
+    
+    // Progress simülasyonu başlat
+    startOrderProgressSimulation(orderId);
+    
+    // Verileri hemen yenile
     setTimeout(async () => {
         await loadOrdersData();
-    }, 1000);
+        console.log('📦 Admin panel sipariş listesi yenilendi');
+    }, 500);
 }
 
 // Progress simülasyonu başlat

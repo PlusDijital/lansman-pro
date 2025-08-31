@@ -482,8 +482,8 @@ function displayProductInfo(product) {
                 </h4>
 
                 <div style="display: flex; align-items: flex-start; gap: 1rem;">
-                    ${product.imageUrl ? 
-                        `<img src="${product.imageUrl}" alt="Product Image" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid rgba(0, 212, 170, 0.3);">` : 
+                    ${product.imageUrl ?
+                        `<img src="${product.imageUrl}" alt="Product Image" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid rgba(0, 212, 170, 0.3);">` :
                         `<div style="width: 80px; height: 80px; background: rgba(255, 255, 255, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255, 255, 255, 0.2);">
                             <i class="fas fa-image" style="font-size: 2rem; color: rgba(255, 255, 255, 0.5);"></i>
                         </div>`
@@ -594,11 +594,7 @@ function updatePriceFromProduct(productPrice) {
         deliveryPriceElement.textContent = `$${deliveryPrice}`;
     }
 
-    if (totalPriceElement) {
-        totalPriceElement.textContent = `$${totalPrice}`;
-    }
-
-    console.log(`💰 Fiyatlar güncellendi - Ürün Fiyatı: $${productPrice}, Yorum Fiyatı: $${basePrice}, Toplam: $${totalPrice}`);
+    if (totalPriceElement) totalPriceElement.textContent = `$${totalPrice}`;
 }
 
 function initializePlatformSelector() {
@@ -1004,9 +1000,9 @@ async function handleOrderSubmission() {
             createdAt: result.order.created_at,
             progress: 0, // Başlangıçta progress 0
             user_id: result.order.user_id,
-            user: userData.name,
-            userEmail: userData.email,
-            email: userData.email // Alternatif email alanı
+            user: result.order.user || userData.name, // Admin tarafından atanmış kullanıcı adı
+            userEmail: result.order.user_email || userData.email, // Admin tarafından atanmış email
+            email: userData.email // Kendi email'i
         };
 
         console.log('💾 Sipariş kaydediliyor, kullanıcı verileri:', {
@@ -1025,7 +1021,7 @@ async function handleOrderSubmission() {
 
         // Başarı mesajları
         showAlert('Sipariş başarıyla oluşturuldu! 🎉', 'success');
-        addNotification('success', 'Sipariş Oluşturuldu', 
+        addNotification('success', 'Sipariş Oluşturuldu',
             `${selectedPlatform.toUpperCase()} için ${commentCount} yorumlu siparişiniz başarıyla oluşturuldu.`);
 
         // WhatsApp ödeme popup'ı göster
@@ -1779,7 +1775,7 @@ function viewOrderDetails(orderId) {
                                       order.progress >= 90 ? '🔄 Son yorumlar gönderiliyor...' :
                                       order.progress >= 75 ? '📝 Yorumların çoğu tamamlandı, devam ediyor...' :
                                       order.progress >= 50 ? '⚡ Yorumlar aktif olarak gönderiliyor...' :
-                                      order.progress >= 25 ? '🚀 İşlem başladı! Yorumlar hazırlanıyor...' : 
+                                      order.progress >= 25 ? '🚀 İşlem başladı! Yorumlar hazırlanıyor...' :
                                       order.progress >= 10 ? '📋 Sipariş analiz ediliyor ve hazırlanıyor...' :
                                       '📝 Sipariş alındı, işleme alınacak...'}
                                 </div>
@@ -3488,7 +3484,7 @@ function updateOrderProgress(orderId, initialProgress) {
     // Progress'i kademeli olarak artır
     const progressInterval = setInterval(() => {
         if (currentProgress < 100) {
-            currentProgress += Math.random() * 15 + 5; // 5-20 arası random artış
+            currentProgress += Math.random() * 10 + 5; // 5-15 arası random artış
             if (currentProgress > 100) currentProgress = 100;
 
             // Local storage'ı güncelle
@@ -3498,33 +3494,45 @@ function updateOrderProgress(orderId, initialProgress) {
             const userOrderIndex = userOrders.findIndex(order => order.id === orderId);
             if (userOrderIndex !== -1) {
                 userOrders[userOrderIndex].progress = Math.floor(currentProgress);
+                userOrders[userOrderIndex].status = currentProgress >= 100 ? 'completed' : 'processing';
                 localStorage.setItem('userOrders', JSON.stringify(userOrders));
             }
 
             const adminOrderIndex = adminOrders.findIndex(order => order.id === orderId);
             if (adminOrderIndex !== -1) {
                 adminOrders[adminOrderIndex].progress = Math.floor(currentProgress);
+                adminOrders[adminOrderIndex].status = currentProgress >= 100 ? 'completed' : 'processing';
                 localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
             }
 
-            // Progress milestone bildirimleri
-            if (Math.floor(currentProgress) === 25) {
-                showAlert(`📊 Sipariş #${orderId}: %25 tamamlandı - Yorumlar hazırlanıyor`, 'info');
-            } else if (Math.floor(currentProgress) === 50) {
-                showAlert(`📊 Sipariş #${orderId}: %50 tamamlandı - Yorumlar gönderiliyor`, 'info');
-            } else if (Math.floor(currentProgress) === 75) {
-                showAlert(`📊 Sipariş #${orderId}: %75 tamamlandı - Son aşama`, 'info');
-            } else if (Math.floor(currentProgress) >= 100) {
-                showAlert(`🎉 Sipariş #${orderId}: Tamamlandı! Tüm yorumlar başarıyla gönderildi`, 'success');
-                clearInterval(progressInterval);
+            // Admin paneli senkronizasyon sinyali gönder
+            localStorage.setItem('admin-progress-update', JSON.stringify({
+                action: 'progress-update',
+                orderId: orderId,
+                progress: Math.floor(currentProgress),
+                status: currentProgress >= 100 ? 'completed' : 'processing',
+                timestamp: Date.now()
+            }));
 
-                // Siparişi completed olarak işaretle
-                setTimeout(() => {
-                    updateOrderStatusLocal(orderId, 'completed');
-                }, 2000);
+            // Milestone bildirimleri
+            if (Math.floor(currentProgress) === 25) {
+                addNotification('info', 'Sipariş Güncellemesi', `📊 Sipariş #${orderId}: %25 tamamlandı - Yorumlar hazırlanıyor`);
+            } else if (Math.floor(currentProgress) === 50) {
+                addNotification('info', 'Sipariş Güncellemesi', `📊 Sipariş #${orderId}: %50 tamamlandı - Yorumlar aktif gönderiliyor`);
+            } else if (Math.floor(currentProgress) === 75) {
+                addNotification('info', 'Sipariş Güncellemesi', `📊 Sipariş #${orderId}: %75 tamamlandı - Son aşamada`);
+            } else if (Math.floor(currentProgress) >= 100) {
+                addNotification('success', 'Sipariş Tamamlandı', `🎉 Sipariş #${orderId}: Tamamlandı! Tüm yorumlar gönderildi`);
+                clearInterval(progressInterval);
             }
 
-            console.log(`📈 Sipariş ${orderId} progress: ${Math.floor(currentProgress)}%`);
+            // UI'yi yenile
+            if (currentSection === 'orders') {
+                updateOrdersDisplay();
+            }
+
+        } else {
+            clearInterval(progressInterval);
         }
-    }, 2000 + Math.random() * 3000); // 2-5 saniye arası random interval
+    }, 2000 + Math.random() * 1000); // 2-3 saniye arası daha hızlı
 }
