@@ -709,13 +709,13 @@ async function handleOrderSubmission() {
         // Sipariş verilerini API formatında hazırla
         const orderData = {
             platform: selectedPlatform,
-            product_url: productUrl,
-            comment_count: parseInt(commentCount),
+            productUrl: productUrl,
+            commentCount: parseInt(commentCount),
             rating: selectedRating,
-            custom_comment: customComment,
+            customComment: customComment,
             keywords: keywords || '',
-            delivery_option: deliveryOption,
-            total_price: parseFloat(totalPrice)
+            deliveryOption: deliveryOption,
+            totalPrice: parseFloat(totalPrice)
         };
 
         console.log('📦 API\'ye sipariş gönderiliyor:', orderData);
