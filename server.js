@@ -49,9 +49,14 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
 // Static files middleware - HTML dosyalarını serve et
-app.use(express.static('./', {
+app.use(express.static('.', {
   index: ['index.html'],
-  extensions: ['html', 'css', 'js']
+  extensions: ['html', 'css', 'js'],
+  setHeaders: (res, path) => {
+    if (path.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  }
 }));
 
 // Routes
