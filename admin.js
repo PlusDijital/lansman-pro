@@ -595,15 +595,25 @@ function initializeAdminPanel() {
                     if (notification.action === 'user-registered') {
                         console.log('🎉 Yeni kullanıcı kaydı bildirimi alındı:', notification.data);
                         showAlert(`Yeni kullanıcı kaydoldu: ${notification.data.fullName}`, 'success');
+                        
+                        // Yeni kayıt bildirimi ekle
+                        addAdminNotification(
+                            'user', 
+                            `Yeni kullanıcı: ${notification.data.fullName} (${notification.data.email})`,
+                            null
+                        );
                     }
                 } catch (error) {
                     console.error('Notification parse error:', error);
                 }
             }
 
-            loadUsersData();
-            loadDashboardData();
-            loadNewMembersData();
+            // Hemen güncelle
+            setTimeout(() => {
+                loadUsersData();
+                loadDashboardData();
+                loadNewMembersData();
+            }, 100);
         }
 
         // Sipariş senkronizasyonu
@@ -616,14 +626,24 @@ function initializeAdminPanel() {
                     if (syncData.action === 'order-created') {
                         console.log('🎉 Yeni sipariş bildirimi alındı:', syncData.order);
                         showAlert(`Yeni sipariş alındı: ${syncData.order.id}`, 'success');
+                        
+                        // Yeni sipariş bildirimi ekle
+                        addAdminNotification(
+                            'order', 
+                            `Yeni sipariş: ${syncData.order.platform?.toUpperCase()} - $${syncData.order.totalPrice || syncData.order.total_price}`,
+                            syncData.order.id
+                        );
                     }
                 } catch (error) {
                     console.error('Order sync parse error:', error);
                 }
             }
 
-            loadOrdersData();
-            loadDashboardData();
+            // Hemen güncelle
+            setTimeout(() => {
+                loadOrdersData();
+                loadDashboardData();
+            }, 100);
         }
     });
 
@@ -770,34 +790,71 @@ function initializeSectionFeatures(sectionName) {
 }
 
 // Dashboard Data Functions
-function loadDashboardData() {
-    console.log('📊 Dashboard verileri yükleniyor...');
+async function loadDashboardData() {
+    console.log('📊 Dashboard verileri yükleniyor (Local + API)...');
 
-    // Load stats from localStorage
+    // 1. Local Storage'dan verileri al
     const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
     const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
-    const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const localOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
 
-    // Combine and deduplicate users for accurate count
-    const allUsers = [...mainUsers, ...authUsers];
-    const uniqueUsers = allUsers.filter((user, index, self) => 
-        index === self.findIndex(u => (u.email && user.email && u.email.toLowerCase() === user.email.toLowerCase()) || 
-                                     (u.id && user.id && u.id === user.id))
-    );
+    // 2. API'den verileri al
+    let apiUsers = [];
+    let apiOrders = [];
+
+    try {
+        // Users API call
+        const usersResponse = await fetch('/api/admin/users');
+        if (usersResponse.ok) {
+            const usersData = await usersResponse.json();
+            apiUsers = usersData.users || [];
+        }
+
+        // Orders API call
+        const ordersResponse = await fetch('/api/admin/orders');
+        if (ordersResponse.ok) {
+            const ordersData = await ordersResponse.json();
+            apiOrders = ordersData.orders || [];
+        }
+    } catch (error) {
+        console.log('⚠️ API çağrıları başarısız, sadece local veriler kullanılacak');
+    }
+
+    // 3. Kullanıcıları birleştir ve deduplicate et
+    const allUsers = [...apiUsers, ...mainUsers, ...authUsers];
+    const uniqueUsers = allUsers.filter((user, index, self) => {
+        const email = user.email?.toLowerCase();
+        const userId = user.id;
+        return index === self.findIndex(u => 
+            (email && u.email?.toLowerCase() === email) || 
+            (userId && u.id === userId)
+        );
+    });
+
+    // 4. Siparişleri birleştir ve deduplicate et
+    const allOrders = [...apiOrders, ...localOrders];
+    const uniqueOrders = allOrders.filter((order, index, self) => {
+        const orderId = order.id || order.timestamp;
+        return index === self.findIndex(o => 
+            (o.id || o.timestamp) === orderId
+        );
+    });
+
+    console.log(`📊 Dashboard Stats: ${uniqueUsers.length} kullanıcı, ${uniqueOrders.length} sipariş`);
 
     // Update stats
     updateElement('admin-total-users', uniqueUsers.length);
-    updateElement('admin-total-orders', orders.length);
+    updateElement('admin-total-orders', uniqueOrders.length);
 
     // Calculate total revenue
-    const totalRevenue = orders.reduce((sum, order) => {
-        return sum + (parseFloat(order.totalPrice) || 0);
+    const totalRevenue = uniqueOrders.reduce((sum, order) => {
+        return sum + (parseFloat(order.totalPrice || order.total_price) || 0);
     }, 0);
     updateElement('admin-total-revenue', `$${totalRevenue.toFixed(0)}`);
 
     // Calculate total comments
-    const totalComments = orders.reduce((sum, order) => {
-        return sum + (parseInt(order.commentCount) || 0);
+    const totalComments = uniqueOrders.reduce((sum, order) => {
+        return sum + (parseInt(order.commentCount || order.comment_count) || 0);
     }, 0);
     updateElement('admin-total-comments', totalComments);
 
@@ -858,20 +915,74 @@ async function loadUsersData() {
     }
     lastApiCall = now;
 
-    console.log('👥 API\'den kullanıcı verileri yükleniyor...');
+    console.log('👥 Kullanıcı verileri yükleniyor (API + Local Storage)...');
 
     try {
-        const response = await fetch('/api/admin/users');
+        let users = [];
 
-        if (!response.ok) {
-            throw new Error(`API Error: ${response.status}`);
+        // 1. Backend API'den kullanıcıları al
+        try {
+            const response = await fetch('/api/admin/users');
+            if (response.ok) {
+                const data = await response.json();
+                users = data.users || [];
+                console.log('📊 API\'den gelen kullanıcılar:', users.length, 'adet');
+            }
+        } catch (apiError) {
+            console.log('⚠️ API\'ye erişilemedi, sadece local storage kullanılacak');
         }
 
-        const data = await response.json();
-        console.log('📊 API Response:', data);
+        // 2. Local Storage'dan kullanıcıları al ve birleştir
+        const localUsers = [];
+        
+        // Ana kullanıcı kaydı (trustreviewz-users)
+        const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+        mainUsers.forEach(user => {
+            localUsers.push({
+                id: `local_${user.email || Date.now()}`,
+                first_name: user.firstName || user.fullName?.split(' ')[0] || 'Bilinmiyor',
+                last_name: user.lastName || user.fullName?.split(' ').slice(1).join(' ') || '',
+                email: user.email || 'Email yok',
+                phone: user.phone || 'Telefon yok',
+                plan: user.plan || 'Basic',
+                status: 'active',
+                created_at: user.registrationDate || user.createdAt || new Date().toISOString(),
+                source: 'localStorage-main'
+            });
+        });
 
-        const users = data.users || [];
-        console.log('📊 API\'den gelen kullanıcılar:', users.length, 'adet');
+        // Auth kullanıcıları (registered-users)
+        const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
+        authUsers.forEach(user => {
+            // Duplikasyon kontrolü - email bazında
+            const existsInLocal = localUsers.find(lu => lu.email === user.email);
+            const existsInAPI = users.find(u => u.email === user.email);
+            
+            if (!existsInLocal && !existsInAPI) {
+                localUsers.push({
+                    id: `auth_${user.email || Date.now()}`,
+                    first_name: user.firstName || user.fullName?.split(' ')[0] || 'Bilinmiyor',
+                    last_name: user.lastName || user.fullName?.split(' ').slice(1).join(' ') || '',
+                    email: user.email || 'Email yok',
+                    phone: user.phone || 'Telefon yok',
+                    plan: user.plan || 'Basic',
+                    status: user.status || 'active',
+                    created_at: user.registrationDate || user.createdAt || new Date().toISOString(),
+                    source: 'localStorage-auth'
+                });
+            }
+        });
+
+        // Kullanıcıları birleştir (API + Local Storage)
+        const allUsers = [...users, ...localUsers];
+        console.log('📊 Toplam kullanıcı sayısı:', allUsers.length, '(API:', users.length, '+ Local:', localUsers.length, ')');
+
+        // Tarihe göre sırala (en yeni önce)
+        allUsers.sort((a, b) => {
+            const dateA = new Date(a.created_at || 0);
+            const dateB = new Date(b.created_at || 0);
+            return dateB - dateA;
+        });
 
         const usersTableBody = document.getElementById('users-table-body');
         if (!usersTableBody) {
@@ -961,31 +1072,64 @@ async function loadUsersData() {
 
 // Orders Data Functions
 async function loadOrdersData() {
-    console.log('📦 Sipariş verileri yükleniyor...');
+    console.log('📦 Sipariş verileri yükleniyor (API + Local Storage)...');
 
     try {
-        // Backend API'den siparişleri çek
-        const response = await fetch('/api/admin/orders');
-
         let orders = [];
 
-        if (response.ok) {
-            const data = await response.json();
-            orders = data.orders || [];
-            console.log('✅ API\'den sipariş verileri alındı:', orders.length);
-        } else {
-            console.log('⚠️ API\'den sipariş alınamadı, local storage kullanılıyor');
-
-            // API başarısızsa local storage'dan al
-            const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-            const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
-
-            // Siparişleri birleştir ve deduplicate et
-            const allOrders = [...adminOrders, ...userOrders];
-            orders = allOrders.filter((order, index, self) => 
-                index === self.findIndex(o => (o.id || o.timestamp) === (order.id || order.timestamp))
-            );
+        // 1. Backend API'den siparişleri çek
+        try {
+            const response = await fetch('/api/admin/orders');
+            if (response.ok) {
+                const data = await response.json();
+                orders = data.orders || [];
+                console.log('✅ API\'den sipariş verileri alındı:', orders.length);
+            }
+        } catch (apiError) {
+            console.log('⚠️ API\'ye erişilemedi, sadece local storage kullanılacak');
         }
+
+        // 2. Local Storage'dan siparişleri al ve birleştir
+        const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+
+        // Tüm local siparişleri topla
+        const allLocalOrders = [...adminOrders, ...userOrders];
+        
+        // Duplikasyon kontrolü - ID bazında
+        const localOnlyOrders = allLocalOrders.filter(localOrder => {
+            const localId = localOrder.id || localOrder.timestamp;
+            return !orders.find(apiOrder => 
+                apiOrder.id === localId || apiOrder.timestamp === localId
+            );
+        });
+
+        // Local siparişleri API formatına dönüştür
+        const formattedLocalOrders = localOnlyOrders.map(order => ({
+            id: order.id || `local_${order.timestamp || Date.now()}`,
+            user: order.user || order.customerName || 'Local Kullanıcı',
+            user_email: order.userEmail || 'email@yok.com',
+            platform: order.platform || 'Bilinmiyor',
+            comment_count: order.commentCount || order.comment_count || 0,
+            rating: order.rating || 5,
+            total_price: order.totalPrice || order.total_price || 0,
+            status: order.status || 'pending',
+            progress: order.progress || 0,
+            product_url: order.productUrl || order.product_url || '',
+            custom_comment: order.customComment || order.custom_comment || '',
+            keywords: order.keywords || '',
+            shipping_tracking_number: order.shipping_tracking_number || '',
+            shipping_status: order.shipping_status || 'not_shipped',
+            shipping_notes: order.shipping_notes || '',
+            manual_order_number: order.manual_order_number || '',
+            created_at: order.createdAt || order.created_at || order.timestamp || new Date().toISOString(),
+            updated_at: order.updatedAt || order.updated_at || new Date().toISOString(),
+            source: 'localStorage'
+        }));
+
+        // Tüm siparişleri birleştir
+        orders = [...orders, ...formattedLocalOrders];
+        console.log('📦 Toplam sipariş sayısı:', orders.length, '(API + Local Storage)');
 
         // Tarihe göre sırala (en yeni önce)
         orders = orders.sort((a, b) => {
