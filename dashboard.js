@@ -2419,6 +2419,42 @@ function closeOrderDetailsModal() {
         });
     }
 
+// Admin sync fonksiyonu
+function syncOrderToAdmin(orderData) {
+    try {
+        console.log('🔄 Sipariş admin paneline senkronize ediliyor:', orderData.id);
+
+        // Admin orders storage'ı güncelle
+        const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+        
+        // Sipariş zaten var mı kontrol et
+        const existingOrderIndex = adminOrders.findIndex(order => order.id === orderData.id);
+        
+        if (existingOrderIndex !== -1) {
+            // Mevcut siparişi güncelle
+            adminOrders[existingOrderIndex] = { ...adminOrders[existingOrderIndex], ...orderData };
+        } else {
+            // Yeni sipariş ekle
+            adminOrders.unshift(orderData);
+        }
+
+        localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
+
+        // Admin paneline sinyal gönder
+        const syncSignal = {
+            action: 'order-created',
+            order: orderData,
+            timestamp: Date.now()
+        };
+        localStorage.setItem('admin-order-sync', JSON.stringify(syncSignal));
+
+        console.log('✅ Sipariş admin paneline senkronize edildi');
+
+    } catch (error) {
+        console.error('❌ Admin senkronizasyon hatası:', error);
+    }
+}
+
 // Dashboard için progress güncelleme fonksiyonu
 function updateOrderProgressInDashboard(orderId, progress, status) {
     console.log(`📊 Dashboard'da sipariş ${orderId} güncelleniyor: ${progress}%`);
