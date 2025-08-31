@@ -2972,8 +2972,6 @@ function showOrderDetailsModal(order) {
                                 const currentOrderNumber = existingDetail?.order_number || existingDetail?.orderNumber || '';
                                 const currentTrackingNumber = existingDetail?.tracking_number || existingDetail?.trackingNumber || '';
                                 const currentShippingStatus = existingDetail?.shipping_status || existingDetail?.shippingStatus || 'not_shipped';
-                                const currentShippingNotes = existingDetail?.shipping_notes || existingDetail?.shippingNotes || '';ntTrackingNumber = existingDetail?.tracking_number || existingDetail?.trackingNumber || '';
-                                const currentShippingStatus = existingDetail?.shipping_status || existingDetail?.shippingStatus || 'not_shipped';
                                 const currentShippingNotes = existingDetail?.shipping_notes || existingDetail?.shippingNotes || '';
 
                                 console.log(`📝 ${i}. yorum verileri:`, {
