@@ -1876,7 +1876,7 @@ function viewOrderDetails(orderId) {
                                                 <i class="fas fa-receipt" style="color: var(--primary-color);"></i>
                                                 Order No:
                                             </span>
-                                            <span style="color: var(--primary-color); font-family: monospace; font-weight: 700; background: rgba(0, 212, 170, 0.1); padding: 0.25rem 0.5rem; border-radius: 4px;">${orderNumber}</span>
+                                            <span style="color: var(--primary-color); font-family: monospace; font-weight: 700;">${orderNumber}</span>
                                         </div>
                                         ` : ''}
 
@@ -2814,20 +2814,11 @@ function showPaymentWhatsAppPopup() {
     document.body.insertAdjacentHTML('beforeend', popupHTML);
 }
 
-function openPaymentWhatsApp() {
-    const orderDetails = `
-Merhaba! Yeni siparişim için ödeme yapmak istiyorum.
-
-Platform: ${selectedPlatform?.toUpperCase()}
-Yorum Sayısı: ${document.getElementById('commentCount')?.value} adet
-Toplam Tutar: ${document.getElementById('totalPrice')?.textContent}
-
-Ödeme nasıl yapabilirim?
-    `.trim();
-
-    const whatsappUrl = `https://wa.me/905444328433?text=${encodeURIComponent(orderDetails)}`;
-    window.open(whatsappUrl, '_blank');
-    closePaymentWhatsAppPopup();
+function closePaymentWhatsAppPopup() {
+    const popup = document.getElementById('whatsappPaymentPopup');
+    if (popup) {
+        popup.remove();
+    }
 }
 
 // Alert sistemi
@@ -3411,7 +3402,7 @@ async function updateOrderStatus(orderId, newStatus) {
                 orderId: orderId,
                 newStatus: newStatus,
                 progress: newStatus === 'processing' ? 10 : newStatus === 'completed' ? 100 : 0,
-                timestamp: Date.now()
+                timestamp: new Date().toISOString() // Use toISOString for consistency
             }));
 
         } else {
@@ -3536,3 +3527,50 @@ function updateOrderProgress(orderId, initialProgress) {
         }
     }, 2000 + Math.random() * 1000); // 2-3 saniye arası daha hızlı
 }
+
+// Admin panelden progress güncellemelerini dinleyen listener
+window.addEventListener('storage', function(e) {
+    // Progress güncellemeleri için özel listener
+    if (e.key === 'admin-progress-update') {
+        console.log('📈 Progress güncelleme sinyali alındı...');
+
+        try {
+            const updateData = JSON.parse(e.newValue || '{}');
+            if (updateData.action === 'progress-update') {
+                console.log(`📊 Sipariş ${updateData.orderId} progress: ${updateData.progress}%`);
+
+                // Local siparişleri hemen güncelle
+                const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+                const orderIndex = userOrders.findIndex(order => order.id === updateData.orderId);
+                if (orderIndex !== -1) {
+                    userOrders[orderIndex].progress = updateData.progress;
+                    userOrders[orderIndex].status = updateData.status;
+                    localStorage.setItem('userOrders', JSON.stringify(userOrders));
+                    console.log(`✅ Dashboard siparişi güncellendi: ${updateData.orderId} - ${updateData.progress}%`);
+                }
+
+                // Dashboard UI'yi hemen güncelle
+                if (currentSection === 'orders') {
+                    updateOrdersDisplay();
+                }
+
+                // Dashboard stats'ları güncelle
+                updateDashboardStats();
+
+                // Milestone bildirimleri
+                if (updateData.progress === 25) {
+                    addNotification('info', 'Sipariş İlerliyor', `Sipariş #${updateData.orderId}: %25 tamamlandı - Yorumlar hazırlanıyor`);
+                } else if (updateData.progress === 50) {
+                    addNotification('info', 'Sipariş İlerliyor', `Sipariş #${updateData.orderId}: %50 tamamlandı - Yorumlar gönderiliyor`);
+                } else if (updateData.progress === 75) {
+                    addNotification('info', 'Sipariş İlerliyor', `Sipariş #${updateData.orderId}: %75 tamamlandı - Son aşamada`);
+                } else if (updateData.progress >= 100) {
+                    showAlert(`🎉 Sipariş #${updateData.orderId} tamamlandı!`, 'success');
+                    addNotification('success', 'Sipariş Tamamlandı', `Sipariş #${updateData.orderId} başarıyla tamamlandı! Tüm yorumlar gönderildi.`);
+                }
+            }
+        } catch (error) {
+            console.error('Progress update parse error:', error);
+        }
+    }
+});
