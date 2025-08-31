@@ -15,8 +15,13 @@ task = "shell.exec"
 args = "node server.js"
 
 [deployment]
-run = ["sh", "-c", "node server.js"]
-deploymentTarget = "autoscale"
+build = ""
+publicDir = "."
+deploymentTarget = "static"
+
+[[deployment.rewrites]]
+from = "/*"
+to = "/index.html"
 
 [[ports]]
 localPort = 5000
