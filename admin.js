@@ -2,15 +2,27 @@
 function initializeRealTimeSync() {
     console.log('🔄 Gerçek zamanlı senkronizasyon başlatılıyor...');
 
-    // Her 5 saniyede bir siparişleri kontrol et
+    // Test modu kontrolü
+    const isDebugMode = localStorage.getItem('admin-debug') === 'true';
+    if (isDebugMode) {
+        console.log('🧪 Admin DEBUG modu aktif');
+    }
+
+    // Senkronizasyon sıklığını debug moduna göre ayarla
+    const orderCheckInterval = isDebugMode ? 3000 : 8000; // Debug modda 3sn, normal modda 8sn
+    const userCheckInterval = isDebugMode ? 5000 : 15000; // Debug modda 5sn, normal modda 15sn
+
+    // Her X saniyede bir siparişleri kontrol et
     setInterval(async () => {
         await checkForNewOrders();
-    }, 5000);
+    }, orderCheckInterval);
 
-    // Her 10 saniyede bir kullanıcıları kontrol et
+    // Her Y saniyede bir kullanıcıları kontrol et
     setInterval(async () => {
         await checkForNewUsers();
-    }, 10000);
+    }, userCheckInterval);
+
+    console.log(`✅ Senkronizasyon aktif - Sipariş: ${orderCheckInterval}ms, Kullanıcı: ${userCheckInterval}ms`);
 }
 
 // Yeni siparişleri kontrol et
@@ -2698,6 +2710,58 @@ function markFormChanged() {
         saveBtn.innerHTML = '<i class="fas fa-save"></i> Değişiklikleri Kaydet (*)';
     }
 }
+
+// Admin debug ve test fonksiyonları
+function toggleAdminDebug() {
+    const currentMode = localStorage.getItem('admin-debug') === 'true';
+    localStorage.setItem('admin-debug', !currentMode);
+    console.log(`🧪 Admin debug modu: ${!currentMode ? 'AÇIK' : 'KAPALI'}`);
+    location.reload();
+}
+
+function testAdminSync() {
+    console.log('🧪 Admin senkronizasyon testi başlatılıyor...');
+    
+    // Test progress güncellemesi
+    const testOrderId = 'test_' + Date.now();
+    const testProgress = Math.floor(Math.random() * 100);
+    
+    // Dashboard'a progress güncellemesi gönder
+    localStorage.setItem('admin-progress-update', JSON.stringify({
+        action: 'progress-update',
+        orderId: testOrderId,
+        progress: testProgress,
+        status: 'processing',
+        timestamp: Date.now()
+    }));
+    
+    console.log(`✅ Test progress güncellemesi gönderildi: Sipariş ${testOrderId} - %${testProgress}`);
+    
+    // Test bildirimi
+    addAdminNotification('order', `🧪 Test: Sipariş ${testOrderId} %${testProgress} tamamlandı`, testOrderId);
+}
+
+function getSyncStats() {
+    const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+    const adminCache = JSON.parse(localStorage.getItem('admin-orders-cache') || '[]');
+    
+    const stats = {
+        userOrders: orders.length,
+        adminOrders: adminOrders.length,
+        adminCache: adminCache.length,
+        notifications: adminNotifications.length,
+        lastSync: localStorage.getItem('last-admin-sync') || 'Henüz yok'
+    };
+    
+    console.log('📊 Senkronizasyon İstatistikleri:', stats);
+    return stats;
+}
+
+// Global erişim için
+window.toggleAdminDebug = toggleAdminDebug;
+window.testAdminSync = testAdminSync;
+window.getSyncStats = getSyncStats;
 
 console.log('📋 Admin panel JavaScript yüklendi');
 

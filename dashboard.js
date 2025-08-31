@@ -2985,6 +2985,118 @@ function closeOrderDetailsModal() {
         });
     }
 
+// Dashboard için progress güncelleme fonksiyonu
+function updateOrderProgressInDashboard(orderId, progress, status) {
+    console.log(`📊 Dashboard'da sipariş ${orderId} güncelleniyor: ${progress}%`);
+    
+    // Local storage'daki user orders'ı güncelle
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const orderIndex = userOrders.findIndex(order => order.id == orderId);
+    
+    if (orderIndex !== -1) {
+        userOrders[orderIndex].progress = progress;
+        userOrders[orderIndex].status = status;
+        userOrders[orderIndex].updated_at = new Date().toISOString();
+        localStorage.setItem('userOrders', JSON.stringify(userOrders));
+        
+        // Eğer orders bölümü görünürse UI'yi güncelle
+        if (currentSection === 'orders') {
+            updateOrdersDisplay();
+        }
+        
+        // Dashboard stats'ı güncelle
+        updateDashboardStats();
+        
+        console.log(`✅ Dashboard sipariş ${orderId} güncellendi`);
+    }
+}
+
+// Admin ile senkronizasyon fonksiyonu
+async function syncWithAdmin() {
+    try {
+        console.log('🔄 Admin ile senkronizasyon başlıyor...');
+        
+        // API'den güncel verileri al
+        const response = await fetch('/api/orders');
+        if (response.ok) {
+            const data = await response.json();
+            console.log('📦 API\'den güncel sipariş verileri alındı:', data.orders?.length || 0);
+            
+            // Local storage ile senkronize et
+            if (data.orders && data.orders.length > 0) {
+                const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+                let hasUpdates = false;
+                
+                data.orders.forEach(apiOrder => {
+                    const localOrderIndex = userOrders.findIndex(order => order.id == apiOrder.id);
+                    if (localOrderIndex !== -1) {
+                        // Mevcut siparişi güncelle
+                        const localOrder = userOrders[localOrderIndex];
+                        if (localOrder.progress !== apiOrder.progress || localOrder.status !== apiOrder.status) {
+                            userOrders[localOrderIndex] = { ...localOrder, ...apiOrder };
+                            hasUpdates = true;
+                            console.log(`📈 Sipariş ${apiOrder.id} senkronize edildi`);
+                        }
+                    }
+                });
+                
+                if (hasUpdates) {
+                    localStorage.setItem('userOrders', JSON.stringify(userOrders));
+                    updateOrdersDisplay();
+                    updateDashboardStats();
+                    console.log('✅ Dashboard verileri güncellendi');
+                }
+            }
+        }
+    } catch (error) {
+        console.error('❌ Senkronizasyon hatası:', error);
+    }
+}
+
+// Order güncellemelerini dinleme
+function listenForOrderUpdates() {
+    // Custom event listener for real-time updates
+    document.addEventListener('orderProgressUpdate', function(event) {
+        const { orderId, progress, status } = event.detail;
+        updateOrderProgressInDashboard(orderId, progress, status);
+    });
+    
+    console.log('👂 Sipariş güncellemeleri dinleniyor');
+}
+
+// Debug modu toggle fonksiyonu
+function toggleDashboardDebug() {
+    const currentMode = localStorage.getItem('dashboard-debug') === 'true';
+    localStorage.setItem('dashboard-debug', !currentMode);
+    console.log(`🧪 Dashboard debug modu: ${!currentMode ? 'AÇIK' : 'KAPALI'}`);
+    location.reload();
+}
+
+// Test fonksiyonu - manuel senkronizasyon testi
+function testDashboardSync() {
+    console.log('🧪 Dashboard senkronizasyon testi başlatılıyor...');
+    
+    // Test data
+    const testOrder = {
+        orderId: 'test_' + Date.now(),
+        progress: Math.floor(Math.random() * 100),
+        status: 'processing'
+    };
+    
+    // Progress güncellemesi simüle et
+    localStorage.setItem('admin-progress-update', JSON.stringify({
+        action: 'progress-update',
+        ...testOrder,
+        timestamp: Date.now()
+    }));
+    
+    console.log('✅ Test senkronizasyon sinyali gönderildi:', testOrder);
+}
+
+// Global olarak erişilebilir test fonksiyonları
+window.testDashboardSync = testDashboardSync;
+window.toggleDashboardDebug = toggleDashboardDebug;
+
 console.log('✅ Dashboard.js başarıyla yüklendi!');
 
 // Dashboard açılır açılmaz ana sayfa gösteriliyor, yorum ve rating yap açılsın
@@ -3007,22 +3119,41 @@ document.addEventListener('DOMContentLoaded', function() {
 function initializeAdminSync() {
     console.log('🔗 Admin panel senkronizasyonu başlatılıyor...');
 
+    // Test modu için debug log
+    const isDebugMode = localStorage.getItem('dashboard-debug') === 'true';
+    if (isDebugMode) {
+        console.log('🧪 Dashboard DEBUG modu aktif');
+    }
+
     // Listen for admin updates
     window.addEventListener('storage', function(e) {
         if (e.key === 'admin-dashboard-update') {
             const adminData = JSON.parse(e.newValue || '{}');
+            console.log('📊 Admin güncellemesi alındı:', adminData);
             updateDashboardFromAdmin(adminData);
+        }
+
+        // Progress güncellemeleri
+        if (e.key === 'admin-progress-update') {
+            const progressData = JSON.parse(e.newValue || '{}');
+            console.log('📈 Progress güncellemesi:', progressData);
+            if (progressData.action === 'progress-update') {
+                updateOrderProgressInDashboard(progressData.orderId, progressData.progress, progressData.status);
+            }
         }
     });
 
     // Sipariş güncellemelerini dinle
     listenForOrderUpdates();
 
-    // Periyodik senkronizasyon
-    setInterval(syncWithAdmin, 30000); // 30 saniyede bir
+    // Periyodik senkronizasyon - daha az sıklıkta
+    const syncInterval = isDebugMode ? 10000 : 60000; // Debug modda 10sn, normal modda 60sn
+    setInterval(syncWithAdmin, syncInterval);
 
     // İlk senkronizasyon
-    setTimeout(syncWithAdmin, 1000);
+    setTimeout(syncWithAdmin, 2000);
+
+    console.log('✅ Dashboard senkronizasyon sistemi başlatıldı');
 }
 
 function listenForOrderUpdates() {
