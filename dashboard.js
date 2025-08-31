@@ -3518,9 +3518,80 @@ function updateOrderStatusLocal(orderId, newStatus) {
     }
 }
 
-// Sipariş progress güncelleme fonksiyonu
+// Sipariş progress güncelleme fonksiyonu - Kontrollü ve kademeli
 function updateOrderProgress(orderId, initialProgress) {
     console.log(`📈 Sipariş ${orderId} progress güncelleniyor, başlangıç: ${initialProgress}%`);
+    
+    let currentProgress = initialProgress || 15;
+    let isCompleted = false;
+    
+    const progressInterval = setInterval(() => {
+        if (currentProgress < 100 && !isCompleted) {
+            // Kontrollü artış: 2-6% arası (çok hızlı olmasın)
+            const increment = Math.random() * 4 + 2;
+            currentProgress += increment;
+            
+            if (currentProgress > 100) {
+                currentProgress = 100;
+                isCompleted = true;
+            }
+            
+            const progressPercent = Math.floor(currentProgress);
+            const newStatus = progressPercent >= 100 ? 'completed' : 'processing';
+            
+            // Local storage güncelle
+            updateOrderStatusLocal(orderId, newStatus);
+            updateOrderProgressInStorage(orderId, progressPercent);
+            
+            console.log(`📊 Dashboard Progress: Sipariş ${orderId} - ${progressPercent}%`);
+            
+            // Progress milestone'ları
+            if (progressPercent >= 100) {
+                isCompleted = true;
+                clearInterval(progressInterval);
+                showAlert(`🎉 Sipariş #${orderId} tamamlandı!`, 'success');
+                refreshOrderData(orderId);
+            }
+            
+            // Hafif UI güncellemesi (yanıp sönmeyi önlemek için)
+            updateOrderProgressUI(orderId, progressPercent);
+            
+        } else {
+            clearInterval(progressInterval);
+        }
+    }, 4000 + Math.random() * 2000); // 4-6 saniye arası daha yavaş güncelleme
+}
+
+// Progress storage güncellemesi
+function updateOrderProgressInStorage(orderId, progress) {
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const orderIndex = userOrders.findIndex(order => order.id == orderId);
+    
+    if (orderIndex !== -1) {
+        userOrders[orderIndex].progress = progress;
+        if (progress >= 100) {
+            userOrders[orderIndex].status = 'completed';
+        }
+        localStorage.setItem('userOrders', JSON.stringify(userOrders));
+    }
+}
+
+// UI progress güncellemesi (minimal DOM manipülasyonu)
+function updateOrderProgressUI(orderId, progress) {
+    const orderCard = document.querySelector(`[data-order-id="${orderId}"]`);
+    if (!orderCard) return;
+    
+    const progressBar = orderCard.querySelector('.progress-bar div');
+    const progressText = orderCard.querySelector('.progress-percentage');
+    
+    if (progressBar) {
+        progressBar.style.width = `${progress}%`;
+    }
+    
+    if (progressText) {
+        progressText.textContent = `${progress}%`;
+    }
+} ${initialProgress}%`);
 
     let currentProgress = initialProgress;
 

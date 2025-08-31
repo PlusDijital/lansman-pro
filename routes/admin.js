@@ -453,6 +453,92 @@ router.post('/users/delete', async (req, res) => {
   }
 });
 
+// Update order progress
+router.post('/orders/progress', async (req, res) => {
+  try {
+    const { orderId, progress, status } = req.body;
+    console.log(`📊 Progress güncelleme isteği: ${orderId} - ${progress}% - ${status}`);
+
+    if (!orderId || progress === undefined) {
+      return res.status(400).json({ 
+        success: false,
+        error: 'Sipariş ID ve progress değeri gerekli' 
+      });
+    }
+
+    const db = await getDatabase();
+
+    // Update order progress and status
+    const result = await db.run(
+      `UPDATE orders SET progress = ?, status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+      [progress, status || 'processing', orderId]
+    );
+
+    if (result.changes === 0) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'Sipariş bulunamadı' 
+      });
+    }
+
+    const updatedOrder = await db.get('SELECT * FROM orders WHERE id = ?', [orderId]);
+
+    console.log(`✅ Progress güncellendi: ${orderId} - ${progress}%`);
+
+    res.json({
+      success: true,
+      message: `Progress güncellendi: ${progress}%`,
+      order: updatedOrder
+    });
+
+  } catch (error) {
+    console.error('❌ Progress update error:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Progress güncellenirken hata oluştu',
+      details: error.message 
+    });
+  }
+});
+
+// Start order processing
+router.post('/orders/start', async (req, res) => {
+  try {
+    const { orderId } = req.body;
+    console.log(`▶️ Sipariş başlatma isteği: ${orderId}`);
+
+    const db = await getDatabase();
+
+    // Update order to processing status with 15% progress
+    const result = await db.run(
+      `UPDATE orders SET status = 'processing', progress = 15, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+      [orderId]
+    );
+
+    if (result.changes === 0) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'Sipariş bulunamadı' 
+      });
+    }
+
+    res.json({
+      success: true,
+      message: `Sipariş ${orderId} başarıyla başlatıldı!`,
+      orderId,
+      status: 'processing',
+      progress: 15
+    });
+
+  } catch (error) {
+    console.error('❌ Start order error:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Sipariş başlatılırken hata oluştu' 
+    });
+  }
+});
+
 // Update shipping information
 router.post('/orders/shipping', async (req, res) => {
   try {
