@@ -3017,42 +3017,12 @@ function showOrderDetailsModal(order) {
                                             <input type="text" id="manualOrderNumber_${order.id}_${i}" value="${currentOrderNumber}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); font-size: 0.9rem;" placeholder="Sipariş numarası girin">
                                         </div>
 
-                                        <div style="margin-bottom: 1rem;">
-                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
-                                                <i class="fas fa-truck" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
-                                                Kargo Takip No:
-                                            </label>
-                                            <input type="text" id="manualTrackingNumber_${order.id}_${i}" value="${currentTrackingNumber}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); font-size: 0.9rem;" placeholder="Kargo takip numarası girin">
-                                        </div>
-
-                                        <div style="margin-bottom: 1rem;">
-                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
-                                                <i class="fas fa-shipping-fast" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
-                                                Kargo Durumu:
-                                            </label>
-                                            <select id="manualShippingStatus_${order.id}_${i}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); font-size: 0.9rem;">
-                                                <option value="not_shipped" ${currentShippingStatus === 'not_shipped' ? 'selected' : ''}>Henüz Kargoya Verilmedi</option>
-                                                <option value="preparing" ${currentShippingStatus === 'preparing' ? 'selected' : ''}>Hazırlanıyor</option>
-                                                <option value="shipped" ${currentShippingStatus === 'shipped' ? 'selected' : ''}>Kargoya Verildi</option>
-                                                <option value="in_transit" ${currentShippingStatus === 'in_transit' ? 'selected' : ''}>Dağıtımda</option>
-                                                <option value="delivered" ${currentShippingStatus === 'delivered' ? 'selected' : ''}>Teslim Edildi</option>
-                                            </select>
-                                        </div>
-
-                                        <div style="margin-bottom: 1rem;">
-                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
-                                                <i class="fas fa-sticky-note" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
-                                                Notlar:
-                                            </label>
-                                            <textarea id="manualShippingNotes_${order.id}_${i}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); font-size: 0.9rem; min-height: 80px; resize: vertical;" placeholder="Kargo notları (opsiyonel)">${currentShippingNotes}</textarea>
-                                        </div>olor); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" placeholder="ORD-${String(i).padStart(2, '0')}2345" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'" onchange="markFormChanged()">
-                                        </div>
                                         <div>
                                             <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
                                                 <i class="fas fa-truck" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
                                                 Kargo Takip No:
                                             </label>
-                                            <input type="text" id="manualTrackingNumber_${order.id}_${i}" value="${currentTrackingNumber}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" placeholder="TK${String(i).padStart(2, '0')}456789" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'" onchange="markFormChanged()">
+                                            <input type="text" id="manualTrackingNumber_${order.id}_${i}" value="${currentTrackingNumber}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); font-size: 0.9rem;" placeholder="Kargo takip numarası girin">
                                         </div>
                                     </div>
 
@@ -3062,7 +3032,7 @@ function showOrderDetailsModal(order) {
                                                 <i class="fas fa-shipping-fast" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
                                                 Kargo Durumu:
                                             </label>
-                                            <select id="manualShippingStatus_${order.id}_${i}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'" onchange="markFormChanged()">
+                                            <select id="manualShippingStatus_${order.id}_${i}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); font-size: 0.9rem;">
                                                 <option value="not_shipped" ${currentShippingStatus === 'not_shipped' ? 'selected' : ''} style="background: rgba(51, 51, 68, 0.9);">Henüz Kargoya Verilmedi</option>
                                                 <option value="preparing" ${currentShippingStatus === 'preparing' ? 'selected' : ''} style="background: rgba(51, 51, 68, 0.9);">Hazırlanıyor</option>
                                                 <option value="shipped" ${currentShippingStatus === 'shipped' ? 'selected' : ''} style="background: rgba(51, 51, 68, 0.9);">Kargoya Verildi</option>
@@ -3075,7 +3045,7 @@ function showOrderDetailsModal(order) {
                                                 <i class="fas fa-sticky-note" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
                                                 Kargo Notları:
                                             </label>
-                                            <input type="text" id="manualShippingNotes_${order.id}_${i}" value="${currentShippingNotes}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" placeholder="${i}. yorum için kargo notları..." onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'" onchange="markFormChanged()">
+                                            <textarea id="manualShippingNotes_${order.id}_${i}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); font-size: 0.9rem; min-height: 80px; resize: vertical;" placeholder="Kargo notları (opsiyonel)">${currentShippingNotes}</textarea>
                                         </div>
                                     </div>
                                 </div>
