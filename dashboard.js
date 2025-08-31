@@ -1528,10 +1528,13 @@ function viewOrderDetails(orderId) {
                                     <div style="background: linear-gradient(90deg, var(--primary-color), var(--secondary-color)); height: 100%; width: ${order.progress || 0}%; border-radius: 6px; transition: width 0.3s ease;"></div>
                                 </div>
                                 <div style="margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">
-                                    ${order.progress >= 100 ? '🎉 Sipariş tamamlandı!' :
-                                      order.progress >= 75 ? '🔄 Son aşamada...' :
-                                      order.progress >= 50 ? '⚡ Hızla ilerliyor...' :
-                                      order.progress >= 25 ? '🚀 İşlem başladı...' : '📝 Sipariş alındı, işleme alınacak...'}
+                                    ${order.progress >= 100 ? '🎉 Sipariş tamamlandı! Tüm yorumlar gönderildi.' :
+                                      order.progress >= 90 ? '🔄 Son yorumlar gönderiliyor...' :
+                                      order.progress >= 75 ? '📝 Yorumların çoğu tamamlandı, devam ediyor...' :
+                                      order.progress >= 50 ? '⚡ Yorumlar aktif olarak gönderiliyor...' :
+                                      order.progress >= 25 ? '🚀 İşlem başladı! Yorumlar hazırlanıyor...' : 
+                                      order.progress >= 10 ? '📋 Sipariş analiz ediliyor ve hazırlanıyor...' :
+                                      '📝 Sipariş alındı, işleme alınacak...'}
                                 </div>
                             </div>
                         </div>
@@ -2979,13 +2982,52 @@ window.addEventListener('storage', function(e) {
             const statusData = JSON.parse(e.newValue);
             console.log('🔄 Sipariş durumu değişti:', statusData);
 
+            const statusMessages = {
+                'processing': '🚀 Siparişiniz işleme başladı!',
+                'pending': '📝 Sipariş bekleme durumuna alındı',
+                'completed': '🎉 Siparişiniz tamamlandı!',
+                'cancelled': '❌ Sipariş iptal edildi'
+            };
+
             refreshOrderData(statusData.orderId);
             addNotification('info', 'Sipariş Durumu Güncellendi',
-                `Sipariş ${statusData.orderId} durumu: ${statusData.newStatus}`);
+                statusMessages[statusData.newStatus] || `Sipariş ${statusData.orderId} durumu güncellendi`);
 
             localStorage.removeItem('admin-order-status-change');
         } catch (error) {
             console.error('Error parsing admin-order-status-change signal:', error);
+        }
+    }
+
+    // Progress updates
+    if (e.key === 'admin-order-progress-update') {
+        try {
+            const progressData = JSON.parse(e.newValue);
+            console.log('📊 Sipariş ilerlemesi güncellendi:', progressData);
+
+            refreshOrderData(progressData.orderId);
+            
+            // Progress-based notifications
+            const progress = progressData.progress;
+            let progressMessage = '';
+            
+            if (progress >= 100) {
+                progressMessage = '🎉 Siparişiniz tamamlandı!';
+            } else if (progress >= 75) {
+                progressMessage = '🔄 Siparişiniz son aşamada!';
+            } else if (progress >= 50) {
+                progressMessage = '⚡ Siparişiniz hızla ilerliyor!';
+            } else if (progress >= 25) {
+                progressMessage = '🚀 Siparişiniz işleme başladı!';
+            }
+
+            if (progressMessage) {
+                addNotification('success', 'İlerleme Güncellendi', progressMessage);
+            }
+
+            localStorage.removeItem('admin-order-progress-update');
+        } catch (error) {
+            console.error('Error parsing admin-order-progress-update signal:', error);
         }
     }
 
