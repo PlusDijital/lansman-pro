@@ -1,46 +1,30 @@
-
-modules = ["nodejs-20", "postgresql-16"]
+modules = ["nodejs-20", "web"]
 
 [nix]
-channel = "stable-24_11"
-packages = ["nodejs", "npm"]
-
-[deployment]
-publicDir = "/"
-deploymentTarget = "static"
-run = ["sh", "-c", "node server.js"]
-
-[[deployment.rewrites]]
-from = "/*"
-to = "/index.html"
+channel = "stable-24_05"
 
 [workflows]
-runButton = "Start Server"
 
-[[workflows.workflow]]
-name = "Serve static"
-mode = "parallel"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = """
-echo \"Serving HTML, open the Preview to see your output.
-To see changes you make, you can hit the refresh button in the preview, you do \u001B[1mnot\u001B[0m have to stop and run again.
-Console logs are available in the Preview devtools or your browser devtools.\" && static-web-server -w ./.config/static-web-server.toml > /dev/null 2>&1
-"""
-waitForPort = 80
-
-[[workflows.workflow]]
+[workflows.runNode]
 name = "Start Server"
-author = 41739649
-mode = "sequential"
+author = "agent"
 
-[[workflows.workflow.tasks]]
+[workflows.runNode.metadata]
+agentRequireRestartOnSave = false
+
+[[workflows.runNode.tasks]]
 task = "shell.exec"
 args = "node server.js"
+waitForPort = 5000
 
+[deployment]
+run = ["sh", "-c", "node server.js"]
+deploymentTarget = "autoscale"
 
+[[ports]]
+localPort = 5000
+externalPort = 80
 
-
-
-
+[[ports]]
+localPort = 5000
+externalPort = 443
