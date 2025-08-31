@@ -4,18 +4,16 @@ modules = ["nodejs-20", "web"]
 channel = "stable-24_05"
 
 [workflows]
+runButton = "Start Server"
 
-[workflows.runNode]
+[[workflows.workflow]]
 name = "Start Server"
-author = "agent"
+author = 41739649
+mode = "sequential"
 
-[workflows.runNode.metadata]
-agentRequireRestartOnSave = false
-
-[[workflows.runNode.tasks]]
+[[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "node server.js"
-waitForPort = 5000
 
 [deployment]
 run = ["sh", "-c", "node server.js"]
