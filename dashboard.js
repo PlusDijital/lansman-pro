@@ -759,8 +759,15 @@ async function handleOrderSubmission() {
             progress: 0,
             user_id: result.order.user_id,
             user: userData.name,
-            userEmail: userData.email
+            userEmail: userData.email,
+            email: userData.email // Alternatif email alanı
         };
+        
+        console.log('💾 Sipariş kaydediliyor, kullanıcı verileri:', {
+            user: userData.name,
+            email: userData.email,
+            orderId: result.order.id
+        });
 
         // Local storage'a kaydet
         const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
@@ -1174,9 +1181,18 @@ function updateOrdersDisplay() {
         const orderDate = new Date(order.createdAt || order.timestamp).toLocaleDateString('tr-TR');
         const progress = order.progress !== undefined ? order.progress : 0;
         
-        // Kullanıcı bilgilerini sipariş ile ilişkilendir
-        const orderUser = order.user || userData.name || 'Kullanıcı';
-        const orderUserEmail = order.userEmail || userData.email || '';
+        // Kullanıcı bilgilerini öncelik sırasına göre al
+        const orderUser = order.user || order.userEmail?.split('@')[0] || userData.name || 'Kullanıcı';
+        const orderUserEmail = order.userEmail || order.email || userData.email || 'Email bulunamadı';
+        
+        console.log(`🔍 Sipariş ${orderId} kullanıcı verileri:`, {
+            orderUser: order.user,
+            orderEmail: order.userEmail || order.email,
+            fallbackUser: userData.name,
+            fallbackEmail: userData.email,
+            finalUser: orderUser,
+            finalEmail: orderUserEmail
+        });
 
         ordersHTML += `
             <div class="order-card">
@@ -2877,11 +2893,20 @@ function checkOrderUpdates() {
 // Sipariş admin senkronizasyonu
 function syncOrderToAdmin(order) {
     try {
+        // Kullanıcı verilerini kontrol et ve ekle
+        const userData = getUserData();
+        const enrichedOrder = {
+            ...order,
+            user: order.user || userData.name,
+            userEmail: order.userEmail || order.email || userData.email,
+            email: order.email || userData.email
+        };
+
         // Admin panel orders listesi al
         const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
 
         // Yeni siparişi ekle
-        adminOrders.unshift(order);
+        adminOrders.unshift(enrichedOrder);
 
         // Admin orders'ı güncelle
         localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
@@ -2996,8 +3021,19 @@ async function refreshOrderData(orderId) {
             const orders = await response.json();
             console.log('✅ API\'den sipariş verileri alındı:', orders.length);
 
+            // API'den gelen siparişlere kullanıcı verilerini ekle
+            const userData = getUserData();
+            const enrichedOrders = orders.map(order => ({
+                ...order,
+                user: order.user || userData.name,
+                userEmail: order.userEmail || order.email || userData.email,
+                email: order.email || userData.email
+            }));
+
+            console.log('📝 Siparişlere kullanıcı verileri eklendi:', enrichedOrders.length);
+
             // LocalStorage'ı güncelle
-            localStorage.setItem('userOrders', JSON.stringify(orders));
+            localStorage.setItem('userOrders', JSON.stringify(enrichedOrders));
 
             // Display'i güncelle
             updateOrdersDisplay();
