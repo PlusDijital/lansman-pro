@@ -368,7 +368,7 @@ window.addEventListener('load', function() {
 
 /* Hero Section */
 .hero {
-    padding: 250px 0 80px;
+    padding: 300px 0 80px;
     text-align: center;
     background: linear-gradient(135deg, #0a0b1e 0%, #1a1b2e 50%, #0a0b1e 100%);
 }
