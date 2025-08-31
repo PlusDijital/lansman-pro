@@ -666,11 +666,11 @@ function initializeSubmitButton() {
 }
 
 // Sipariş gönderme fonksiyonu
-async function handleOrderSubmission() { // async yapıldı
+async function handleOrderSubmission() {
     // Form verilerini topla
-    const productUrl = document.getElementById('productUrl')?.value;
-    const customComment = document.getElementById('customComment')?.value;
-    const keywords = document.getElementById('keywords')?.value;
+    const productUrl = document.getElementById('productUrl')?.value?.trim();
+    const customComment = document.getElementById('customComment')?.value?.trim();
+    const keywords = document.getElementById('keywords')?.value?.trim();
     const commentCount = document.getElementById('commentCount')?.value;
     const deliveryOption = document.querySelector('input[name="delivery"]:checked')?.value;
 
@@ -696,176 +696,131 @@ async function handleOrderSubmission() { // async yapıldı
     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sipariş Oluşturuluyor...';
     submitBtn.disabled = true;
 
-    // Sipariş verilerini hazırla
-    const orderData = {
-        platform: selectedPlatform,
-        productUrl: productUrl,
-        customComment: customComment,
-        keywords: keywords,
-        commentCount: commentCount,
-        rating: selectedRating,
-        delivery: deliveryOption,
-        photos: uploadedPhotos,
-        timestamp: new Date().toISOString()
-    };
-
-    // Simülasyon - gerçek projede API çağrısı yapılır
-    setTimeout(() => {
-        // Sipariş başarılı - WhatsApp popup göster
-        showPaymentWhatsAppPopup();
-
-        // Bildirim ekle
-        addNotification('success', 'Sipariş Oluşturuldu',
-            `${selectedPlatform.toUpperCase()} için ${commentCount} yorumlu siparişiniz başarıyla oluşturuldu.`);
-
-        // Sipariş verilerini localStorage'a kaydet
-        const existingOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    try {
+        // Toplam fiyatı al
         const totalPrice = document.getElementById('totalPrice')?.textContent?.replace('$', '') || '0';
+        
+        // Auth token kontrolü
+        const token = localStorage.getItem('trustreviewz_token');
+        if (!token) {
+            throw new Error('Oturum süresi dolmuş, lütfen tekrar giriş yapın');
+        }
 
-        // Sipariş objesi oluştur
-        const orderId = 'ORD-' + Date.now();
-        const order = {
-            id: orderId,
-            ...orderData,
-            totalPrice: totalPrice,
-            status: 'pending',
-            createdAt: new Date().toISOString(),
-            progress: 0,
-            user_id: localStorage.getItem('trustreviewz_user') ? JSON.parse(localStorage.getItem('trustreviewz_user')).id : 'guest'
+        // Sipariş verilerini API formatında hazırla
+        const orderData = {
+            platform: selectedPlatform,
+            product_url: productUrl,
+            comment_count: parseInt(commentCount),
+            rating: selectedRating,
+            custom_comment: customComment,
+            keywords: keywords || '',
+            delivery_option: deliveryOption,
+            total_price: parseFloat(totalPrice)
         };
 
-        // Sipariş bilgilerini kaydet
-        // Sipariş verildikten sonra backend API'ye kaydetme
-        try {
-            // Backend API'ye sipariş gönder
-            const token = localStorage.getItem('trustreviewz_token');
-            const userData = JSON.parse(localStorage.getItem('trustreviewz_user') || '{}');
+        console.log('📦 API\'ye sipariş gönderiliyor:', orderData);
 
-            console.log('📦 API\'ye sipariş gönderiliyor:', order);
+        // Backend API'ye sipariş gönder
+        const response = await fetch('/api/orders', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(orderData)
+        });
 
-            fetch('/api/orders', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify({
-                    platform: order.platform,
-                    product_url: order.productUrl,
-                    comment_count: order.commentCount,
-                    rating: order.rating,
-                    custom_comment: order.customComment,
-                    keywords: order.keywords,
-                    delivery_option: order.delivery,
-                    total_price: order.totalPrice
-                })
-            })
-            .then(response => {
-                console.log('📦 API Response Status:', response.status);
-                if (response.ok) {
-                    return response.json();
-                } else {
-                    // Hata durumunda bile local kayıt yap
-                    console.error('❌ Sipariş API hatası:', response.status);
-                    throw new Error('Sipariş API hatası: ' + response.status);
-                }
-            })
-            .then(result => {
-                console.log('✅ Sipariş API\'ye kaydedildi:', result);
+        console.log('📦 API Response Status:', response.status);
 
-                // API'den gelen order ID ile güncelle
-                if (result.order) {
-                    order.id = result.order.id;
-                    order.user_id = result.order.user_id;
-                    order.createdAt = result.order.created_at;
-                }
-
-                // Local storage'a kaydet ve admin sync yap
-                saveOrderLocallyAndSync(order);
-            })
-            .catch(apiError => {
-                console.error('❌ Sipariş API hatası:', apiError);
-                // API başarısız olsa bile local kayıt yap
-                saveOrderLocallyAndSync(order);
-            });
-        } catch (error) {
-            console.error('❌ Sipariş API bağlantı hatası:', error);
-            // Fallback: local kayıt yap
-            saveOrderLocallyAndSync(order);
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({ error: 'Bilinmeyen hata' }));
+            throw new Error(errorData.error || `HTTP ${response.status} hatası`);
         }
 
-        // Helper function to save to local storage and sync with admin
-        function saveOrderLocallyAndSync(orderToSave) {
-            const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-            userOrders.push(orderToSave);
-            localStorage.setItem('userOrders', JSON.stringify(userOrders));
+        const result = await response.json();
+        console.log('✅ Sipariş API\'den başarılı:', result);
 
-            // Admin paneli cache'ini de güncelle
-            const adminOrders = JSON.parse(localStorage.getItem('admin-orders-cache') || '[]');
-            adminOrders.push(orderToSave);
-            localStorage.setItem('admin-orders-cache', JSON.stringify(adminOrders));
+        // Local storage için sipariş objesi oluştur
+        const localOrder = {
+            id: result.order.id,
+            platform: selectedPlatform,
+            productUrl: productUrl,
+            customComment: customComment,
+            keywords: keywords,
+            commentCount: parseInt(commentCount),
+            rating: selectedRating,
+            delivery: deliveryOption,
+            totalPrice: totalPrice,
+            status: 'pending',
+            createdAt: result.order.created_at,
+            progress: 0,
+            user_id: result.order.user_id
+        };
 
-            // Admin paneli için senkronizasyon sinyali gönder
-            localStorage.setItem('admin-order-sync', JSON.stringify({
-                action: 'order-created',
-                order: orderToSave,
-                timestamp: Date.now()
-            }));
+        // Local storage'a kaydet
+        const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        userOrders.unshift(localOrder); // En başa ekle
+        localStorage.setItem('userOrders', JSON.stringify(userOrders));
 
-            // Cross-tab communication için storage event tetikle
-            window.dispatchEvent(new StorageEvent('storage', {
-                key: 'admin-order-sync',
-                newValue: JSON.stringify({
-                    action: 'order-created',
-                    order: orderToSave,
-                    timestamp: Date.now()
-                })
-            }));
+        // Admin paneli senkronizasyonu
+        syncOrderToAdmin(localOrder);
 
-            showAlert('Sipariş başarıyla oluşturuldu! 🎉', 'success');
-            updateOrdersDisplay();
-            updateSpentBudget();
-            
-            console.log('📦 Sipariş admin paneli ile senkronize edildi:', orderToSave.id);
-        }
+        // Başarı mesajları
+        showAlert('Sipariş başarıyla oluşturuldu! 🎉', 'success');
+        addNotification('success', 'Sipariş Oluşturuldu', 
+            `${selectedPlatform.toUpperCase()} için ${commentCount} yorumlu siparişiniz başarıyla oluşturuldu.`);
 
-        // Bütçe istatistiklerini güncelle
-        updateSpentBudget();
+        // WhatsApp ödeme popup'ı göster
+        showPaymentWhatsAppPopup();
 
-        // Siparişler bölümünü güncelle
+        // UI güncellemeleri
         updateOrdersDisplay();
-
-        // Formu temizle
+        updateSpentBudget();
         resetRatingForm();
-
-        // Butonu eski haline getir
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
 
         // Orders bölümüne yönlendir
         setTimeout(() => {
             showSection('orders');
-
-            // Sol panelde de orders menüsünü aktif et
-            const navItems = document.querySelectorAll('.nav-item');
-            navItems.forEach(item => item.classList.remove('active'));
-            const ordersNavItem = document.querySelector('.nav-item[data-section="orders"]');
-            if (ordersNavItem) {
-                ordersNavItem.classList.add('active');
-            }
-
-            // Mobil navigasyonu da güncelle
-            const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
-            mobileNavItems.forEach(item => item.classList.remove('active'));
-            const ordersMobileNavItem = document.querySelector('.mobile-nav-item[data-section="orders"]');
-            if (ordersMobileNavItem) {
-                ordersMobileNavItem.classList.add('active');
-            }
+            updateNavigation('orders');
+            showAlert('Siparişinizi "Siparişlerim" bölümünde görüntüleyebilirsiniz!', 'info');
         }, 2000);
 
-        console.log('✅ Sipariş gönderildi:', orderData);
+    } catch (error) {
+        console.error('❌ Sipariş oluşturma hatası:', error);
+        
+        // Hata mesajını göster
+        if (error.message.includes('Oturum')) {
+            showAlert('Oturum süresi dolmuş. Ana sayfaya yönlendiriliyorsunuz...', 'error');
+            setTimeout(() => {
+                window.location.href = 'auth.html';
+            }, 2000);
+        } else {
+            showAlert('Sipariş oluşturulamadı: ' + error.message, 'error');
+        }
+    } finally {
+        // Butonu eski haline getir
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }
+}
 
-    }, 2000);
+// Navigation güncelleme helper fonksiyonu
+function updateNavigation(sectionName) {
+    // Sol panelde navigation'ı güncelle
+    const navItems = document.querySelectorAll('.nav-item');
+    navItems.forEach(item => item.classList.remove('active'));
+    const targetNavItem = document.querySelector(`.nav-item[data-section="${sectionName}"]`);
+    if (targetNavItem) {
+        targetNavItem.classList.add('active');
+    }
+
+    // Mobil navigasyonu da güncelle
+    const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
+    mobileNavItems.forEach(item => item.classList.remove('active'));
+    const targetMobileNavItem = document.querySelector(`.mobile-nav-item[data-section="${sectionName}"]`);
+    if (targetMobileNavItem) {
+        targetMobileNavItem.classList.add('active');
+    }
 }
 
 // Form temizleme fonksiyonu
