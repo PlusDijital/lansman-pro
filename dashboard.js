@@ -740,6 +740,9 @@ async function handleOrderSubmission() {
         const result = await response.json();
         console.log('✅ Sipariş API\'den başarılı:', result);
 
+        // Kullanıcı verilerini al
+        const userData = getUserData();
+        
         // Local storage için sipariş objesi oluştur
         const localOrder = {
             id: result.order.id,
@@ -754,7 +757,9 @@ async function handleOrderSubmission() {
             status: 'pending',
             createdAt: result.order.created_at,
             progress: 0,
-            user_id: result.order.user_id
+            user_id: result.order.user_id,
+            user: userData.name,
+            userEmail: userData.email
         };
 
         // Local storage'a kaydet
@@ -1155,6 +1160,9 @@ function updateOrdersDisplay() {
 
     if (emptyOrders) emptyOrders.style.display = 'none';
 
+    // Kullanıcı verilerini al
+    const userData = getUserData();
+
     // Siparişleri göster
     let ordersHTML = '';
     orders.forEach(order => {
@@ -1165,12 +1173,28 @@ function updateOrdersDisplay() {
         const platformIcon = getPlatformIcon(order.platform || 'etsy');
         const orderDate = new Date(order.createdAt || order.timestamp).toLocaleDateString('tr-TR');
         const progress = order.progress !== undefined ? order.progress : 0;
+        
+        // Kullanıcı bilgilerini sipariş ile ilişkilendir
+        const orderUser = order.user || userData.name || 'Kullanıcı';
+        const orderUserEmail = order.userEmail || userData.email || '';
 
         ordersHTML += `
             <div class="order-card">
                 <div class="order-header">
                     <div class="order-info">
                         <h4>Sipariş ${orderId}</h4>
+                        <div class="order-user-info" style="margin: 0.5rem 0; padding: 0.5rem; background: rgba(0, 212, 170, 0.05); border-radius: 6px;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                                <i class="fas fa-user" style="color: #00d4aa; font-size: 0.8rem;"></i>
+                                <span style="color: #ffffff; font-weight: 600; font-size: 0.9rem;">${orderUser}</span>
+                            </div>
+                            ${orderUserEmail ? `
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-envelope" style="color: #a0a0a0; font-size: 0.7rem;"></i>
+                                <span style="color: #a0a0a0; font-size: 0.8rem;">${orderUserEmail}</span>
+                            </div>
+                            ` : ''}
+                        </div>
                         ${order.manual_order_number ? `
                         <div class="manual-order-number" style="background: rgba(0, 212, 170, 0.1); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 6px; padding: 0.25rem 0.5rem; margin: 0.5rem 0; display: inline-block;">
                             <span style="color: #00d4aa; font-size: 0.8rem; font-weight: 600;">
