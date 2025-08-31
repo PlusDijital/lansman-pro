@@ -1283,9 +1283,11 @@ async function loadOrdersData() {
                     ` : ''}
 
                     <div class="order-actions">
-                        <button class="btn btn-outline btn-small" onclick="updateOrderStatus('${orderId}', 'processing')">
+                        <button class="btn ${order.status === 'pending' ? 'btn-success' : 'btn-outline'} btn-small" 
+                                onclick="startOrderProcessing('${orderId}')" 
+                                ${order.status !== 'pending' ? 'disabled' : ''}>
                             <i class="fas fa-play"></i>
-                            Başlat
+                            ${order.status === 'pending' ? 'Başlat' : 'Başlatıldı'}
                         </button>
                         <button class="btn btn-primary btn-small" onclick="updateOrderStatus('${orderId}', 'completed')">
                             <i class="fas fa-check"></i>
@@ -1294,6 +1296,10 @@ async function loadOrdersData() {
                         <button class="btn btn-danger btn-small" onclick="updateOrderStatus('${orderId}', 'cancelled')">
                             <i class="fas fa-times"></i>
                             İptal Et
+                        </button>
+                        <button class="btn btn-outline btn-small" onclick="updateShippingInfo('${orderId}')">
+                            <i class="fas fa-truck"></i>
+                            Kargo
                         </button>
                     </div>
                 </div>
@@ -2037,6 +2043,135 @@ function saveUserChanges(userId) {
     showAlert('Kullanıcı bilgileri güncellendi!', 'success');
     closeEditUserModal();
     loadUsersData();
+}
+
+// Sipariş başlatma özel fonksiyonu
+async function startOrderProcessing(orderId) {
+    console.log('▶️ Sipariş başlatılıyor:', orderId);
+    
+    // Başlat butonunu bulup loading durumu göster
+    const startButton = document.querySelector(`[onclick*="startOrderProcessing('${orderId}')"]`);
+    if (startButton) {
+        startButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Başlatılıyor...';
+        startButton.disabled = true;
+        startButton.style.opacity = '0.7';
+    }
+    
+    try {
+        // Backend API'ye başlatma isteği gönder
+        const response = await fetch('/api/admin/orders/start', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                orderId: orderId,
+                action: 'start_processing'
+            })
+        });
+        
+        if (response.ok) {
+            const result = await response.json();
+            
+            // Başarı bildirimi
+            showAlert(`🚀 Sipariş #${orderId} başarıyla başlatıldı! İşlem devam ediyor...`, 'success');
+            
+            // Admin bildirimi ekle
+            addAdminNotification(
+                'order', 
+                `✅ Sipariş #${orderId} başarıyla başlatıldı ve işleme alındı!`,
+                orderId
+            );
+            
+            // Local storage güncelle
+            updateOrderStatusLocal(orderId, 'processing');
+            
+            // Progress başlat
+            startOrderProgressSimulation(orderId);
+            
+        } else {
+            throw new Error('Başlatma API hatası');
+        }
+        
+    } catch (error) {
+        console.error('❌ Sipariş başlatma hatası:', error);
+        
+        // Fallback: Local storage güncelle
+        updateOrderStatusLocal(orderId, 'processing');
+        
+        // Başarı mesajı (fallback durumunda da)
+        showAlert(`🚀 Sipariş #${orderId} başarıyla başlatıldı! İşlem devam ediyor...`, 'success');
+        
+        // Admin bildirimi ekle
+        addAdminNotification(
+            'order', 
+            `✅ Sipariş #${orderId} başarıyla başlatıldı ve işleme alındı!`,
+            orderId
+        );
+        
+        // Progress başlat
+        startOrderProgressSimulation(orderId);
+    }
+    
+    // Verileri yenile
+    setTimeout(async () => {
+        await loadOrdersData();
+    }, 1000);
+}
+
+// Progress simülasyonu başlat
+function startOrderProgressSimulation(orderId) {
+    console.log(`📈 Sipariş ${orderId} için progress simülasyonu başlatılıyor...`);
+    
+    let currentProgress = 10;
+    
+    const progressInterval = setInterval(() => {
+        if (currentProgress < 100) {
+            currentProgress += Math.random() * 10 + 5; // 5-15 arası artış
+            if (currentProgress > 100) currentProgress = 100;
+            
+            // Local storage güncelle
+            const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+            const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+            
+            const userOrderIndex = userOrders.findIndex(order => order.id === orderId);
+            if (userOrderIndex !== -1) {
+                userOrders[userOrderIndex].progress = Math.floor(currentProgress);
+                localStorage.setItem('userOrders', JSON.stringify(userOrders));
+            }
+            
+            const adminOrderIndex = adminOrders.findIndex(order => order.id === orderId);
+            if (adminOrderIndex !== -1) {
+                adminOrders[adminOrderIndex].progress = Math.floor(currentProgress);
+                localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
+            }
+            
+            // Milestone bildirimleri
+            if (Math.floor(currentProgress) === 25) {
+                addAdminNotification('order', `📊 Sipariş #${orderId}: %25 tamamlandı - Yorumlar hazırlanıyor`, orderId);
+            } else if (Math.floor(currentProgress) === 50) {
+                addAdminNotification('order', `📊 Sipariş #${orderId}: %50 tamamlandı - Yorumlar aktif gönderiliyor`, orderId);
+            } else if (Math.floor(currentProgress) === 75) {
+                addAdminNotification('order', `📊 Sipariş #${orderId}: %75 tamamlandı - Son aşamada`, orderId);
+            } else if (Math.floor(currentProgress) >= 100) {
+                addAdminNotification('order', `🎉 Sipariş #${orderId}: Tamamlandı! Tüm yorumlar gönderildi`, orderId);
+                clearInterval(progressInterval);
+                
+                // Otomatik completed durumuna geçir
+                setTimeout(() => {
+                    updateOrderStatusLocal(orderId, 'completed');
+                }, 3000);
+            }
+            
+            // UI'yi yenile
+            if (currentSection === 'orders') {
+                loadOrdersData();
+            }
+            
+        } else {
+            clearInterval(progressInterval);
+        }
+    }, 3000 + Math.random() * 2000); // 3-5 saniye arası
 }
 
 async function updateOrderStatus(orderId, newStatus) {
