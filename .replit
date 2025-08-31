@@ -6,6 +6,8 @@ channel = "stable-24_11"
 packages = ["nodejs", "npm"]
 
 [deployment]
+publicDir = "/"
+deploymentTarget = "static"
 
 [workflows]
 runButton = "Backend Server"
