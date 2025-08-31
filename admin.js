@@ -1300,15 +1300,23 @@ async function loadOrdersData() {
                         </div>
                     </div>
 
-                    ${order.shipping_tracking_number ? `
+                    ${order.shipping_tracking_number || order.manual_order_number || order.shipping_notes ? `
                     <div class="shipping-info" style="background: rgba(0, 212, 170, 0.1); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
                         <h5 style="color: #00d4aa; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
                             <i class="fas fa-truck"></i> Kargo Bilgileri
                         </h5>
+                        ${order.manual_order_number ? `
+                        <div class="shipping-detail-row">
+                            <span class="detail-label">Order No:</span>
+                            <span class="detail-value" style="font-family: monospace; color: #00d4aa;">${order.manual_order_number}</span>
+                        </div>
+                        ` : ''}
+                        ${order.shipping_tracking_number ? `
                         <div class="shipping-detail-row">
                             <span class="detail-label">Takip No:</span>
                             <span class="detail-value" style="font-family: monospace; color: #00d4aa;">${order.shipping_tracking_number}</span>
                         </div>
+                        ` : ''}
                         <div class="shipping-detail-row">
                             <span class="status ${getShippingStatusClass(order.shipping_status)}">${getShippingStatusText(order.shipping_status)}</span>
                         </div>
@@ -2568,41 +2576,52 @@ function updateOrderStatusLocal(orderId, newStatus, progress = null) {
 function updateShippingInfo(orderId) {
     console.log('🚚 Kargo bilgileri güncelleniyor:', orderId);
 
+    // Mevcut sipariş bilgilerini bul
+    const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const order = orders.find(o => o.id == orderId);
+
+    if (!order) {
+        showAlert('Sipariş bulunamadı!', 'error');
+        return;
+    }
+
+    // Modal oluştur
     const modalHTML = `
         <div class="shipping-modal-overlay" id="shippingModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000;">
-            <div class="shipping-modal" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 2px solid #00d4aa; border-radius: 16px; width: 90%; max-width: 500px;">
+            <div class="shipping-modal" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 2px solid #00d4aa; border-radius: 16px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto;">
                 <div class="modal-header" style="padding: 2rem; border-bottom: 1px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between;">
-                    <h3 style="color: #ffffff; margin: 0;">🚚 Kargo Takip Bilgileri</h3>
+                    <h3 style="color: #ffffff; margin: 0;">🚚 Kargo Bilgileri - Sipariş #${orderId}</h3>
                     <button onclick="closeShippingModal()" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer;">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
                 <div class="modal-body" style="padding: 2rem;">
                     <form id="shippingForm">
-                        <div class="form-group">
-                            <label>Takip Numarası</label>
-                            <input type="text" class="form-control" id="trackingNumber" placeholder="Kargo takip numarası">
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label style="display: block; color: #ffffff; margin-bottom: 0.5rem; font-weight: 600;">Order Number (Manuel):</label>
+                            <input type="text" class="form-control" id="manualOrderNumber" placeholder="Örn: TR123456789" value="${order.manual_order_number || ''}" style="width: 100%; background: rgba(51, 51, 68, 0.4); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 8px; padding: 12px; color: #ffffff;">
                         </div>
-                        <div class="form-group">
-                            <label>Kargo Durumu</label>
-                            <select class="form-control" id="shippingStatus">
-                                <option value="preparing">Hazırlanıyor</option>
-                                <option value="shipped">Kargoya Verildi</option>
-                                <option value="in_transit">Dağıtımda</option>
-                                <option value="delivered">Teslim Edildi</option>
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label style="display: block; color: #ffffff; margin-bottom: 0.5rem; font-weight: 600;">Kargo Takip Numarası:</label>
+                            <input type="text" class="form-control" id="trackingNumber" placeholder="Örn: 1234567890123" value="${order.shipping_tracking_number || ''}" style="width: 100%; background: rgba(51, 51, 68, 0.4); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 8px; padding: 12px; color: #ffffff;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label style="display: block; color: #ffffff; margin-bottom: 0.5rem; font-weight: 600;">Kargo Durumu:</label>
+                            <select class="form-control" id="shippingStatus" style="width: 100%; background: rgba(51, 51, 68, 0.4); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 8px; padding: 12px; color: #ffffff;">
+                                <option value="not_shipped" ${(order.shipping_status || 'not_shipped') === 'not_shipped' ? 'selected' : ''}>Henüz Kargoya Verilmedi</option>
+                                <option value="preparing" ${order.shipping_status === 'preparing' ? 'selected' : ''}>Hazırlanıyor</option>
+                                <option value="shipped" ${order.shipping_status === 'shipped' ? 'selected' : ''}>Kargoya Verildi</option>
+                                <option value="in_transit" ${order.shipping_status === 'in_transit' ? 'selected' : ''}>Dağıtımda</option>
+                                <option value="delivered" ${order.shipping_status === 'delivered' ? 'selected' : ''}>Teslim Edildi</option>
                             </select>
                         </div>
-                        <div class="form-group">
-                            <label>Kargo Notları</label>
-                            <textarea class="form-control" id="shippingNotes" rows="3" placeholder="Ek notlar..."></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label>Manuel Sipariş Numarası</label>
-                            <input type="text" class="form-control" id="manualOrderNumber" placeholder="Manuel order number">
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label style="display: block; color: #ffffff; margin-bottom: 0.5rem; font-weight: 600;">Kargo Notları:</label>
+                            <textarea class="form-control" id="shippingNotes" rows="3" placeholder="Kargo ile ilgili ek notlar..." style="width: 100%; background: rgba(51, 51, 68, 0.4); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 8px; padding: 12px; color: #ffffff; resize: vertical;">${order.shipping_notes || ''}</textarea>
                         </div>
                         <div style="display: flex; gap: 12px; margin-top: 2rem;">
-                            <button type="button" class="btn btn-outline" onclick="closeShippingModal()">İptal</button>
-                            <button type="submit" class="btn btn-primary">Kaydet</button>
+                            <button type="button" class="btn btn-outline" onclick="closeShippingModal()" style="flex: 1; padding: 12px; background: transparent; border: 2px solid rgba(51, 51, 68, 0.4); color: #a0a0a0; border-radius: 8px; cursor: pointer;">İptal</button>
+                            <button type="submit" class="btn btn-primary" style="flex: 2; padding: 12px; background: #00d4aa; color: #0a0b1e; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Kargo Bilgilerini Kaydet</button>
                         </div>
                     </form>
                 </div>
@@ -2627,38 +2646,69 @@ function closeShippingModal() {
 }
 
 function saveShippingInfo(orderId) {
-    const trackingNumber = document.getElementById('trackingNumber').value;
+    const manualOrderNumber = document.getElementById('manualOrderNumber').value.trim();
+    const trackingNumber = document.getElementById('trackingNumber').value.trim();
     const shippingStatus = document.getElementById('shippingStatus').value;
-    const shippingNotes = document.getElementById('shippingNotes').value;
-    const manualOrderNumber = document.getElementById('manualOrderNumber').value;
+    const shippingNotes = document.getElementById('shippingNotes').value.trim();
 
-    // Local storage'dan siparişleri al ve güncelle
+    console.log('💾 Kargo bilgileri kaydediliyor:', {
+        orderId,
+        manualOrderNumber,
+        trackingNumber,
+        shippingStatus,
+        shippingNotes
+    });
+
+    // User orders güncelle
     const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
-
-    // User orders'ı güncelle
-    const userOrderIndex = userOrders.findIndex(order => order.id === orderId);
+    const userOrderIndex = userOrders.findIndex(order => order.id == orderId);
     if (userOrderIndex !== -1) {
+        userOrders[userOrderIndex].manual_order_number = manualOrderNumber;
         userOrders[userOrderIndex].shipping_tracking_number = trackingNumber;
         userOrders[userOrderIndex].shipping_status = shippingStatus;
         userOrders[userOrderIndex].shipping_notes = shippingNotes;
-        userOrders[userOrderIndex].manual_order_number = manualOrderNumber;
+        userOrders[userOrderIndex].updated_at = new Date().toISOString();
         localStorage.setItem('userOrders', JSON.stringify(userOrders));
     }
 
-    // Admin orders'ı güncelle
-    const adminOrderIndex = adminOrders.findIndex(order => order.id === orderId);
+    // Admin orders güncelle
+    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+    const adminOrderIndex = adminOrders.findIndex(order => order.id == orderId);
     if (adminOrderIndex !== -1) {
+        adminOrders[adminOrderIndex].manual_order_number = manualOrderNumber;
         adminOrders[adminOrderIndex].shipping_tracking_number = trackingNumber;
         adminOrders[adminOrderIndex].shipping_status = shippingStatus;
         adminOrders[adminOrderIndex].shipping_notes = shippingNotes;
-        adminOrders[adminOrderIndex].manual_order_number = manualOrderNumber;
+        adminOrders[adminOrderIndex].updated_at = new Date().toISOString();
         localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
     }
 
-    showAlert('Kargo bilgileri güncellendi!', 'success');
+    // Backend API'ye gönder
+    fetch('/api/admin/orders/shipping', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            orderId: orderId,
+            manualOrderNumber: manualOrderNumber,
+            trackingNumber: trackingNumber,
+            shippingStatus: shippingStatus,
+            shippingNotes: shippingNotes
+        })
+    }).catch(error => {
+        console.log('⚠️ API kargo güncelleme hatası:', error);
+    });
+
+    showAlert('Kargo bilgileri başarıyla güncellendi! 🚚', 'success');
+    addAdminNotification('order', `🚚 Sipariş #${orderId} kargo bilgileri güncellendi`, orderId);
+
     closeShippingModal();
-    loadOrdersData();
+
+    // UI'yi yenile
+    if (currentSection === 'orders') {
+        loadOrdersData();
+    }
 }
 
 function respondToChat(chatId) {
@@ -2721,11 +2771,11 @@ function toggleAdminDebug() {
 
 function testAdminSync() {
     console.log('🧪 Admin senkronizasyon testi başlatılıyor...');
-    
+
     // Test progress güncellemesi
     const testOrderId = 'test_' + Date.now();
     const testProgress = Math.floor(Math.random() * 100);
-    
+
     // Dashboard'a progress güncellemesi gönder
     localStorage.setItem('admin-progress-update', JSON.stringify({
         action: 'progress-update',
@@ -2734,9 +2784,9 @@ function testAdminSync() {
         status: 'processing',
         timestamp: Date.now()
     }));
-    
+
     console.log(`✅ Test progress güncellemesi gönderildi: Sipariş ${testOrderId} - %${testProgress}`);
-    
+
     // Test bildirimi
     addAdminNotification('order', `🧪 Test: Sipariş ${testOrderId} %${testProgress} tamamlandı`, testOrderId);
 }
@@ -2745,7 +2795,7 @@ function getSyncStats() {
     const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
     const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
     const adminCache = JSON.parse(localStorage.getItem('admin-orders-cache') || '[]');
-    
+
     const stats = {
         userOrders: orders.length,
         adminOrders: adminOrders.length,
@@ -2753,7 +2803,7 @@ function getSyncStats() {
         notifications: adminNotifications.length,
         lastSync: localStorage.getItem('last-admin-sync') || 'Henüz yok'
     };
-    
+
     console.log('📊 Senkronizasyon İstatistikleri:', stats);
     return stats;
 }
@@ -2977,17 +3027,25 @@ function showOrderDetailsModal(order) {
                             </div>
                         </div>
 
-                        ${order.shipping_tracking_number ? `
+                        ${order.shipping_tracking_number || order.manual_order_number || order.shipping_notes ? `
                         <div class="detail-section">
                             <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
                                 <i class="fas fa-shipping-fast"></i> Kargo Takip
                             </h4>
                             <div style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 8px; padding: 1rem;">
                                 <div style="display: grid; gap: 0.75rem;">
+                                    ${order.manual_order_number ? `
                                     <div>
-                                        <strong style="color: var(--text-secondary);">Takip Numarası:</strong>
+                                        <strong style="color: var(--text-secondary);">Order No:</strong>
+                                        <div style="color: var(--primary-color); font-family: monospace; font-size: 1.1rem; font-weight: 600;">${order.manual_order_number}</div>
+                                    </div>
+                                    ` : ''}
+                                    ${order.shipping_tracking_number ? `
+                                    <div>
+                                        <strong style="color: var(--text-secondary);">Takip No:</strong>
                                         <div style="color: var(--primary-color); font-family: monospace; font-size: 1.1rem; font-weight: 600;">${order.shipping_tracking_number}</div>
                                     </div>
+                                    ` : ''}
                                     <div>
                                         <strong style="color: var(--text-secondary);">Kargo Durumu:</strong>
                                         <div style="color: var(--text-primary); font-weight: 600;">${getShippingStatusText(order.shipping_status)}</div>
@@ -3013,8 +3071,10 @@ function showOrderDetailsModal(order) {
                         </h4>
 
                         ${(() => {
-                            const commentCount = order.comment_count || order.commentCount || 0;
-                            console.log(`📝 Manuel bilgi girişi oluşturuluyor - Sipariş ID: ${order.id}, Yorum sayısı: ${commentCount}`);
+                            const commentCount = order.comment_count || 0;
+                            let manualInfoHTML = '';
+                            let hasAnyInfo = false;
+                            const commentDetails = []; // For saving
 
                             if (commentCount === 0) {
                                 return `
@@ -3026,35 +3086,17 @@ function showOrderDetailsModal(order) {
                                 `;
                             }
 
-                            let manualInfoHTML = '';
-
                             for (let i = 1; i <= commentCount; i++) {
-                                // Mevcut veriyi kontrol et
                                 const existingDetail = order.comment_details ? 
-                                    order.comment_details.find(detail => detail.comment_index === i || detail.commentIndex === i) : null;
+                                    order.comment_details.find(detail => detail.comment_index === i) : null;
 
-                                const currentOrderNumber = existingDetail?.order_number || existingDetail?.orderNumber || '';
-                                const currentTrackingNumber = existingDetail?.tracking_number || existingDetail?.trackingNumber || '';
-                                const currentShippingStatus = existingDetail?.shipping_status || existingDetail?.shippingStatus || 'not_shipped';
-                                const currentShippingNotes = existingDetail?.shipping_notes || existingDetail?.shippingNotes || '';
+                                const currentOrderNumber = existingDetail?.order_number || '';
+                                const currentTrackingNumber = existingDetail?.tracking_number || '';
+                                const currentShippingStatus = existingDetail?.shipping_status || 'not_shipped';
+                                const currentShippingNotes = existingDetail?.shipping_notes || '';
 
-                                console.log(`📝 ${i}. yorum verileri:`, {
-                                    orderNumber: currentOrderNumber,
-                                    trackingNumber: currentTrackingNumber,
-                                    shippingStatus: currentShippingStatus,
-                                    shippingNotes: currentShippingNotes
-                                });
-
-                                // Sadece en az bir bilgi girilmişse ekle
                                 if (currentOrderNumber || currentTrackingNumber || currentShippingNotes) {
                                     hasAnyInfo = true;
-                                    commentDetails.push({
-                                        commentIndex: i,
-                                        orderNumber: currentOrderNumber || null,
-                                        trackingNumber: currentTrackingNumber || null,
-                                        shippingStatus: currentShippingStatus,
-                                        shippingNotes: currentShippingNotes || null
-                                    });
                                 }
 
                                 manualInfoHTML += `
@@ -3116,7 +3158,6 @@ function showOrderDetailsModal(order) {
                                 `;
                             }
 
-                            console.log(`✅ ${commentCount} adet yorum formu oluşturuldu`);
                             return manualInfoHTML;
                         })()}
 

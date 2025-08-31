@@ -593,7 +593,6 @@ function updatePriceFromProduct(productPrice) {
     if (deliveryPriceElement) {
         deliveryPriceElement.textContent = `$${deliveryPrice}`;
     }
-
     if (totalPriceElement) totalPriceElement.textContent = `$${totalPrice}`;
 }
 
@@ -1046,7 +1045,7 @@ async function handleOrderSubmission() {
         if (error.message.includes('Oturum')) {
             showAlert('Oturum süresi dolmuş. Ana sayfaya yönlendiriliyorsunuz...', 'error');
             setTimeout(() => {
-                window.location.href = 'auth.html';
+                window.location.href = 'auth.html?force=true';
             }, 2000);
         } else {
             showAlert('Sipariş oluşturulamadı: ' + error.message, 'error');
@@ -1421,7 +1420,7 @@ function updateOrdersDisplay() {
         const statusText = getStatusText(order.status || 'pending');
         const statusClass = getStatusClass(order.status || 'pending');
         const platformIcon = getPlatformIcon(order.platform || 'etsy');
-        const orderDate = new Date(order.createdAt || order.timestamp).toLocaleDateString('tr-TR');
+        const orderDate = new Date(order.createdAt).toLocaleDateString('tr-TR');
         const progress = order.progress !== undefined ? order.progress : 0;
 
         // Kullanıcı bilgilerini öncelik sırasına göre al
@@ -1438,7 +1437,7 @@ function updateOrdersDisplay() {
         });
 
         ordersHTML += `
-            <div class="order-card">
+            <div class="order-card" data-order-id="${orderId}">
                 <div class="order-header">
                     <div class="order-info">
                         <h4>Sipariş ${orderId}</h4>
@@ -1455,7 +1454,7 @@ function updateOrdersDisplay() {
                             ` : ''}
                         </div>
                         ${order.manual_order_number ? `
-                        <div class="manual-order-number" style="background: rgba(0, 212, 170, 0.1); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 6px; padding: 0.25rem 0.5rem; margin: 0.5rem 0; display: inline-block;">
+                        <div class="manual-order-number" style="background: rgba(0, 212, 170, 0.1); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 6px; padding: 0.25rem 0.5rem; display: inline-block;">
                             <span style="color: #00d4aa; font-size: 0.8rem; font-weight: 600;">
                                 <i class="fas fa-receipt"></i> Order No: ${order.manual_order_number}
                             </span>
@@ -2003,6 +2002,21 @@ Bu rapor otomatik olarak oluşturulmuştur.
 // Profil verilerini yükleme
 function loadProfileData() {
     console.log('👤 Profil verileri yükleniyor...');
+
+    const userData = getUserData();
+    if (userData) {
+        // Update profile display
+        const userNameElements = document.querySelectorAll('.user-name');
+        const userEmailElements = document.querySelectorAll('.profile-email');
+
+        userNameElements.forEach(el => {
+            if (el) el.textContent = userData.name || 'Kullanıcı';
+        });
+
+        userEmailElements.forEach(el => {
+            if (el) el.textContent = userData.email || 'email@domain.com';
+        });
+    }
 }
 
 // Destek verilerini yükleme
@@ -2162,7 +2176,15 @@ function initializeNotifications() {
         });
     }
 
-    // Sayfa yüklendiğinde bildirim sayısını güncelle
+    // User menu click handler
+    const userMenuBtn = document.querySelector('.user-menu-btn');
+    if (userMenuBtn) {
+        userMenuBtn.addEventListener('click', function() {
+            toggleUserMenu();
+        });
+    }
+
+    // Initial update of notification count
     updateNotificationCount();
 }
 
@@ -2172,607 +2194,8 @@ function showNotifications() {
 
 function showPaymentWhatsAppPopup(orderData, totalPrice) {
     const modalHTML = `
-        <div class="payment-modal-overlay" id="paymentModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.9); display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn 0.3s ease;">
-            <div class="payment-modal" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 2px solid #00d4aa; border-radius: 20px; width: 90%; max-width: 500px; text-align: center; position: relative;">
-                <div class="modal-header" style="padding: 2rem 2rem 1rem; border-bottom: 1px solid rgba(51, 51, 68, 0.4);">
-                    <div style="background: rgba(0, 212, 170, 0.1); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; border: 2px solid #00d4aa;">
-                        <i class="fas fa-check" style="font-size: 2rem; color: #00d4aa;"></i>
-                    </div>
-                    <h3 style="color: #ffffff; margin: 0 0 0.5rem;">🎉 Sipariş Oluşturuldu!</h3>
-                    <p style="color: #a0a0a0; margin: 0;">Ödeme için WhatsApp üzerinden iletişime geçin</p>
-                </div>
-
-                <div class="modal-body" style="padding: 2rem;">
-                    <div class="order-summary" style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
-                        <h4 style="color: #00d4aa; margin-bottom: 1rem;">📋 Sipariş Özeti</h4>
-                        <div style="display: grid; gap: 0.75rem; text-align: left;">
-                            <div style="display: flex; justify-content: space-between;">
-                                <span style="color: #a0a0a0;">Platform:</span>
-                                <span style="color: #ffffff; font-weight: 600;">${selectedPlatform?.toUpperCase()}</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between;">
-                                <span style="color: #a0a0a0;">Yorum Sayısı:</span>
-                                <span style="color: #ffffff; font-weight: 600;">${orderData.commentCount} adet</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between;">
-                                <span style="color: #a0a0a0;">Rating:</span>
-                                <span style="color: #ffffff; font-weight: 600;">${orderData.rating} yıldız</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; padding-top: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.1);">
-                                <span style="color: #00d4aa; font-weight: 600;">Toplam Tutar:</span>
-                                <span style="color: #00d4aa; font-weight: 700; font-size: 1.25rem;">$${totalPrice}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="payment-info" style="background: rgba(255, 193, 7, 0.1); border: 1px solid rgba(255, 193, 7, 0.3); border-radius: 12px; padding: 1rem; margin-bottom: 2rem;">
-                        <h5 style="color: #ffc107; margin-bottom: 0.75rem;">⚡ Hızlı Ödeme Talimatı</h5>
-                        <p style="color: #ffffff; font-size: 0.9rem; margin: 0;">WhatsApp'ta sipariş numaranızı belirtin ve ödeme yapmak için yönlendirmeleri takip edin.</p>
-                    </div>
-
-                    <div style="display: flex; gap: 12px;">
-                        <button onclick="closePaymentModal()" class="btn btn-outline" style="flex: 1;">
-                            <i class="fas fa-times"></i>
-                            Kapat
-                        </button>
-                        <button onclick="openWhatsAppPayment()" class="btn btn-primary" style="flex: 2; background: #25d366;">
-                            <i class="fab fa-whatsapp"></i>
-                            WhatsApp'ta Öde
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
-
-    document.body.insertAdjacentHTML('beforeend', modalHTML);
-}
-
-function closePaymentModal() {
-    const modal = document.getElementById('paymentModal');
-    if (modal) {
-        modal.remove();
-    }
-}
-
-function openWhatsAppPayment() {
-    const orderDetails = `
-Merhaba! Yeni siparişim için ödeme yapmak istiyorum.
-
-Platform: ${selectedPlatform?.toUpperCase()}
-Yorum Sayısı: ${document.getElementById('commentCount')?.value} adet
-Toplam Tutar: ${document.getElementById('totalPrice')?.textContent}
-
-Ödeme nasıl yapabilirim?
-    `.trim();
-
-    const whatsappUrl = `https://wa.me/905444328433?text=${encodeURIComponent(orderDetails)}`;
-    window.open(whatsappUrl, '_blank');
-
-    closePaymentModal();
-}
-
-function getNotifications() {
-    return JSON.parse(localStorage.getItem('notifications') || '[]');
-}
-
-function generateNotificationItems() {
-    const notifications = getNotifications();
-
-    if (notifications.length === 0) {
-        return `
-            <div class="empty-notifications" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
-                <i class="fas fa-bell-slash" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
-                <p>Henüz bildiriminiz yok</p>
-            </div>
-        `;
-    }
-
-    return notifications.map(notification => `
-        <div class="notification-item ${notification.read ? 'read' : 'unread'}" style="padding: 1rem; border-bottom: 1px solid var(--border-color); background: ${notification.read ? 'transparent' : 'rgba(0, 212, 170, 0.05)'};">
-            <div style="display: flex; align-items: flex-start; gap: 1rem;">
-                <div style="color: var(--primary-color); font-size: 1.2rem;">
-                    <i class="fas fa-${getNotificationIcon(notification.type)}"></i>
-                </div>
-                <div style="flex: 1;">
-                    <h5 style="color: var(--text-primary); margin: 0 0 0.5rem 0; font-size: 0.9rem;">${notification.title}</h5>
-                    <p style="color: var(--text-secondary); margin: 0 0 0.5rem 0; font-size: 0.8rem; line-height: 1.4;">${notification.message}</p>
-                    <span style="color: var(--text-secondary); font-size: 0.7rem;">${formatTime(notification.timestamp)}</span>
-                </div>
-                <button onclick="removeNotification('${notification.id}')" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; padding: 0.25rem;">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-        </div>
-    `).join('');
-}
-
-function toggleNotifications() {
-    console.log('🔔 Notification toggle tetiklendi');
-
-    // Mevcut notification panelini kaldır
-    const existingPanel = document.querySelector('.notification-panel');
-    if (existingPanel) {
-        console.log('❌ Notification panel kapatılıyor');
-        existingPanel.remove();
-        return;
-    }
-
-    // User menu panelini kapat
-    const userMenuPanel = document.querySelector('.user-menu-panel');
-    if (userMenuPanel) {
-        userMenuPanel.remove();
-    }
-
-    console.log('✅ Notification panel açılıyor');
-
-    // Notification paneli oluştur
-    const notificationPanel = document.createElement('div');
-    notificationPanel.className = 'notification-panel';
-    notificationPanel.innerHTML = `
-        <div class="notification-header">
-            <h4>🔔 Bildirimler</h4>
-            <button onclick="clearAllNotifications()" class="clear-all-btn">
-                <i class="fas fa-trash"></i>
-                Tümünü Temizle
-            </button>
-        </div>
-        <div class="notification-list" id="notificationList">
-            ${generateNotificationItems()}
-        </div>
-    `;
-
-    // Paneli header'ın altına ekle
-    const header = document.querySelector('.dashboard-header');
-    if (header) {
-        header.appendChild(notificationPanel);
-    }
-
-    // Animasyon ekle
-    setTimeout(() => {
-        notificationPanel.classList.add('active');
-    }, 10);
-
-    // Bildirimleri okundu olarak işaretle
-    const notifications = getNotifications();
-    notifications.forEach(notification => {
-        notification.read = true;
-    });
-    localStorage.setItem('notifications', JSON.stringify(notifications));
-    updateNotificationCount();
-}
-
-function addNotification(type, title, message) {
-    const notifications = getNotifications();
-    const newNotification = {
-        id: 'notif-' + Date.now(),
-        type: type,
-        title: title,
-        message: message,
-        timestamp: Date.now(),
-        read: false
-    };
-
-    notifications.unshift(newNotification);
-
-    // En fazla 50 bildirim sakla
-    if (notifications.length > 50) {
-        notifications.splice(50);
-    }
-
-    localStorage.setItem('notifications', JSON.stringify(notifications));
-    updateNotificationCount();
-
-    console.log('📢 Yeni bildirim eklendi:', title);
-}
-
-function removeNotification(notificationId) {
-    const notifications = getNotifications();
-    const filteredNotifications = notifications.filter(n => n.id !== notificationId);
-    localStorage.setItem('notifications', JSON.stringify(filteredNotifications));
-
-    // Paneli yeniden oluştur
-    const notificationList = document.getElementById('notificationList');
-    if (notificationList) {
-        notificationList.innerHTML = generateNotificationItems();
-    }
-
-    updateNotificationCount();
-}
-
-function clearAllNotifications() {
-    localStorage.setItem('notifications', JSON.stringify([]));
-
-    // Paneli yeniden oluştur
-    const notificationList = document.getElementById('notificationList');
-    if (notificationList) {
-        notificationList.innerHTML = generateNotificationItems();
-    }
-
-    updateNotificationCount();
-    showAlert('Tüm bildirimler temizlendi!', 'success');
-}
-
-function toggleUserMenu() {
-    console.log('🔄 User menu toggle tetiklendi');
-
-    // Mevcut user menu panelini kaldır
-    const existingMenu = document.querySelector('.user-menu-panel');
-    if (existingMenu) {
-        console.log('❌ User menu kapatılıyor');
-        existingMenu.remove();
-        return;
-    }
-
-    // Notification panelini kapat
-    const notificationPanel = document.querySelector('.notification-panel');
-    if (notificationPanel) {
-        notificationPanel.remove();
-    }
-
-    console.log('✅ User menu açılıyor');
-
-    // User data al
-    const userData = getUserData();
-
-    // User menu paneli oluştur
-    const userMenuPanel = document.createElement('div');
-    userMenuPanel.className = 'user-menu-panel';
-    userMenuPanel.innerHTML = `
-        <div class="user-menu-header">
-            <div class="user-menu-avatar">
-                <i class="fas fa-user"></i>
-            </div>
-            <div class="user-menu-info">
-                <h4>${userData.name}</h4>
-                <p>${userData.email}</p>
-                <span class="user-plan-badge">${userData.plan}</span>
-            </div>
-        </div>
-        <div class="user-menu-items">
-            <a href="#profile" class="user-menu-item" data-section="profile">
-                <i class="fas fa-user"></i>
-                <span>Profil Ayarları</span>
-            </a>
-            <a href="#orders" class="user-menu-item" data-section="orders">
-                <i class="fas fa-shopping-cart"></i>
-                <span>Siparişlerim</span>
-            </a>
-            <div class="user-menu-item" onclick="showAccountSettings()">
-                <i class="fas fa-cog"></i>
-                <span>Hesap Ayarları</span>
-            </div>
-            <div class="user-menu-item" onclick="showBillingInfo()">
-                <i class="fas fa-credit-card"></i>
-                <span>Fatura & Ödeme</span>
-            </div>
-            <div class="user-menu-divider"></div>
-            <div class="user-menu-item" onclick="showHelp()">
-                <i class="fas fa-question-circle"></i>
-                <span>Yardım</span>
-            </div>
-            <div class="user-menu-item logout-item" onclick="logout()">
-                <i class="fas fa-sign-out-alt"></i>
-                <span>Çıkış Yap</span>
-            </div>
-        </div>
-    `;
-
-    // Paneli header'ın altına ekle
-    const header = document.querySelector('.dashboard-header');
-    if (header) {
-        header.appendChild(userMenuPanel);
-    }
-
-    // Animasyon ekle
-    setTimeout(() => {
-        userMenuPanel.classList.add('active');
-    }, 10);
-
-    // Menu item click handlers
-    const menuItems = userMenuPanel.querySelectorAll('.user-menu-item[data-section]');
-    menuItems.forEach(item => {
-        item.addEventListener('click', function(e) {
-            e.preventDefault();
-            const sectionName = this.getAttribute('data-section');
-            if (sectionName) {
-                showSection(sectionName);
-
-                // Update navigation
-                const navItems = document.querySelectorAll('.nav-item');
-                navItems.forEach(nav => nav.classList.remove('active'));
-                const targetNavItem = document.querySelector(`.nav-item[data-section="${sectionName}"]`);
-                if (targetNavItem) {
-                    targetNavItem.classList.add('active');
-                }
-
-                // Close menu
-                userMenuPanel.remove();
-            }
-        });
-    });
-}
-
-function closeAllMenus() {
-    const notificationPanel = document.querySelector('.notification-panel');
-    const userMenuPanel = document.querySelector('.user-menu-panel');
-
-    if (notificationPanel) {
-        notificationPanel.classList.remove('active');
-        setTimeout(() => {
-            if (notificationPanel) notificationPanel.remove();
-        }, 300);
-    }
-
-    if (userMenuPanel) {
-        userMenuPanel.classList.remove('active');
-        setTimeout(() => {
-            if (userMenuPanel) userMenuPanel.remove();
-        }, 300);
-    }
-}
-
-function showAccountSettings() {
-    showSection('profile');
-    closeAllMenus();
-    showAlert('Hesap ayarlarına yönlendiriliyorsunuz...', 'info');
-}
-
-function showBillingInfo() {
-    showAlert('Fatura bilgileri yakında eklenecek!', 'info');
-    closeAllMenus();
-}
-
-function showHelp() {
-    showSection('support');
-    closeAllMenus();
-    showAlert('Yardım merkezine yönlendiriliyorsunuz...', 'info');
-}
-
-function logout() {
-    if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
-        localStorage.removeItem('trustreviewz_token');
-        localStorage.removeItem('trustreviewz_user');
-
-        // Tüm ilgili verileri temizle
-        localStorage.removeItem('userOrders');
-        localStorage.removeItem('notifications');
-
-        showAlert('Başarıyla çıkış yapıldı!', 'success');
-        setTimeout(() => {
-            window.location.href = 'auth.html?force=true';
-        }, 1000);
-    }
-    closeAllMenus();
-}
-
-function markNotificationAsRead(notificationId) {
-    const notifications = getNotifications();
-    const notification = notifications.find(n => n.id === notificationId);
-    if (notification) {
-        notification.read = true;
-        localStorage.setItem('notifications', JSON.stringify(notifications));
-        updateNotificationCount();
-    }
-}
-
-function updateNotificationCount() {
-    const notifications = getNotifications();
-    const unreadCount = notifications.filter(n => !n.read).length;
-
-    const badge = document.querySelector('.notification-badge');
-    if (badge) {
-        if (unreadCount > 0) {
-            badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
-            badge.style.display = 'block';
-        } else {
-            badge.style.display = 'none';
-        }
-    }
-}
-
-function getNotificationIcon(type) {
-    const icons = {
-        'success': 'check-circle',
-        'error': 'exclamation-triangle',
-        'warning': 'exclamation-circle',
-        'info': 'info-circle'
-    };
-    return icons[type] || 'bell';
-}
-
-function formatTime(timestamp) {
-    const now = Date.now();
-    const diff = now - timestamp;
-
-    const minutes = Math.floor(diff / 60000);
-    const hours = Math.floor(diff / 3600000);
-    const days = Math.floor(diff / 86400000);
-
-    if (minutes < 1) return 'Şimdi';
-    if (minutes < 60) return `${minutes} dakika önce`;
-    if (hours < 24) return `${hours} saat önce`;
-    if (days < 7) return `${days} gün önce`;
-
-    return new Date(timestamp).toLocaleDateString('tr-TR');
-}
-
-// Canlı destek
-function initializeLiveChat() {
-    console.log('💬 Canlı chat başlatıldı');
-
-    // Chat button functionality
-    const chatButton = document.querySelector('.chat-button');
-    if (chatButton) {
-        chatButton.addEventListener('click', function() {
-            toggleChat();
-        });
-    }
-
-    // Chat input functionality
-    const chatInput = document.getElementById('chatInput');
-    if (chatInput) {
-        chatInput.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                sendChatMessage();
-            }
-        });
-    }
-}
-
-function toggleChat() {
-    const chatWindow = document.getElementById('chatWindow');
-    if (chatWindow) {
-        const isVisible = chatWindow.style.display === 'block';
-        chatWindow.style.display = isVisible ? 'none' : 'block';
-
-        if (!isVisible) {
-            // Chat açıldığında input'a focus
-            const chatInput = document.getElementById('chatInput');
-            if (chatInput) {
-                setTimeout(() => chatInput.focus(), 100);
-            }
-        }
-    }
-}
-
-function sendChatMessage() {
-    const chatInput = document.getElementById('chatInput');
-    const chatMessages = document.getElementById('chatMessages');
-
-    if (!chatInput || !chatMessages) return;
-
-    const message = chatInput.value.trim();
-    if (!message) return;
-
-    // Kullanıcı mesajını ekle
-    const userMessage = document.createElement('div');
-    userMessage.className = 'chat-message user';
-    userMessage.textContent = message;
-    chatMessages.appendChild(userMessage);
-
-    // Input'u temizle
-    chatInput.value = '';
-
-    // Scroll to bottom
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-
-    // Simülasyon: Otomatik yanıt
-    setTimeout(() => {
-        const supportMessage = document.createElement('div');
-        supportMessage.className = 'chat-message support';
-        supportMessage.textContent = 'Mesajınızı aldık! En kısa sürede size yardımcı olacağız. 🙂';
-        chatMessages.appendChild(supportMessage);
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-    }, 1000);
-}
-
-function handleChatKeyPress(event) {
-    if (event.key === 'Enter') {
-        sendChatMessage();
-    }
-}
-
-function startLiveChat() {
-    toggleChat();
-    showAlert('Canlı destek başlatıldı!', 'success');
-}
-
-function openNewTicket() {
-    const modal = document.getElementById('supportModal');
-    if (modal) {
-        modal.classList.add('active');
-    }
-}
-
-function closeSupportModal() {
-    const modal = document.getElementById('supportModal');
-    if (modal) {
-        modal.classList.remove('active');
-    }
-}
-
-function submitSupportRequest() {
-    const subject = document.getElementById('supportSubject')?.value;
-    const category = document.getElementById('supportCategory')?.value;
-    const priority = document.getElementById('supportPriority')?.value;
-    const message = document.getElementById('supportMessage')?.value;
-
-    if (!subject || !category || !message) {
-        showAlert('Lütfen tüm zorunlu alanları doldurun!', 'error');
-        return;
-    }
-
-    // Ticket verilerini hazırla
-    const ticketId = 'TCK-' + Date.now();
-    const ticket = {
-        id: ticketId,
-        subject: subject,
-        category: category,
-        priority: priority,
-        message: message,
-        status: 'open',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        responses: []
-    };
-
-    // Mevcut ticketları al
-    const existingTickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
-    existingTickets.unshift(ticket);
-    localStorage.setItem('supportTickets', JSON.stringify(existingTickets));
-
-    // Başarı mesajı
-    showAlert(`Destek talebiniz başarıyla oluşturuldu! Ticket ID: #${ticketId}`, 'success');
-    closeSupportModal();
-
-    // Formu temizle
-    document.getElementById('supportSubject').value = '';
-    document.getElementById('supportCategory').value = '';
-    document.getElementById('supportPriority').value = 'medium';
-    document.getElementById('supportMessage').value = '';
-
-    // Ticket listesini güncelle
-    loadSupportTickets();
-
-    // Bildirim ekle
-    addNotification('success', 'Yeni Ticket Oluşturuldu',
-        `#${ticketId} - ${subject} konulu destek talebiniz oluşturuldu.`);
-}
-
-function openFAQ() {
-    const faqSection = document.getElementById('faqSection');
-    if (faqSection) {
-        faqSection.style.display = faqSection.style.display === 'none' ? 'block' : 'none';
-    }
-}
-
-function toggleFAQ(element) {
-    const answer = element.nextElementSibling;
-
-    if (answer.classList.contains('active')) {
-        answer.classList.remove('active');
-        element.classList.remove('active');
-    } else {
-        answer.classList.add('active');
-        element.classList.add('active');
-
-    }
-}
-
-function openVideoGuides() {
-    showAlert('Video rehberler yakında eklenecek!', 'info');
-}
-
-function openWhatsApp() {
-    window.open('https://wa.me/905444328433', '_blank');
-}
-
-// Ödeme WhatsApp popup fonksiyonu
-function showPaymentWhatsAppPopup() {
-    const popupHTML = `
         <div class="whatsapp-payment-popup-overlay" id="whatsappPaymentPopup" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn 0.3s ease;">
-            <div class="whatsapp-payment-popup" style="background: linear-gradient(135deg, var(--card-bg), rgba(37, 38, 64, 0.95)); border: 2px solid var(--primary-color); border-radius: var(--border-radius); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 500px; padding: 2rem; text-align: center; animation: slideUp 0.3s ease;">
+            <div class="whatsapp-payment-popup" style="background: linear-gradient(135deg, var(--card-bg), rgba(37, 38, 64, 0.95)); border: 2px solid var(--primary-color); border-radius: var(--border-radius); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 500px; padding: 2rem; text-align: center; position: relative; animation: slideUp 0.3s ease;">
                 <div class="popup-icon" style="width: 80px; height: 80px; background: linear-gradient(135deg, #25D366, #128C7E); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 8px 30px rgba(37, 211, 102, 0.3);">
                     <i class="fab fa-whatsapp" style="font-size: 2.5rem; color: white;"></i>
                 </div>
@@ -2794,12 +2217,12 @@ function showPaymentWhatsAppPopup() {
                 </div>
 
                 <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-                    <button onclick="openPaymentWhatsApp()" style="background: linear-gradient(135deg, #25D366, #128C7E); color: white; border: none; padding: 1rem 2rem; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(37, 211, 102, 0.3);">
+                    <button onclick="openPaymentWhatsApp()" style="background: linear-gradient(135deg, #25D366, #128C7E); color: white; border: none; border-radius: 8px; padding: 1rem 2rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(37, 211, 102, 0.3);">
                         <i class="fab fa-whatsapp"></i>
                         WhatsApp'a Git
                     </button>
 
-                    <button onclick="closePaymentWhatsAppPopup()" style="background: rgba(51, 51, 68, 0.4); color: var(--text-secondary); border: 1px solid var(--border-color); padding: 1rem 2rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                    <button onclick="closePaymentWhatsAppPopup()" style="background: rgba(51, 51, 68, 0.4); color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem 2rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
                         Daha Sonra
                     </button>
                 </div>
@@ -2988,25 +2411,25 @@ function closeOrderDetailsModal() {
 // Dashboard için progress güncelleme fonksiyonu
 function updateOrderProgressInDashboard(orderId, progress, status) {
     console.log(`📊 Dashboard'da sipariş ${orderId} güncelleniyor: ${progress}%`);
-    
+
     // Local storage'daki user orders'ı güncelle
     const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
     const orderIndex = userOrders.findIndex(order => order.id == orderId);
-    
+
     if (orderIndex !== -1) {
         userOrders[orderIndex].progress = progress;
         userOrders[orderIndex].status = status;
         userOrders[orderIndex].updated_at = new Date().toISOString();
         localStorage.setItem('userOrders', JSON.stringify(userOrders));
-        
+
         // Eğer orders bölümü görünürse UI'yi güncelle
         if (currentSection === 'orders') {
             updateOrdersDisplay();
         }
-        
+
         // Dashboard stats'ı güncelle
         updateDashboardStats();
-        
+
         console.log(`✅ Dashboard sipariş ${orderId} güncellendi`);
     }
 }
@@ -3015,18 +2438,18 @@ function updateOrderProgressInDashboard(orderId, progress, status) {
 async function syncWithAdmin() {
     try {
         console.log('🔄 Admin ile senkronizasyon başlıyor...');
-        
+
         // API'den güncel verileri al
         const response = await fetch('/api/orders');
         if (response.ok) {
             const data = await response.json();
             console.log('📦 API\'den güncel sipariş verileri alındı:', data.orders?.length || 0);
-            
+
             // Local storage ile senkronize et
             if (data.orders && data.orders.length > 0) {
                 const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
                 let hasUpdates = false;
-                
+
                 data.orders.forEach(apiOrder => {
                     const localOrderIndex = userOrders.findIndex(order => order.id == apiOrder.id);
                     if (localOrderIndex !== -1) {
@@ -3039,7 +2462,7 @@ async function syncWithAdmin() {
                         }
                     }
                 });
-                
+
                 if (hasUpdates) {
                     localStorage.setItem('userOrders', JSON.stringify(userOrders));
                     updateOrdersDisplay();
@@ -3060,7 +2483,7 @@ function listenForOrderUpdates() {
         const { orderId, progress, status } = event.detail;
         updateOrderProgressInDashboard(orderId, progress, status);
     });
-    
+
     console.log('👂 Sipariş güncellemeleri dinleniyor');
 }
 
@@ -3075,21 +2498,21 @@ function toggleDashboardDebug() {
 // Test fonksiyonu - manuel senkronizasyon testi
 function testDashboardSync() {
     console.log('🧪 Dashboard senkronizasyon testi başlatılıyor...');
-    
+
     // Test data
     const testOrder = {
         orderId: 'test_' + Date.now(),
         progress: Math.floor(Math.random() * 100),
         status: 'processing'
     };
-    
+
     // Progress güncellemesi simüle et
     localStorage.setItem('admin-progress-update', JSON.stringify({
         action: 'progress-update',
         ...testOrder,
         timestamp: Date.now()
     }));
-    
+
     console.log('✅ Test senkronizasyon sinyali gönderildi:', testOrder);
 }
 
@@ -3176,7 +2599,7 @@ function listenForOrderUpdates() {
 
 function syncAdminData() {
     try {
-        const adminSyncData = localStorage.getItem('admin-dashboard-sync');
+        const adminSyncData = localStorage.getItem('dashboard-admin-sync');
         if (adminSyncData) {
             const syncInfo = JSON.parse(adminSyncData);
             console.log('📊 Admin panel verisi alındı:', syncInfo.timestamp);
@@ -3483,81 +2906,6 @@ function updateOrderStatusLocal(orderId, newStatus) {
     }
 }
 
-// Sipariş progress güncelleme fonksiyonu - Kontrollü ve kademeli
-function updateOrderProgress(orderId, initialProgress) {
-    console.log(`📈 Sipariş ${orderId} progress güncelleniyor, başlangıç: ${initialProgress}%`);
-
-    let currentProgress = initialProgress || 15;
-    let isCompleted = false;
-
-    const progressInterval = setInterval(() => {
-        if (currentProgress < 100 && !isCompleted) {
-            // Kontrollü artış: 2-6% arası (çok hızlı olmasın)
-            const increment = Math.random() * 4 + 2;
-            currentProgress += increment;
-
-            if (currentProgress > 100) {
-                currentProgress = 100;
-                isCompleted = true;
-            }
-
-            const progressPercent = Math.floor(currentProgress);
-            const newStatus = progressPercent >= 100 ? 'completed' : 'processing';
-
-            // Local storage'ı güncelle
-            updateOrderStatusLocal(orderId, newStatus); // Status'u da güncelliyoruz
-            updateOrderProgressInStorage(orderId, progressPercent);
-
-            console.log(`📊 Dashboard Progress: Sipariş ${orderId} - ${progressPercent}%`);
-
-            // Progress milestone'ları
-            if (progressPercent >= 100) {
-                isCompleted = true;
-                clearInterval(progressInterval);
-                showAlert(`🎉 Sipariş #${orderId} tamamlandı!`, 'success');
-                refreshOrderData(orderId);
-            }
-
-            // Hafif UI güncellemesi (yanıp sönmeyi önlemek için)
-            updateOrderProgressUI(orderId, progressPercent);
-
-        } else {
-            clearInterval(progressInterval);
-        }
-    }, 4000 + Math.random() * 2000); // 4-6 saniye arası daha yavaş güncelleme
-}
-
-// Progress storage güncellemesi
-function updateOrderProgressInStorage(orderId, progress) {
-    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-    const orderIndex = userOrders.findIndex(order => order.id == orderId);
-
-    if (orderIndex !== -1) {
-        userOrders[orderIndex].progress = progress;
-        if (progress >= 100) {
-            userOrders[orderIndex].status = 'completed';
-        }
-        localStorage.setItem('userOrders', JSON.stringify(userOrders));
-    }
-}
-
-// UI progress güncellemesi (minimal DOM manipülasyonu)
-function updateOrderProgressUI(orderId, progress) {
-    const orderCard = document.querySelector(`.order-card[data-order-id="${orderId}"]`); // data-order-id eklenmeli
-    if (!orderCard) return;
-
-    const progressBar = orderCard.querySelector('.progress-bar div');
-    const progressText = orderCard.querySelector('.progress-info span:last-child'); // İlerleme yüzdesini gösteren span
-
-    if (progressBar) {
-        progressBar.style.width = `${progress}%`;
-    }
-
-    if (progressText) {
-        progressText.textContent = `${progress}%`;
-    }
-}
-
 // Progress simülasyonu başlat (YENİ, YAVAŞ VERSİYON)
 function startOrderProgressSimulation(orderId) {
     console.log(`📈 Sipariş ${orderId} için GERÇEK progress simülasyonu başlatılıyor...`);
@@ -3698,7 +3046,7 @@ window.addEventListener('storage', function(e) {
                 localStorage.removeItem('admin-order-update');
             }
         } catch (error) {
-            console.error('Error parsing admin-order-update signal:', error);
+            console.error('Error parsing admin order update:', error);
         }
     }
 
@@ -3957,4 +3305,923 @@ function updateSingleOrderProgressOnly(orderId, progress) {
     if (progressText) {
         progressText.textContent = `${progress}%`;
     }
+}
+
+// Support functions
+function startLiveChat() {
+    console.log('🎯 Canlı destek başlatılıyor...');
+    const chatWidget = document.getElementById('liveChatWidget');
+    if (chatWidget) {
+        chatWidget.style.display = 'block';
+        toggleChat();
+    }
+}
+
+function openNewTicket() {
+    console.log('🎫 Yeni ticket modal açılıyor...');
+    const modal = document.getElementById('supportModal');
+    if (modal) {
+        modal.style.display = 'flex';
+    }
+}
+
+function openFAQ() {
+    console.log('❓ FAQ bölümü açılıyor...');
+    const faqSection = document.getElementById('faqSection');
+    if (faqSection) {
+        faqSection.style.display = 'block';
+        faqSection.scrollIntoView({ behavior: 'smooth' });
+    }
+}
+
+function openVideoGuides() {
+    console.log('📹 Video rehberler açılıyor...');
+    showAlert('Video rehberler yakında eklenecek!', 'info');
+}
+
+function openWhatsApp() {
+    console.log('📱 WhatsApp destek açılıyor...');
+    const phoneNumber = '+905555555555'; // Replace with actual number
+    const message = encodeURIComponent('Merhaba, TrustReviewz hakkında destek almak istiyorum.');
+    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
+    window.open(whatsappUrl, '_blank');
+}
+
+function closeSupportModal() {
+    const modal = document.getElementById('supportModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
+function submitSupportRequest() {
+    const subject = document.getElementById('supportSubject')?.value;
+    const category = document.getElementById('supportCategory')?.value;
+    const priority = document.getElementById('supportPriority')?.value;
+    const message = document.getElementById('supportMessage')?.value;
+
+    if (!subject || !category || !message) {
+        showAlert('Lütfen tüm alanları doldurun!', 'error');
+        return;
+    }
+
+    // Save to localStorage for now
+    const tickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+    const newTicket = {
+        id: Date.now(),
+        subject: subject,
+        category: category,
+        priority: priority,
+        message: message,
+        status: 'open',
+        createdAt: new Date().toISOString()
+    };
+
+    tickets.unshift(newTicket);
+    localStorage.setItem('supportTickets', JSON.stringify(tickets));
+
+    showAlert('Destek talebiniz başarıyla oluşturuldu!', 'success');
+    closeSupportModal();
+    loadSupportData();
+}
+
+function toggleFAQ(element) {
+    const faqItem = element.closest('.faq-item');
+    const answer = faqItem.querySelector('.faq-answer');
+    const icon = element.querySelector('i');
+
+    if (answer.style.display === 'block') {
+        answer.style.display = 'none';
+        icon.className = 'fas fa-chevron-down';
+        faqItem.classList.remove('active');
+    } else {
+        // Close all other FAQs
+        document.querySelectorAll('.faq-item').forEach(item => {
+            item.querySelector('.faq-answer').style.display = 'none';
+            item.querySelector('i').className = 'fas fa-chevron-down';
+            item.classList.remove('active');
+        });
+
+        answer.style.display = 'block';
+        icon.className = 'fas fa-chevron-up';
+        faqItem.classList.add('active');
+    }
+}
+
+// Chat functions
+function toggleChat() {
+    const chatWindow = document.getElementById('chatWindow');
+    const chatButton = document.querySelector('.chat-button');
+
+    if (chatWindow.style.display === 'block') {
+        chatWindow.style.display = 'none';
+        chatButton.innerHTML = '<i class="fas fa-comments"></i>';
+    } else {
+        chatWindow.style.display = 'block';
+        chatButton.innerHTML = '<i class="fas fa-times"></i>';
+    }
+}
+
+function handleChatKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendChatMessage();
+    }
+}
+
+function sendChatMessage() {
+    const chatInput = document.getElementById('chatInput');
+    const message = chatInput.value.trim();
+
+    if (!message) return;
+
+    const chatMessages = document.getElementById('chatMessages');
+
+    // Add user message
+    const userMessage = document.createElement('div');
+    userMessage.className = 'chat-message user';
+    userMessage.textContent = message;
+    chatMessages.appendChild(userMessage);
+
+    chatInput.value = '';
+
+    // Simulate support response
+    setTimeout(() => {
+        const supportMessage = document.createElement('div');
+        supportMessage.className = 'chat-message support';
+        supportMessage.textContent = 'Mesajınızı aldık, en kısa sürede yanıtlayacağız. Size nasıl yardımcı olabilirim?';
+        chatMessages.appendChild(supportMessage);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }, 1000);
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// Profile functions
+function loadProfileData() {
+    console.log('👤 Profil verileri yükleniyor...');
+
+    const userData = getUserData();
+    if (userData) {
+        // Update profile display
+        const userNameElements = document.querySelectorAll('.user-name');
+        const userEmailElements = document.querySelectorAll('.profile-email');
+
+        userNameElements.forEach(el => {
+            if (el) el.textContent = userData.name || 'Kullanıcı';
+        });
+
+        userEmailElements.forEach(el => {
+            if (el) el.textContent = userData.email || 'email@domain.com';
+        });
+    }
+}
+
+// Support data loading
+function loadSupportData() {
+    console.log('🆘 Destek verileri yükleniyor...');
+
+    const tickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+    const ticketsContainer = document.querySelector('.tickets-container');
+
+    if (tickets.length === 0) {
+        if (ticketsContainer) {
+            ticketsContainer.innerHTML = `
+                <div class="empty-tickets">
+                    <div class="empty-icon">
+                        <i class="fas fa-ticket-alt"></i>
+                    </div>
+                    <h3>Henüz destek talebiniz yok</h3>
+                    <p>Bir sorunuz olduğunda buradan bizimle iletişime geçebilirsiniz.</p>
+                </div>
+            `;
+        }
+        return;
+    }
+
+    let ticketsHTML = '';
+    tickets.forEach(ticket => {
+        const createdDate = new Date(ticket.createdAt).toLocaleDateString('tr-TR');
+        const statusClass = ticket.status === 'open' ? 'active' : 'closed';
+
+        ticketsHTML += `
+            <div class="ticket-card">
+                <div class="ticket-header">
+                    <h4>Ticket #${ticket.id}</h4>
+                    <span class="status-badge ${statusClass}">${ticket.status === 'open' ? 'Açık' : 'Kapalı'}</span>
+                </div>
+                <div class="ticket-content">
+                    <h5>${ticket.subject}</h5>
+                    <p class="ticket-category">${ticket.category} - ${ticket.priority} öncelik</p>
+                    <p class="ticket-message">${ticket.message.substring(0, 100)}...</p>
+                    <p class="ticket-date">${createdDate}</p>
+                </div>
+                <div class="ticket-actions">
+                    <button class="btn btn-outline btn-small" onclick="viewTicketDetails('${ticket.id}')">
+                        Görüntüle
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+
+    if (ticketsContainer) {
+        ticketsContainer.innerHTML = ticketsHTML;
+    }
+}
+
+function viewTicketDetails(ticketId) {
+    console.log(`🔍 Ticket detayları görüntüleniyor, ID: ${ticketId}`);
+    // This function is a placeholder and needs implementation
+}
+
+function closeTicketDetailsModal() {
+    const modal = document.getElementById('ticketDetailsModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function replyToTicket(ticketId) {
+    showAlert('Yanıtlama özelliği yakında eklenecek!', 'info');
+}
+
+// Notification functions
+function initializeNotifications() {
+    console.log('🔔 Bildirimler başlatılıyor...');
+
+    // Notification button click handler
+    const notificationBtn = document.querySelector('.notification-btn');
+    if (notificationBtn) {
+        notificationBtn.addEventListener('click', function() {
+            toggleNotifications();
+        });
+    }
+
+    // User menu click handler
+    const userMenuBtn = document.querySelector('.user-menu-btn');
+    if (userMenuBtn) {
+        userMenuBtn.addEventListener('click', function() {
+            toggleUserMenu();
+        });
+    }
+
+    // Initial update of notification count
+    updateNotificationCount();
+}
+
+function toggleNotifications() {
+    console.log('🔔 Bildirimler toggle...');
+    showAlert('Bildirimler yakında eklenecek!', 'info');
+}
+
+function toggleUserMenu() {
+    console.log('👤 Kullanıcı menüsü toggle...');
+
+    // Create user menu if not exists
+    let userMenu = document.querySelector('.user-dropdown-menu');
+    if (!userMenu) {
+        userMenu = document.createElement('div');
+        userMenu.className = 'user-dropdown-menu';
+        userMenu.innerHTML = `
+            <div class="user-menu-header">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-info">
+                    <span class="user-name">Ahmet Yılmaz</span>
+                    <span class="user-email">ahmet@example.com</span>
+                </div>
+            </div>
+            <div class="user-menu-items">
+                <a href="#profile" onclick="showSection('profile')" class="user-menu-item">
+                    <i class="fas fa-user"></i>
+                    <span>Profil</span>
+                </a>
+                <a href="#" onclick="showSection('orders')" class="user-menu-item">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Siparişlerim</span>
+                </a>
+                <a href="#" onclick="showSection('support')" class="user-menu-item">
+                    <i class="fas fa-headset"></i>
+                    <span>Destek</span>
+                </a>
+                <div class="user-menu-divider"></div>
+                <a href="#" onclick="logout()" class="user-menu-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Çıkış Yap</span>
+                </a>
+            </div>
+        `;
+
+        const userMenuContainer = document.querySelector('.user-menu');
+        if (userMenuContainer) {
+            userMenuContainer.appendChild(userMenu);
+        }
+    }
+
+    // Toggle menu visibility
+    if (userMenu.style.display === 'block') {
+        userMenu.style.display = 'none';
+    } else {
+        userMenu.style.display = 'block';
+    }
+}
+
+// WhatsApp payment popup
+function showPaymentWhatsAppPopup(order, totalPrice) {
+    console.log('💰 WhatsApp ödeme popup gösteriliyor...', order);
+
+    const modalHTML = `
+        <div class="payment-modal-overlay" id="paymentModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.9); display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn 0.3s ease;">
+            <div class="payment-modal" style="background: linear-gradient(135deg, var(--card-bg), rgba(37, 38, 64, 0.95)); border: 2px solid var(--primary-color); border-radius: var(--border-radius); width: 90%; max-width: 500px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); animation: slideUp 0.3s ease;">
+                <div class="modal-header" style="padding: 2rem; border-bottom: 2px solid var(--border-color); text-align: center; background: rgba(255, 107, 53, 0.05);">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 2rem; color: white;">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <h3 style="color: var(--text-primary); margin: 0 0 0.5rem 0;">Ödeme Tamamla</h3>
+                    <p style="color: var(--text-secondary); margin: 0;">WhatsApp üzerinden ödemenizi tamamlayın</p>
+                </div>
+
+                <div class="modal-body" style="padding: 2rem;">
+                    <div class="order-summary" style="background: rgba(255, 107, 53, 0.05); border: 1px solid rgba(255, 107, 53, 0.2); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-receipt"></i> Sipariş Özeti
+                        </h4>
+                        <div style="display: grid; gap: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-secondary);">Sipariş ID:</span>
+                                <span style="color: var(--text-primary); font-family: monospace;">#${order.id}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-secondary);">Platform:</span>
+                                <span style="color: var(--text-primary); text-transform: uppercase;">${order.platform}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-secondary);">Yorum Sayısı:</span>
+                                <span style="color: var(--text-primary);">${order.commentCount} adet</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-secondary);">Rating:</span>
+                                <span style="color: var(--text-primary);">${'★'.repeat(order.rating)} (${order.rating}/5)</span>
+                            </div>
+                            <hr style="border: none; border-top: 1px solid var(--border-color); margin: 0.75rem 0;">
+                            <div style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 700;">
+                                <span style="color: var(--text-primary);">Toplam Tutar:</span>
+                                <span style="color: var(--primary-color);">$${totalPrice}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="payment-info" style="background: rgba(40, 167, 69, 0.1); border: 1px solid rgba(40, 167, 69, 0.3); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h4 style="color: #28a745; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-info-circle"></i> Ödeme Bilgileri
+                        </h4>
+                        <ul style="color: var(--text-secondary); margin: 0; padding-left: 1.5rem; line-height: 1.6;">
+                            <li>WhatsApp'tan mesaj gönderdikten sonra ödeme bilgileri paylaşılacak</li>
+                            <li>Ödeme onaylandıktan sonra sipariş işleme alınır</li>
+                            <li>İlerleme durumunu dashboard'tan takip edebilirsiniz</li>
+                            <li>Tüm yorumlar ${order.delivery === '24h' ? '24 saat' : '1-7 gün'} içinde teslim edilir</li>
+                        </ul>
+                    </div>
+
+                    <div class="payment-actions" style="display: grid; gap: 1rem;">
+                        <button onclick="sendWhatsAppPayment('${order.id}', '${totalPrice}')" style="background: #25D366; color: white; border: none; border-radius: 12px; padding: 1rem; font-size: 1.1rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.3s ease;">
+                            <i class="fab fa-whatsapp" style="font-size: 1.3rem;"></i>
+                            WhatsApp ile Ödeme Yap
+                        </button>
+                        <button onclick="closePaymentModal()" style="background: transparent; color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 0.75rem; cursor: pointer; transition: all 0.3s ease;">
+                            Daha Sonra Öde
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function sendWhatsAppPayment(orderId, totalPrice) {
+    console.log('📱 WhatsApp ödeme gönderiliyor:', orderId, totalPrice);
+
+    const phoneNumber = '+905555555555'; // Replace with actual WhatsApp number
+    const message = encodeURIComponent(`
+🛒 *TrustReviewz Sipariş Ödemesi*
+
+📋 *Sipariş Detayları:*
+• Sipariş ID: #${orderId}
+• Tutar: $${totalPrice}
+• Tarih: ${new Date().toLocaleDateString('tr-TR')}
+
+💳 *Ödeme yapmak istiyorum*
+
+Bu siparişim için ödeme yapmak istiyorum. Ödeme bilgilerini gönderebilir misiniz?
+
+Teşekkürler! 🙏
+    `);
+
+    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
+    window.open(whatsappUrl, '_blank');
+
+    // Close modal after sending
+    setTimeout(() => {
+        closePaymentModal();
+        showAlert('WhatsApp\'a yönlendirildiniz. Ödeme bilgileri için mesajınızı gönderin! 📱', 'success');
+    }, 1000);
+}
+
+function closePaymentModal() {
+    const modal = document.getElementById('paymentModal');
+    if (modal) {
+        modal.style.animation = 'fadeOut 0.3s ease';
+        setTimeout(() => {
+            modal.remove();
+        }, 300);
+    }
+}
+
+// Admin sync initialization
+function initializeAdminSync() {
+    console.log('🔄 Admin senkronizasyon başlatılıyor...');
+
+    // Listen for admin updates
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'admin-progress-update') {
+            console.log('📊 Progress güncellemesi alındı...');
+            updateOrdersDisplay();
+        }
+
+        if (e.key === 'admin-order-sync') {
+            console.log('📦 Sipariş senkronizasyonu alındı...');
+            updateOrdersDisplay();
+        }
+    });
+
+    console.log('✅ Admin senkronizasyon aktif');
+}
+
+// Logout function
+function logout() {
+    if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+        localStorage.removeItem('trustreviewz_token');
+        localStorage.removeItem('trustreviewz_user');
+        showAlert('Başarıyla çıkış yaptınız!', 'success');
+
+        setTimeout(() => {
+            window.location.href = 'auth.html';
+        }, 1000);
+    }
+}
+
+// Support functions
+function startLiveChat() {
+    console.log('🎯 Canlı destek başlatılıyor...');
+    const chatWidget = document.getElementById('liveChatWidget');
+    if (chatWidget) {
+        chatWidget.style.display = 'block';
+        toggleChat();
+    }
+}
+
+function openNewTicket() {
+    console.log('🎫 Yeni ticket modal açılıyor...');
+    const modal = document.getElementById('supportModal');
+    if (modal) {
+        modal.style.display = 'flex';
+    }
+}
+
+function openFAQ() {
+    console.log('❓ FAQ bölümü açılıyor...');
+    const faqSection = document.getElementById('faqSection');
+    if (faqSection) {
+        faqSection.style.display = 'block';
+        faqSection.scrollIntoView({ behavior: 'smooth' });
+    }
+}
+
+function openVideoGuides() {
+    console.log('📹 Video rehberler açılıyor...');
+    showAlert('Video rehberler yakında eklenecek!', 'info');
+}
+
+function openWhatsApp() {
+    console.log('📱 WhatsApp destek açılıyor...');
+    const phoneNumber = '+905555555555'; // Replace with actual number
+    const message = encodeURIComponent('Merhaba, TrustReviewz hakkında destek almak istiyorum.');
+    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
+    window.open(whatsappUrl, '_blank');
+}
+
+function closeSupportModal() {
+    const modal = document.getElementById('supportModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
+function submitSupportRequest() {
+    const subject = document.getElementById('supportSubject')?.value;
+    const category = document.getElementById('supportCategory')?.value;
+    const priority = document.getElementById('supportPriority')?.value;
+    const message = document.getElementById('supportMessage')?.value;
+
+    if (!subject || !category || !message) {
+        showAlert('Lütfen tüm alanları doldurun!', 'error');
+        return;
+    }
+
+    // Save to localStorage for now
+    const tickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+    const newTicket = {
+        id: Date.now(),
+        subject: subject,
+        category: category,
+        priority: priority,
+        message: message,
+        status: 'open',
+        createdAt: new Date().toISOString()
+    };
+
+    tickets.unshift(newTicket);
+    localStorage.setItem('supportTickets', JSON.stringify(tickets));
+
+    showAlert('Destek talebiniz başarıyla oluşturuldu!', 'success');
+    closeSupportModal();
+    loadSupportData();
+}
+
+function toggleFAQ(element) {
+    const faqItem = element.closest('.faq-item');
+    const answer = faqItem.querySelector('.faq-answer');
+    const icon = element.querySelector('i');
+
+    if (answer.style.display === 'block') {
+        answer.style.display = 'none';
+        icon.className = 'fas fa-chevron-down';
+        faqItem.classList.remove('active');
+    } else {
+        // Close all other FAQs
+        document.querySelectorAll('.faq-item').forEach(item => {
+            item.querySelector('.faq-answer').style.display = 'none';
+            item.querySelector('i').className = 'fas fa-chevron-down';
+            item.classList.remove('active');
+        });
+
+        answer.style.display = 'block';
+        icon.className = 'fas fa-chevron-up';
+        faqItem.classList.add('active');
+    }
+}
+
+// Chat functions
+function toggleChat() {
+    const chatWindow = document.getElementById('chatWindow');
+    const chatButton = document.querySelector('.chat-button');
+
+    if (chatWindow.style.display === 'block') {
+        chatWindow.style.display = 'none';
+        chatButton.innerHTML = '<i class="fas fa-comments"></i>';
+    } else {
+        chatWindow.style.display = 'block';
+        chatButton.innerHTML = '<i class="fas fa-times"></i>';
+    }
+}
+
+function handleChatKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendChatMessage();
+    }
+}
+
+function sendChatMessage() {
+    const chatInput = document.getElementById('chatInput');
+    const message = chatInput.value.trim();
+
+    if (!message) return;
+
+    const chatMessages = document.getElementById('chatMessages');
+
+    // Add user message
+    const userMessage = document.createElement('div');
+    userMessage.className = 'chat-message user';
+    userMessage.textContent = message;
+    chatMessages.appendChild(userMessage);
+
+    chatInput.value = '';
+
+    // Simulate support response
+    setTimeout(() => {
+        const supportMessage = document.createElement('div');
+        supportMessage.className = 'chat-message support';
+        supportMessage.textContent = 'Mesajınızı aldık, en kısa sürede yanıtlayacağız. Size nasıl yardımcı olabilirim?';
+        chatMessages.appendChild(supportMessage);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }, 1000);
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// Profile functions
+function loadProfileData() {
+    console.log('👤 Profil verileri yükleniyor...');
+
+    const userData = getUserData();
+    if (userData) {
+        // Update profile display
+        const userNameElements = document.querySelectorAll('.user-name');
+        const userEmailElements = document.querySelectorAll('.profile-email');
+
+        userNameElements.forEach(el => {
+            if (el) el.textContent = userData.name || 'Kullanıcı';
+        });
+
+        userEmailElements.forEach(el => {
+            if (el) el.textContent = userData.email || 'email@domain.com';
+        });
+    }
+}
+
+// Support data loading
+function loadSupportData() {
+    console.log('🆘 Destek verileri yükleniyor...');
+
+    const tickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+    const ticketsContainer = document.querySelector('.tickets-container');
+
+    if (tickets.length === 0) {
+        if (ticketsContainer) {
+            ticketsContainer.innerHTML = `
+                <div class="empty-tickets">
+                    <div class="empty-icon">
+                        <i class="fas fa-ticket-alt"></i>
+                    </div>
+                    <h3>Henüz destek talebiniz yok</h3>
+                    <p>Bir sorunuz olduğunda buradan bizimle iletişime geçebilirsiniz.</p>
+                </div>
+            `;
+        }
+        return;
+    }
+
+    let ticketsHTML = '';
+    tickets.forEach(ticket => {
+        const createdDate = new Date(ticket.createdAt).toLocaleDateString('tr-TR');
+        const statusClass = ticket.status === 'open' ? 'active' : 'closed';
+
+        ticketsHTML += `
+            <div class="ticket-card">
+                <div class="ticket-header">
+                    <h4>Ticket #${ticket.id}</h4>
+                    <span class="status-badge ${statusClass}">${ticket.status === 'open' ? 'Açık' : 'Kapalı'}</span>
+                </div>
+                <div class="ticket-content">
+                    <h5>${ticket.subject}</h5>
+                    <p class="ticket-category">${ticket.category} - ${ticket.priority} öncelik</p>
+                    <p class="ticket-message">${ticket.message.substring(0, 100)}...</p>
+                    <p class="ticket-date">${createdDate}</p>
+                </div>
+                <div class="ticket-actions">
+                    <button class="btn btn-outline btn-small" onclick="viewTicketDetails('${ticket.id}')">
+                        Görüntüle
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+
+    if (ticketsContainer) {
+        ticketsContainer.innerHTML = ticketsHTML;
+    }
+}
+
+function viewTicketDetails(ticketId) {
+    console.log(`🔍 Ticket detayları görüntüleniyor, ID: ${ticketId}`);
+    // This function is a placeholder and needs implementation
+}
+
+function closeTicketDetailsModal() {
+    const modal = document.getElementById('ticketDetailsModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function replyToTicket(ticketId) {
+    showAlert('Yanıtlama özelliği yakında eklenecek!', 'info');
+}
+
+// Notification functions
+function initializeNotifications() {
+    console.log('🔔 Bildirimler başlatılıyor...');
+
+    // Notification button click handler
+    const notificationBtn = document.querySelector('.notification-btn');
+    if (notificationBtn) {
+        notificationBtn.addEventListener('click', function() {
+            toggleNotifications();
+        });
+    }
+
+    // User menu click handler
+    const userMenuBtn = document.querySelector('.user-menu-btn');
+    if (userMenuBtn) {
+        userMenuBtn.addEventListener('click', function() {
+            toggleUserMenu();
+        });
+    }
+
+    // Initial update of notification count
+    updateNotificationCount();
+}
+
+function toggleNotifications() {
+    console.log('🔔 Bildirimler toggle...');
+    showAlert('Bildirimler yakında eklenecek!', 'info');
+}
+
+function toggleUserMenu() {
+    console.log('👤 Kullanıcı menüsü toggle...');
+
+    // Create user menu if not exists
+    let userMenu = document.querySelector('.user-dropdown-menu');
+    if (!userMenu) {
+        userMenu = document.createElement('div');
+        userMenu.className = 'user-dropdown-menu';
+        userMenu.innerHTML = `
+            <div class="user-menu-header">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-info">
+                    <span class="user-name">Ahmet Yılmaz</span>
+                    <span class="user-email">ahmet@example.com</span>
+                </div>
+            </div>
+            <div class="user-menu-items">
+                <a href="#profile" onclick="showSection('profile')" class="user-menu-item">
+                    <i class="fas fa-user"></i>
+                    <span>Profil</span>
+                </a>
+                <a href="#" onclick="showSection('orders')" class="user-menu-item">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Siparişlerim</span>
+                </a>
+                <a href="#" onclick="showSection('support')" class="user-menu-item">
+                    <i class="fas fa-headset"></i>
+                    <span>Destek</span>
+                </a>
+                <div class="user-menu-divider"></div>
+                <a href="#" onclick="logout()" class="user-menu-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Çıkış Yap</span>
+                </a>
+            </div>
+        `;
+
+        const userMenuContainer = document.querySelector('.user-menu');
+        if (userMenuContainer) {
+            userMenuContainer.appendChild(userMenu);
+        }
+    }
+
+    // Toggle menu visibility
+    if (userMenu.style.display === 'block') {
+        userMenu.style.display = 'none';
+    } else {
+        userMenu.style.display = 'block';
+    }
+}
+
+// WhatsApp payment popup
+function showPaymentWhatsAppPopup(order, totalPrice) {
+    console.log('💰 WhatsApp ödeme popup gösteriliyor...', order);
+
+    const modalHTML = `
+        <div class="payment-modal-overlay" id="paymentModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.9); display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn 0.3s ease;">
+            <div class="payment-modal" style="background: linear-gradient(135deg, var(--card-bg), rgba(37, 38, 64, 0.95)); border: 2px solid var(--primary-color); border-radius: var(--border-radius); width: 90%; max-width: 500px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); animation: slideUp 0.3s ease;">
+                <div class="modal-header" style="padding: 2rem; border-bottom: 2px solid var(--border-color); text-align: center; background: rgba(255, 107, 53, 0.05);">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 2rem; color: white;">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <h3 style="color: var(--text-primary); margin: 0 0 0.5rem 0;">Ödeme Tamamla</h3>
+                    <p style="color: var(--text-secondary); margin: 0;">WhatsApp üzerinden ödemenizi tamamlayın</p>
+                </div>
+
+                <div class="modal-body" style="padding: 2rem;">
+                    <div class="order-summary" style="background: rgba(255, 107, 53, 0.05); border: 1px solid rgba(255, 107, 53, 0.2); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-receipt"></i> Sipariş Özeti
+                        </h4>
+                        <div style="display: grid; gap: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-secondary);">Sipariş ID:</span>
+                                <span style="color: var(--text-primary); font-family: monospace;">#${order.id}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-secondary);">Platform:</span>
+                                <span style="color: var(--text-primary); text-transform: uppercase;">${order.platform}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-secondary);">Yorum Sayısı:</span>
+                                <span style="color: var(--text-primary);">${order.commentCount} adet</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-secondary);">Rating:</span>
+                                <span style="color: var(--text-primary);">${'★'.repeat(order.rating)} (${order.rating}/5)</span>
+                            </div>
+                            <hr style="border: none; border-top: 1px solid var(--border-color); margin: 0.75rem 0;">
+                            <div style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 700;">
+                                <span style="color: var(--text-primary);">Toplam Tutar:</span>
+                                <span style="color: var(--primary-color);">$${totalPrice}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="payment-info" style="background: rgba(40, 167, 69, 0.1); border: 1px solid rgba(40, 167, 69, 0.3); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h4 style="color: #28a745; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-info-circle"></i> Ödeme Bilgileri
+                        </h4>
+                        <ul style="color: var(--text-secondary); margin: 0; padding-left: 1.5rem; line-height: 1.6;">
+                            <li>WhatsApp'tan mesaj gönderdikten sonra ödeme bilgileri paylaşılacak</li>
+                            <li>Ödeme onaylandıktan sonra sipariş işleme alınır</li>
+                            <li>İlerleme durumunu dashboard'tan takip edebilirsiniz</li>
+                            <li>Tüm yorumlar ${order.delivery === '24h' ? '24 saat' : '1-7 gün'} içinde teslim edilir</li>
+                        </ul>
+                    </div>
+
+                    <div class="payment-actions" style="display: grid; gap: 1rem;">
+                        <button onclick="sendWhatsAppPayment('${order.id}', '${totalPrice}')" style="background: #25D366; color: white; border: none; border-radius: 12px; padding: 1rem; font-size: 1.1rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.3s ease;">
+                            <i class="fab fa-whatsapp" style="font-size: 1.3rem;"></i>
+                            WhatsApp ile Ödeme Yap
+                        </button>
+                        <button onclick="closePaymentModal()" style="background: transparent; color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 0.75rem; cursor: pointer; transition: all 0.3s ease;">
+                            Daha Sonra Öde
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function sendWhatsAppPayment(orderId, totalPrice) {
+    console.log('📱 WhatsApp ödeme gönderiliyor:', orderId, totalPrice);
+
+    const phoneNumber = '+905555555555'; // Replace with actual WhatsApp number
+    const message = encodeURIComponent(`
+🛒 *TrustReviewz Sipariş Ödemesi*
+
+📋 *Sipariş Detayları:*
+• Sipariş ID: #${orderId}
+• Tutar: $${totalPrice}
+• Tarih: ${new Date().toLocaleDateString('tr-TR')}
+
+💳 *Ödeme yapmak istiyorum*
+
+Bu siparişim için ödeme yapmak istiyorum. Ödeme bilgilerini gönderebilir misiniz?
+
+Teşekkürler! 🙏
+    `);
+
+    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
+    window.open(whatsappUrl, '_blank');
+
+    // Close modal after sending
+    setTimeout(() => {
+        closePaymentModal();
+        showAlert('WhatsApp\'a yönlendirildiniz. Ödeme bilgileri için mesajınızı gönderin! 📱', 'success');
+    }, 1000);
+}
+
+function closePaymentModal() {
+    const modal = document.getElementById('paymentModal');
+    if (modal) {
+        modal.style.animation = 'fadeOut 0.3s ease';
+        setTimeout(() => {
+            modal.remove();
+        }, 300);
+    }
+}
+
+// Admin sync initialization
+function initializeAdminSync() {
+    console.log('🔄 Admin senkronizasyon başlatılıyor...');
+
+    // Listen for admin updates
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'admin-progress-update') {
+            console.log('📊 Progress güncellemesi alındı...');
+            updateOrdersDisplay();
+        }
+
+        if (e.key === 'admin-order-sync') {
+            console.log('📦 Sipariş senkronizasyonu alındı...');
+            updateOrdersDisplay();
+        }
+    });
+
+    console.log('✅ Admin senkronizasyon aktif');
 }
