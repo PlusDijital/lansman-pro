@@ -227,7 +227,7 @@ const LANGUAGES = {
 };
 
 // Language management functions
-let currentLanguage = 'en';
+let currentLanguage = 'tr';
 
 function getCurrentLanguage() {
     return currentLanguage;
@@ -394,8 +394,8 @@ function getLanguageFromURL() {
         return 'es';
     }
     
-    // Default to English for root path or other paths
-    return 'en';
+    // Default to Turkish for root path or other paths
+    return 'tr';
 }
 
 // Update page meta tags based on language and URL
