@@ -984,6 +984,9 @@ async function handleOrderSubmission() {
                 'Authorization': `Bearer ${token}`
             },
             body: JSON.stringify(orderData)
+        }).catch(error => {
+            console.error('Network error:', error);
+            throw new Error('Ağ bağlantısı hatası: ' + error.message);
         });
 
         console.log('📦 API Response Status:', response.status);
@@ -1031,7 +1034,7 @@ async function handleOrderSubmission() {
         localStorage.setItem('userOrders', JSON.stringify(userOrders));
 
         // Admin paneli senkronizasyonu
-        syncOrderToAdmin(localOrder);
+        await syncOrderToAdmin(localOrder);
 
         // Başarı mesajları
         showAlert('Sipariş başarıyla oluşturuldu! 🎉', 'success');
@@ -2441,8 +2444,8 @@ function closeOrderDetailsModal() {
         });
     }
 
-// Admin sync fonksiyonu
-function syncOrderToAdmin(orderData) {
+// Admin sync fonksiyonu - missing implementation fixed
+async function syncOrderToAdmin(orderData) {
     try {
         console.log('🔄 Sipariş admin paneline senkronize ediliyor:', orderData.id);
 
@@ -3013,7 +3016,7 @@ function updateOrderProgressInStorage(orderId, progress) {
         if (userOrderIndex !== -1) {
             userOrders[userOrderIndex].progress = progress;
             userOrders[userOrderIndex].status = status;
-            userOrders[userIndex].updated_at = new Date().toISOString();
+            userOrders[userOrderIndex].updated_at = new Date().toISOString();
             localStorage.setItem('userOrders', JSON.stringify(userOrders));
             console.log(`✅ User order ${orderId} güncellendi`);
         }
