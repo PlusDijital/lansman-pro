@@ -1627,13 +1627,24 @@ function updateOrderStats(orders) {
     if (statCards[3]) statCards[3].textContent = cancelled;
 }
 
+// Sipariş detayları modal fonksiyonu - İyileştirilmiş versiyon
 function viewOrderDetails(orderId) {
     console.log('🔍 Sipariş detayı görüntüleniyor:', orderId);
 
-    const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-    console.log('📦 Mevcut siparişler:', orders.length);
+    // Hem userOrders hem de backend'den veri çek
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+    const allOrders = [...userOrders, ...adminOrders];
 
-    const order = orders.find(o => o.id === orderId || o.id.toString() === orderId.toString());
+    console.log('📦 Toplam sipariş sayısı:', allOrders.length);
+
+    // Daha esnek ID karşılaştırması
+    const order = allOrders.find(o => 
+        o.id === orderId || 
+        o.id?.toString() === orderId?.toString() ||
+        String(o.id) === String(orderId)
+    );
+
     console.log('🎯 Bulunan sipariş:', order);
 
     if (!order) {
@@ -2437,7 +2448,7 @@ function updateOrderProgressInDashboard(orderId, progress, status) {
 // Admin ile senkronizasyon fonksiyonu
 async function syncWithAdmin() {
     try {
-        console.log('🔄 Admin ile senkronizasyon başlıyor...');
+        console.log('🔗 Admin panel senkronizasyonu başlıyor...');
 
         // API'den güncel verileri al
         const response = await fetch('/api/orders');
@@ -2520,790 +2531,593 @@ function testDashboardSync() {
 window.testDashboardSync = testDashboardSync;
 window.toggleDashboardDebug = toggleDashboardDebug;
 
-console.log('✅ Dashboard.js başarıyla yüklendi!');
+// Custom event listener'lar ekle
+    document.addEventListener('orderProgressUpdated', function(event) {
+        const { orderId, progress, status } = event.detail;
+        console.log(`🔄 Order progress event alındı: ${orderId} -> ${progress}%`);
 
-// Dashboard açılır açılmaz ana sayfa gösteriliyor, yorum ve rating yap açılsın
-document.addEventListener('DOMContentLoaded', function() {
-    console.log('📊 Dashboard yüklendi');
-
-    try {
-        // Varsayılan olarak rating-maker bölümünü göster
-        showSection('rating-maker');
-
-        // Dashboard stats'ları güncelle
-        updateDashboardStats();
-    } catch (error) {
-        console.error('Dashboard yüklenirken hata:', error);
-    }
-});
-
-
-// Admin Panel Senkronizasyon
-function initializeAdminSync() {
-    console.log('🔗 Admin panel senkronizasyonu başlatılıyor...');
-
-    // Test modu için debug log
-    const isDebugMode = localStorage.getItem('dashboard-debug') === 'true';
-    if (isDebugMode) {
-        console.log('🧪 Dashboard DEBUG modu aktif');
-    }
-
-    // Listen for admin updates
-    window.addEventListener('storage', function(e) {
-        if (e.key === 'admin-dashboard-update') {
-            const adminData = JSON.parse(e.newValue || '{}');
-            console.log('📊 Admin güncellemesi alındı:', adminData);
-            updateDashboardFromAdmin(adminData);
+        if (currentSection === 'orders') {
+            updateSingleOrderProgressUI(orderId, progress, status);
         }
 
-        // Progress güncellemeleri
-        if (e.key === 'admin-progress-update') {
-            const progressData = JSON.parse(e.newValue || '{}');
-            console.log('📈 Progress güncellemesi:', progressData);
-            if (progressData.action === 'progress-update') {
-                updateOrderProgressInDashboard(progressData.orderId, progressData.progress, progressData.status);
-            }
+        // Progress tamamlandıysa notification göster
+        if (progress >= 100) {
+            addNotification('success', 'Sipariş Tamamlandı!', 
+                `Sipariş #${orderId} başarıyla tamamlandı! 🎉`);
         }
     });
 
-    // Sipariş güncellemelerini dinle
-    listenForOrderUpdates();
+    document.addEventListener('orderStatusChanged', function(event) {
+        const { orderId, newStatus } = event.detail;
+        console.log(`📊 Order status event alındı: ${orderId} -> ${newStatus}`);
 
-    // Periyodik senkronizasyon - daha az sıklıkta
-    const syncInterval = isDebugMode ? 10000 : 60000; // Debug modda 10sn, normal modda 60sn
-    setInterval(syncWithAdmin, syncInterval);
-
-    // İlk senkronizasyon
-    setTimeout(syncWithAdmin, 2000);
-
-    console.log('✅ Dashboard senkronizasyon sistemi başlatıldı');
-}
-
-function listenForOrderUpdates() {
-    console.log('👂 Sipariş güncellemeleri dinleniyor...');
-    // LocalStorage'daki değişiklikleri dinle
-    window.addEventListener('storage', function(e) {
-        if (e.key === 'admin-order-update') {
-            try {
-                const updateData = JSON.parse(e.newValue);
-                if (updateData.action === 'order-progress' || updateData.action === 'order-status') {
-                    console.log('🔄 Sipariş verisi güncellendi, yenileniyor...');
-                    refreshOrderData(updateData.orderId); // Belirli siparişi yenile
-                }
-            } catch (error) {
-                console.error('Error processing order update:', error);
-            }
+        if (currentSection === 'orders') {
+            updateOrdersDisplay();
         }
     });
-}
 
-function syncAdminData() {
-    try {
-        const adminSyncData = localStorage.getItem('dashboard-admin-sync');
-        if (adminSyncData) {
-            const syncInfo = JSON.parse(adminSyncData);
-            console.log('📊 Admin panel verisi alındı:', syncInfo.timestamp);
+    console.log('✅ Dashboard başarıyla yüklendi!');
 
-            // Dashboard'ı güncelle
-            updateDashboardFromAdmin(syncInfo.data);
-        }
-    } catch (error) {
-        console.error('❌ Admin senkronizasyon hatası:', error);
-    }
-}
+// Sipariş detayları modal fonksiyonu - İyileştirilmiş versiyon
+function viewOrderDetails(orderId) {
+    console.log('🔍 Sipariş detayı görüntüleniyor:', orderId);
 
-function syncWithAdmin() {
-    // Dashboard verilerini admin panele gönder
+    // Hem userOrders hem de backend'den veri çek
     const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-    const notifications = JSON.parse(localStorage.getItem('notifications') || '[]');
+    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+    const allOrders = [...userOrders, ...adminOrders];
 
-    const dashboardData = {
-        timestamp: new Date().toISOString(),
-        orders: userOrders,
-        notifications: notifications,
-        userCount: 1, // Aktif kullanıcı sayısı
-        totalSpent: userOrders.reduce((sum, order) => sum + (parseFloat(order.totalPrice) || 0), 0)
-    };
+    console.log('📦 Toplam sipariş sayısı:', allOrders.length);
 
-    localStorage.setItem('dashboard-admin-sync', JSON.stringify(dashboardData));
-}
+    // Daha esnek ID karşılaştırması
+    const order = allOrders.find(o => 
+        o.id === orderId || 
+        o.id?.toString() === orderId?.toString() ||
+        String(o.id) === String(orderId)
+    );
 
-function updateDashboardFromAdmin(adminData) {
-    if (!adminData) return;
+    console.log('🎯 Bulunan sipariş:', order);
 
-    // Admin panelden gelen ayarları uygula
-    if (adminData.dashboard && adminData.dashboard.messages) {
-        // Hoş geldin mesajını güncelle
-        if (adminData.dashboard.messages.welcome) {
-            // Chat widget'ında kullanılabilir
-            updateWelcomeMessage(adminData.dashboard.messages.welcome);
-        }
+    if (!order) {
+        console.error('❌ Sipariş bulunamadı:', orderId);
+        showAlert('Sipariş bulunamadı!', 'error');
+        return;
     }
 
-    // Fiyatlandırma bilgilerini güncelle
-    if (adminData.dashboard && adminData.dashboard.pricing) {
-        updatePricingFromAdmin(adminData.dashboard.pricing);
-    }
+    // Modal oluştur
+    const modalHTML = `
+        <div class="order-details-modal-overlay" id="orderDetailsModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn 0.3s ease;">
+            <div class="order-details-modal" style="background: linear-gradient(135deg, var(--card-bg), rgba(37, 38, 64, 0.95)); border: 2px solid var(--primary-color); border-radius: var(--border-radius); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s ease;">
+                <div class="modal-header" style="padding: 2rem; border-bottom: 2px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; background: rgba(255, 107, 53, 0.05);">
+                    <h3 style="color: var(--text-primary); margin: 0; font-size: 1.5rem;">📋 Sipariş Detayları</h3>
+                    <button onclick="closeOrderDetailsModal()" style="background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer; padding: 0.5rem; border-radius: var(--border-radius); transition: all 0.3s ease;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="modal-body" style="padding: 2rem;">
+                    <div style="display: grid; gap: 1.5rem;">
+                        <div class="detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-info-circle"></i> Genel Bilgiler
+                            </h4>
+                            <div style="background: rgba(255, 107, 53, 0.05); border: 1px solid rgba(255, 107, 53, 0.2); border-radius: 8px; padding: 1rem;">
+                                <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; align-items: center;">
+                                    <strong style="color: var(--text-secondary);">Sipariş ID:</strong>
+                                    <span style="color: var(--text-primary); font-family: monospace;">${order.id}</span>
+
+                                    ${order.manual_order_number ? `
+                                    <strong style="color: var(--text-secondary);">Order No:</strong>
+                                    <span style="color: var(--primary-color); font-weight: 700; background: rgba(0, 212, 170, 0.1); padding: 0.25rem 0.5rem; border-radius: 4px;">${order.manual_order_number}</span>
+                                    ` : ''}
+
+                                    <strong style="color: var(--text-secondary);">Platform:</strong>
+                                    <span style="color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
+                                        <i class="${getPlatformIcon(order.platform)}"></i>
+                                        ${order.platform.toUpperCase()}
+                                    </span>
+
+                                    <strong style="color: var(--text-secondary);">Tarih:</strong>
+                                    <span style="color: var(--text-primary);">${new Date(order.createdAt || order.timestamp).toLocaleDateString('tr-TR', {
+                                        year: 'numeric',
+                                        month: '2-digit',
+                                        day: '2-digit',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                    })}</span>
+
+                                    <strong style="color: var(--text-secondary);">Durum:</strong>
+                                    <span class="status ${getStatusClass(order.status)}">${getStatusText(order.status)}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-shopping-cart"></i> Ürün Bilgileri
+                            </h4>
+                            <div style="background: rgba(255, 107, 53, 0.05); border: 1px solid rgba(255, 107, 53, 0.2); border-radius: 8px; padding: 1rem;">
+                                <div style="display: grid; gap: 0.75rem;">
+                                    <div>
+                                        <span style="color: var(--text-secondary); font-weight: 600;">Ürün URL:</span>
+                                        <div style="margin-top: 0.25rem;">
+                                            <a href="${order.productUrl}" target="_blank" style="color: var(--primary-color); text-decoration: none; word-break: break-all; font-size: 0.9rem;">
+                                                ${order.productUrl}
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+                                        <div>
+                                            <span style="color: var(--text-secondary); font-weight: 600;">Yorum Sayısı:</span>
+                                            <div style="color: var(--text-primary); font-size: 1.1rem; font-weight: 600;">${order.commentCount} yorum</div>
+                                        </div>
+
+                                        <div>
+                                            <span style="color: var(--text-secondary); font-weight: 600;">Rating:</span>
+                                            <div style="color: var(--text-primary); font-size: 1.1rem;">
+                                                ${'★'.repeat(order.rating)}${'☆'.repeat(5-order.rating)}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    ${order.customComment ? `
+                                    <div>
+                                        <span style="color: var(--text-secondary); font-weight: 600;">Özel Yorum:</span>
+                                        <div style="color: var(--text-primary); margin-top: 0.25rem; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 4px; font-style: italic;">
+                                            "${order.customComment}"
+                                        </div>
+                                    </div>
+                                    ` : ''}
+
+                                    ${order.keywords ? `
+                                    <div>
+                                        <span style="color: var(--text-secondary); font-weight: 600;">Anahtar Kelimeler:</span>
+                                        <div style="color: var(--text-primary); margin-top: 0.25rem;">${order.keywords}</div>
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-truck"></i> Teslimat ve Ödeme
+                            </h4>
+                            <div style="background: rgba(255, 107, 53, 0.05); border: 1px solid rgba(255, 107, 53, 0.2); border-radius: 8px; padding: 1rem;">
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+                                    <div>
+                                        <span style="color: var(--text-secondary); font-weight: 600;">Teslimat Süresi:</span>
+                                        <div style="color: var(--text-primary); font-weight: 600;">${getDeliveryText(order.delivery || order.deliveryOption)}</div>
+                                    </div>
+
+                                    <div>
+                                        <span style="color: var(--text-secondary); font-weight: 600;">Toplam Tutar:</span>
+                                        <div style="color: var(--primary-color); font-size: 1.2rem; font-weight: 700;">$${order.totalPrice}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-chart-line"></i> İlerleme Durumu
+                            </h4>
+                            <div style="background: rgba(255, 107, 53, 0.05); border: 1px solid rgba(255, 107, 53, 0.2); border-radius: 8px; padding: 1rem;">
+                                <div class="progress-info" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                    <span style="color: var(--text-secondary);">İlerleme</span>
+                                    <span style="color: var(--text-primary); font-weight: 600;">${order.progress || 0}%</span>
+                                </div>
+                                <div style="background: rgba(51, 51, 68, 0.4); height: 12px; border-radius: 6px; overflow: hidden;">
+                                    <div style="background: linear-gradient(90deg, var(--primary-color), var(--secondary-color)); height: 100%; width: ${order.progress || 0}%; border-radius: 6px; transition: width 0.3s ease;"></div>
+                                </div>
+                                <div style="margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                                    ${order.progress >= 100 ? '🎉 Sipariş tamamlandı! Tüm yorumlar gönderildi.' :
+                                      order.progress >= 90 ? '🔄 Son yorumlar gönderiliyor...' :
+                                      order.progress >= 75 ? '📝 Yorumların çoğu tamamlandı, devam ediyor...' :
+                                      order.progress >= 50 ? '⚡ Yorumlar aktif olarak gönderiliyor...' :
+                                      order.progress >= 25 ? '🚀 İşlem başladı! Yorumlar hazırlanıyor...' :
+                                      order.progress >= 10 ? '📋 Sipariş analiz ediliyor ve hazırlanıyor...' :
+                                      '📝 Sipariş alındı, işleme alınacak...'}
+                                </div>
+                            </div>
+                        </div>
+
+                        ${order.shipping_tracking_number ? `
+                        <div class="detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-shipping-fast"></i> Kargo Takip
+                            </h4>
+                            <div style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 8px; padding: 1rem;">
+                                <div style="display: grid; gap: 0.75rem;">
+                                    <div>
+                                        <span style="color: var(--text-secondary); font-weight: 600;">Takip Numarası:</span>
+                                        <div style="color: var(--primary-color); font-family: monospace; font-size: 1.1rem; font-weight: 600;">${order.shipping_tracking_number}</div>
+                                    </div>
+                                    <div>
+                                        <span style="color: var(--text-secondary); font-weight: 600;">Kargo Durumu:</span>
+                                        <div style="color: var(--text-primary); font-weight: 600;">${getShippingStatusText(order.shipping_status)}</div>
+                                    </div>
+                                    ${order.shipping_notes ? `
+                                    <div>
+                                        <span style="color: var(--text-secondary); font-weight: 600;">Notlar:</span>
+                                        <div style="color: var(--text-primary);">${order.shipping_notes}</div>
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        ` : ''}
+
+                        <!-- Yorum Bilgileri Bölümü -->
+                        ${(() => {
+                            const commentCount = parseInt(order.commentCount || order.comment_count || 0);
+                            console.log(`📝 Dashboard detaylarında ${commentCount} yorum için kart oluşturuluyor`);
+                            console.log('📋 Sipariş objesi:', order);
+
+                            if (commentCount === 0) {
+                                return `
+                                <div class="detail-section">
+                                    <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                        <i class="fas fa-comments"></i> Yorum Bilgileri
+                                    </h4>
+                                    <div style="text-align: center; padding: 2rem; background: rgba(255, 255, 255, 0.02); border-radius: 8px;">
+                                        <i class="fas fa-info-circle" style="font-size: 2rem; color: var(--text-secondary); margin-bottom: 1rem;"></i>
+                                        <p style="color: var(--text-secondary);">Bu sipariş için yorum bilgisi bulunmuyor.</p>
+                                    </div>
+                                </div>
+                                `;
+                            }
+
+                            let commentCardsHTML = `
+                            <div class="detail-section">
+                                <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-comments"></i> Yorum Bilgileri - ${commentCount} Adet
+                                </h4>
+                                <div style="display: grid; gap: 1rem;">
+                            `;
+
+                            for (let i = 1; i <= commentCount; i++) {
+                                // Comment details verisini kontrol et
+                                const commentDetail = order.comment_details ?
+                                    order.comment_details.find(detail =>
+                                        (detail.comment_index === i || detail.commentIndex === i)
+                                    ) : null;
+
+                                console.log(`🔍 Yorum ${i} detayı:`, commentDetail);
+
+                                const orderNumber = commentDetail?.order_number || commentDetail?.orderNumber || commentDetail?.manual_order_number || null;
+                                const trackingNumber = commentDetail?.tracking_number || commentDetail?.trackingNumber || commentDetail?.shipping_tracking_number || null;
+                                const shippingStatus = commentDetail?.shipping_status || commentDetail?.shippingStatus || 'not_shipped';
+                                const shippingNotes = commentDetail?.shipping_notes || commentDetail?.shippingNotes || null;
+
+                                const hasData = orderNumber || trackingNumber || shippingNotes;
+
+                                commentCardsHTML += `
+                                <div class="comment-info-card" style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 8px; padding: 1rem; position: relative;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                                        <div style="width: 28px; height: 28px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 0.8rem;">
+                                            ${i}
+                                        </div>
+                                        <span style="color: var(--text-primary); font-weight: 600; font-size: 1rem;">${i}. Yorum</span>
+                                        <span style="color: var(--text-secondary); font-size: 0.8rem; margin-left: auto;">
+                                            <i class="fas fa-comment"></i> ${i}/${commentCount}
+                                        </span>
+                                        ${hasData ?
+                                            '<span style="color: var(--primary-color); font-size: 0.7rem; background: rgba(0, 212, 170, 0.1); padding: 0.2rem 0.4rem; border-radius: 4px; margin-left: 0.5rem;"><i class="fas fa-check"></i> Bilgiler Mevcut</span>' :
+                                            '<span style="color: var(--text-secondary); font-size: 0.7rem; background: rgba(255, 255, 255, 0.05); padding: 0.2rem 0.4rem; border-radius: 4px; margin-left: 0.5rem;"><i class="fas fa-clock"></i> Bilgi Bekleniyor</span>'
+                                        }
+                                    </div>
+
+                                    ${hasData ? `
+                                    <div style="display: grid; gap: 0.75rem;">
+                                        ${orderNumber ? `
+                                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                                            <span style="color: var(--text-secondary); font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                                                <i class="fas fa-receipt" style="color: var(--primary-color);"></i>
+                                                Order No:
+                                            </span>
+                                            <span style="color: var(--primary-color); font-family: monospace; font-weight: 700;">${orderNumber}</span>
+                                        </div>
+                                        ` : ''}
+
+                                        ${trackingNumber ? `
+                                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                                            <span style="color: var(--text-secondary); font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                                                <i class="fas fa-truck" style="color: var(--primary-color);"></i>
+                                                Kargo Takip:
+                                            </span>
+                                            <span style="color: var(--primary-color); font-family: monospace; font-weight: 700;">${trackingNumber}</span>
+                                        </div>
+                                        ` : ''}
+
+                                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                                            <span style="color: var(--text-secondary); font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                                                <i class="fas fa-shipping-fast" style="color: var(--primary-color);"></i>
+                                                Durum:
+                                            </span>
+                                            <span class="shipping-status ${getShippingStatusClass(shippingStatus)}" style="font-size: 0.8rem; padding: 0.25rem 0.5rem;">${getShippingStatusText(shippingStatus)}</span>
+                                        </div>
+
+                                        ${shippingNotes ? `
+                                        <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 0.75rem; margin-top: 0.25rem;">
+                                            <span style="color: var(--text-secondary); font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                                                <i class="fas fa-sticky-note" style="color: var(--primary-color);"></i>
+                                                Notlar:
+                                            </span>
+                                            <div style="color: var(--text-primary); font-style: italic; background: rgba(51, 51, 68, 0.3); padding: 0.5rem; border-radius: 4px; font-size: 0.9rem;">
+                                                "${shippingNotes}"
+                                            </div>
+                                        </div>
+                                        ` : ''}
+                                    </div>
+                                    ` : `
+                                    <div style="text-align: center; padding: 1.5rem; background: rgba(255, 255, 255, 0.02); border: 1px dashed rgba(255, 255, 255, 0.1); border-radius: 6px;">
+                                        <i class="fas fa-hourglass-half" style="font-size: 1.5rem; color: var(--text-secondary); margin-bottom: 0.5rem;"></i>
+                                        <p style="color: var(--text-secondary); margin: 0; font-size: 0.9rem;">Sipariş bilgileri hazırlanıyor</p>
+                                        <small style="color: var(--text-secondary); opacity: 0.7;">Order No ve Kargo Takip numaranız en kısa sürede eklenecektir</small>
+                                    </div>
+                                    `}
+                                </div>
+                                `;
+                            }
+
+                            commentCardsHTML += `
+                                </div>
+                                <div style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 6px; padding: 0.75rem; margin-top: 1rem;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--primary-color);">
+                                        <i class="fas fa-info-circle"></i>
+                                        <small><strong>Bilgi:</strong> Siparişiniz işleme alındıktan sonra her yorum için ayrı Order No ve Kargo Takip numarası atanacaktır.</small>
+                                    </div>
+                                </div>
+                            </div>
+                            `;
+
+                            console.log(`✅ ${commentCount} adet yorum kartı oluşturuldu`);
+                            return commentCardsHTML;
+                        })()}
+                    </div>
+                </div>
+
+                <div class="modal-footer" style="padding: 1.5rem 2rem; border-top: 2px solid var(--border-color); display: flex; gap: 1rem; justify-content: flex-end; background: rgba(255, 107, 53, 0.02);">
+                    <button onclick="downloadOrderReport('${order.id}')" class="btn btn-primary" style="display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-download"></i> Rapor İndir
+                    </button>
+                    <button onclick="closeOrderDetailsModal()" class="btn btn-outline">Kapat</button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
 }
 
-function updateWelcomeMessage(message) {
-    const chatMessages = document.getElementById('chatMessages');
-    if (chatMessages) {
-        const existingWelcome = chatMessages.querySelector('.chat-message.support');
-        if (existingWelcome) {
-            existingWelcome.textContent = message;
-        }
+// Tek bir siparişin UI'sini güncelleme fonksiyonu
+function updateSingleOrderProgressUI(orderId, progress, status) {
+    const orderCard = document.querySelector(`[data-order-id="${orderId}"]`);
+    if (!orderCard) {
+        console.log(`⚠️ Order card bulunamadı: ${orderId}`);
+        return;
     }
-}
 
-function updatePricingFromAdmin(pricing) {
-    // Admin panelden gelen fiyatlandırma ayarlarını uygula
-    if (pricing.pricePerComment) {
-        // Yorum başına fiyatı güncelle
-        console.log('💰 Yorum fiyatı güncellendi:', pricing.pricePerComment);
-        updatePrice(); // Mevcut fiyat hesaplama fonksiyonunu çağır
-    }
-}
-
-// Sipariş durumu güncellemelerini admin panelden al
-function checkOrderUpdates() {
-    const adminOrders = JSON.parse(localStorage.getItem('reviewboost-admin-orders') || '[]');
-    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-
-    let hasUpdates = false;
-
-    userOrders.forEach((userOrder, index) => {
-        const adminOrder = adminOrders.find(ao => ao.id === userOrder.id);
-        if (adminOrder && adminOrder.progress !== userOrder.progress) {
-            userOrders[index].progress = adminOrder.progress;
-            userOrders[index].status = adminOrder.status;
-            hasUpdates = true;
-
-            // Bildirim ekle
-            addNotification('info', 'Sipariş Güncellendi',
-                `Sipariş ${userOrder.id} durumu güncellendi. İlerleme: ${adminOrder.progress}%`);
-        }
-    });
-
-    if (hasUpdates) {
-        localStorage.setItem('userOrders', JSON.stringify(userOrders));
-        updateOrdersDisplay();
-        updateDashboardStats();
-    }
-}
-
-// Sipariş admin senkronizasyonu
-function syncOrderToAdmin(order) {
     try {
-        // Kullanıcı verilerini kontrol et ve ekle
-        const userData = getUserData();
-        const enrichedOrder = {
-            ...order,
-            user: order.user || userData.name,
-            userEmail: order.userEmail || order.email || userData.email,
-            email: order.email || userData.email
-        };
+        // Progress bar güncelle
+        const progressFill = orderCard.querySelector('.progress-fill');
+        const progressText = orderCard.querySelector('.progress-info span:last-child');
 
-        // Admin panel orders listesi al
+        if (progressFill) {
+            progressFill.style.width = `${progress}%`;
+            progressFill.style.transition = 'width 0.8s ease-in-out';
+        }
+
+        if (progressText) {
+            progressText.textContent = `${progress}%`;
+        }
+
+        // Status badge güncelle
+        const statusBadge = orderCard.querySelector('.order-status');
+        if (statusBadge) {
+            statusBadge.textContent = getStatusText(status);
+            statusBadge.className = `order-status ${getStatusClass(status)}`;
+        }
+
+        // Visual feedback ekle
+        if (progress >= 100) {
+            orderCard.style.borderColor = '#28a745';
+            orderCard.style.boxShadow = '0 0 20px rgba(40, 167, 69, 0.3)';
+
+            setTimeout(() => {
+                orderCard.style.borderColor = '';
+                orderCard.style.boxShadow = '';
+            }, 3000);
+        }
+
+        console.log(`✨ UI güncellendi: ${orderId} -> ${progress}% (${status})`);
+
+    } catch (error) {
+        console.error('❌ UI güncelleme hatası:', error);
+    }
+}
+
+
+// Progress güncelleme helper - İyileştirilmiş versiyon
+function updateOrderProgressInStorage(orderId, progress) {
+    const status = progress >= 100 ? 'completed' : 'processing';
+    console.log(`📊 Progress güncelleniyor: ${orderId} -> ${progress}% (${status})`);
+
+    try {
+        // User orders güncelle
+        const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const userOrderIndex = userOrders.findIndex(order => 
+            order.id == orderId || String(order.id) === String(orderId)
+        );
+
+        if (userOrderIndex !== -1) {
+            userOrders[userOrderIndex].progress = progress;
+            userOrders[userOrderIndex].status = status;
+            userOrders[userIndex].updated_at = new Date().toISOString();
+            localStorage.setItem('userOrders', JSON.stringify(userOrders));
+            console.log(`✅ User order ${orderId} güncellendi`);
+        }
+
+        // Admin orders güncelle
         const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+        const adminOrderIndex = adminOrders.findIndex(order => 
+            order.id == orderId || String(order.id) === String(orderId)
+        );
 
-        // Yeni siparişi ekle
-        adminOrders.unshift(enrichedOrder);
+        if (adminOrderIndex !== -1) {
+            adminOrders[adminOrderIndex].progress = progress;
+            adminOrders[adminOrderIndex].status = status;
+            adminOrders[adminOrderIndex].updated_at = new Date().toISOString();
+            localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
+            console.log(`✅ Admin order ${orderId} güncellendi`);
+        }
 
-        // Admin orders'ı güncelle
-        localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
-
-        // Admin panel senkronizasyon sinyali gönder
+        // Dashboard'a senkronizasyon sinyali gönder
         const syncSignal = {
-            action: 'order-created',
-            timestamp: new Date().toISOString(),
-            order: order
+            action: 'progress-updated',
+            orderId: orderId,
+            progress: progress,
+            status: status,
+            timestamp: Date.now()
         };
-        localStorage.setItem('admin-order-sync', JSON.stringify(syncSignal));
-
-        console.log('📦 Sipariş admin panele senkronize edildi:', order.id);
+        localStorage.setItem('order-sync-signal', JSON.stringify(syncSignal));
 
         // Custom event dispatch et
-        const event = new CustomEvent('orderCreated', {
-            detail: { order: order, action: 'created' }
-        });
-        document.dispatchEvent(event);
+        document.dispatchEvent(new CustomEvent('orderProgressUpdated', {
+            detail: { orderId, progress, status }
+        }));
 
     } catch (error) {
-        console.error('❌ Admin senkronizasyon hatası:', error);
+        console.error('❌ Progress güncelleme hatası:', error);
+        showAlert('Progress güncellenirken hata oluştu', 'error');
     }
 }
 
-// Specific order refresh function
-function refreshOrderData(orderId) {
-    console.log('🔄 Dashboard: Sipariş %s verileri yenileniyor...', orderId || 'tüm siparişler');
+// Enhanced real-time event listeners
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'trustreviewz-users' || e.key === 'registered-users' || e.key === 'admin-user-sync' || e.key === 'admin-notification') {
+            console.log('📊 Kullanıcı verilerinde değişiklik tespit edildi, güncelleniyor...', e.key);
+        }
 
-    // Admin'den gelen güncellemeleri al
-    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+        // Gelişmiş sipariş senkronizasyonu
+        if (e.key === 'userOrders' || e.key === 'admin-orders' || e.key === 'admin-order-sync' || e.key === 'order-sync-signal') {
+            console.log('📦 Sipariş verilerinde değişiklik tespit edildi, güncelleniyor...', e.key);
 
-    // Admin orders'dan güncellemeyi al
-    const adminOrder = adminOrders.find(order => order.id === orderId);
-    if (adminOrder) {
-        const userOrderIndex = userOrders.findIndex(order => order.id === orderId);
-        if (userOrderIndex !== -1) {
-            // Progress ve status'u güncelle
-            userOrders[userOrderIndex].progress = adminOrder.progress || 0;
-            userOrders[userOrderIndex].status = adminOrder.status || 'pending';
+            if (e.key === 'admin-order-sync') {
+                try {
+                    const syncData = JSON.parse(e.newValue || '{}');
+                    if (syncData.action === 'order-created') {
+                        console.log('🎉 Yeni sipariş bildirimi alındı:', syncData.order);
+                        showAlert(`Yeni sipariş alındı: ${syncData.order.id}`, 'success');
 
-            // Manuel sipariş bilgilerini de güncelle
-            if (adminOrder.manual_order_number) {
-                userOrders[userOrderIndex].manual_order_number = adminOrder.manual_order_number;
-            }
-            if (adminOrder.shipping_tracking_number) {
-                userOrders[userOrderIndex].shipping_tracking_number = adminOrder.shipping_tracking_number;
-                userOrders[userIndex].shipping_status = adminOrder.shipping_status;
-                userOrders[userIndex].shipping_notes = adminOrder.shipping_notes;
-            }
-            if (adminOrder.comment_details) {
-                userOrders[userOrderIndex].comment_details = adminOrder.comment_details;
+                        addNotification('success', 'Yeni Sipariş', 
+                            `${syncData.order.platform?.toUpperCase()} platformu için sipariş oluşturuldu.`);
+                    }
+                } catch (error) {
+                    console.error('Order sync parse error:', error);
+                }
             }
 
-            localStorage.setItem('userOrders', JSON.stringify(userOrders));
-            console.log('✅ Dashboard: Sipariş %s güncellendi - Progress: %s%%', orderId, adminOrder.progress);
+            if (e.key === 'order-sync-signal') {
+                try {
+                    const syncData = JSON.parse(e.newValue || '{}');
+                    if (syncData.action === 'progress-updated') {
+                        console.log(`📈 Progress sinyali alındı: ${syncData.orderId} -> ${syncData.progress}%`);
 
-            // UI'yi yenile
-            if (currentSection === 'orders') {
+                        // UI'yi hemen güncelle (sadece gerekli olan kısım)
+                        if (currentSection === 'orders') {
+                            updateSingleOrderProgressUI(syncData.orderId, syncData.progress, syncData.status);
+                        }
+
+                        // Dashboard stats'ı güncelle
+                        updateSpentBudget();
+                    }
+                } catch (error) {
+                    console.error('Order sync signal parse error:', error);
+                }
+            }
+
+            // Debounced güncelleme (çok fazla güncellemeyi önle)
+            clearTimeout(window.orderUpdateTimeout);
+            window.orderUpdateTimeout = setTimeout(() => {
                 updateOrdersDisplay();
-            }
-            updateDashboardStats();
+                updateDashboardStats();
+            }, 500);
         }
-    }
-}
+    });
 
-// Tüm verileri yenileme fonksiyonu
-function refreshAllData() {
-    console.log('🔄 Dashboard: Tüm veriler yenileniyor...');
+// Admin senkronizasyon başlangıç fonksiyonu
+function initializeAdminSync() {
+    console.log('🔄 Admin senkronizasyon başlatılıyor...');
 
-    updateDashboardStats();
-    if (currentSection === 'orders') {
-        updateOrdersDisplay();
-    }
-}
+    // Listen for storage changes to update user data in real-time
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'trustreviewz-users' || e.key === 'registered-users' || e.key === 'admin-user-sync' || e.key === 'admin-notification') {
+            console.log('📊 Kullanıcı verilerinde değişiklik tespit edildi, güncelleniyor...', e.key);
+        }
 
-// Sipariş durumu güncelleme fonksiyonu (API ile)
-async function updateOrderStatus(orderId, newStatus) {
-    console.log('🔄 Sipariş durumu güncelleniyor:', orderId, '->', newStatus);
+        // Gelişmiş sipariş senkronizasyonu
+        if (e.key === 'userOrders' || e.key === 'admin-orders' || e.key === 'admin-order-sync' || e.key === 'order-sync-signal') {
+            console.log('📦 Sipariş verilerinde değişiklik tespit edildi, güncelleniyor...', e.key);
 
-    // Özel başlat butonu için kontrol
-    if (newStatus === 'processing') {
-        console.log('▶️ Başlat butonu tıklandı, sipariş başlatılıyor...');
+            if (e.key === 'admin-order-sync') {
+                try {
+                    const syncData = JSON.parse(e.newValue || '{}');
+                    if (syncData.action === 'order-created') {
+                        console.log('🎉 Yeni sipariş bildirimi alındı:', syncData.order);
+                        showAlert(`Yeni sipariş alındı: ${syncData.order.id}`, 'success');
 
-        // Başlat butonunu devre dışı bırak ve loading göster
-        const startButtons = document.querySelectorAll(`[onclick*="updateOrderStatus('${orderId}', 'processing')"]`);
-        startButtons.forEach(btn => {
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Başlatılıyor...';
-            btn.disabled = true;
-            btn.style.opacity = '0.7';
-        });
-    }
-
-    try {
-        // Backend API'ye gönder
-        const response = await fetch('/api/admin/orders/status', {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                orderId: orderId,
-                status: newStatus,
-                progress: newStatus === 'processing' ? 10 : newStatus === 'completed' ? 100 : 0
-            })
-        });
-
-        if (response.ok) {
-            const statusText = getStatusText(newStatus);
-
-            // Özel başlat mesajı
-            if (newStatus === 'processing') {
-                showAlert(`✅ Sipariş başarıyla başlatıldı! İşlem devam ediyor...`, 'success');
-
-                // Admin panel'e özel bildirim gönder
-                setTimeout(() => {
-                    showAlert(`🚀 Admin Panel: Sipariş #${orderId} başarıyla başlatıldı ve işleme alındı!`, 'success');
-                }, 1000);
-
-                // Progress güncelle
-                updateOrderProgress(orderId, 10);
-
-            } else {
-                showAlert(`Sipariş durumu ${statusText} olarak güncellendi!`, 'success');
+                        addNotification('success', 'Yeni Sipariş', 
+                            `${syncData.order.platform?.toUpperCase()} platformu için sipariş oluşturuldu.`);
+                    }
+                } catch (error) {
+                    console.error('Order sync parse error:', error);
+                }
             }
 
-            // Dashboard'a güncelleme bildirimi gönder
-            localStorage.setItem('admin-order-update', JSON.stringify({
-                action: 'status-updated',
-                orderId: orderId,
-                newStatus: newStatus,
-                progress: newStatus === 'processing' ? 10 : newStatus === 'completed' ? 100 : 0,
-                timestamp: new Date().toISOString() // Use toISOString for consistency
-            }));
+            if (e.key === 'order-sync-signal') {
+                try {
+                    const syncData = JSON.parse(e.newValue || '{}');
+                    if (syncData.action === 'progress-updated') {
+                        console.log(`📈 Progress sinyali alındı: ${syncData.orderId} -> ${syncData.progress}%`);
 
-        } else {
-            // Fallback: Local storage güncelle
-            updateOrderStatusLocal(orderId, newStatus);
+                        // UI'yi hemen güncelle (sadece gerekli olan kısım)
+                        if (currentSection === 'orders') {
+                            updateSingleOrderProgressUI(syncData.orderId, syncData.progress, syncData.status);
+                        }
+
+                        // Dashboard stats'ı güncelle
+                        updateSpentBudget();
+                    }
+                } catch (error) {
+                    console.error('Order sync signal parse error:', error);
+                }
+            }
+
+            // Debounced güncelleme (çok fazla güncellemeyi önle)
+            clearTimeout(window.orderUpdateTimeout);
+            window.orderUpdateTimeout = setTimeout(() => {
+                updateOrdersDisplay();
+                updateDashboardStats();
+            }, 500);
         }
+    });
 
-        // Verileri yenile
-        await loadOrdersData();
-
-        // Modal'ı kapat (eğer açıksa)
-        const modal = document.getElementById('orderDetailsModal');
-        if (modal) {
-            closeOrderDetailsModal();
-        }
-
-    } catch (error) {
-        console.error('❌ Sipariş durum güncelleme hatası:', error);
-        // Fallback: Local storage güncelle
-        updateOrderStatusLocal(orderId, newStatus);
-    }
+    console.log('✅ Admin senkronizasyon aktif');
 }
 
-// Sipariş durumu güncelleme fonksiyonu (Local Storage Fallback)
-function updateOrderStatusLocal(orderId, newStatus) {
-    // Local storage'dan siparişleri al ve güncelle
-    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+// Logout function
+function logout() {
+    if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+        localStorage.removeItem('trustreviewz_token');
+        localStorage.removeItem('trustreviewz_user');
+        showAlert('Başarıyla çıkış yaptınız!', 'success');
 
-    // User orders'ı güncelle
-    const userOrderIndex = userOrders.findIndex(order => order.id === orderId);
-    if (userOrderIndex !== -1) {
-        userOrders[userOrderIndex].status = newStatus;
-        userOrders[userOrderIndex].progress = newStatus === 'completed' ? 100 : newStatus === 'processing' ? 10 : 0;
-        userOrders[userOrderIndex].updated_at = new Date().toISOString();
-        localStorage.setItem('userOrders', JSON.stringify(userOrders));
-    }
-
-    // Admin orders'ı güncelle
-    const adminOrderIndex = adminOrders.findIndex(order => order.id === orderId);
-    if (adminOrderIndex !== -1) {
-        adminOrders[adminOrderIndex].status = newStatus;
-        adminOrders[adminOrderIndex].progress = newStatus === 'completed' ? 100 : newStatus === 'processing' ? 10 : 0;
-        adminOrders[adminOrderIndex].updated_at = new Date().toISOString();
-        localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
-    }
-
-    // Özel başlat mesajı
-    if (newStatus === 'processing') {
-        showAlert('✅ Sipariş başarıyla başlatıldı! İşlem devam ediyor...', 'success');
-
-        // Admin panel bildirim sistemi
         setTimeout(() => {
-            showAlert(`🚀 Admin Panel: Sipariş #${orderId} başarıyla başlatıldı ve işleme alındı!`, 'success');
+            window.location.href = 'auth.html';
         }, 1000);
-
-        // Progress güncelleme başlat
-        updateOrderProgress(orderId, 10);
-    } else {
-        showAlert('Sipariş durumu güncellendi!', 'success');
-    }
-}
-
-// Progress simülasyonu başlat (YENİ, YAVAŞ VERSİYON)
-function startOrderProgressSimulation(orderId) {
-    console.log(`📈 Sipariş ${orderId} için GERÇEK progress simülasyonu başlatılıyor...`);
-
-    let currentProgress = 5; // Çok düşük başlangıç
-    let intervalCount = 0;
-    let lastProgressUpdate = currentProgress;
-
-    const progressInterval = setInterval(() => {
-        intervalCount++;
-
-        if (currentProgress < 100) {
-            // ÇOK YAVAS ARTIS: sadece 1-3% arası
-            let increment;
-
-            // İlk 10 güncellemede çok yavaş (her seferinde 1-2%)
-            if (intervalCount <= 10) {
-                increment = Math.random() * 1.5 + 0.5; // 0.5-2% arası
-            }
-            // Sonrasında biraz daha hızlı (2-4%)
-            else if (intervalCount <= 20) {
-                increment = Math.random() * 2 + 2; // 2-4% arası
-            }
-            // Son aşamada normal hız (3-5%)
-            else {
-                increment = Math.random() * 2 + 3; // 3-5% arası
-            }
-
-            currentProgress += increment;
-
-            if (currentProgress > 100) currentProgress = 100;
-
-            const progressPercent = Math.floor(currentProgress);
-            const newStatus = progressPercent >= 100 ? 'completed' : 'processing';
-
-            // Sadece %5'lik değişikliklerde storage'ı güncelle
-            if (progressPercent >= lastProgressUpdate + 5 || progressPercent >= 100) {
-                updateOrderProgressLocal(orderId, progressPercent, newStatus);
-                lastProgressUpdate = progressPercent;
-
-                console.log(`📊 Progress güncellendi: Sipariş ${orderId} - ${progressPercent}% (Interval: ${intervalCount})`);
-            }
-
-            // Çok seyrek milestone bildirimleri
-            if ([15, 35, 55, 75, 90].includes(progressPercent)) {
-                const milestoneMessages = {
-                    15: 'Sipariş analiz ediliyor',
-                    35: 'Yorumlar hazırlanıyor',
-                    55: 'Yorumlar aktif gönderiliyor',
-                    75: 'Yorumların büyük kısmı tamamlandı',
-                    90: 'Son kontroller yapılıyor'
-                };
-                addAdminNotification('order', `📊 Sipariş #${orderId}: %${progressPercent} - ${milestoneMessages[progressPercent]}`, orderId);
-            } else if (progressPercent >= 100) {
-                addAdminNotification('order', `🎉 Sipariş #${orderId}: Tamamlandı! Tüm yorumlar başarıyla gönderildi`, orderId);
-                clearInterval(progressInterval);
-                showAlert(`🎉 Sipariş #${orderId} başarıyla tamamlandı!`, 'success');
-            }
-
-            // UI güncellemesini çok seyrek yap (yanıp sönmeyi önlemek için)
-            if (progressPercent >= lastProgressUpdate || progressPercent >= 100) {
-                if (currentSection === 'orders') {
-                    updateSingleOrderProgressOnly(orderId, progressPercent);
-                }
-            }
-
-        } else {
-            clearInterval(progressInterval);
-            console.log(`✅ Progress simülasyonu TAMAMEN tamamlandı: ${orderId} - Toplam ${intervalCount} güncelleme`);
-        }
-    }, 6000 + Math.random() * 4000); // 6-10 saniye arası ÇOK YAVAŞ güncelleme
-}
-
-// Helper fonksiyonlar (Admin bildirimleri vb.)
-function addAdminNotification(type, message, orderId) {
-    const notification = {
-        id: `admin-notif-${Date.now()}`,
-        type: type,
-        title: 'Admin Bildirimi',
-        message: message,
-        timestamp: Date.now(),
-        orderId: orderId
-    };
-    // Bildirimleri localStorage'a ekle veya güncelle (örn. global bir 'adminNotifications' dizisi)
-    console.log('Admin bildirimi:', notification);
-}
-
-// Sadece ilerlemeyi güncelleyen UI fonksiyonu (yanıp sönmeyi önlemek için)
-function updateSingleOrderProgressOnly(orderId, progress) {
-    const orderCard = document.querySelector(`.order-card[data-order-id="${orderId}"]`); // data-order-id eklendi
-    if (!orderCard) return;
-
-    const progressBar = orderCard.querySelector('.progress-bar div');
-    const progressText = orderCard.querySelector('.progress-info span:last-child');
-
-    if (progressBar) {
-        progressBar.style.width = `${progress}%`;
-    }
-    if (progressText) {
-        progressText.textContent = `${progress}%`;
-    }
-}
-
-// Periyodik sipariş durumu kontrolü - daha sık güncelleme
-setInterval(checkOrderUpdates, 5000); // 5 saniyede bir kontrol et
-
-// Focus olduğunda anında güncelle
-window.addEventListener('focus', function() {
-    console.log('👁️ Sayfa odaklandı, veriler anında yenileniyor...');
-    refreshAllData();
-});
-
-// Visibility change ile daha responsive güncellemeler
-document.addEventListener('visibilitychange', function() {
-    if (!document.hidden) {
-        console.log('👁️ Sayfa görünür oldu, veriler yenileniyor...');
-        setTimeout(refreshAllData, 500); // Kısa gecikme ile güncelle
-    }
-});
-
-// Enhanced real-time updates listener
-window.addEventListener('storage', function(e) {
-    // Admin order updates
-    if (e.key === 'admin-order-update') {
-        try {
-            const updateData = JSON.parse(e.newValue);
-            if (updateData.action === 'manual-info-updated') {
-                console.log('📝 Manuel sipariş bilgisi güncellendi, veriler yenileniyor...');
-
-                // Backend'den fresh data al
-                refreshOrderData(updateData.orderId);
-
-                // Bildirim göster
-                addNotification('success', 'Sipariş Güncellendi',
-                    `Sipariş ${updateData.orderId} için yeni bilgiler eklendi!`);
-
-                // Signal'i temizle
-                localStorage.removeItem('admin-order-update');
-            }
-        } catch (error) {
-            console.error('Error parsing admin order update:', error);
-        }
-    }
-
-    // Order status changes
-    if (e.key === 'admin-order-status-change') {
-        try {
-            const statusData = JSON.parse(e.newValue);
-            console.log('🔄 Sipariş durumu değişti:', statusData);
-
-            const statusMessages = {
-                'processing': '🚀 Siparişiniz işleme başladı!',
-                'pending': '📝 Sipariş bekleme durumuna alındı',
-                'completed': '🎉 Siparişiniz tamamlandı!',
-                'cancelled': '❌ Sipariş iptal edildi'
-            };
-
-            refreshOrderData(statusData.orderId);
-            addNotification('info', 'Sipariş Durumu Güncellendi',
-                statusMessages[statusData.newStatus] || `Sipariş ${statusData.orderId} durumu güncellendi`);
-
-            localStorage.removeItem('admin-order-status-change');
-        } catch (error) {
-            console.error('Error parsing admin-order-status-change signal:', error);
-        }
-    }
-
-    // Progress updates
-    if (e.key === 'admin-order-progress-update') {
-        try {
-            const progressData = JSON.parse(e.newValue);
-            console.log('📊 Sipariş ilerlemesi güncellendi:', progressData);
-
-            refreshOrderData(progressData.orderId);
-
-            // Progress-based notifications
-            const progress = progressData.progress;
-            let progressMessage = '';
-
-            if (progress >= 100) {
-                progressMessage = '🎉 Siparişiniz tamamlandı!';
-            } else if (progress >= 75) {
-                progressMessage = '🔄 Siparişiniz son aşamada!';
-            } else if (progress >= 50) {
-                progressMessage = '⚡ Siparişiniz hızla ilerliyor!';
-            } else if (progress >= 25) {
-                progressMessage = '🚀 Siparişiniz işleme başladı!';
-            }
-
-            if (progressMessage) {
-                addNotification('success', 'İlerleme Güncellendi', progressMessage);
-            }
-
-            localStorage.removeItem('admin-order-progress-update');
-        } catch (error) {
-            console.error('Error parsing admin-order-progress-update signal:', error);
-        }
-    }
-
-    // New order notifications for admin
-    if (e.key === 'admin-order-sync') {
-        try {
-            const syncData = JSON.parse(e.newValue);
-            if (syncData.action === 'order-created') {
-                console.log('🎉 Admin: Yeni sipariş bildirimi alındı');
-                refreshAllData();
-            }
-        } catch (error) {
-            console.error('Error parsing admin-order-sync signal:', error);
-        }
-    }
-});
-
-// Fresh data alma fonksiyonu
-async function refreshOrderData(orderId) {
-    try {
-        console.log('🔄 Sipariş verileri yenileniyor...', orderId || 'tüm siparişler');
-
-        // API'den güncel sipariş verisini al
-        const response = await fetch('/api/orders', {
-            method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`,
-                'Content-Type': 'application/json'
-            }
-        });
-
-        if (response.ok) {
-            const orders = await response.json();
-            console.log('✅ API\'den sipariş verileri alındı:', orders.length);
-
-            // API'den gelen siparişlere kullanıcı verilerini ekle
-            const userData = getUserData();
-            const enrichedOrders = orders.map(order => ({
-                ...order,
-                user: order.user || userData.name,
-                userEmail: order.userEmail || order.email || userData.email,
-                email: order.email || userData.email
-            }));
-
-            console.log('📝 Siparişlere kullanıcı verileri eklendi:', enrichedOrders.length);
-
-            // LocalStorage'ı güncelle
-            localStorage.setItem('userOrders', JSON.stringify(enrichedOrders));
-
-            // Display'i güncelle
-            updateOrdersDisplay();
-            updateDashboardStats();
-
-            console.log(`✅ Sipariş verileri backend'den güncellendi`);
-        } else {
-            console.log('⚠️ API başarısız, localStorage kullanılıyor');
-            // Fallback: localStorage'dan güncelle
-            updateOrdersDisplay();
-        }
-    } catch (error) {
-        console.error('❌ Sipariş verisi güncelleme hatası:', error);
-        // Fallback: localStorage'dan güncelle
-        updateOrdersDisplay();
-    }
-}
-
-// Tüm verileri yenileme
-async function refreshAllData() {
-    await refreshOrderData();
-    updateDashboardStats();
-    updateSpentBudget();
-}
-
-// Local Storage güncellemeleri için listener'lar
-window.addEventListener('storage', function(e) {
-    // Admin sipariş güncellemeleri
-    if (e.key === 'admin-order-update') {
-        try {
-            const updateData = JSON.parse(e.newValue);
-            if (updateData.action === 'progress-update' || updateData.action === 'status-updated') {
-                console.log('🔄 Admin sipariş güncellemesi alındı, veriler yenileniyor...');
-                refreshOrderData(updateData.orderId);
-            }
-        } catch (error) {
-            console.error('Error processing admin order update:', error);
-        }
-    }
-
-    // Admin panelden yeni sipariş sinyali
-    if (e.key === 'admin-order-sync') {
-        try {
-            const syncData = JSON.parse(e.newValue);
-            if (syncData.action === 'order-created') {
-                console.log('🎉 Admin: Yeni sipariş bildirimi alındı, Dashboard yenileniyor...');
-                refreshAllData();
-            }
-        } catch (error) {
-            console.error('Error parsing admin order sync signal:', error);
-        }
-    }
-});
-
-// Progress simülasyonu başlat (YENİ, YAVAŞ VERSİYON)
-function startOrderProgressSimulation(orderId) {
-    console.log(`📈 Sipariş ${orderId} için GERÇEK progress simülasyonu başlatılıyor...`);
-
-    let currentProgress = 5; // Çok düşük başlangıç
-    let intervalCount = 0;
-    let lastProgressUpdate = currentProgress;
-
-    const progressInterval = setInterval(() => {
-        intervalCount++;
-
-        if (currentProgress < 100) {
-            // ÇOK YAVAS ARTIS: sadece 1-3% arası
-            let increment;
-
-            // İlk 10 güncellemede çok yavaş (her seferinde 1-2%)
-            if (intervalCount <= 10) {
-                increment = Math.random() * 1.5 + 0.5; // 0.5-2% arası
-            }
-            // Sonrasında biraz daha hızlı (2-4%)
-            else if (intervalCount <= 20) {
-                increment = Math.random() * 2 + 2; // 2-4% arası
-            }
-            // Son aşamada normal hız (3-5%)
-            else {
-                increment = Math.random() * 2 + 3; // 3-5% arası
-            }
-
-            currentProgress += increment;
-
-            if (currentProgress > 100) currentProgress = 100;
-
-            const progressPercent = Math.floor(currentProgress);
-            const newStatus = progressPercent >= 100 ? 'completed' : 'processing';
-
-            // Sadece %5'lik değişikliklerde storage'ı güncelle
-            if (progressPercent >= lastProgressUpdate + 5 || progressPercent >= 100) {
-                updateOrderProgressLocal(orderId, progressPercent, newStatus);
-                lastProgressUpdate = progressPercent;
-
-                console.log(`📊 Progress güncellendi: Sipariş ${orderId} - ${progressPercent}% (Interval: ${intervalCount})`);
-            }
-
-            // Çok seyrek milestone bildirimleri
-            if ([15, 35, 55, 75, 90].includes(progressPercent)) {
-                const milestoneMessages = {
-                    15: 'Sipariş analiz ediliyor',
-                    35: 'Yorumlar hazırlanıyor',
-                    55: 'Yorumlar aktif gönderiliyor',
-                    75: 'Yorumların büyük kısmı tamamlandı',
-                    90: 'Son kontroller yapılıyor'
-                };
-                addAdminNotification('order', `📊 Sipariş #${orderId}: %${progressPercent} - ${milestoneMessages[progressPercent]}`, orderId);
-            } else if (progressPercent >= 100) {
-                addAdminNotification('order', `🎉 Sipariş #${orderId}: Tamamlandı! Tüm yorumlar başarıyla gönderildi`, orderId);
-                clearInterval(progressInterval);
-                showAlert(`🎉 Sipariş #${orderId} başarıyla tamamlandı!`, 'success');
-            }
-
-            // UI güncellemesini çok seyrek yap (yanıp sönmeyi önlemek için)
-            if (progressPercent >= lastProgressUpdate || progressPercent >= 100) {
-                if (currentSection === 'orders') {
-                    updateSingleOrderProgressOnly(orderId, progressPercent);
-                }
-            }
-
-        } else {
-            clearInterval(progressInterval);
-            console.log(`✅ Progress simülasyonu TAMAMEN tamamlandı: ${orderId} - Toplam ${intervalCount} güncelleme`);
-        }
-    }, 6000 + Math.random() * 4000); // 6-10 saniye arası ÇOK YAVAŞ güncelleme
-}
-
-// Helper fonksiyonlar (Admin bildirimleri vb.)
-function addAdminNotification(type, message, orderId) {
-    const notification = {
-        id: `admin-notif-${Date.now()}`,
-        type: type,
-        title: 'Admin Bildirimi',
-        message: message,
-        timestamp: Date.now(),
-        orderId: orderId
-    };
-    // Bildirimleri localStorage'a ekle veya güncelle (örn. global bir 'adminNotifications' dizisi)
-    console.log('Admin bildirimi:', notification);
-}
-
-// Sadece ilerlemeyi güncelleyen UI fonksiyonu (yanıp sönmeyi önlemek için)
-function updateSingleOrderProgressOnly(orderId, progress) {
-    const orderCard = document.querySelector(`.order-card[data-order-id="${orderId}"]`); // data-order-id eklendi
-    if (!orderCard) return;
-
-    const progressBar = orderCard.querySelector('.progress-bar div');
-    const progressText = orderCard.querySelector('.progress-info span:last-child');
-
-    if (progressBar) {
-        progressBar.style.width = `${progress}%`;
-    }
-    if (progressText) {
-        progressText.textContent = `${progress}%`;
     }
 }
 
@@ -3758,19 +3572,6 @@ function initializeAdminSync() {
     });
 
     console.log('✅ Admin senkronizasyon aktif');
-}
-
-// Logout function
-function logout() {
-    if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
-        localStorage.removeItem('trustreviewz_token');
-        localStorage.removeItem('trustreviewz_user');
-        showAlert('Başarıyla çıkış yaptınız!', 'success');
-
-        setTimeout(() => {
-            window.location.href = 'auth.html';
-        }, 1000);
-    }
 }
 
 // Support functions
