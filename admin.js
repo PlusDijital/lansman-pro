@@ -1690,58 +1690,144 @@ function getTimeAgo(date) {
     return `${diffDays} gün önce`;
 }
 
-// Admin panel için progress simülasyonu
-function startOrderProgressSimulation(orderId) {
-    console.log(`📈 Admin panel: Sipariş ${orderId} için progress simülasyonu başlatılıyor...`);
+// Platform chart başlatma
+function initializePlatformChart() {
+    const ctx = document.getElementById('platformChart');
+    if (ctx && typeof Chart !== 'undefined') {
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Etsy', 'eBay', 'Fiverr'],
+                datasets: [{
+                    data: [0, 0, 0],
+                    backgroundColor: [
+                        'rgba(255, 165, 0, 0.8)',
+                        'rgba(0, 123, 255, 0.8)',
+                        'rgba(40, 167, 69, 0.8)'
+                    ],
+                    borderColor: [
+                        '#ffa500',
+                        '#007bff',
+                        '#28a745'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#ffffff',
+                            padding: 20
+                        }
+                    }
+                }
+            }
+        });
+    }
+}
 
-    let currentProgress = 10;
+// Admin panel için yavaş ve kontrollü progress simülasyonu
+function startOrderProgressSimulation(orderId) {
+    console.log(`📈 Admin panel: Sipariş ${orderId} için YAVAS progress simülasyonu başlatılıyor...`);
+
+    let currentProgress = 5; // Daha düşük başlangıç
+    let lastUIUpdate = 0;
 
     const progressInterval = setInterval(() => {
         if (currentProgress < 100) {
-            currentProgress += Math.random() * 8 + 4; // 4-12 arası artış
+            // Çok daha yavaş artış: 1-4% arası
+            const increment = Math.random() * 3 + 1; // 1-4% arası artış
+            currentProgress += increment;
+
             if (currentProgress > 100) currentProgress = 100;
 
-            // Local storage güncelle
-            const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-            const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+            const progressPercent = Math.floor(currentProgress);
 
-            const userOrderIndex = userOrders.findIndex(order => order.id === orderId);
-            if (userOrderIndex !== -1) {
-                userOrders[userOrderIndex].progress = Math.floor(currentProgress);
-                userOrders[userOrderIndex].status = currentProgress >= 100 ? 'completed' : 'processing';
-                localStorage.setItem('userOrders', JSON.stringify(userOrders));
+            // Local storage güncelle (her seferinde değil, belirli aralıklarla)
+            if (progressPercent % 5 === 0 || progressPercent >= 100) {
+                updateOrderProgressInStorage(orderId, progressPercent);
             }
 
-            const adminOrderIndex = adminOrders.findIndex(order => order.id === orderId);
-            if (adminOrderIndex !== -1) {
-                adminOrders[adminOrderIndex].progress = Math.floor(currentProgress);
-                adminOrders[adminOrderIndex].status = currentProgress >= 100 ? 'completed' : 'processing';
-                localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
-            }
+            console.log(`📊 Progress güncellendi: Sipariş ${orderId} - ${progressPercent}%`);
 
-            console.log(`📊 Progress güncellendi: Sipariş ${orderId} - ${Math.floor(currentProgress)}%`);
-
-            // Milestone bildirimleri
-            const progressMilestone = Math.floor(currentProgress);
-            if (progressMilestone === 25 || progressMilestone === 50 || progressMilestone === 75) {
-                addAdminNotification('order', `📊 Sipariş #${orderId}: %${progressMilestone} tamamlandı`, orderId);
-            } else if (progressMilestone >= 100) {
-                addAdminNotification('order', `🎉 Sipariş #${orderId}: Tamamlandı! Tüm yorumlar gönderildi`, orderId);
+            // Milestone bildirimleri (sadece önemli aşamalarda)
+            if ([20, 40, 60, 80].includes(progressPercent)) {
+                const milestoneMessages = {
+                    20: 'Siparişin analiz edildi',
+                    40: 'Yorumlar hazırlanıyor',
+                    60: 'Yorumlar gönderilmeye başlandı',
+                    80: 'Son yorumlar işleniyor'
+                };
+                addAdminNotification('order', `📊 Sipariş #${orderId}: %${progressPercent} - ${milestoneMessages[progressPercent]}`, orderId);
+            } else if (progressPercent >= 100) {
+                addAdminNotification('order', `🎉 Sipariş #${orderId}: Tamamlandı! Tüm yorumlar başarıyla gönderildi`, orderId);
                 clearInterval(progressInterval);
-                showAlert(`🎉 Sipariş #${orderId} tamamlandı!`, 'success');
+                showAlert(`🎉 Sipariş #${orderId} başarıyla tamamlandı!`, 'success');
             }
 
-            // Admin panel UI'yi hemen yenile
-            if (currentSection === 'orders') {
-                setTimeout(() => {
-                    loadOrdersData();
-                }, 200);
+            // UI güncellemesini kontrollü yap (yanıp sönmeyi önlemek için)
+            const now = Date.now();
+            if (now - lastUIUpdate > 3000 || progressPercent >= 100) { // 3 saniyede bir güncelle
+                lastUIUpdate = now;
+
+                if (currentSection === 'orders') {
+                    // Sadece o siparişin progress bar'ını güncelle, tüm listeyi yeniden yükleme
+                    updateSingleOrderProgressOnly(orderId, progressPercent);
+                }
             }
 
         } else {
             clearInterval(progressInterval);
+            console.log(`✅ Progress simülasyonu tamamlandı: ${orderId}`);
         }
-    }, 1800 + Math.random() * 800); // 1.8-2.6 saniye arası
+    }, 4000 + Math.random() * 2000); // 4-6 saniye arası (çok daha yavaş)
+}
+
+// Sadece progress bar'ı güncelleyen optimized fonksiyon
+function updateSingleOrderProgressOnly(orderId, progress) {
+    const orderCard = document.querySelector(`.order-card[data-order-id="${orderId}"]`);
+    if (!orderCard) return;
+
+    const progressBarFill = orderCard.querySelector('.progress-fill');
+    const progressText = orderCard.querySelector('.order-progress .progress-info span:last-child');
+
+    if (progressBarFill) {
+        progressBarFill.style.width = `${progress}%`;
+        progressBarFill.style.transition = 'width 1s ease-in-out'; // Smooth transition
+    }
+
+    if (progressText) {
+        progressText.textContent = `${progress}%`;
+    }
+
+    console.log(`🎨 Sadece progress bar güncellendi: ${orderId} - ${progress}%`);
+}
+
+// Storage güncelleme helper
+function updateOrderProgressInStorage(orderId, progress) {
+    const status = progress >= 100 ? 'completed' : 'processing';
+
+    // User orders güncelle
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const userOrderIndex = userOrders.findIndex(order => order.id == orderId);
+    if (userOrderIndex !== -1) {
+        userOrders[userOrderIndex].progress = progress;
+        userOrders[userOrderIndex].status = status;
+        localStorage.setItem('userOrders', JSON.stringify(userOrders));
+    }
+
+    // Admin orders güncelle
+    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+    const adminOrderIndex = adminOrders.findIndex(order => order.id == orderId);
+    if (adminOrderIndex !== -1) {
+        adminOrders[adminOrderIndex].progress = progress;
+        adminOrders[adminOrderIndex].status = status;
+        localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
+    }
 }
 
 function approveMember(memberId) {
@@ -2142,7 +2228,7 @@ async function startOrderProcessing(orderId) {
     console.log('🚀 Sipariş durumu processing olarak güncelleniyor...');
     updateOrderStatusLocal(orderId, 'processing', 15);
 
-    // Başarı bildirimi göster
+    // Baş başarı bildirimi göster
     showAlert(`🚀 Sipariş #${orderId} başarıyla başlatıldı! İşleme alınıyor...`, 'success');
 
     // Admin bildirimi ekle
@@ -2210,29 +2296,16 @@ function startOrderProgressSimulation(orderId) {
 
     const progressInterval = setInterval(() => {
         if (currentProgress < 100) {
-            // Daha hızlı ve tutarlı progress artışı: 8-15% arası
-            const increment = Math.random() * 7 + 8;
-            currentProgress += increment;
-
-            if (currentProgress > 100) currentProgress = 100;
-
-            const progressPercent = Math.floor(currentProgress);
-            const newStatus = progressPercent >= 100 ? 'completed' : 'processing';
-
-            // Local storage ve UI'yi güncelle
-            updateOrderProgressLocal(orderId, progressPercent, newStatus);
-
-            console.log(`📊 Progress güncellendi: Sipariş ${orderId} - ${progressPercent}%`);
-
             // Milestone bildirimleri
-            if ([25, 50, 75].includes(progressPercent)) {
+            const progressMilestone = Math.floor(currentProgress);
+            if ([25, 50, 75].includes(progressMilestone)) {
                 const milestoneMessages = {
                     25: 'Yorumlar hazırlanıyor',
                     50: 'Yorumlar aktif gönderiliyor', 
                     75: 'Son aşamada'
                 };
-                addAdminNotification('order', `📊 Sipariş #${orderId}: %${progressPercent} tamamlandı - ${milestoneMessages[progressPercent]}`, orderId);
-            } else if (progressPercent >= 100) {
+                addAdminNotification('order', `📊 Sipariş #${orderId}: %${progressMilestone} tamamlandı - ${milestoneMessages[progressMilestone]}`, orderId);
+            } else if (progressMilestone >= 100) {
                 addAdminNotification('order', `🎉 Sipariş #${orderId}: Tamamlandı! Tüm yorumlar gönderildi`, orderId);
                 clearInterval(progressInterval);
                 showAlert(`🎉 Sipariş #${orderId} başarıyla tamamlandı!`, 'success');
@@ -2241,10 +2314,10 @@ function startOrderProgressSimulation(orderId) {
             // Admin panel UI'yi kontrollü yenile (yanıp sönmeyi önlemek için)
             if (currentSection === 'orders') {
                 // Sadece önemli güncellemelerde UI'yi yenile
-                const shouldRefreshUI = progressPercent % 5 === 0 || progressPercent >= 100;
+                const shouldRefreshUI = progressMilestone % 5 === 0 || progressMilestone >= 100;
                 if (shouldRefreshUI) {
                     setTimeout(() => {
-                        updateSingleOrderProgress(orderId, progressPercent, newStatus);
+                        updateSingleOrderProgress(orderId, progressMilestone, 'processing');
                     }, 300);
                 }
             }
@@ -2329,6 +2402,7 @@ function updateSingleOrderProgress(orderId, progress, status) {
     const progressBarFill = orderCard.querySelector('.progress-fill');
     if (progressBarFill) {
         progressBarFill.style.width = `${progress}%`;
+        progressBarFill.style.transition = 'width 0.3s ease';
     }
 
     // Progress metnini güncelle
@@ -2588,855 +2662,6 @@ function viewTicket(ticketId) {
 function respondToTicket(ticketId) {
     console.log('🎫 Ticket yanıtı:', ticketId);
     showAlert('Ticket yanıtlama özelliği geliştirme aşamasında!', 'info');
-}
-
-// Session timeout check (24 hours)
-setInterval(() => {
-    const loginTime = localStorage.getItem('admin-login-time');
-    const isLoggedIn = localStorage.getItem('admin-logged-in');
-
-    if (loginTime && isLoggedIn === 'true') {
-        const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
-        const loginDate = new Date(loginTime);
-
-        if (loginDate < twentyFourHoursAgo) {
-            console.log('⏰ Session timeout!');
-            showAlert('Oturumunuz güvenlik nedeniyle sonlandırıldı. Lütfen tekrar giriş yapın.', 'error');
-            setTimeout(() => {
-                adminLogout();
-            }, 2000);
-        }
-    }
-}, 60000); // Check every minute
-
-// Initialize when document is ready
-// Form değişiklik işaretleme
-let formChanged = false;
-
-function markFormChanged() {
-    formChanged = true;
-    console.log('📝 Form değişikliği tespit edildi');
-
-    // Save butonunu vurgula
-    const saveBtn = document.querySelector('#saveManualInfo');
-    if (saveBtn && !saveBtn.disabled) {
-        saveBtn.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
-        saveBtn.innerHTML = '<i class="fas fa-save"></i> Değişiklikleri Kaydet (*)';
-    }
-}
-
-console.log('📋 Admin panel JavaScript yüklendi');
-
-// Migrate existing orders from localStorage to database
-function migrateExistingOrders() {
-    console.log('📦 Geçmiş siparişler migrate ediliyor...');
-
-    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
-
-    // Siparişleri birleştir ve deduplicate et
-    const allOrders = [...adminOrders, ...userOrders];
-    const uniqueOrders = allOrders.filter((order, index, self) => 
-        index === self.findIndex(o => (o.id || o.timestamp) === (order.id || order.timestamp))
-    );
-
-    if (uniqueOrders.length > 0) {
-        console.log(`📦 ${uniqueOrders.length} adet sipariş migrate edilecek`);
-
-        // Backend API'ye migrate et
-        fetch('/api/orders/migrate-existing', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                orders: uniqueOrders
-            })
-        })
-        .then(response => {
-            if (response.ok) {
-                return response.json();
-            }
-            throw new Error('Migration failed');
-        })
-        .then(result => {
-            console.log('✅ Siparişler migrate edildi:', result);
-            localStorage.setItem('migration-completed', 'true');
-        })
-        .catch(error => {
-            console.error('❌ Migration hatası:', error);
-        });
-    } else {
-        console.log('📦 Migrate edilecek sipariş bulunamadı');
-    }
-}
-
-// Function to view order details
-async function viewOrderDetails(orderId) {
-    console.log(`🔍 Sipariş detayları görüntüleniyor, ID: ${orderId}`);
-
-    try {
-        // API'den sipariş detaylarını al
-        const response = await fetch('/api/admin/orders');
-        if (!response.ok) {
-            throw new Error('Sipariş verileri alınamadı');
-        }
-
-        const data = await response.json();
-        const orders = data.orders || [];
-
-        // Sipariş ID'sine göre bul
-        const order = orders.find(o => 
-            String(o.id) === String(orderId) || 
-            o.id === parseInt(orderId)
-        );
-
-        if (!order) {
-            showAlert('Sipariş bulunamadı!', 'error');
-            return;
-        }
-
-        // Sipariş detayları modalını göster
-        showOrderDetailsModal(order);
-
-    } catch (error) {
-        console.error('❌ Sipariş detayları yüklenirken hata:', error);
-        showAlert('Sipariş detayları yüklenirken hata oluştu: ' + error.message, 'error');
-    }
-}
-
-function showOrderDetailsModal(order) {
-    const modalHTML = `
-        <div class="order-details-modal-overlay" id="orderDetailsModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn 0.3s ease;">
-            <div class="order-details-modal" style="background: linear-gradient(135deg, var(--card-bg), rgba(37, 38, 64, 0.95)); border: 2px solid var(--primary-color); border-radius: var(--border-radius); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto;">
-                <div class="modal-header" style="padding: 2rem; border-bottom: 2px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; background: rgba(255, 107, 53, 0.05);">
-                    <h3 style="color: var(--text-primary); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-                        <i class="fas fa-receipt"></i> Sipariş Detayları
-                    </h3>
-                    <button onclick="closeOrderDetailsModal()" style="background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer;">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-
-                <div class="modal-body" style="padding: 2rem;">
-                    <div class="order-profile-section" style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding: 1rem; background: rgba(255, 107, 53, 0.05); border-radius: 8px;">
-                        <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #ff6b35, #e55a2e); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.5rem;">
-                            <i class="${getPlatformIcon(order.platform)}"></i>
-                        </div>
-                        <div>
-                            <h4 style="color: var(--text-primary); margin: 0;">Sipariş #${order.id}</h4>
-                            <p style="color: var(--text-secondary); margin: 0.25rem 0 0 0;">${order.platform?.toUpperCase() || 'N/A'} - ${order.user || 'Bilinmiyor'}</p>
-                            <span class="status ${getStatusClass(order.status)}" style="font-size: 0.75rem;">${getStatusText(order.status)}</span>
-                        </div>
-                    </div>
-
-                    <div class="order-details-grid" style="display: grid; gap: 1.5rem;">
-                        <div class="detail-section">
-                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
-                                <i class="fas fa-info-circle"></i> Genel Bilgiler
-                            </h4>
-                            <div style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem;">
-                                <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; align-items: center;">
-                                    <strong style="color: var(--text-secondary);">Sipariş ID:</strong>
-                                    <span style="color: var(--text-primary); font-family: monospace;">${order.id}</span>
-
-                                    ${order.manual_order_number ? `
-                                    <strong style="color: var(--text-secondary);">Order No:</strong>
-                                    <span style="color: var(--primary-color); font-weight: 700; background: rgba(0, 212, 170, 0.1); padding: 0.25rem 0.5rem; border-radius: 4px;">${order.manual_order_number}</span>
-                                    ` : ''}
-
-                                    <strong style="color: var(--text-secondary);">Kullanıcı:</strong>
-                                    <span style="color: var(--text-primary);">${order.user || 'Bilinmiyor'}</span>
-
-                                    <strong style="color: var(--text-secondary);">Platform:</strong>
-                                    <span style="color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
-                                        <i class="${getPlatformIcon(order.platform)}"></i>
-                                        ${order.platform?.toUpperCase() || 'N/A'}
-                                    </span>
-
-                                    <strong style="color: var(--text-secondary);">Durum:</strong>
-                                    <span class="status ${getStatusClass(order.status)}">${getStatusText(order.status)}</span>
-
-                                    <strong style="color: var(--text-secondary);">Tarih:</strong>
-                                    <span style="color: var(--text-primary);">${formatOrderDate(order.created_at)}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="detail-section">
-                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
-                                <i class="fas fa-shopping-cart"></i> Sipariş Detayları
-                            </h4>
-                            <div style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem;">
-                                <div style="display: grid; gap: 1rem;">
-                                    ${order.product_url ? `
-                                    <div>
-                                        <strong style="color: var(--text-secondary);">Ürün URL:</strong>
-                                        <div style="margin-top: 0.25rem;">
-                                            <a href="${order.product_url}" target="_blank" style="color: var(--primary-color); text-decoration: none; word-break: break-all; font-size: 0.9rem;">
-                                                ${order.product_url}
-                                            </a>
-                                        </div>
-                                    </div>
-                                    ` : ''}
-
-                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
-                                        <div>
-                                            <strong style="color: var(--text-secondary);">Yorum Sayısı:</strong>
-                                            <div style="color: var(--text-primary); font-size: 1.1rem; font-weight: 600;">${order.comment_count || 0} yorum</div>
-                                        </div>
-
-                                        <div>
-                                            <strong style="color: var(--text-secondary);">Rating:</strong>
-                                            <div style="color: var(--text-primary); font-size: 1.1rem;">
-                                                ${'★'.repeat(order.rating || 0)}${'☆'.repeat(5 - (order.rating || 0))}
-                                            </div>
-                                        </div>
-
-                                        <div>
-                                            <strong style="color: var(--text-secondary);">Tutar:</strong>
-                                            <div style="color: var(--primary-color); font-size: 1.2rem; font-weight: 700;">$${order.total_price || 0}</div>
-                                        </div>
-                                    </div>
-
-                                    ${order.custom_comment ? `
-                                    <div>
-                                        <strong style="color: var(--text-secondary);">Özel Yorum:</strong>
-                                        <div style="color: var(--text-primary); margin-top: 0.25rem; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 4px; font-style: italic;">
-                                            "${order.custom_comment}"
-                                        </div>
-                                    </div>
-                                    ` : ''}
-
-                                    ${order.keywords ? `
-                                    <div>
-                                        <strong style="color: var(--text-secondary);">Anahtar Kelimeler:</strong>
-                                        <div style="color: var(--text-primary); margin-top: 0.25rem;">${order.keywords}</div>
-                                    </div>
-                                    ` : ''}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="detail-section">
-                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
-                                <i class="fas fa-chart-line"></i> İlerleme Durumu
-                            </h4>
-                            <div style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem;">
-                                <div class="progress-info" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                                    <span style="color: var(--text-secondary);">İlerleme</span>
-                                    <span style="color: var(--text-primary); font-weight: 600;">${order.progress || 0}%</span>
-                                </div>
-                                <div class="progress-bar" style="width: 100%; height: 12px; background: rgba(51, 51, 68, 0.4); border-radius: 6px; overflow: hidden;">
-                                    <div class="progress-fill" style="width: ${order.progress || 0}%; height: 100%; background: linear-gradient(90deg, var(--primary-color), var(--secondary-color)); transition: width 0.3s ease;"></div>
-                                </div>
-                                <div style="margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">
-                                    ${(order.progress || 0) >= 100 ? '🎉 Sipariş tamamlandı!' :
-                                      (order.progress || 0) >= 75 ? '🔄 Son aşamada...' :
-                                      (order.progress || 0) >= 50 ? '⚡ Hızla ilerliyor...' :
-                                      (order.progress || 0) >= 25 ? '🚀 İşlem başladı...' : '📝 Sipariş alındı, işleme alınacak...'}
-                                </div>
-                            </div>
-                        </div>
-
-                        ${order.shipping_tracking_number ? `
-                        <div class="detail-section">
-                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
-                                <i class="fas fa-shipping-fast"></i> Kargo Takip
-                            </h4>
-                            <div style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 8px; padding: 1rem;">
-                                <div style="display: grid; gap: 0.75rem;">
-                                    <div>
-                                        <strong style="color: var(--text-secondary);">Takip Numarası:</strong>
-                                        <div style="color: var(--primary-color); font-family: monospace; font-size: 1.1rem; font-weight: 600;">${order.shipping_tracking_number}</div>
-                                    </div>
-                                    <div>
-                                        <strong style="color: var(--text-secondary);">Kargo Durumu:</strong>
-                                        <div style="color: var(--text-primary); font-weight: 600;">${getShippingStatusText(order.shipping_status)}</div>
-                                    </div>
-                                    ${order.shipping_notes ? `
-                                    <div>
-                                        <strong style="color: var(--text-secondary);">Notlar:</strong>
-                                        <div style="color: var(--text-primary);">${order.shipping_notes}</div>
-                                    </div>
-                                    ` : ''}
-                                </div>
-                            </div>
-                        </div>
-                        ` : ''}
-                    </div>
-                </div>
-
-                <div class="modal-footer" style="padding: 1.5rem 2rem; border-top: 2px solid var(--border-color);">
-                    <!-- Manual Order Info Section -->
-                    <div class="manual-order-info" style="background: rgba(255, 107, 53, 0.05); border: 1px solid rgba(255, 107, 53, 0.2); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
-                        <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
-                            <i class="fas fa-edit"></i> Manuel Bilgi Girişi - ${order.comment_count || 0} Yorum
-                        </h4>
-
-                        ${(() => {
-                            const commentCount = order.comment_count || order.commentCount || 0;
-                            console.log(`📝 Manuel bilgi girişi oluşturuluyor - Sipariş ID: ${order.id}, Yorum sayısı: ${commentCount}`);
-
-                            if (commentCount === 0) {
-                                return `
-                                <div style="text-align: center; padding: 2rem; background: rgba(255, 107, 53, 0.1); border: 1px solid rgba(255, 107, 53, 0.3); border-radius: 8px;">
-                                    <i class="fas fa-exclamation-triangle" style="font-size: 2rem; color: #ff6b35; margin-bottom: 1rem;"></i>
-                                    <h4 style="color: var(--text-primary); margin-bottom: 0.5rem;">Yorum Bilgisi Bulunamadı</h4>
-                                    <p style="color: var(--text-secondary); margin: 0;">Bu sipariş için yorum sayısı belirtilmemiş.</p>
-                                </div>
-                                `;
-                            }
-
-                            let manualInfoHTML = '';
-
-                            for (let i = 1; i <= commentCount; i++) {
-                                // Mevcut veriyi kontrol et
-                                const existingDetail = order.comment_details ? 
-                                    order.comment_details.find(detail => detail.comment_index === i || detail.commentIndex === i) : null;
-
-                                const currentOrderNumber = existingDetail?.order_number || existingDetail?.orderNumber || '';
-                                const currentTrackingNumber = existingDetail?.tracking_number || existingDetail?.trackingNumber || '';
-                                const currentShippingStatus = existingDetail?.shipping_status || existingDetail?.shippingStatus || 'not_shipped';
-                                const currentShippingNotes = existingDetail?.shipping_notes || existingDetail?.shippingNotes || '';
-
-                                console.log(`📝 ${i}. yorum verileri:`, {
-                                    orderNumber,
-                                    trackingNumber,
-                                    shippingStatus,
-                                    shippingNotes
-                                });
-
-                                // Sadece en az bir bilgi girilmişse ekle
-                                if (orderNumber || trackingNumber || shippingNotes) {
-                                    hasAnyInfo = true;
-                                    commentDetails.push({
-                                        commentIndex: i,
-                                        orderNumber: orderNumber || null,
-                                        trackingNumber: trackingNumber || null,
-                                        shippingStatus: shippingStatus,
-                                        shippingNotes: shippingNotes || null
-                                    });
-                                }
-
-                                manualInfoHTML += `
-                                <div class="comment-manual-info" style="background: rgba(51, 51, 68, 0.2); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; border: 1px solid rgba(0, 212, 170, 0.2);">
-                                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
-                                        <div style="width: 28px; height: 28px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0, 212, 170, 0.3);">
-                                            ${i}
-                                        </div>
-                                        <span style="color: var(--text-primary); font-weight: 600; font-size: 1rem;">${i}. Yorum Bilgileri</span>
-                                        <span style="color: var(--text-secondary); font-size: 0.8rem; margin-left: auto;">
-                                            <i class="fas fa-comment"></i> ${i}/${commentCount}
-                                        </span>
-                                        ${currentOrderNumber || currentTrackingNumber ? 
-                                            '<span style="color: var(--primary-color); font-size: 0.7rem; background: rgba(0, 212, 170, 0.1); padding: 0.2rem 0.4rem; border-radius: 4px; margin-left: 0.5rem;"><i class="fas fa-check"></i> Kaydedildi</span>' : ''
-                                        }
-                                    </div>
-
-                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-                                        <div>
-                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
-                                                <i class="fas fa-receipt" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
-                                                Order No:
-                                            </label>
-                                            <input type="text" id="manualOrderNumber_${order.id}_${i}" value="${currentOrderNumber}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" placeholder="ORD-${String(i).padStart(2, '0')}2345" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'" onchange="markFormChanged()">
-                                        </div>
-                                        <div>
-                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
-                                                <i class="fas fa-truck" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
-                                                Kargo Takip No:
-                                            </label>
-                                            <input type="text" id="manualTrackingNumber_${order.id}_${i}" value="${currentTrackingNumber}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" placeholder="TK${String(i).padStart(2, '0')}456789" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'" onchange="markFormChanged()">
-                                        </div>
-                                    </div>
-
-                                    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
-                                        <div>
-                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
-                                                <i class="fas fa-shipping-fast" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
-                                                Kargo Durumu:
-                                            </label>
-                                            <select id="manualShippingStatus_${order.id}_${i}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'" onchange="markFormChanged()">
-                                                <option value="not_shipped" ${currentShippingStatus === 'not_shipped' ? 'selected' : ''} style="background: rgba(51, 51, 68, 0.9);">Henüz Kargoya Verilmedi</option>
-                                                <option value="preparing" ${currentShippingStatus === 'preparing' ? 'selected' : ''} style="background: rgba(51, 51, 68, 0.9);">Hazırlanıyor</option>
-                                                <option value="shipped" ${currentShippingStatus === 'shipped' ? 'selected' : ''} style="background: rgba(51, 51, 68, 0.9);">Kargoya Verildi</option>
-                                                <option value="in_transit" ${currentShippingStatus === 'in_transit' ? 'selected' : ''} style="background: rgba(51, 51, 68, 0.9);">Dağıtımda</option>
-                                                <option value="delivered" ${currentShippingStatus === 'delivered' ? 'selected' : ''} style="background: rgba(51, 51, 68, 0.9);">Teslim Edildi</option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">
-                                                <i class="fas fa-sticky-note" style="margin-right: 0.5rem; color: var(--primary-color);"></i>
-                                                Kargo Notları:
-                                            </label>
-                                            <input type="text" id="manualShippingNotes_${order.id}_${i}" value="${currentShippingNotes}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); transition: border-color 0.3s ease;" placeholder="${i}. yorum için kargo notları..." onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'" onchange="markFormChanged()">
-                                        </div>
-                                    </div>
-                                </div>
-                                `;
-                            }
-
-                            console.log(`✅ ${commentCount} adet yorum formu oluşturuldu`);
-                            return manualInfoHTML;
-                        })()}
-
-                        <div style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 6px; padding: 0.75rem; margin-top: 1rem;">
-                            <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--primary-color);">
-                                <i class="fas fa-info-circle"></i>
-                                <small style="color: var(--text-secondary); opacity: 0.7;">Müşteri her yorum için ayrı Order No ve Kargo Takip numarası görecektir</small>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Action Buttons -->
-                    <div style="display: flex; gap: 1rem; justify-content: flex-end;">
-                        <button id="saveManualInfo" data-order-id="${order.id}" class="btn btn-success" style="display: flex; align-items: center; gap: 0.5rem;">
-                            <i class="fas fa-save"></i> Bilgileri Kaydet
-                        </button>
-                        ${order.status === 'pending' ? `
-                        <button id="processOrder" data-order-id="${order.id}" class="btn btn-primary" style="display: flex; align-items: center; gap: 0.5rem;">
-                            <i class="fas fa-play"></i> Başlat
-                        </button>
-                        ` : ''}
-                        ${order.status === 'processing' ? `
-                        <button id="completeOrder" data-order-id="${order.id}" class="btn btn-success" style="display: flex; align-items: center; gap: 0.5rem;">
-                            <i class="fas fa-check"></i> Tamamla
-                        </button>
-                        ` : ''}
-                        ${order.status === 'completed' ? `
-                        <span style="color: #28a745; font-weight: 600; padding: 0.75rem 1rem; background: rgba(40, 167, 69, 0.1); border-radius: 8px;">
-                            <i class="fas fa-check-circle"></i> Tamamlandı
-                        </span>
-                        ` : ''}
-                        <button id="closeModal" class="btn btn-outline">Kapat</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
-
-    document.body.insertAdjacentHTML('beforeend', modalHTML);
-
-    // Modal butonlarına event listener ekle
-    const modal = document.getElementById('orderDetailsModal');
-    if (modal) {
-        // Bilgileri Kaydet butonu
-        const saveBtn = modal.querySelector('#saveManualInfo');
-        if (saveBtn) {
-            saveBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                const orderId = this.getAttribute('data-order-id');
-                saveManualOrderInfo(orderId);
-            });
-        }
-
-        // İşleme Al butonu
-        const processBtn = modal.querySelector('#processOrder');
-        if (processBtn) {
-            processBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                const orderId = this.getAttribute('data-order-id');
-                updateOrderStatus(orderId, 'processing');
-            });
-        }
-
-        // Tamamla butonu
-        const completeBtn = modal.querySelector('#completeOrder');
-        if (completeBtn) {
-            completeBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                const orderId = this.getAttribute('data-order-id');
-                updateOrderStatus(orderId, 'completed');
-            });
-        }
-
-        // Kapat butonu
-        const closeBtn = modal.querySelector('#closeModal');
-        if (closeBtn) {
-            closeBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                closeOrderDetailsModal();
-            });
-        }
-    }
-}
-
-function closeOrderDetailsModal() {
-    const modal = document.getElementById('orderDetailsModal');
-    if (modal) {
-        modal.remove();
-    }
-}
-
-function updateUserCount(count) {
-    const userCountElement = document.getElementById('admin-total-users');
-    if (userCountElement) {
-        userCountElement.textContent = count;
-    }
-}
-
-function showAddUserModal() {
-    alert('Kullanıcı ekleme özelliği yakında aktif olacak!');
-}
-
-async function editUser(userId) {
-    try {
-        // Fetch user details from API
-        const response = await fetch('/api/admin/users');
-        if (!response.ok) {
-            throw new Error('Kullanıcı verileri alınamadı');
-        }
-
-        const data = await response.json();
-        const users = data.users || [];
-
-        // Find user by ID
-        const user = users.find(u => 
-            String(u.id) === String(userId) || 
-            u.email === userId
-        );
-
-        if (!user) {
-            showAlert('Kullanıcı bulunamadı!', 'error');
-            return;
-        }
-
-        // Show edit user modal
-        showEditUserModal(user);
-
-    } catch (error) {
-        console.error('❌ Kullanıcı düzenleme hatası:', error);
-        showAlert('Kullanıcı bilgileri yüklenirken hata oluştu: ' + error.message, 'error');
-    }
-}
-
-function showEditUserModal(user) {
-    const modalHTML = `
-        <div class="edit-user-modal-overlay" id="editUserModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn 0.3s ease;">
-            <div class="edit-user-modal" style="background: linear-gradient(135deg, var(--card-bg), rgba(37, 38, 64, 0.95)); border: 2px solid var(--primary-color); border-radius: var(--border-radius); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto;">
-                <div class="modal-header" style="padding: 2rem; border-bottom: 2px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; background: rgba(0, 212, 170, 0.05);">
-                    <h3 style="color: var(--text-primary); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-                        <i class="fas fa-user-edit"></i> Kullanıcı Düzenle
-                    </h3>
-                    <button onclick="closeEditUserModal()" style="background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer;">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-
-                <form id="editUserForm" class="modal-body" style="padding: 2rem;">
-                    <div class="user-profile-section" style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding: 1rem; background: rgba(0, 212, 170, 0.05); border-radius: 8px;">
-                        <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #00d4aa, #00b894); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.5rem;">
-                            ${(user.first_name || 'U').charAt(0).toUpperCase()}
-                        </div>
-                        <div>
-                            <h4 style="color: var(--text-primary); margin: 0;">Kullanıcı ID: ${user.id}</h4>
-                            <p style="color: var(--text-secondary); margin: 0.25rem 0 0 0;">Kayıt: ${user.created_at ? new Date(user.created_at).toLocaleDateString('tr-TR') : 'Bilinmiyor'}</p>
-                        </div>
-                    </div>
-
-                    <div class="form-grid" style="display: grid; gap: 1.5rem;">
-                        <div class="form-section">
-                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
-                                <i class="fas fa-user"></i> Kişisel Bilgiler
-                            </h4>
-                            <div style="display: grid; gap: 1rem;">
-                                <div class="form-group">
-                                    <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Ad</label>
-                                    <input type="text" id="editFirstName" value="${user.first_name || ''}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 1rem;" placeholder="Adı girin">
-                                </div>
-                                <div class="form-group">
-                                    <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Soyad</label>
-                                    <input type="text" id="editLastName" value="${user.last_name || ''}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 1rem;" placeholder="Soyadı girin">
-                                </div>
-                                <div class="form-group">
-                                    <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">E-posta</label>
-                                    <input type="email" id="editEmail" value="${user.email || ''}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 1rem;" placeholder="E-posta adresi">
-                                </div>
-                                <div class="form-group">
-                                    <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Telefon</label>
-                                    <input type="tel" id="editPhone" value="${user.phone || ''}" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 1rem;" placeholder="Telefon numarası">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-section">
-                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
-                                <i class="fas fa-crown"></i> Hesap Ayarları
-                            </h4>
-                            <div style="display: grid; gap: 1rem;">
-                                <div class="form-group">
-                                    <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Plan</label>
-                                    <select id="editPlan" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 1rem;">
-                                        <option value="Basic" ${user.plan === 'Basic' ? 'selected' : ''}>Basic</option>
-                                        <option value="Pro" ${user.plan === 'Pro' ? 'selected' : ''}>Pro</option>
-                                        <option value="Premium" ${user.plan === 'Premium' ? 'selected' : ''}>Premium</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label style="display: block; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Durum</label>
-                                    <select id="editStatus" style="width: 100%; padding: 0.75rem; background: rgba(51, 51, 68, 0.3); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 1rem;">
-                                        <option value="active" ${user.status === 'active' ? 'selected' : ''}>Aktif</option>
-                                        <option value="pending" ${user.status === 'pending' ? 'selected' : ''}>Onay Bekliyor</option>
-                                        <option value="inactive" ${user.status === 'inactive' ? 'selected' : ''}>Pasif</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <input type="hidden" id="editUserId" value="${user.id}">
-                </form>
-
-                <div class="modal-footer" style="padding: 1.5rem 2rem; border-top: 2px solid var(--border-color); display: flex; gap: 1rem; justify-content: flex-end;">
-                    <button type="button" onclick="saveUserChanges()" class="btn btn-primary" style="display: flex; align-items: center; gap: 0.5rem;">
-                        <i class="fas fa-save"></i> Değişiklikleri Kaydet
-                    </button>
-                    <button type="button" onclick="closeEditUserModal()" class="btn btn-outline">İptal</button>
-                </div>
-            </div>
-        </div>
-    `;
-
-    document.body.insertAdjacentHTML('beforeend', modalHTML);
-}
-
-function closeEditUserModal() {
-    const modal = document.getElementById('editUserModal');
-    if (modal) {
-        modal.remove();
-    }
-}
-
-async function saveUserChanges() {
-    const userId = document.getElementById('editUserId').value;
-    const firstName = document.getElementById('editFirstName').value.trim();
-    const lastName = document.getElementById('editLastName').value.trim();
-    const email = document.getElementById('editEmail').value.trim();
-    const phone = document.getElementById('editPhone').value.trim();
-    const plan = document.getElementById('editPlan').value;
-    const status = document.getElementById('editStatus').value;
-
-    // Validation
-    if (!firstName || !lastName || !email) {
-        showAlert('Ad, soyad ve e-posta alanları zorunludur!', 'error');
-        return;
-    }
-
-    if (!email.includes('@')) {
-        showAlert('Geçerli bir e-posta adresi girin!', 'error');
-        return;
-    }
-
-    try {
-        const saveBtn = document.querySelector('#editUserModal .btn-primary');
-        const originalText = saveBtn.innerHTML;
-
-        // Show loading state
-        saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Kaydediliyor...';
-        saveBtn.disabled = true;
-
-        const response = await fetch('/api/admin/users/update', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                userId,
-                firstName,
-                lastName,
-                email,
-                phone,
-                plan,
-                status
-            })
-        });
-
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.error || 'Güncelleme başarısız!');
-        }
-
-        const data = await response.json();
-
-        // Success
-        showAlert(data.message || 'Kullanıcı başarıyla güncellendi! 🎉', 'success');
-
-        // Close modal
-        closeEditUserModal();
-
-        // Refresh data
-        loadUsersData();
-        loadNewMembersData();
-        loadDashboardData();
-
-    } catch (error) {
-        console.error('❌ Kullanıcı güncelleme hatası:', error);
-        showAlert(error.message || 'Kullanıcı güncellenirken bir hata oluştu.', 'error');
-
-        // Reset button
-        const saveBtn = document.querySelector('#editUserModal .btn-primary');
-        if (saveBtn) {
-            saveBtn.innerHTML = '<i class="fas fa-save"></i> Değişiklikleri Kaydet';
-            saveBtn.disabled = false;
-        }
-    }
-}
-
-function deleteUser(userId) {
-    if (confirm('Bu kullanıcıyı silmek istediğinizden emin misiniz?')) {
-        // Delete user via API
-        fetch('/api/admin/users/delete', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ userId: userId })
-        })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('Silme başarısız!');
-            }
-            return response.json();
-        })
-        .then(data => {
-            showAlert(data.message || 'Kullanıcı başarıyla silindi!', 'success');
-            loadUsersData(); // Refresh the data
-        })
-        .catch(error => {
-            console.error('Error deleting user:', error);
-            showAlert(error.message || 'Kullanıcı silinirken bir hata oluştu.', 'error');
-        });
-    }
-}
-
-function updateOrderStatus(orderId, newStatus) {
-    const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-    const orderIndex = orders.findIndex(o => o.id === orderId);
-
-    if (orderIndex !== -1) {
-        orders[orderIndex].status = newStatus;
-        orders[orderIndex].progress = newStatus === 'completed' ? 100 : (newStatus === 'processing' ? 50 : 0);
-
-        localStorage.setItem('userOrders', JSON.stringify(orders));
-        loadOrdersData();
-
-        showAlert(`Sipariş durumu ${getStatusText(newStatus)} olarak güncellendi!`, 'success');
-    }
-}
-
-async function updateShippingInfo(orderId) {
-    const trackingNumber = prompt('Kargo takip numarasını girin:');
-    if (!trackingNumber || !trackingNumber.trim()) {
-        showAlert('Takip numarası gerekli!', 'error');
-        return;
-    }
-
-    const shippingStatus = prompt('Kargo durumu:\n1- Hazırlanıyor\n2- Kargoya Verildi\n3- Dağıtımda\n4- Teslim Edildi\n\nNumara girin (1-4):');
-
-    const statusMap = {
-        '1': 'preparing',
-        '2': 'shipped', 
-        '3': 'in_transit',
-        '4': 'delivered'
-    };
-
-    if (!statusMap[shippingStatus]) {
-        showAlert('Geçersiz durum seçimi!', 'error');
-        return;
-    }
-
-    const shippingNotes = prompt('Kargo notları (opsiyonel):') || '';
-
-    try {
-        // Backend API'ye kargo bilgisi gönder
-        const response = await fetch('/api/admin/orders/shipping', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                orderId,
-                trackingNumber: trackingNumber.trim(),
-                shippingStatus: statusMap[shippingStatus],
-                shippingNotes: shippingNotes.trim()
-            })
-        });
-
-        if (response.ok) {
-            const result = await response.json();
-            showAlert('Kargo bilgileri başarıyla güncellendi! 📦', 'success');
-            loadOrdersData();
-        } else {
-            throw new Error('API hatası');
-        }
-
-    } catch (error) {
-        console.error('Kargo güncelleme hatası:', error);
-
-        // Fallback: localStorage güncelle
-        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        const orderIndex = orders.findIndex(o => o.id === orderId);
-
-        if (orderIndex !== -1) {
-            orders[orderIndex].shipping_tracking_number = trackingNumber.trim();
-            orders[orderIndex].shipping_status = statusMap[shippingStatus];
-            orders[orderIndex].shipping_notes = shippingNotes.trim();
-
-            localStorage.setItem('userOrders', JSON.stringify(orders));
-            loadOrdersData();
-            showAlert('Kargo bilgileri güncellendi! 📦', 'success');
-        }
-    }
-}
-
-function getShippingStatusText(status) {
-    const statusMap = {
-        'not_shipped': 'Henüz Kargoya Verilmedi',
-        'preparing': 'Hazırlanıyor',
-        'shipped': 'Kargoya Verildi',
-        'in_transit': 'Dağıtımda',
-        'delivered': 'Teslim Edildi'
-    };
-    return statusMap[status] || 'Bilinmiyor';
-}
-
-function getShippingStatusClass(status) {
-    const classMap = {
-        'not_shipped': 'pending',
-        'preparing': 'processing', 
-        'shipped': 'processing',
-        'in_transit': 'processing',
-        'delivered': 'completed'
-    };
-    return classMap[status] || 'pending';
-}
-
-function respondToChat(chatId) {
-    const response = prompt('Müşteriye cevabınızı yazın:');
-    if (response && response.trim()) {
-        // Update chat data
-        const chatData = JSON.parse(localStorage.getItem('adminLiveChats') || '[]');
-        const chatIndex = chatData.findIndex(chat => chat.id === chatId);
-
-        if (chatIndex !== -1) {
-            chatData[chatIndex].lastMessage = response.trim();
-            chatData[chatIndex].status = 'active';
-            localStorage.setItem('adminLiveChats', JSON.stringify(chatData));
-
-            loadChatData();
-            showAlert('Cevabınız başarıyla gönderildi!', 'success');
-        }
-    }
-}
-
-function viewTicket(ticketId) {
-    alert(`Ticket görüntüleme özelliği yakında aktif olacak! Ticket ID: ${ticketId}`);
-}
-
-function respondToTicket(ticketId) {
-    const response = prompt('Ticket cevabınızı yazın:');
-    if (response && response.trim()) {
-        showAlert('Ticket cevabınız başarıyla gönderildi!', 'success');
-    }
 }
 
 // Session timeout check (24 hours)

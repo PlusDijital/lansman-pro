@@ -453,7 +453,7 @@ router.post('/users/delete', async (req, res) => {
   }
 });
 
-// Update order progress
+// Update order progress (improved with validation)
 router.post('/orders/progress', async (req, res) => {
   try {
     const { orderId, progress, status } = req.body;
@@ -466,12 +466,27 @@ router.post('/orders/progress', async (req, res) => {
       });
     }
 
+    // Progress validation - 0-100 arası olmalı
+    const validProgress = Math.max(0, Math.min(100, parseInt(progress)));
+
     const db = await getDatabase();
+
+    // Mevcut progress'i kontrol et (geriye gitmeyi önlemek için)
+    const currentOrder = await db.get('SELECT progress FROM orders WHERE id = ?', [orderId]);
+    
+    if (currentOrder && currentOrder.progress > validProgress) {
+      console.log(`⚠️ Progress geriye gidiyor, güncelleme iptal edildi: ${currentOrder.progress}% -> ${validProgress}%`);
+      return res.json({
+        success: true,
+        message: 'Progress geriye gitmiyor, mevcut değer korundu',
+        order: currentOrder
+      });
+    }
 
     // Update order progress and status
     const result = await db.run(
       `UPDATE orders SET progress = ?, status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-      [progress, status || 'processing', orderId]
+      [validProgress, status || 'processing', orderId]
     );
 
     if (result.changes === 0) {
@@ -483,11 +498,11 @@ router.post('/orders/progress', async (req, res) => {
 
     const updatedOrder = await db.get('SELECT * FROM orders WHERE id = ?', [orderId]);
 
-    console.log(`✅ Progress güncellendi: ${orderId} - ${progress}%`);
+    console.log(`✅ Progress güncellendi: ${orderId} - ${validProgress}%`);
 
     res.json({
       success: true,
-      message: `Progress güncellendi: ${progress}%`,
+      message: `Progress güncellendi: ${validProgress}%`,
       order: updatedOrder
     });
 
