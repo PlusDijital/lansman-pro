@@ -386,8 +386,8 @@ function getLanguageFromURL() {
     const path = window.location.pathname;
     
     // Check if URL starts with language code
-    if (path.startsWith('/tr/') || path === '/tr') {
-        return 'tr';
+    if (path.startsWith('/en/') || path === '/en') {
+        return 'en';
     } else if (path.startsWith('/de/') || path === '/de') {
         return 'de';
     } else if (path.startsWith('/es/') || path === '/es') {
