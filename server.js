@@ -150,24 +150,38 @@ app.use('/api/*', (req, res) => {
   });
 });
 
-const server = app.listen(PORT, '0.0.0.0', () => {
-  console.log(`🚀 Revumesh Backend Server running on port ${PORT}`);
-  console.log(`📊 Health check: http://0.0.0.0:${PORT}/api/health`);
-  console.log(`🌐 Frontend URL: ${process.env.FRONTEND_URL}`);
-  console.log(`🌐 External URL: https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.replit.dev`);
-});
+// Function to start server with retry mechanism
+function startServer(port = PORT, retries = 3) {
+  const server = app.listen(port, '0.0.0.0', () => {
+    console.log(`🚀 Revumesh Backend Server running on port ${port}`);
+    console.log(`📊 Health check: http://0.0.0.0:${port}/api/health`);
+    console.log(`🌐 Frontend URL: ${process.env.FRONTEND_URL}`);
+    console.log(`🌐 Repl URL: https://${process.env.REPL_SLUG || 'unknown'}.${process.env.REPL_OWNER || 'unknown'}.replit.dev`);
+    console.log(`✅ Server successfully bound to 0.0.0.0:${port}`);
+  });
 
-server.on('error', (error) => {
-  if (error.code === 'EADDRINUSE') {
-    console.error(`❌ Port ${PORT} kullanımda! Alternatif port deneniyor...`);
-    const altPort = PORT === 5000 ? 3000 : 5000;
-    app.listen(altPort, '0.0.0.0', () => {
-      console.log(`🚀 Server alternative port ${altPort} üzerinde çalışıyor`);
-    });
-  } else {
-    console.error('❌ Server error:', error);
-  }
-});
+  server.on('error', (error) => {
+    console.error(`❌ Server error on port ${port}:`, error.message);
+    
+    if (error.code === 'EADDRINUSE' && retries > 0) {
+      console.log(`🔄 Port ${port} in use, trying alternative port...`);
+      server.close();
+      
+      setTimeout(() => {
+        const newPort = port === 5000 ? 3000 : port === 3000 ? 8080 : 5000;
+        startServer(newPort, retries - 1);
+      }, 2000);
+    } else if (retries <= 0) {
+      console.error('❌ All port attempts failed. Exiting...');
+      process.exit(1);
+    }
+  });
+
+  return server;
+}
+
+// Start server with retry mechanism
+const server = startServer();
 
 process.on('SIGTERM', () => {
   console.log('🛑 Server kapatılıyor...');
