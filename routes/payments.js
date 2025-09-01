@@ -23,7 +23,7 @@ router.post('/create-invoice', authenticateToken, async (req, res) => {
       console.error('API_KEY:', CRYPTOMUS_API_KEY ? 'Mevcut' : 'Eksik');
       console.error('MERCHANT_ID:', CRYPTOMUS_MERCHANT_ID ? 'Mevcut' : 'Eksik');
 
-      return res.status(500).json({ 
+      return res.status(500).json({
         error: 'Cryptomus API bilgileri eksik. Lütfen Secrets aracında API bilgilerini kontrol edin.',
         details: {
           apiKey: CRYPTOMUS_API_KEY ? 'OK' : 'MISSING',
@@ -230,6 +230,70 @@ router.get('/status/:paymentId', authenticateToken, async (req, res) => {
   } catch (error) {
     console.error('Payment status check error:', error);
     res.status(500).json({ error: 'Ödeme durumu kontrol edilemedi' });
+  }
+});
+
+// API key kontrolü endpoint'i
+router.get('/check-api', async (req, res) => {
+  try {
+    const apiKey = process.env.CRYPTOMUS_API_KEY;
+    const merchantId = process.env.CRYPTOMUS_MERCHANT_ID;
+
+    console.log('🔑 API Key kontrol ediliyor...');
+    console.log('API Key var mı:', !!apiKey);
+    console.log('Merchant ID var mı:', !!merchantId);
+
+    if (!apiKey || !merchantId) {
+      return res.status(400).json({
+        success: false,
+        error: 'API bilgileri eksik',
+        details: {
+          hasApiKey: !!apiKey,
+          hasMerchantId: !!merchantId
+        }
+      });
+    }
+
+    // Test API çağrısı yapalım
+    const testData = {
+      amount: '1',
+      currency: 'USD',
+      order_id: 'test_' + Date.now(),
+      url_return: 'https://workspace.plusdijital54.replit.dev/dashboard.html',
+      url_callback: 'https://workspace.plusdijital54.replit.dev/api/payments/cryptomus-webhook'
+    };
+
+    const sign = createCryptomusSignature(testData, apiKey);
+
+    const response = await fetch('https://api.cryptomus.com/v1/payment', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'merchant': merchantId,
+        'sign': sign
+      },
+      body: JSON.stringify(testData)
+    });
+
+    const result = await response.json();
+
+    console.log('📊 Cryptomus API Test Sonucu:', result);
+
+    res.json({
+      success: response.ok,
+      apiKeyValid: !!apiKey,
+      merchantIdValid: !!merchantId,
+      apiResponse: result,
+      message: response.ok ? 'API bağlantısı başarılı! ✅' : 'API bağlantısında sorun var ❌'
+    });
+
+  } catch (error) {
+    console.error('❌ API kontrol hatası:', error);
+    res.status(500).json({
+      success: false,
+      error: 'API kontrol edilemedi',
+      details: error.message
+    });
   }
 });
 
