@@ -1259,46 +1259,45 @@ function updateSpentBudget() {
         let completedOrders = 0;
         let pendingOrders = 0;
         let totalProducts = 0;
-
-    const currentMonth = new Date().getMonth();
-    const currentYear = new Date().getFullYear();
-    const platforms = { etsy: 0, ebay: 0, fiverr: 0 };
-    const monthlySpending = [];
-
-    orders.forEach((order, index) => {
-        try {
-            // Null/undefined kontrolleri
-            if (!order || typeof order !== 'object') {
-                console.warn(`⚠️ Geçersiz sipariş verisi index ${index}:`, order);
-                return;
-            }
-
-            const orderDate = new Date(order.createdAt || order.timestamp || Date.now());
-            const price = parseFloat(order.totalPrice || 0);
-            const comments = parseInt(order.commentCount || 0);
-
-            // Platform sayısını artır
-            if (order.platform && platforms.hasOwnProperty(order.platform)) {
-                platforms[order.platform]++;
-            }
-
-        // Durum bazlı sayım
-        if (order.status === 'completed') completedOrders++;
-        if (order.status === 'pending' || order.status === 'processing') pendingOrders++;
-
-        totalProducts++;
-
-        // Bu ay harcaması
-        if (orderDate.getMonth() === currentMonth && orderDate.getFullYear() === currentYear) {
-            totalSpent += price;
-            totalComments += comments;
-        }
-
-        // Toplam yorum sayısını hesapla (tüm zamanlar)
         let allTimeComments = 0;
-        orders.forEach(order => {
-            const comments = parseInt(order.commentCount || 0);
-            allTimeComments += comments;
+
+        const currentMonth = new Date().getMonth();
+        const currentYear = new Date().getFullYear();
+        const platforms = { etsy: 0, ebay: 0, fiverr: 0 };
+
+        orders.forEach((order, index) => {
+            try {
+                // Null/undefined kontrolleri
+                if (!order || typeof order !== 'object') {
+                    console.warn(`⚠️ Geçersiz sipariş verisi index ${index}:`, order);
+                    return;
+                }
+
+                const orderDate = new Date(order.createdAt || order.timestamp || Date.now());
+                const price = parseFloat(order.totalPrice || 0);
+                const comments = parseInt(order.commentCount || 0);
+
+                // Platform sayısını artır
+                if (order.platform && platforms.hasOwnProperty(order.platform)) {
+                    platforms[order.platform]++;
+                }
+
+                // Durum bazlı sayım
+                if (order.status === 'completed') completedOrders++;
+                if (order.status === 'pending' || order.status === 'processing') pendingOrders++;
+
+                totalProducts++;
+                allTimeComments += comments;
+
+                // Bu ay harcaması
+                if (orderDate.getMonth() === currentMonth && orderDate.getFullYear() === currentYear) {
+                    totalSpent += price;
+                    totalComments += comments;
+                }
+
+            } catch (orderError) {
+                console.error(`❌ Sipariş ${index} işleme hatası:`, orderError, order);
+            }
         });
 
         // Stat kartlarını güncelle
@@ -1316,16 +1315,12 @@ function updateSpentBudget() {
         });
 
         console.log('💰 Dashboard istatistikleri güncellendi:', {
-                totalSpent,
-                allTimeComments,
-                totalProducts,
-                completedOrders,
-                pendingOrders
-            });
-        } catch (orderError) {
-            console.error(`❌ Sipariş ${index} işleme hatası:`, orderError, order);
-        }
-    });
+            totalSpent,
+            allTimeComments,
+            totalProducts,
+            completedOrders,
+            pendingOrders
+        });
 
     } catch (error) {
         console.error('❌ Budget güncelleme hatası:', error);
