@@ -93,13 +93,22 @@ document.addEventListener('DOMContentLoaded', function() {
 function initializeDashboard() {
     console.log('🚀 Dashboard başlatılıyor...');
 
-    // Admin panel ile senkronizasyonu başlat
-    initializeAdminSync();
+    try {
+        // Admin panel ile senkronizasyonu başlat
+        initializeAdminSync();
 
-    // Charts'ı başlat (eğer canvas elementleri varsa)
-    setTimeout(() => {
-        initializeCharts();
-    }, 1000);
+        // Charts'ı başlat (eğer canvas elementleri varsa)
+        setTimeout(() => {
+            try {
+                initializeCharts();
+            } catch (chartError) {
+                console.error('📊 Chart başlatma hatası:', chartError);
+            }
+        }, 1000);
+    } catch (error) {
+        console.error('❌ Dashboard başlatma hatası:', error);
+        showAlert('Dashboard başlatılırken bir hata oluştu', 'error');
+    }
 }
 
 // Charts initialization
@@ -1234,28 +1243,44 @@ function updateDashboardStats() {
 
 // Harcanan bütçe verilerini güncelleme
 function updateSpentBudget() {
-    // Sipariş verilerinden toplam harcamayı hesapla
-    const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-    let totalSpent = 0;
-    let totalComments = 0;
-    let completedOrders = 0;
-    let pendingOrders = 0;
-    let totalProducts = 0;
+    try {
+        // Sipariş verilerinden toplam harcamayı hesapla
+        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        
+        // Veri doğrulama
+        if (!Array.isArray(orders)) {
+            console.warn('⚠️ Orders verisi array değil, boş array kullanılıyor');
+            localStorage.setItem('userOrders', JSON.stringify([]));
+            return;
+        }
+
+        let totalSpent = 0;
+        let totalComments = 0;
+        let completedOrders = 0;
+        let pendingOrders = 0;
+        let totalProducts = 0;
 
     const currentMonth = new Date().getMonth();
     const currentYear = new Date().getFullYear();
     const platforms = { etsy: 0, ebay: 0, fiverr: 0 };
     const monthlySpending = [];
 
-    orders.forEach(order => {
-        const orderDate = new Date(order.createdAt || order.timestamp);
-        const price = parseFloat(order.totalPrice || 0);
-        const comments = parseInt(order.commentCount || 0);
+    orders.forEach((order, index) => {
+        try {
+            // Null/undefined kontrolleri
+            if (!order || typeof order !== 'object') {
+                console.warn(`⚠️ Geçersiz sipariş verisi index ${index}:`, order);
+                return;
+            }
 
-        // Platform sayısını artır
-        if (platforms.hasOwnProperty(order.platform)) {
-            platforms[order.platform]++;
-        }
+            const orderDate = new Date(order.createdAt || order.timestamp || Date.now());
+            const price = parseFloat(order.totalPrice || 0);
+            const comments = parseInt(order.commentCount || 0);
+
+            // Platform sayısını artır
+            if (order.platform && platforms.hasOwnProperty(order.platform)) {
+                platforms[order.platform]++;
+            }
 
         // Durum bazlı sayım
         if (order.status === 'completed') completedOrders++;
@@ -1291,25 +1316,42 @@ function updateSpentBudget() {
         });
 
         console.log('💰 Dashboard istatistikleri güncellendi:', {
-            totalSpent,
-            allTimeComments,
-            totalProducts,
-            completedOrders,
-            pendingOrders
-        });
+                totalSpent,
+                allTimeComments,
+                totalProducts,
+                completedOrders,
+                pendingOrders
+            });
+        } catch (orderError) {
+            console.error(`❌ Sipariş ${index} işleme hatası:`, orderError, order);
+        }
     });
+
+    } catch (error) {
+        console.error('❌ Budget güncelleme hatası:', error);
+        // Hata durumunda varsayılan değerlerle UI'yi güncelle
+        updateStatCard(1, 0, 'Toplam Yorumlar', 'fas fa-comment');
+        updateStatCard(2, '0.0', 'Ortalama Rating', 'fas fa-star');
+        updateStatCard(3, '$0', 'Bu Ay Harcanan', 'fas fa-credit-card');
+    }
 }
 
 function updateStatCard(index, value, label, icon) {
-    const statCard = document.querySelector(`.stat-card:nth-child(${index})`);
-    if (statCard) {
-        const numberEl = statCard.querySelector('.stat-number');
-        const labelEl = statCard.querySelector('.stat-label');
-        const iconEl = statCard.querySelector('.stat-icon i');
+    try {
+        const statCard = document.querySelector(`.stat-card:nth-child(${index})`);
+        if (statCard) {
+            const numberEl = statCard.querySelector('.stat-number');
+            const labelEl = statCard.querySelector('.stat-label');
+            const iconEl = statCard.querySelector('.stat-icon i');
 
-        if (numberEl) numberEl.textContent = value;
-        if (labelEl) labelEl.textContent = label;
-        if (iconEl) iconEl.className = icon;
+            if (numberEl) numberEl.textContent = value || '0';
+            if (labelEl) labelEl.textContent = label || '';
+            if (iconEl) iconEl.className = icon || 'fas fa-question';
+        } else {
+            console.warn(`⚠️ Stat card bulunamadı: ${index}`);
+        }
+    } catch (error) {
+        console.error(`❌ Stat card ${index} güncelleme hatası:`, error);
     }
 }
 
@@ -1422,15 +1464,32 @@ function loadOrdersData() {
 
 // Siparişleri görüntüleme fonksiyonu
 function updateOrdersDisplay() {
-    const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-    const ordersContainer = document.querySelector('.orders-container');
-    const emptyOrders = document.querySelector('.empty-orders');
+    try {
+        let orders = [];
+        try {
+            const ordersData = localStorage.getItem('userOrders');
+            if (ordersData && ordersData !== 'null' && ordersData !== 'undefined') {
+                orders = JSON.parse(ordersData);
+                if (!Array.isArray(orders)) {
+                    console.warn('⚠️ Orders verisi array değil, boş array kullanılıyor');
+                    orders = [];
+                    localStorage.setItem('userOrders', JSON.stringify([]));
+                }
+            }
+        } catch (parseError) {
+            console.error('❌ Orders parse hatası:', parseError);
+            orders = [];
+            localStorage.setItem('userOrders', JSON.stringify([]));
+        }
 
-    if (orders.length === 0) {
-        if (emptyOrders) emptyOrders.style.display = 'block';
-        if (ordersContainer) ordersContainer.innerHTML = '';
-        return;
-    }
+        const ordersContainer = document.querySelector('.orders-container');
+        const emptyOrders = document.querySelector('.empty-orders');
+
+        if (orders.length === 0) {
+            if (emptyOrders) emptyOrders.style.display = 'block';
+            if (ordersContainer) ordersContainer.innerHTML = '';
+            return;
+        }
 
     if (emptyOrders) emptyOrders.style.display = 'none';
 
@@ -2349,23 +2408,32 @@ function showAlert(message, type = 'info') {
 
 // User data helper function
 function getUserData() {
-    const storedUser = localStorage.getItem('trustreviewz_user');
-    if (storedUser) {
-        try {
-            const user = JSON.parse(storedUser);
-            return {
-                name: `${user.first_name || 'Kullanıcı'} ${user.last_name || ''}`.trim(),
-                email: user.email || 'user@example.com',
-                plan: user.plan || 'Pro Plan'
-            };
-        } catch (error) {
-            console.error('User data parse hatası:', error);
+    try {
+        const storedUser = localStorage.getItem('trustreviewz_user');
+        if (storedUser && storedUser !== 'null' && storedUser !== 'undefined') {
+            try {
+                const user = JSON.parse(storedUser);
+                if (user && typeof user === 'object') {
+                    return {
+                        name: `${user.first_name || 'Kullanıcı'} ${user.last_name || ''}`.trim(),
+                        email: user.email || 'user@example.com',
+                        plan: user.plan || 'Pro Plan'
+                    };
+                }
+            } catch (parseError) {
+                console.error('User data parse hatası:', parseError);
+                // Bozuk veriyi temizle
+                localStorage.removeItem('trustreviewz_user');
+            }
         }
+    } catch (error) {
+        console.error('❌ getUserData hatası:', error);
     }
 
+    // Varsayılan değerler
     return {
-        name: 'Ahmet Yılmaz',
-        email: 'ahmet.yilmaz@email.com',
+        name: 'Kullanıcı',
+        email: 'user@example.com',
         plan: 'Pro Plan'
     };
 }
