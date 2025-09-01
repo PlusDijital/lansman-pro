@@ -58,23 +58,23 @@ document.addEventListener('DOMContentLoaded', function() {
         updateDashboardStats();
         updateSpentBudget();
 
-        // Ana sayfa için dashboard bölümünü başlangıçta göster
-        showSection('dashboard');
+        // Varsayılan olarak rating-maker bölümünü göster ve navigasyonu ayarla
+        showSection('rating-maker');
 
-        // Sol panelde dashboard'ı aktif et
+        // Sol panelde rating-maker'ı aktif et
         const navItems = document.querySelectorAll('.nav-item');
         navItems.forEach(item => item.classList.remove('active'));
-        const dashboardNavItem = document.querySelector('.nav-item[data-section="dashboard"]');
-        if (dashboardNavItem) {
-            dashboardNavItem.classList.add('active');
+        const ratingMakerNavItem = document.querySelector('.nav-item[data-section="rating-maker"]');
+        if (ratingMakerNavItem) {
+            ratingMakerNavItem.classList.add('active');
         }
 
         // Mobil navigasyonu da güncelle
         const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
         mobileNavItems.forEach(item => item.classList.remove('active'));
-        const dashboardMobileNavItem = document.querySelector('.mobile-nav-item[data-section="dashboard"]');
-        if (dashboardMobileNavItem) {
-            dashboardMobileNavItem.classList.add('active');
+        const ratingMakerMobileNavItem = document.querySelector('.mobile-nav-item[data-section="rating-maker"]');
+        if (ratingMakerMobileNavItem) {
+            ratingMakerMobileNavItem.classList.add('active');
         }
 
         // Hoş geldin mesajı
@@ -86,13 +86,6 @@ document.addEventListener('DOMContentLoaded', function() {
     } catch (error) {
         console.error('❌ Dashboard yüklenirken hata:', error);
         showAlert('Dashboard yüklenirken bir hata oluştu', 'error');
-        
-        // Hata durumunda da en azından dashboard bölümünü göster
-        try {
-            showSection('dashboard');
-        } catch (fallbackError) {
-            console.error('❌ Fallback section gösterimi de başarısız:', fallbackError);
-        }
     }
 });
 
@@ -2288,53 +2281,6 @@ function initializeNotifications() {
 
     // Initial update of notification count
     updateNotificationCount();
-}
-
-// Live Chat initialization
-function initializeLiveChat() {
-    console.log('💬 Live chat başlatıldı');
-    
-    // Chat window'u başlangıçta gizle
-    const chatWindow = document.getElementById('chatWindow');
-    if (chatWindow) {
-        chatWindow.style.display = 'none';
-    }
-}
-
-// Chat toggle function
-function toggleChat() {
-    const chatWindow = document.getElementById('chatWindow');
-    if (chatWindow) {
-        if (chatWindow.style.display === 'none' || chatWindow.style.display === '') {
-            chatWindow.style.display = 'flex';
-        } else {
-            chatWindow.style.display = 'none';
-        }
-    }
-}
-
-// Notification functions
-function toggleNotifications() {
-    console.log('🔔 Notification panel toggle');
-    // Implementation placeholder
-}
-
-function toggleUserMenu() {
-    console.log('👤 User menu toggle');
-    // Implementation placeholder
-}
-
-function updateNotificationCount() {
-    const notificationBadge = document.querySelector('.notification-badge');
-    if (notificationBadge) {
-        notificationBadge.textContent = '0';
-    }
-}
-
-function addNotification(type, title, message) {
-    console.log(`🔔 Yeni bildirim: ${type} - ${title}: ${message}`);
-    // Simple implementation - just show as alert for now
-    showAlert(`${title}: ${message}`, type);
 }
 
 function showNotifications() {

@@ -351,15 +351,6 @@ body {
     display: block;
 }
 
-/* Dashboard section'ının varsayılan olarak görünür olmasını sağla */
-#dashboard {
-    display: block;
-}
-
-#dashboard.active {
-    display: block;
-}
-
 /* Stats Grid */
 .stats-grid {
     display: grid;
