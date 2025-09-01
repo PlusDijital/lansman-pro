@@ -1328,7 +1328,9 @@ function updateSpentBudget() {
         updateStatCard(1, 0, 'Toplam Yorumlar', 'fas fa-comment');
         updateStatCard(2, '0.0', 'Ortalama Rating', 'fas fa-star');
         updateStatCard(3, '$0', 'Bu Ay Harcanan', 'fas fa-credit-card');
-    }
+
+    } catch (error) {
+        console.error('❌ Budget güncelleme hatası:', error);
         // Hata durumunda varsayılan değerlerle UI'yi güncelle
         updateStatCard(1, 0, 'Toplam Yorumlar', 'fas fa-comment');
         updateStatCard(2, '0.0', 'Ortalama Rating', 'fas fa-star');
