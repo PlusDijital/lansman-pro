@@ -1,0 +1,639 @@
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+trust:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+trust:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+trust:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+ 
+      /////////////////////
+   ///////////////////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////        Curious and driven?
+  ///////////////@@@@@@@///////        Work with us!
+  ///////////////@@@@@@@///////
+  ///////////////@@@@@@@///////        https://join.replit.com/hack.with.us
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@#//////////////
+   ///////////////////////////
+      /////////////////////
+      
+ [LaunchDarkly] LaunchDarkly client initialized
+ Refused to load the font 'https://js.stripe.com/resources/colfax/Colfax-Medium.woff' because it violates the following Content Security Policy directive: "font-src 'none'".
+
+(anonim) @ paletteBuilder.js:1
+ Refused to load the font 'https://js.stripe.com/resources/colfax/Colfax-Medium.woff' because it violates the following Content Security Policy directive: "font-src 'none'".
+
+(anonim) @ paletteBuilder.js:1
+ [Report Only] Refused to load the font 'https://js.stripe.com/resources/colfax/Colfax-Medium.woff' because it violates the following Content Security Policy directive: "font-src 'none'".
+
+ [Report Only] Refused to load the font 'https://js.stripe.com/resources/colfax/Colfax-Medium.woff' because it violates the following Content Security Policy directive: "font-src 'none'".
+
+ Refused to load the font 'https://js.stripe.com/resources/colfax/Colfax-Medium.woff' because it violates the following Content Security Policy directive: "font-src 'none'".
+
+(anonim) @ paletteBuilder.js:1
+ Refused to load the font 'https://js.stripe.com/resources/colfax/Colfax-Medium.woff' because it violates the following Content Security Policy directive: "font-src 'none'".
+
+(anonim) @ paletteBuilder.js:1
+trust:1 Banner not shown: beforeinstallpromptevent.preventDefault() called. The page must call beforeinstallpromptevent.prompt() to show the banner.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+WARNING: Too many active WebGL contexts. Oldest context will be lost.
+ webglcontextlost event received
+ webglcontextlost event received
+ webglcontextlost event received
+ webglcontextlost event received
+ webglcontextlost event received
+ webglcontextlost event received
+ webglcontextlost event received
+ webglcontextlost event received
+ webglcontextlost event received
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+ Unrecognized feature: 'ambient-light-sensor'.
+_ @ framework-3a1928e6e5eb0c38.js:1
+ Unrecognized feature: 'battery'.
+_ @ framework-3a1928e6e5eb0c38.js:1
+ Unrecognized feature: 'execution-while-not-rendered'.
+_ @ framework-3a1928e6e5eb0c38.js:1
+ Unrecognized feature: 'execution-while-out-of-viewport'.
+_ @ framework-3a1928e6e5eb0c38.js:1
+ Unrecognized feature: 'layout-animations'.
+_ @ framework-3a1928e6e5eb0c38.js:1
+ Unrecognized feature: 'legacy-image-formats'.
+_ @ framework-3a1928e6e5eb0c38.js:1
+ Unrecognized feature: 'navigation-override'.
+_ @ framework-3a1928e6e5eb0c38.js:1
+ Unrecognized feature: 'oversized-images'.
+_ @ framework-3a1928e6e5eb0c38.js:1
+ Unrecognized feature: 'publickey-credentials'.
+_ @ framework-3a1928e6e5eb0c38.js:1
+ Unrecognized feature: 'speaker-selection'.
+_ @ framework-3a1928e6e5eb0c38.js:1
+ Unrecognized feature: 'unoptimized-images'.
+_ @ framework-3a1928e6e5eb0c38.js:1
+ Unrecognized feature: 'unsized-media'.
+_ @ framework-3a1928e6e5eb0c38.js:1
+ Unrecognized feature: 'pointer-lock'.
+_ @ framework-3a1928e6e5eb0c38.js:1
+ Allow attribute will take precedence over 'allowfullscreen'.
+_ @ framework-3a1928e6e5eb0c38.js:1
+ Allow attribute will take precedence over 'allowpaymentrequest'.
+_ @ framework-3a1928e6e5eb0c38.js:1
+ webgl context not restored; firing onContextLoss
+(anonim) @ _app-79c4884e7591986f.js:38
+ webgl context not restored; firing onContextLoss
+(anonim) @ _app-79c4884e7591986f.js:38
+ webgl context not restored; firing onContextLoss
+(anonim) @ _app-79c4884e7591986f.js:38
+ webgl context not restored; firing onContextLoss
+(anonim) @ _app-79c4884e7591986f.js:38
+ webgl context not restored; firing onContextLoss
+(anonim) @ _app-79c4884e7591986f.js:38
+ webgl context not restored; firing onContextLoss
+(anonim) @ _app-79c4884e7591986f.js:38
+ webgl context not restored; firing onContextLoss
+(anonim) @ _app-79c4884e7591986f.js:38
+ webgl context not restored; firing onContextLoss
+(anonim) @ _app-79c4884e7591986f.js:38
+ webgl context not restored; firing onContextLoss
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ stallwart: failed ping 1
+ stallwart: failed ping 2
+ stallwart: failed ping 3
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ stallwart: failed ping 1
+ stallwart: failed ping 2
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ stallwart: failed ping 1
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Afetch%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A646eaa86&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=723c8b78-29a0-4a25-927a-cfc26d83ce75:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Axhr%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A646eaa86&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=b4360518-610e-46f8-97a4-53914c671a31:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Afetch%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A646eaa86%2Cretry_count%3A1%2Cretry_after%3A0&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=92b01c74-2eb8-484f-92f2-89e34bb78b05:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Axhr%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A646eaa86%2Cretry_count%3A1%2Cretry_after%3A0&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=ba5bb954-33e6-4e51-b6e2-26708f79146e:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Afetch%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A646eaa86%2Cretry_count%3A2%2Cretry_after%3A0&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=1403ddf9-4c3e-4f1b-bd63-c2e17f041dd3:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Axhr%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A646eaa86%2Cretry_count%3A2%2Cretry_after%3A0&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=17071228-36c8-4b9c-ae72-c2370d0cada6:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Afetch%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A646eaa86%2Cretry_count%3A3%2Cretry_after%3A0&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=82bb2679-dfb6-4925-9992-1cc48ddc52b1:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Axhr%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A646eaa86%2Cretry_count%3A3%2Cretry_after%3A0&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=3cbceb05-8a55-4e5f-8b8d-6cb185319e65:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+sp.replit.com/v1/m:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+ Error sending segment performance metrics 
+(anonim) @ _app-79c4884e7591986f.js:38
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+events.launchdarkly.com/events/bulk/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+events.launchdarkly.com/events/diagnostic/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+events.launchdarkly.com/events/diagnostic/62b35a865152ab14c5942820:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Afetch%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A646eaa86%2Cretry_count%3A4%2Cretry_after%3A0&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=c131be6a-78d0-48f2-9664-55f0ab603574:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Axhr%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3A646eaa86%2Cretry_count%3A4%2Cretry_after%3A0&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=497d7d6b-782e-4120-a735-fdf81e52e712:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+graphql:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+ WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonim) @ _app-79c4884e7591986f.js:25
+graphql:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+graphql:1  Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+ WebSocket connection to 'wss://replit.com/graphql_subscriptions' failed: 
+(anonim) @ _app-79c4884e7591986f.js:25
+ WebSocket connection to 'wss://eval.pike.platform.replit.com/wsv2/v2.public.Q2dZSXJNL1l4UVlTQmdqTDY5akZCaUlFY0dsclpUQUFPdW9DQ2lSaVpUSmpNV05oTlMwNU9HWTVMVFJpTVdJdE9UY3pOaTB5TURBMU16RTNaV0ZoT0RrU0EyNXBlQm9XY21Wd2JHbDBMWEpsY0d3dFptbHNaWE10Y0dsclpTSUZkSEoxYzNRcURYQnNkWE5rYVdwcGRHRnNOVFJDVGdvWGNtVndiR2wwTFhKbGNHd3RZbXh2WTJ0ekxYQnBhMlVTRlhKbGNHeHBkQzF5WlhCc0xXMWxkR0V0Y0dsclpSb2NjbVZ3YkdsMExXMWhjbWRoY21sdVpTMWliRzlqYTNNdGNHbHJaVW9IQ0lITDh4TVFBVkFBV2c5cGJuUmxiblJmWW5WemFXNWxjM05hRW05dVltOWhjbVJwYm1kZmFtOWlYMlZ1WjFvWGIyNWliMkZ5WkdsdVoxOXliMnhsWDIxaGJtRm5aWEpxZEhzaWNtOXZkRTl5YVdkcGJsSmxjR3hTWld4bFlYTmxTV1FpT2lJNE9HTmhOVGxrTXkwNE5qUTNMVFJpWW1ZdE9XUmtPQzAzWVdReU9XUXhaR016WkdFaUxDSnliMjkwVDNKcFoybHVVbVZ3YkZWeWJDSTZJaTlBY21Wd2JHbDBMMGhVVFV3dFExTlRMVXBUTFZOMFlYUnBZeUo5ZUFCU0l3Z0JFSUNBZ0lBZ0dRQUFBQUFBQUJCQUlRQUFBQUFBQUJCQUtJQ0FnSURJQVRBQ1lBTnFGQWlCeS9NVEVnMXdiSFZ6WkdscWFYUmhiRFUwZ2dFQ0tnQ2FBUW9LQ0RBdU1DNHhOamsyb0FFQqkFlGdbMT2LYg2MEvSRg7fhFhUFjx08BNOLNmmfwhLJ8bu_dZfbseUEqJKoIEhSLkI2SBYzP6m17XaGawN-cAc.Q2dad2NtOWtPak1pQ25KbGNHeHBkQzVqYjIwPQ' failed: 
+(anonim) @ 7420-62057674f7cd3b5b.js:1
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ stallwart: failed ping 1
+ stallwart: failed ping 1
+ stallwart: failed ping 2
+ stallwart: failed ping 1
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ stallwart: failed ping 1
+ stallwart: failed ping 1
+ stallwart: failed ping 1
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ stallwart: failed ping 1
+ stallwart: failed ping 1
+ stallwart: failed ping 1
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ stallwart: failed ping 1
+ stallwart: failed ping 2
+ stallwart: failed ping 3
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ stallwart: failed ping 1
+ stallwart: failed ping 1
+ stallwart: failed ping 1
+ stallwart: failed ping 1
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ stallwart: failed ping 1
+ stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 2
+stallwart.build.js:1 stallwart: failed ping 3
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 1
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ stallwart: failed ping 1
+ stallwart: failed ping 1
+ stallwart: failed ping 1
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ stallwart: failed ping 1
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ stallwart: failed ping 1
+ stallwart: failed ping 1
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+ 
+(anonim) @ _app-79c4884e7591986f.js:38
+_app-79c4884e7591986f.js:38 MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 transparentReconnect listeners added. Use emitter.setMaxListeners() to increase limit
+    at l (2255-af736c05dc620472.js:1:63056)
+    at f.addListener (2255-af736c05dc620472.js:1:65942)
+    at h (7276-f732062e59e10687.js:1:44700)
+    at Object.watchTextFile (7276-f732062e59e10687.js:1:47534)
+    at 5097-6dd951fcb7953e27.js:1:2257080
+    at Array.map (<anonymous>)
+    at 5097-6dd951fcb7953e27.js:1:2257055
+    at oO (framework-3a1928e6e5eb0c38.js:1:125387)
+    at uB (framework-3a1928e6e5eb0c38.js:1:154382)
+    at framework-3a1928e6e5eb0c38.js:1:152768
+    at uO (framework-3a1928e6e5eb0c38.js:1:152834)
+    at u_ (framework-3a1928e6e5eb0c38.js:1:137498)
+    at r6 (framework-3a1928e6e5eb0c38.js:1:86196)
+    at framework-3a1928e6e5eb0c38.js:1:134876
+(anonim) @ _app-79c4884e7591986f.js:38
+_app-79c4884e7591986f.js:38 MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 changes listeners added. Use emitter.setMaxListeners() to increase limit
+    at l (2255-af736c05dc620472.js:1:63056)
+    at f.addListener (2255-af736c05dc620472.js:1:65942)
+    at h (7276-f732062e59e10687.js:1:46586)
+    at Object.watchTextFile (7276-f732062e59e10687.js:1:47534)
+    at 5097-6dd951fcb7953e27.js:1:2257080
+    at Array.map (<anonymous>)
+    at 5097-6dd951fcb7953e27.js:1:2257055
+    at oO (framework-3a1928e6e5eb0c38.js:1:125387)
+    at uB (framework-3a1928e6e5eb0c38.js:1:154382)
+    at framework-3a1928e6e5eb0c38.js:1:152768
+    at uO (framework-3a1928e6e5eb0c38.js:1:152834)
+    at u_ (framework-3a1928e6e5eb0c38.js:1:137498)
+    at r6 (framework-3a1928e6e5eb0c38.js:1:86196)
+    at framework-3a1928e6e5eb0c38.js:1:134876
+(anonim) @ _app-79c4884e7591986f.js:38
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 1
+workspace_iframe.html?initialPath=%2F&id=%3Aru5%3A:32 Unrecognized feature: 'ambient-light-sensor'.
+workspace_iframe.html?initialPath=%2F&id=%3Aru5%3A:32 Unrecognized feature: 'battery'.
+workspace_iframe.html?initialPath=%2F&id=%3Aru5%3A:32 Unrecognized feature: 'execution-while-not-rendered'.
+workspace_iframe.html?initialPath=%2F&id=%3Aru5%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.
+workspace_iframe.html?initialPath=%2F&id=%3Aru5%3A:32 Unrecognized feature: 'layout-animations'.
+workspace_iframe.html?initialPath=%2F&id=%3Aru5%3A:32 Unrecognized feature: 'legacy-image-formats'.
+workspace_iframe.html?initialPath=%2F&id=%3Aru5%3A:32 Unrecognized feature: 'navigation-override'.
+workspace_iframe.html?initialPath=%2F&id=%3Aru5%3A:32 Unrecognized feature: 'oversized-images'.
+workspace_iframe.html?initialPath=%2F&id=%3Aru5%3A:32 Unrecognized feature: 'publickey-credentials'.
+workspace_iframe.html?initialPath=%2F&id=%3Aru5%3A:32 Unrecognized feature: 'speaker-selection'.
+workspace_iframe.html?initialPath=%2F&id=%3Aru5%3A:32 Unrecognized feature: 'unoptimized-images'.
+workspace_iframe.html?initialPath=%2F&id=%3Aru5%3A:32 Unrecognized feature: 'unsized-media'.
+workspace_iframe.html?initialPath=%2F&id=%3Aru5%3A:32 Allow attribute will take precedence over 'allowfullscreen'.
+workspace_iframe.html?initialPath=%2F&id=%3Aru5%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.
+(dizin):1 Refused to display 'https://be2c1ca5-98f9-4b1b-9736-2005317eaa89-00-h9twhurjczu4.pike.replit.dev/' in a frame because it set 'X-Frame-Options' to 'sameorigin'.
+stallwart.build.js:1 stallwart: failed ping 1
+stallwart.build.js:1 stallwart: failed ping 1
