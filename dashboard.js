@@ -1517,15 +1517,27 @@ function showPaymentWhatsAppPopup(orderData, totalPrice) {
     const modalHTML = `
         <div class="whatsapp-payment-popup-overlay" id="whatsappPaymentPopup" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn 0.3s ease;">
             <div class="whatsapp-payment-popup" style="background: linear-gradient(135deg, var(--card-bg), rgba(37, 38, 64, 0.95)); border: 2px solid var(--primary-color); border-radius: var(--border-radius); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 500px; padding: 2rem; text-align: center; position: relative; animation: slideUp 0.3s ease;">
-                <div class="popup-icon" style="width: 80px; height: 80px; background: linear-gradient(135deg, #25D366, #128C7E); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 8px 30px rgba(37, 211, 102, 0.3);">
-                    <i class="fab fa-whatsapp" style="font-size: 2.5rem; color: white;"></i>
+                <div class="popup-icon" style="width: 80px; height: 80px; background: linear-gradient(135deg, #f7931a, #ff6b00); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 8px 30px rgba(247, 147, 26, 0.3);">
+                    <i class="fab fa-bitcoin" style="font-size: 2.5rem; color: white;"></i>
                 </div>
 
                 <h3 style="color: var(--text-primary); margin-bottom: 1rem; font-size: 1.5rem;">Siparişiniz Başarıyla Oluşturuldu! 🎉</h3>
 
                 <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6;">
-                    Ödeme işleminizi tamamlamak için müşteri temsilcimiz ile WhatsApp üzerinden iletişime geçebilirsiniz.
+                    Ödeme yönteminizi seçin ve güvenli ödemenizi tamamlayın.
                 </p>
+
+                <div style="display: grid; gap: 1rem; margin-bottom: 1.5rem;">
+                    <button onclick="startCryptoPayment('${orderData.id}', '${totalPrice}')" style="background: linear-gradient(135deg, #f7931a, #ff6b00); color: white; border: none; border-radius: 8px; padding: 1rem 2rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(247, 147, 26, 0.3);">
+                        <i class="fab fa-bitcoin"></i>
+                        Kripto Para ile Öde
+                    </button>
+                    
+                    <button onclick="openPaymentWhatsApp()" style="background: linear-gradient(135deg, #25D366, #128C7E); color: white; border: none; border-radius: 8px; padding: 1rem 2rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(37, 211, 102, 0.3);">
+                        <i class="fab fa-whatsapp"></i>
+                        WhatsApp ile İletişim
+                    </button>
+                </div>
 
                 <div style="background: rgba(37, 211, 102, 0.1); border: 1px solid rgba(37, 211, 102, 0.3); border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem;">
                     <p style="color: var(--text-primary); font-weight: 600; margin-bottom: 0.5rem;">
@@ -1537,12 +1549,7 @@ function showPaymentWhatsAppPopup(orderData, totalPrice) {
                     </p>
                 </div>
 
-                <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-                    <button onclick="openPaymentWhatsApp()" style="background: linear-gradient(135deg, #25D366, #128C7E); color: white; border: none; border-radius: 8px; padding: 1rem 2rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(37, 211, 102, 0.3);">
-                        <i class="fab fa-whatsapp"></i>
-                        WhatsApp'a Git
-                    </button>
-
+                <div style="display: flex; gap: 1rem; justify-content: center;">
                     <button onclick="closePaymentWhatsAppPopup()" style="background: rgba(51, 51, 68, 0.4); color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem 2rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
                         Daha Sonra
                     </button>
@@ -1571,6 +1578,90 @@ function closePaymentWhatsAppPopup() {
     if (popup) {
         popup.remove();
     }
+}
+
+async function startCryptoPayment(orderId, amount) {
+    try {
+        const token = localStorage.getItem('trustreviewz_token');
+        
+        showAlert('💰 Kripto ödeme oluşturuluyor...', 'info');
+        
+        const response = await fetch('/api/payments/create-invoice', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                orderId: orderId,
+                amount: parseFloat(amount),
+                currency: 'USD'
+            })
+        });
+
+        const result = await response.json();
+        
+        if (result.success) {
+            closePaymentWhatsAppPopup();
+            showAlert('🚀 Ödeme sayfasına yönlendiriliyorsunuz...', 'success');
+            
+            // Yeni sekmede ödeme sayfasını aç
+            window.open(result.payment_url, '_blank');
+            
+            // Ödeme durumunu kontrol et
+            checkPaymentStatus(result.payment_id);
+            
+        } else {
+            throw new Error(result.error || 'Ödeme oluşturulamadı');
+        }
+        
+    } catch (error) {
+        console.error('Crypto payment error:', error);
+        showAlert('❌ Kripto ödeme oluşturulamadı: ' + error.message, 'error');
+    }
+}
+
+async function checkPaymentStatus(paymentId) {
+    const token = localStorage.getItem('trustreviewz_token');
+    let attempts = 0;
+    const maxAttempts = 60; // 5 dakika kontrol et
+    
+    const checkInterval = setInterval(async () => {
+        try {
+            attempts++;
+            
+            const response = await fetch(`/api/payments/status/${paymentId}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                if (result.status === 'paid') {
+                    clearInterval(checkInterval);
+                    showAlert('🎉 Ödeme başarıyla tamamlandı! Siparişiniz işleme alındı.', 'success');
+                    updateOrdersDisplay();
+                    updateDashboardStats();
+                } else if (result.status === 'failed' || result.status === 'cancel') {
+                    clearInterval(checkInterval);
+                    showAlert('❌ Ödeme başarısız oldu. Lütfen tekrar deneyin.', 'error');
+                }
+            }
+            
+            // 5 dakika sonra kontrol etmeyi bırak
+            if (attempts >= maxAttempts) {
+                clearInterval(checkInterval);
+            }
+            
+        } catch (error) {
+            console.error('Payment status check error:', error);
+            if (attempts >= maxAttempts) {
+                clearInterval(checkInterval);
+            }
+        }
+    }, 5000); // Her 5 saniyede kontrol et
 }
 
 async function syncOrderToAdmin(orderData) {
