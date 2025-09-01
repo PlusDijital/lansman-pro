@@ -1328,13 +1328,6 @@ function updateSpentBudget() {
         updateStatCard(1, 0, 'Toplam Yorumlar', 'fas fa-comment');
         updateStatCard(2, '0.0', 'Ortalama Rating', 'fas fa-star');
         updateStatCard(3, '$0', 'Bu Ay Harcanan', 'fas fa-credit-card');
-
-    } catch (error) {
-        console.error('❌ Budget güncelleme hatası:', error);
-        // Hata durumunda varsayılan değerlerle UI'yi güncelle
-        updateStatCard(1, 0, 'Toplam Yorumlar', 'fas fa-comment');
-        updateStatCard(2, '0.0', 'Ortalama Rating', 'fas fa-star');
-        updateStatCard(3, '$0', 'Bu Ay Harcanan', 'fas fa-credit-card');
     }
 }
 
@@ -2331,7 +2324,15 @@ function showPaymentWhatsAppPopup(orderData, totalPrice) {
         </div>
     `;
 
-    document.body.insertAdjacentHTML('beforeend', popupHTML);
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+function openPaymentWhatsApp() {
+    const message = "Merhaba! Siparişim için ödeme yapmak istiyorum.";
+    const phoneNumber = "905444328433";
+    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, '_blank');
+    closePaymentWhatsAppPopup();
 }
 
 function closePaymentWhatsAppPopup() {
@@ -2630,6 +2631,20 @@ function listenForOrderUpdates() {
 }
 
 // Debug modu toggle fonksiyonu
+function initializeAdminSync() {
+    console.log('🔄 Admin senkronizasyon başlatılıyor...');
+    
+    // Admin verilerini kontrol et
+    try {
+        const adminData = localStorage.getItem('admin-data');
+        if (adminData) {
+            console.log('✅ Admin data bulundu');
+        }
+    } catch (error) {
+        console.error('❌ Admin sync hatası:', error);
+    }
+}
+
 function toggleDashboardDebug() {
     const currentMode = localStorage.getItem('dashboard-debug') === 'true';
     localStorage.setItem('dashboard-debug', !currentMode);
