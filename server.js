@@ -18,7 +18,23 @@ app.set('trust proxy', 1);
 
 // Security middleware
 app.use(helmet({
-  contentSecurityPolicy: false // Disable for development
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https:", "data:"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https:", "data:"],
+      imgSrc: ["'self'", "data:", "https:", "blob:"],
+      fontSrc: ["'self'", "https:", "data:"],
+      connectSrc: ["'self'", "https:", "wss:", "ws:"],
+      mediaSrc: ["'self'", "https:", "data:"],
+      objectSrc: ["'none'"],
+      childSrc: ["'self'", "https:"],
+      workerSrc: ["'self'", "blob:"],
+      frameAncestors: ["'self'", "https://*.replit.dev", "https://*.replit.app"]
+    }
+  },
+  crossOriginEmbedderPolicy: false,
+  frameguard: { action: 'sameorigin' }
 }));
 
 app.use(cors({
