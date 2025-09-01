@@ -1,4 +1,3 @@
-
 const express = require('express');
 const crypto = require('crypto');
 const { authenticateToken } = require('../middleware/auth');
@@ -12,35 +11,60 @@ const CRYPTOMUS_MERCHANT_ID = process.env.CRYPTOMUS_MERCHANT_ID;
 // Create payment invoice
 router.post('/create-invoice', authenticateToken, async (req, res) => {
   try {
-    const { orderId, amount, currency = 'USD' } = req.body;
-    
+    const { amount, currency = 'USD', orderId } = req.body;
+
+    if (!amount || !orderId) {
+      return res.status(400).json({ error: 'Amount ve orderId gerekli' });
+    }
+
+    // API bilgileri kontrolü
     if (!CRYPTOMUS_API_KEY || !CRYPTOMUS_MERCHANT_ID) {
-      return res.status(500).json({ error: 'Cryptomus API bilgileri eksik' });
+      console.error('❌ Cryptomus API bilgileri eksik:');
+      console.error('API_KEY:', CRYPTOMUS_API_KEY ? 'Mevcut' : 'Eksik');
+      console.error('MERCHANT_ID:', CRYPTOMUS_MERCHANT_ID ? 'Mevcut' : 'Eksik');
+
+      return res.status(500).json({ 
+        error: 'Cryptomus API bilgileri eksik. Lütfen Secrets aracında API bilgilerini kontrol edin.',
+        details: {
+          apiKey: CRYPTOMUS_API_KEY ? 'OK' : 'MISSING',
+          merchantId: CRYPTOMUS_MERCHANT_ID ? 'OK' : 'MISSING'
+        }
+      });
     }
 
     const db = await getDatabase();
     const order = await db.get('SELECT * FROM orders WHERE id = ? AND user_id = ?', [orderId, req.user.userId]);
-    
+
     if (!order) {
       return res.status(404).json({ error: 'Sipariş bulunamadı' });
     }
 
     // Cryptomus için payload hazırla
-    const paymentData = {
+    const invoiceData = {
       amount: amount.toString(),
-      currency: currency,
+      currency,
       order_id: `order_${orderId}_${Date.now()}`,
-      url_return: `${process.env.FRONTEND_URL || 'https://revumesh.com'}/payment-success`,
-      url_callback: `${req.protocol}://${req.get('host')}/api/payments/cryptomus-webhook`,
-      is_payment_multiple: false,
-      lifetime: 7200, // 2 saat
-      to_currency: 'USDT' // Varsayılan kripto para
+      merchant: CRYPTOMUS_MERCHANT_ID,
+      url_return: `${process.env.FRONTEND_URL || 'https://workspace.plusdijital54.replit.dev'}/dashboard.html?payment=success`,
+      url_callback: `${process.env.FRONTEND_URL || 'https://workspace.plusdijital54.replit.dev'}/api/payments/cryptomus-webhook`,
+      lifetime: 7200 // 2 saat
     };
 
-    // API imzası oluştur
-    const sign = createCryptomusSignature(paymentData, CRYPTOMUS_API_KEY);
+    // Create signature for Cryptomus API
+    const dataToSign = Buffer.from(JSON.stringify(invoiceData)).toString('base64') + CRYPTOMUS_API_KEY;
+    const sign = crypto
+      .createHash('md5')
+      .update(dataToSign)
+      .digest('hex');
 
-    // Cryptomus API'ye istek gönder
+    console.log('📝 Cryptomus API isteği gönderiliyor:', {
+      url: `${CRYPTOMUS_API_URL}/payment`,
+      merchant: CRYPTOMUS_MERCHANT_ID,
+      orderId,
+      amount,
+      currency
+    });
+
     const response = await fetch(`${CRYPTOMUS_API_URL}/payment`, {
       method: 'POST',
       headers: {
@@ -48,29 +72,35 @@ router.post('/create-invoice', authenticateToken, async (req, res) => {
         'merchant': CRYPTOMUS_MERCHANT_ID,
         'sign': sign
       },
-      body: JSON.stringify(paymentData)
+      body: JSON.stringify(invoiceData)
     });
 
-    const result = await response.json();
+    const data = await response.json();
+    console.log('📥 Cryptomus API yanıtı:', data);
 
-    if (result.state === 0) {
+    if (!response.ok) {
+      console.error('❌ Cryptomus API hatası:', data);
+      throw new Error(data.message || `API Hatası: ${response.status}`);
+    }
+
+    if (data.state === 0) {
       // Ödeme kaydını veritabanına ekle
       await db.run(
         `INSERT INTO payments (order_id, user_id, payment_method, amount, currency, external_id, status, payment_url, created_at)
          VALUES (?, ?, 'cryptomus', ?, ?, ?, 'pending', ?, CURRENT_TIMESTAMP)`,
-        [orderId, req.user.userId, amount, currency, result.result.uuid, result.result.url]
+        [orderId, req.user.userId, amount, currency, data.result.uuid, data.result.url]
       );
 
       res.json({
         success: true,
-        payment_url: result.result.url,
-        payment_id: result.result.uuid,
+        payment_url: data.result.url,
+        payment_id: data.result.uuid,
         amount: amount,
         currency: currency,
         expires_at: new Date(Date.now() + 7200000).toISOString()
       });
     } else {
-      throw new Error(result.message || 'Cryptomus ödeme oluşturma hatası');
+      throw new Error(data.message || 'Cryptomus ödeme oluşturma hatası');
     }
 
   } catch (error) {
@@ -95,7 +125,7 @@ router.post('/cryptomus-webhook', async (req, res) => {
     }
 
     const db = await getDatabase();
-    
+
     // Ödeme kaydını bul
     const payment = await db.get(
       'SELECT * FROM payments WHERE external_id = ?',
@@ -142,7 +172,7 @@ router.post('/cryptomus-webhook', async (req, res) => {
 router.get('/status/:paymentId', authenticateToken, async (req, res) => {
   try {
     const { paymentId } = req.params;
-    
+
     const db = await getDatabase();
     const payment = await db.get(
       'SELECT * FROM payments WHERE external_id = ? AND user_id = ?',
@@ -159,6 +189,13 @@ router.get('/status/:paymentId', authenticateToken, async (req, res) => {
       order_id: payment.order_id
     };
 
+    // API bilgileri kontrolü
+    if (!CRYPTOMUS_API_KEY || !CRYPTOMUS_MERCHANT_ID) {
+      console.error('❌ Cryptomus API bilgileri eksik (status kontrolü):');
+      return res.status(500).json({ error: 'Cryptomus API bilgileri eksik.' });
+    }
+
+
     const sign = createCryptomusSignature(statusData, CRYPTOMUS_API_KEY);
 
     const response = await fetch(`${CRYPTOMUS_API_URL}/payment/info`, {
@@ -172,6 +209,11 @@ router.get('/status/:paymentId', authenticateToken, async (req, res) => {
     });
 
     const result = await response.json();
+
+    if (!response.ok) {
+      console.error('❌ Cryptomus API hatası (status kontrolü):', result);
+      throw new Error(result.message || `API Hatası: ${response.status}`);
+    }
 
     if (result.state === 0) {
       res.json({
