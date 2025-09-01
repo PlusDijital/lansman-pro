@@ -21,17 +21,20 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https:", "data:"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https:", "data:", "blob:"],
       styleSrc: ["'self'", "'unsafe-inline'", "https:", "data:"],
-      imgSrc: ["'self'", "data:", "https:", "blob:"],
-      fontSrc: ["'self'", "https:", "data:"],
-      connectSrc: ["'self'", "https:", "wss:", "ws:"],
+      imgSrc: ["'self'", "data:", "https:", "blob:", "*.qrserver.com", "*.ipify.org"],
+      fontSrc: ["'self'", "https:", "data:", "*.googleapis.com", "*.gstatic.com"],
+      connectSrc: ["'self'", "https:", "wss:", "ws:", "*.ipify.org", "api.qrserver.com"],
       mediaSrc: ["'self'", "https:", "data:"],
       objectSrc: ["'none'"],
       childSrc: ["'self'", "https:"],
       workerSrc: ["'self'", "blob:"],
-      frameAncestors: ["'self'", "https://*.replit.dev", "https://*.replit.app"]
-    }
+      frameAncestors: ["'self'", "https://*.replit.dev", "https://*.replit.app"],
+      baseUri: ["'self'"],
+      formAction: ["'self'"]
+    },
+    reportOnly: false
   },
   crossOriginEmbedderPolicy: false,
   frameguard: { action: 'sameorigin' }
