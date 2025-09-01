@@ -384,9 +384,15 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Loading Animation */
-window.addEventListener('load', function() {
-    document.body.classList.add('loaded');
-});
+.loaded .hero {
+    opacity: 1;
+}
+
+/* Media sizing fix */
+img, video {
+    max-width: 100%;
+    height: auto;
+}
 
 /* Media Queries */
 
@@ -1350,7 +1356,7 @@ window.addEventListener('load', function() {
 }
 
 .faq-answer.active {
-    padding: 24px;
+    padding: 0 24px;
     max-height: 500px;
 }
 
