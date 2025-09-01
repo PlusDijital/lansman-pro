@@ -150,8 +150,31 @@ app.use('/api/*', (req, res) => {
   });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Revumesh Backend Server running on port ${PORT}`);
   console.log(`📊 Health check: http://0.0.0.0:${PORT}/api/health`);
   console.log(`🌐 Frontend URL: ${process.env.FRONTEND_URL}`);
+  console.log(`🌐 External URL: https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.replit.dev`);
+});
+
+server.on('error', (error) => {
+  if (error.code === 'EADDRINUSE') {
+    console.error(`❌ Port ${PORT} kullanımda! Alternatif port deneniyor...`);
+    const altPort = PORT === 5000 ? 3000 : 5000;
+    app.listen(altPort, '0.0.0.0', () => {
+      console.log(`🚀 Server alternative port ${altPort} üzerinde çalışıyor`);
+    });
+  } else {
+    console.error('❌ Server error:', error);
+  }
+});
+
+process.on('SIGTERM', () => {
+  console.log('🛑 Server kapatılıyor...');
+  server.close();
+});
+
+process.on('SIGINT', () => {
+  console.log('🛑 Server kapatılıyor...');
+  server.close();
 });
