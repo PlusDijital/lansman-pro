@@ -58,6 +58,9 @@ document.addEventListener('DOMContentLoaded', function() {
         updateDashboardStats();
         updateSpentBudget();
 
+        // Real-time güncellemeleri başlat
+        initializeRealTimeOrderUpdates();
+
         // Varsayılan olarak rating-maker bölümünü göster ve navigasyonu ayarla
         showSection('rating-maker');
 
@@ -1691,6 +1694,247 @@ function displayProductInfo(product) {
 
         console.log(`✅ Ürün bilgileri görüntülendi: ${productName} - $${productPrice}`);
     }
+}
+
+// Admin panel entegrasyonu için eksik fonksiyonlar
+function getUserData() {
+    try {
+        const userData = localStorage.getItem('trustreviewz_user');
+        if (userData) {
+            return JSON.parse(userData);
+        }
+        // Fallback - token'dan kullanıcı bilgisi çıkar
+        const token = localStorage.getItem('trustreviewz_token');
+        if (token) {
+            try {
+                const payload = JSON.parse(atob(token.split('.')[1]));
+                return {
+                    id: payload.userId,
+                    name: payload.name || 'Kullanıcı',
+                    email: payload.email || 'email@domain.com'
+                };
+            } catch (tokenError) {
+                console.error('Token parse hatası:', tokenError);
+            }
+        }
+        return {
+            id: 'guest',
+            name: 'Misafir Kullanıcı',
+            email: 'guest@domain.com'
+        };
+    } catch (error) {
+        console.error('User data alma hatası:', error);
+        return {
+            id: 'guest',
+            name: 'Misafir Kullanıcı',
+            email: 'guest@domain.com'
+        };
+    }
+}
+
+// Sipariş detayları görüntüleme fonksiyonu
+function viewOrderDetails(orderId) {
+    console.log('🔍 Sipariş detayları görüntüleniyor:', orderId);
+    
+    try {
+        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const order = orders.find(o => o.id == orderId);
+        
+        if (!order) {
+            showAlert('Sipariş bulunamadı!', 'error');
+            return;
+        }
+
+        // Modal oluştur
+        const modalHTML = `
+            <div class="order-details-modal-overlay" id="orderDetailsModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000;">
+                <div class="order-details-modal" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 2px solid #00d4aa; border-radius: 16px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; position: relative;">
+                    <div class="modal-header" style="padding: 2rem; border-bottom: 1px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between;">
+                        <h3 style="color: #ffffff; margin: 0;">📋 Sipariş Detayları</h3>
+                        <button onclick="closeOrderDetailsModal()" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="modal-body" style="padding: 2rem;">
+                        <div class="order-info-grid" style="display: grid; gap: 1.5rem;">
+                            <div class="order-basic-info">
+                                <h4 style="color: #00d4aa; margin-bottom: 1rem;">Genel Bilgiler</h4>
+                                <div style="background: rgba(51, 51, 68, 0.3); padding: 1rem; border-radius: 8px;">
+                                    <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem;">
+                                        <span style="color: #a0a0a0;">Sipariş ID:</span>
+                                        <span style="color: #ffffff; font-family: monospace;">${order.id}</span>
+                                        <span style="color: #a0a0a0;">Platform:</span>
+                                        <span style="color: #ffffff;">${order.platform?.toUpperCase() || 'N/A'}</span>
+                                        <span style="color: #a0a0a0;">Durum:</span>
+                                        <span style="color: #ffffff;">${getStatusText(order.status)}</span>
+                                        <span style="color: #a0a0a0;">Tarih:</span>
+                                        <span style="color: #ffffff;">${new Date(order.createdAt).toLocaleDateString('tr-TR')}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="order-product-info">
+                                <h4 style="color: #00d4aa; margin-bottom: 1rem;">Ürün Bilgileri</h4>
+                                <div style="background: rgba(51, 51, 68, 0.3); padding: 1rem; border-radius: 8px;">
+                                    <div style="margin-bottom: 1rem;">
+                                        <span style="color: #a0a0a0; display: block; margin-bottom: 0.5rem;">Ürün URL:</span>
+                                        <a href="${order.productUrl}" target="_blank" style="color: #00d4aa; text-decoration: none; word-break: break-all;">${order.productUrl}</a>
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+                                        <div>
+                                            <span style="color: #a0a0a0;">Yorum Sayısı:</span>
+                                            <div style="color: #ffffff; font-weight: 600;">${order.commentCount} yorum</div>
+                                        </div>
+                                        <div>
+                                            <span style="color: #a0a0a0;">Rating:</span>
+                                            <div style="color: #ffffff;">${'★'.repeat(order.rating)}${'☆'.repeat(5 - order.rating)}</div>
+                                        </div>
+                                        <div>
+                                            <span style="color: #a0a0a0;">Tutar:</span>
+                                            <div style="color: #00d4aa; font-weight: 700; font-size: 1.1rem;">$${order.totalPrice}</div>
+                                        </div>
+                                    </div>
+                                    ${order.customComment ? `
+                                    <div style="margin-top: 1rem;">
+                                        <span style="color: #a0a0a0; display: block; margin-bottom: 0.5rem;">Özel Yorum:</span>
+                                        <div style="color: #ffffff; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 4px; font-style: italic;">
+                                            "${order.customComment}"
+                                        </div>
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                            
+                            <div class="order-progress-info">
+                                <h4 style="color: #00d4aa; margin-bottom: 1rem;">İlerleme Durumu</h4>
+                                <div style="background: rgba(51, 51, 68, 0.3); padding: 1rem; border-radius: 8px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                        <span style="color: #a0a0a0;">İlerleme</span>
+                                        <span style="color: #ffffff; font-weight: 600;">${order.progress || 0}%</span>
+                                    </div>
+                                    <div style="width: 100%; height: 8px; background: rgba(51, 51, 68, 0.4); border-radius: 4px; overflow: hidden;">
+                                        <div style="width: ${order.progress || 0}%; height: 100%; background: linear-gradient(90deg, #00d4aa, #00b894); transition: width 0.3s ease;"></div>
+                                    </div>
+                                    <div style="margin-top: 0.5rem; color: #a0a0a0; font-size: 0.9rem;">
+                                        ${(order.progress || 0) >= 100 ? '🎉 Sipariş tamamlandı!' :
+                                          (order.progress || 0) >= 75 ? '🔄 Son aşamada...' :
+                                          (order.progress || 0) >= 50 ? '⚡ Hızla ilerliyor...' :
+                                          (order.progress || 0) >= 25 ? '🚀 İşlem başladı...' : '📝 Sipariş alındı'}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer" style="padding: 1.5rem 2rem; border-top: 1px solid rgba(51, 51, 68, 0.4); display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button onclick="closeOrderDetailsModal()" style="background: rgba(51, 51, 68, 0.4); color: #a0a0a0; border: 1px solid rgba(51, 51, 68, 0.6); padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer;">
+                            Kapat
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+        
+    } catch (error) {
+        console.error('❌ Sipariş detayları görüntüleme hatası:', error);
+        showAlert('Sipariş detayları yüklenirken hata oluştu', 'error');
+    }
+}
+
+function closeOrderDetailsModal() {
+    const modal = document.getElementById('orderDetailsModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+// Real-time sipariş güncellemeleri için gelişmiş listener
+function initializeRealTimeOrderUpdates() {
+    console.log('🔄 Real-time sipariş güncellemeleri başlatılıyor...');
+    
+    // Admin panel ile senkronizasyon
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'admin-progress-update') {
+            try {
+                const updateData = JSON.parse(e.newValue || '{}');
+                if (updateData.action === 'progress-update') {
+                    console.log('📊 Admin panelinden progress güncellemesi alındı:', updateData);
+                    
+                    // Local orders'ı güncelle
+                    const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+                    const orderIndex = orders.findIndex(o => o.id == updateData.orderId);
+                    
+                    if (orderIndex !== -1) {
+                        orders[orderIndex].progress = updateData.progress;
+                        orders[orderIndex].status = updateData.status;
+                        localStorage.setItem('userOrders', JSON.stringify(orders));
+                        
+                        // UI'yi güncelle
+                        if (currentSection === 'orders') {
+                            updateOrdersDisplay();
+                        }
+                        updateDashboardStats();
+                        
+                        // Progress bildirimi
+                        if (updateData.progress >= 100) {
+                            showAlert(`🎉 Sipariş #${updateData.orderId} tamamlandı!`, 'success');
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Progress update parse error:', error);
+            }
+        }
+        
+        if (e.key === 'admin-order-sync') {
+            try {
+                const syncData = JSON.parse(e.newValue || '{}');
+                if (syncData.action === 'order-created') {
+                    console.log('📦 Admin panelinden yeni sipariş sinyali alındı');
+                    setTimeout(() => {
+                        updateOrdersDisplay();
+                        updateDashboardStats();
+                    }, 500);
+                }
+            } catch (error) {
+                console.error('Order sync parse error:', error);
+            }
+        }
+    });
+    
+    // Periyodik senkronizasyon
+    setInterval(() => {
+        if (currentSection === 'orders') {
+            updateOrdersDisplay();
+        }
+        updateDashboardStats();
+    }, 30000); // 30 saniyede bir kontrol
+}
+
+// Shipping status helper fonksiyonları
+function getShippingStatusText(status) {
+    const statusMap = {
+        'not_shipped': 'Henüz Kargoya Verilmedi',
+        'preparing': 'Hazırlanıyor',
+        'shipped': 'Kargoya Verildi',
+        'in_transit': 'Dağıtımda',
+        'delivered': 'Teslim Edildi'
+    };
+    return statusMap[status] || 'Bilinmiyor';
+}
+
+function getShippingStatusClass(status) {
+    const classMap = {
+        'not_shipped': 'pending',
+        'preparing': 'processing',
+        'shipped': 'processing',
+        'in_transit': 'processing',
+        'delivered': 'completed'
+    };
+    return classMap[status] || 'pending';
 }
 
 function updatePriceFromProduct(productPrice) {
