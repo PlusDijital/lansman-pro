@@ -2091,26 +2091,45 @@ async function viewOrderDetails(orderId) {
     console.log(`🔍 Sipariş detayları görüntüleniyor, ID: ${orderId}`);
 
     try {
-        // Local storage'dan verileri al
-        let orders = [];
+        // Önce API'den sipariş detaylarını almaya çalış
+        let order = null;
+        
         try {
-            const ordersData = localStorage.getItem('userOrders');
-            if (ordersData && ordersData !== 'null' && ordersData !== 'undefined') {
-                orders = JSON.parse(ordersData);
-                if (!Array.isArray(orders)) {
-                    orders = [];
-                }
+            const response = await fetch('/api/admin/orders');
+            if (response.ok) {
+                const data = await response.json();
+                const orders = data.orders || [];
+                
+                // Sipariş ID'sine göre bul
+                order = orders.find(o => 
+                    String(o.id) === String(orderId) || 
+                    o.id === parseInt(orderId)
+                );
+                
+                console.log('🌐 API den sipariş bulundu:', order);
             }
-        } catch (parseError) {
-            console.error('❌ Orders parse hatası:', parseError);
-            orders = [];
+        } catch (apiError) {
+            console.warn('⚠️ API çağrısı başarısız, local storage a geçiliyor:', apiError);
         }
-
-        // Sipariş ID'sine göre bul
-        const order = orders.find(o => 
-            String(o.id) === String(orderId) || 
-            o.id === parseInt(orderId)
-        );
+        
+        // API'den bulunamazsa local storage'dan dene
+        if (!order) {
+            try {
+                const ordersData = localStorage.getItem('userOrders');
+                if (ordersData && ordersData !== 'null' && ordersData !== 'undefined') {
+                    const localOrders = JSON.parse(ordersData);
+                    if (Array.isArray(localOrders)) {
+                        order = localOrders.find(o => 
+                            String(o.id) === String(orderId) || 
+                            o.id === parseInt(orderId)
+                        );
+                        console.log('💾 Local storage dan sipariş bulundu:', order);
+                    }
+                }
+            } catch (parseError) {
+                console.error('❌ Local orders parse hatası:', parseError);
+            }
+        }
 
         if (!order) {
             showAlert('Sipariş bulunamadı!', 'error');
@@ -2282,6 +2301,86 @@ function showOrderDetailsModal(order) {
                                 </div>
                             </div>
                         </div>
+
+                        ${order.comment_details && order.comment_details.length > 0 ? `
+                        <div class="detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-comment-dots"></i> Yorum Detayları (${order.comment_details.length}/${order.comment_count || 0})
+                            </h4>
+                            <div style="display: grid; gap: 1rem;">
+                                ${order.comment_details.map((detail, index) => `
+                                    <div style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 8px; padding: 1rem;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                                            <h5 style="color: #ffffff; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                                                <div style="width: 30px; height: 30px; background: linear-gradient(135deg, #00d4aa, #00b894); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700;">
+                                                    ${detail.comment_index || index + 1}
+                                                </div>
+                                                ${detail.comment_index || index + 1}. Yorum
+                                            </h5>
+                                            ${detail.order_number || detail.tracking_number ? `
+                                            <div style="background: rgba(40, 167, 69, 0.1); border: 1px solid rgba(40, 167, 69, 0.3); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; color: #28a745; font-weight: 600;">
+                                                ✓ Bilgiler Girildi
+                                            </div>
+                                            ` : `
+                                            <div style="background: rgba(255, 193, 7, 0.1); border: 1px solid rgba(255, 193, 7, 0.3); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; color: #ffc107; font-weight: 600;">
+                                                ⏳ Bekliyor
+                                            </div>
+                                            `}
+                                        </div>
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                            ${detail.order_number ? `
+                                            <div>
+                                                <strong style="color: var(--text-secondary); font-size: 0.9rem;">Order No:</strong>
+                                                <div style="color: #00d4aa; font-family: monospace; font-weight: 600; margin-top: 0.25rem; padding: 0.5rem; background: rgba(0, 212, 170, 0.1); border-radius: 4px;">
+                                                    ${detail.order_number}
+                                                </div>
+                                            </div>
+                                            ` : `
+                                            <div>
+                                                <strong style="color: var(--text-secondary); font-size: 0.9rem;">Order No:</strong>
+                                                <div style="color: #6c757d; font-style: italic; margin-top: 0.25rem;">Henüz girilmedi</div>
+                                            </div>
+                                            `}
+                                            ${detail.tracking_number ? `
+                                            <div>
+                                                <strong style="color: var(--text-secondary); font-size: 0.9rem;">Takip No:</strong>
+                                                <div style="color: #17a2b8; font-family: monospace; font-weight: 600; margin-top: 0.25rem; padding: 0.5rem; background: rgba(23, 162, 184, 0.1); border-radius: 4px;">
+                                                    ${detail.tracking_number}
+                                                </div>
+                                            </div>
+                                            ` : `
+                                            <div>
+                                                <strong style="color: var(--text-secondary); font-size: 0.9rem;">Takip No:</strong>
+                                                <div style="color: #6c757d; font-style: italic; margin-top: 0.25rem;">Henüz girilmedi</div>
+                                            </div>
+                                            `}
+                                        </div>
+                                        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; margin-top: 1rem;">
+                                            <div>
+                                                <strong style="color: var(--text-secondary); font-size: 0.9rem;">Kargo Durumu:</strong>
+                                                <div style="color: #ffffff; margin-top: 0.25rem;">
+                                                    ${getShippingStatusText(detail.shipping_status || 'not_shipped')}
+                                                </div>
+                                            </div>
+                                            ${detail.shipping_notes ? `
+                                            <div>
+                                                <strong style="color: var(--text-secondary); font-size: 0.9rem;">Notlar:</strong>
+                                                <div style="color: #a0a0a0; margin-top: 0.25rem; font-size: 0.9rem; line-height: 1.4;">
+                                                    ${detail.shipping_notes}
+                                                </div>
+                                            </div>
+                                            ` : `
+                                            <div>
+                                                <strong style="color: var(--text-secondary); font-size: 0.9rem;">Notlar:</strong>
+                                                <div style="color: #6c757d; font-style: italic; margin-top: 0.25rem; font-size: 0.9rem;">Not bulunmuyor</div>
+                                            </div>
+                                            `}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
                     </div>
                 </div>
 
