@@ -177,9 +177,10 @@ function startServer(port = PORT, retries = 3) {
   const server = app.listen(port, '0.0.0.0', () => {
     console.log(`🚀 Revumesh Backend Server running on port ${port}`);
     console.log(`📊 Health check: http://0.0.0.0:${port}/api/health`);
-    console.log(`🌐 Frontend URL: ${process.env.FRONTEND_URL}`);
-    console.log(`🌐 Repl URL: https://${process.env.REPL_SLUG || 'unknown'}.${process.env.REPL_OWNER || 'unknown'}.replit.dev`);
+    console.log(`🌐 Frontend URL: ${process.env.FRONTEND_URL || 'http://localhost:' + port}`);
+    console.log(`🌐 Repl URL: https://${process.env.REPL_SLUG || 'workspace'}.${process.env.REPL_OWNER || 'plusdijital54'}.replit.dev`);
     console.log(`✅ Server successfully bound to 0.0.0.0:${port}`);
+    console.log(`🔗 Web interface: https://${process.env.REPL_SLUG || 'workspace'}.${process.env.REPL_OWNER || 'plusdijital54'}.replit.dev`);
   });
 
   server.on('error', (error) => {
@@ -190,9 +191,16 @@ function startServer(port = PORT, retries = 3) {
       server.close();
       
       setTimeout(() => {
-        const newPort = port === 5000 ? 3000 : port === 3000 ? 8080 : 5000;
+        // Try different ports in sequence
+        let newPort;
+        if (port === 5000) newPort = 3000;
+        else if (port === 3000) newPort = 8080;
+        else if (port === 8080) newPort = 4000;
+        else newPort = 5000;
+        
+        console.log(`🔄 Trying port ${newPort}...`);
         startServer(newPort, retries - 1);
-      }, 2000);
+      }, 1000);
     } else if (retries <= 0) {
       console.error('❌ All port attempts failed. Exiting...');
       process.exit(1);

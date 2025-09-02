@@ -41,6 +41,23 @@ args = "sleep 2"
 task = "shell.exec"
 args = "node server.js"
 
+[[workflows.workflow]]
+name = "Clean Start"
+author = 41739649
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pkill -f \"node server.js\" || true"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "sleep 3"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "node server.js"
+
 [deployment]
 run = ["sh", "-c", "node server.js"]
 deploymentTarget = "autoscale"
