@@ -22,18 +22,39 @@
     box-sizing: border-box;
 }
 
-body {
+html, body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
     line-height: 1.6;
     color: #ffffff;
     background: #0a0b1e;
     overflow-x: hidden;
+    min-height: 100vh;
+    width: 100%;
+}
+
+body {
+    opacity: 1 !important;
+    visibility: visible !important;
 }
 
 /* Layout */
 .dashboard-container {
     display: flex;
     min-height: 100vh;
+}
+
+/* Dashboard body için ek stiller */
+body.dashboard-page {
+    background: #0a0b1e !important;
+    color: #ffffff !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
+.dashboard-body {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background: #0a0b1e;
 }
 
 /* Sidebar */
