@@ -190,11 +190,12 @@ function startServer(port = PORT, retries = 3) {
     console.error(`❌ Server error on port ${port}:`, error.message);
     
     if (error.code === 'EADDRINUSE' && retries > 0) {
-      console.log(`🔄 Port ${port} in use, trying port ${port + 1000}...`);
+      const newPort = parseInt(port) + 1000;
+      console.log(`🔄 Port ${port} in use, trying port ${newPort}...`);
       server.close();
       
       setTimeout(() => {
-        startServer(port + 1000, retries - 1);
+        startServer(newPort, retries - 1);
       }, 1500);
     } else if (retries <= 0) {
       console.error('❌ All port attempts failed. Exiting...');
