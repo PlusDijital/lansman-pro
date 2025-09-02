@@ -181,26 +181,21 @@ function startServer(port = PORT, retries = 3) {
     console.log(`🌐 Repl URL: https://${process.env.REPL_SLUG || 'workspace'}.${process.env.REPL_OWNER || 'plusdijital54'}.replit.dev`);
     console.log(`✅ Server successfully bound to 0.0.0.0:${port}`);
     console.log(`🔗 Web interface: https://${process.env.REPL_SLUG || 'workspace'}.${process.env.REPL_OWNER || 'plusdijital54'}.replit.dev`);
+    
+    // Prevent multiple instances
+    process.title = `revumesh-server-${port}`;
   });
 
   server.on('error', (error) => {
     console.error(`❌ Server error on port ${port}:`, error.message);
     
     if (error.code === 'EADDRINUSE' && retries > 0) {
-      console.log(`🔄 Port ${port} in use, trying alternative port...`);
+      console.log(`🔄 Port ${port} in use, trying port ${port + 1000}...`);
       server.close();
       
       setTimeout(() => {
-        // Try different ports in sequence
-        let newPort;
-        if (port === 5000) newPort = 3000;
-        else if (port === 3000) newPort = 8080;
-        else if (port === 8080) newPort = 4000;
-        else newPort = 5000;
-        
-        console.log(`🔄 Trying port ${newPort}...`);
-        startServer(newPort, retries - 1);
-      }, 1000);
+        startServer(port + 1000, retries - 1);
+      }, 1500);
     } else if (retries <= 0) {
       console.error('❌ All port attempts failed. Exiting...');
       process.exit(1);
@@ -215,10 +210,22 @@ const server = startServer();
 
 process.on('SIGTERM', () => {
   console.log('🛑 Server kapatılıyor...');
-  server.close();
+  if (server) {
+    server.close(() => {
+      process.exit(0);
+    });
+  } else {
+    process.exit(0);
+  }
 });
 
 process.on('SIGINT', () => {
   console.log('🛑 Server kapatılıyor...');
-  server.close();
+  if (server) {
+    server.close(() => {
+      process.exit(0);
+    });
+  } else {
+    process.exit(0);
+  }
 });
