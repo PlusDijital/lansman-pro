@@ -406,6 +406,10 @@ function initializeProductFetcher() {
 
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({ message: 'Sunucu hatası' }));
+                // API Key sorunu kontrolü
+                if (errorData.error && (errorData.error.includes('API bilgileri eksik') || errorData.error.includes('Invalid Merchant'))) {
+                    throw new Error('❌ Cryptomus API hatası! Merchant UUID geçersiz. Lütfen Secrets aracında doğru CRYPTOMUS_MERCHANT_ID (UUID formatında) ayarlayın.');
+                }
                 throw new Error(errorData.message || `HTTP ${response.status} hatası`);
             }
 

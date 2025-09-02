@@ -246,11 +246,21 @@ router.get('/check-api', async (req, res) => {
     if (!apiKey || !merchantId) {
       return res.status(400).json({
         success: false,
-        error: 'API bilgileri eksik',
+        error: 'API bilgileri eksik - Secrets aracında CRYPTOMUS_API_KEY ve CRYPTOMUS_MERCHANT_ID ayarlayın',
         details: {
           hasApiKey: !!apiKey,
           hasMerchantId: !!merchantId
         }
+      });
+    }
+
+    // UUID formatını kontrol et
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(merchantId)) {
+      console.error('❌ Geçersiz Merchant UUID formatı:', merchantId);
+      return res.status(400).json({
+        success: false,
+        error: 'Geçersiz Merchant UUID formatı. UUID formatında olmalı (örn: 12345678-1234-1234-1234-123456789abc)'
       });
     }
 
