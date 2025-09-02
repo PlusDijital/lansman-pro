@@ -116,7 +116,16 @@ function initializeDashboard() {
 
 // Charts initialization
 function initializeCharts() {
-    console.log('📊 Chart initialization kontrol ediliyor...');
+    // Sadece analytics bölümü aktifse chart'ları kontrol et
+    const analyticsSection = document.getElementById('analytics-dashboard');
+    const chartSection = document.querySelector('.chart-section');
+    
+    if (!chartSection) {
+        console.log('📊 Chart section not found, skipping chart initialization');
+        return;
+    }
+    
+    console.log('📊 Initializing charts...');
 
     // Sales chart
     const salesCanvas = document.getElementById('salesChart');
