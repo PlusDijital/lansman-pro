@@ -728,8 +728,8 @@ body.dashboard-page {
 /* Rating Maker Styles */
 .rating-maker-container {
     display: grid;
-    grid-template-columns: 1.2fr 0.8fr;
-    gap: 24px;
+    grid-template-columns: 1.5fr 0.5fr;
+    gap: 20px;
     align-items: start;
     width: 100%;
     max-width: 100%;
@@ -739,8 +739,23 @@ body.dashboard-page {
 /* Desktop optimization for rating maker */
 @media (min-width: 1200px) {
     .rating-maker-container {
-        grid-template-columns: 1.3fr 0.7fr;
-        gap: 32px;
+        grid-template-columns: 1.6fr 0.4fr;
+        gap: 24px;
+    }
+}
+
+@media (max-width: 1400px) {
+    .rating-maker-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .rating-preview-card {
+        order: 2;
+    }
+    
+    .rating-form-card {
+        order: 1;
     }
 }
 
@@ -797,16 +812,26 @@ body.dashboard-page {
 .rating-preview-card {
     background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%);
     border: 1px solid rgba(51, 51, 68, 0.4);
-    border-radius: 16px;
-    padding: 24px;
+    border-radius: 12px;
+    padding: 20px;
     max-width: 100%;
     box-sizing: border-box;
+    overflow: hidden;
+}
+
+.rating-preview-card {
+    padding: 16px;
+    max-height: 600px;
+    overflow-y: auto;
 }
 
 @media (min-width: 1200px) {
-    .rating-form-card,
+    .rating-form-card {
+        padding: 24px;
+    }
+    
     .rating-preview-card {
-        padding: 32px;
+        padding: 20px;
     }
 }
 
@@ -819,12 +844,12 @@ body.dashboard-page {
 
 /* Form Styles */
 .form-group {
-    margin-bottom: 1.2rem;
+    margin-bottom: 1rem;
 }
 
 @media (min-width: 1200px) {
     .form-group {
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.2rem;
     }
 }
 
@@ -1020,11 +1045,12 @@ body.dashboard-page {
     width: 100%;
     background: rgba(51, 51, 68, 0.4);
     border: 1px solid rgba(51, 51, 68, 0.6);
-    border-radius: 8px;
-    padding: 12px;
+    border-radius: 6px;
+    padding: 10px;
     color: #ffffff;
     font-size: 14px;
     transition: all 0.3s ease;
+    box-sizing: border-box;
 }
 
 .form-input:focus,
@@ -1042,13 +1068,14 @@ body.dashboard-page {
 }
 
 .form-textarea {
-    min-height: 80px;
+    min-height: 60px;
     resize: vertical;
+    line-height: 1.4;
 }
 
 @media (min-width: 1200px) {
     .form-textarea {
-        min-height: 100px;
+        min-height: 70px;
     }
 }
 
@@ -1063,17 +1090,17 @@ body.dashboard-page {
 .platform-selector {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+    gap: 8px;
 }
 
 @media (max-width: 480px) {
     .platform-selector {
         grid-template-columns: 1fr;
-        gap: 8px;
+        gap: 6px;
     }
     
     .platform-option {
-        padding: 12px;
+        padding: 10px;
     }
 }
 
@@ -1081,13 +1108,14 @@ body.dashboard-page {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
-    padding: 16px;
+    gap: 6px;
+    padding: 12px 8px;
     background: rgba(51, 51, 68, 0.4);
     border: 2px solid rgba(51, 51, 68, 0.6);
-    border-radius: 12px;
+    border-radius: 8px;
     cursor: pointer;
     transition: all 0.3s ease;
+    font-size: 12px;
 }
 
 .platform-option:hover {
@@ -1296,10 +1324,11 @@ body.dashboard-page {
 
 /* Price Summary */
 .price-summary {
-    background: rgba(51, 51, 68, 0.4);
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 24px;
+    background: rgba(0, 212, 170, 0.1);
+    border: 1px solid rgba(0, 212, 170, 0.3);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
 }
 
 .price-row {

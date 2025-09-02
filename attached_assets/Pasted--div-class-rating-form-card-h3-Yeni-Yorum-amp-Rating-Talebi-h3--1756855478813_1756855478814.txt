@@ -1,0 +1,146 @@
+<div class="rating-form-card">
+                        <h3>Yeni Yorum &amp; Rating Talebi</h3>
+
+                        <!-- Platform Selection -->
+                        <div class="form-group">
+                            <label class="form-label">Platform Seçin</label>
+                            <div class="platform-selector">
+                                <div class="platform-option" data-platform="etsy">
+                                    <div class="platform-icon etsy">
+                                        <i class="fas fa-shopping-bag"></i>
+                                    </div>
+                                    <span class="platform-name">Etsy</span>
+                                </div>
+                                <div class="platform-option" data-platform="ebay">
+                                    <div class="platform-icon ebay">
+                                        <i class="fas fa-gavel"></i>
+                                    </div>
+                                    <span class="platform-name">eBay</span>
+                                </div>
+                                <div class="platform-option" data-platform="fiverr">
+                                    <div class="platform-icon fiverr">
+                                        <i class="fas fa-briefcase"></i>
+                                    </div>
+                                    <span class="platform-name">Fiverr</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product URL -->
+                        <div class="form-group">
+                            <label class="form-label">Ürün/Hizmet URL'si</label>
+                            <div class="url-input-group">
+                                <input type="url" class="form-input" placeholder="Önce bir platform seçin..." id="productUrl">
+                                <button type="button" class="fetch-product-btn" id="fetchProductBtn" style="display: none;">
+                                    <i class="fas fa-search"></i>
+                                    Ürün Bilgilerini Çek
+                                </button>
+                            </div>
+                            <small class="form-hint">Platform seçtikten sonra o platforma uygun URL formatını girebilirsiniz</small>
+                            
+                            <!-- Product Info Preview -->
+                            <div class="product-info-preview" id="productInfoPreview" style="display: none;"></div>
+                        </div>
+
+                        <!-- Custom Comment -->
+                        <div class="form-group">
+                            <label class="form-label">Yorumunuzu Yazınız</label>
+                            <textarea class="form-textarea" placeholder="Ürün hakkında yazmak istediğiniz özel yorumu buraya yazabilirsiniz.. bir ürüne birden fazla yorum yazmak isterseniz paragraflara ayırarak boşluk bırakarak yazabilirsiniz." id="customComment" rows="4"></textarea>
+                            <small class="form-hint">Bu yorum örnek alınarak benzer yorumlar oluşturulacaktır</small>
+                        </div>
+
+                        <!-- Photo Upload -->
+                        <div class="form-group">
+                            <label class="form-label">Fotoğraf Ekle (İsteğe Bağlı)</label>
+                            <div class="photo-upload-area" id="photoUploadArea">
+                                <div class="upload-placeholder">
+                                    <i class="fas fa-camera"></i>
+                                    <span>Fotoğraf yüklemek için tıklayın veya sürükleyin</span>
+                                    <small>JPG, PNG desteklenir (Max 5MB)</small>
+                                </div>
+                                <input type="file" id="photoInput" accept="image/*" multiple="" style="display: none;">
+                            </div>
+                            <div class="uploaded-photos" id="uploadedPhotos"></div>
+                        </div>
+
+                        <!-- Rating Selection -->
+                        <div class="form-group">
+                            <label class="form-label">Rating Seçin</label>
+                            <div class="rating-selector">
+                                <div class="star-rating">
+                                    <i class="fas fa-star active" data-rating="1"></i>
+                                    <i class="fas fa-star active" data-rating="2"></i>
+                                    <i class="fas fa-star active" data-rating="3"></i>
+                                    <i class="fas fa-star active" data-rating="4"></i>
+                                    <i class="fas fa-star active" data-rating="5"></i>
+                                </div>
+                                <span class="rating-text">5 Yıldız</span>
+                            </div>
+                        </div>
+
+                        <!-- Keywords -->
+                        <div class="form-group">
+                            <label class="form-label">Anahtar Kelimeler</label>
+                            <textarea class="form-textarea" placeholder="Yorumlarda kullanılmasını istediğiniz anahtar kelimeleri virgülle ayırarak yazın...
+Örnek: name necklace,custom name necklace" id="keywords"></textarea>
+                            <small class="form-hint">Bu kelimeler yapay zeka tarafından doğal yorumlarda
+                                kullanılacaktır</small>
+                        </div>
+
+                        <!-- Comment Count -->
+                        <div class="form-group">
+                            <label class="form-label">Yorum Sayısı</label>
+                            <select class="form-select" id="commentCount">
+                                <option value="5" selected="">5 Yorum - $40</option>
+                                <option value="10">10 Yorum - $80</option>
+                                <option value="15">15 Yorum - $120 (%5 İndirim: $114)</option>
+                                <option value="20">20 Yorum - $160</option>
+                                <option value="25">25 Yorum - $200 (%10 İndirim: $180)</option>
+                                <option value="30">30 Yorum - $240 (%15 İndirim: $204)</option>
+                            </select>
+                            <small class="form-hint">15+ yorum siparişlerinde indirim kazanın! Her yorum $8</small>
+                        </div>
+
+                        <!-- Delivery Time -->
+                        <div class="form-group">
+                            <label class="form-label">Teslimat Süresi</label>
+                            <div class="delivery-options">
+                                <div class="delivery-option">
+                                    <input type="radio" name="delivery" value="24h" id="delivery24">
+                                    <label for="delivery24">24 Saat</label>
+                                    <span class="delivery-price">+$20</span>
+                                </div>
+                                <div class="delivery-option">
+                                    <input type="radio" name="delivery" value="3days" id="delivery3" checked="">
+                                    <label for="delivery3">1-7 Gün</label>
+                                    <span class="delivery-price">Standart</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Price Summary -->
+                        <div class="price-summary">
+                            <div class="price-row">
+                                <span>Yorum Ücreti (5 yorum × $8)</span>
+                                <span id="basePrice">$40</span>
+                            </div>
+                            <div class="price-row" id="discountRow" style="display: none;">
+                                <span>İndirim</span>
+                                <span id="discountPrice" style="color: #00d4aa;">$0</span>
+                            </div>
+                            <div class="price-row">
+                                <span>Teslimat Ücreti</span>
+                                <span id="deliveryPrice">$0</span>
+                            </div>
+                            <div class="price-row total">
+                                <span>Toplam</span>
+                                <span id="totalPrice">$40</span>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button class="btn btn-primary btn-large rating-submit-btn">
+                            <i class="fas fa-rocket"></i>
+                            Sipariş Oluştur
+                        </button>
+                    </div>
