@@ -48,13 +48,16 @@ body.dashboard-page {
     background: #0a0b1e !important;
     color: #ffffff !important;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    overflow-x: hidden;
 }
 
 .dashboard-body {
     display: flex;
     min-height: 100vh;
     width: 100%;
+    max-width: 100%;
     background: #0a0b1e;
+    overflow-x: hidden;
 }
 
 /* Sidebar */
@@ -219,12 +222,15 @@ body.dashboard-page {
     margin-left: 280px;
     min-height: 100vh;
     width: calc(100% - 280px);
+    max-width: 100%;
     transition: margin-left 0.3s ease, width 0.3s ease;
+    flex: 1;
 }
 
 .main-content.expanded {
     margin-left: 0;
     width: 100%;
+    max-width: 100%;
 }
 
 /* Header */
@@ -362,6 +368,9 @@ body.dashboard-page {
 /* Dashboard Content */
 .dashboard-content {
     padding: 24px;
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .content-section {
@@ -626,6 +635,15 @@ body.dashboard-page {
     align-items: center;
     justify-content: space-between;
     margin-bottom: 24px;
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Container for better content width management */
+.content-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
 }
 
 .section-header h2 {
@@ -645,6 +663,9 @@ body.dashboard-page {
     grid-template-columns: 1fr 1fr;
     gap: 32px;
     align-items: start;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
 }
 
 .rating-form-card,
@@ -3079,6 +3100,17 @@ td {
 }
 
 /* Responsive Design */
+@media (max-width: 1200px) {
+    .rating-maker-container {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    
+    .dashboard-content {
+        padding: 20px;
+    }
+}
+
 @media (max-width: 1024px) {
     .sidebar {
         transform: translateX(-280px);
@@ -3091,6 +3123,7 @@ td {
     .main-content {
         margin-left: 0;
         width: 100%;
+        max-width: 100%;
     }
 
     .mobile-menu-btn {
@@ -3103,6 +3136,11 @@ td {
 
     .rating-maker-container {
         grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .dashboard-content {
+        padding: 16px;
     }
 }
 
