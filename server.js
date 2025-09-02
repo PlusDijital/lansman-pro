@@ -73,9 +73,11 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static('.', {
   index: ['index.html'],
   extensions: ['html', 'css', 'js'],
-  setHeaders: (res, path) => {
-    if (path.endsWith('.html')) {
+  setHeaders: (res, filePath) => {
+    console.log('📁 Static file served:', filePath);
+    if (filePath.endsWith('.html')) {
       res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
     }
   }
 }));
@@ -97,21 +99,25 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Root route - English version
+// Root route - serve index.html
 app.get('/', (req, res) => {
+  console.log('📱 Ana sayfa istendi:', req.url);
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 // Language-specific routes
 app.get('/tr', (req, res) => {
+  console.log('📱 TR sayfa istendi:', req.url);
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 app.get('/de', (req, res) => {
+  console.log('📱 DE sayfa istendi:', req.url);
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 app.get('/es', (req, res) => {
+  console.log('📱 ES sayfa istendi:', req.url);
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
@@ -135,12 +141,16 @@ app.get('*', (req, res, next) => {
     return next();
   }
 
+  console.log('📄 Catch-all route triggered for:', req.path);
+
   // HTML dosyası istekleri için index.html serve et
   if (req.path.endsWith('.html') || !req.path.includes('.')) {
+    console.log('📱 Serving index.html for:', req.path);
     return res.sendFile(path.join(__dirname, 'index.html'));
   }
 
   // Diğer static dosyalar için next()
+  console.log('📁 Passing to static middleware:', req.path);
   next();
 });
 
