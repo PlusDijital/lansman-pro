@@ -255,12 +255,15 @@ body.dashboard-page {
     }
     
     .main-content {
-        max-width: calc(100vw - 280px);
+        width: calc(100vw - 280px);
+        max-width: none;
         padding-right: 0;
+        box-sizing: border-box;
     }
     
     .main-content.expanded {
-        max-width: 100vw;
+        width: 100vw;
+        max-width: none;
     }
 }
 
@@ -419,11 +422,12 @@ body.dashboard-page {
 @media (min-width: 1025px) {
     .dashboard-content {
         padding: 32px 40px;
-        max-width: calc(100vw - 320px);
+        width: 100%;
+        max-width: none;
     }
     
-    .sidebar.collapsed ~ .main-content .dashboard-content {
-        max-width: calc(100vw - 40px);
+    .main-content.expanded .dashboard-content {
+        padding: 32px 40px;
     }
 }
 
@@ -511,7 +515,14 @@ body.dashboard-page {
     grid-template-columns: 1fr;
     gap: 24px;
     margin-bottom: 32px;
-    max-width: 600px;
+    width: 100%;
+}
+
+@media (min-width: 1025px) {
+    .charts-grid {
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        max-width: none;
+    }
 }
 
 .chart-card {
@@ -695,9 +706,8 @@ body.dashboard-page {
 
 /* Container for better content width management */
 .content-container {
-    max-width: 1400px;
-    margin: 0 auto;
     width: 100%;
+    margin: 0;
 }
 
 .section-header h2 {
@@ -725,15 +735,15 @@ body.dashboard-page {
 /* Desktop rating maker optimization */
 @media (min-width: 1025px) {
     .rating-maker-container {
-        max-width: 1400px;
-        margin: 0 auto;
+        width: 100%;
+        max-width: none;
+        margin: 0;
     }
     
-    /* If container is too wide, maintain responsive behavior */
-    @media (min-width: 1600px) {
-        .rating-maker-container {
-            max-width: 1200px;
-        }
+    .rating-form-card,
+    .rating-preview-card {
+        max-width: none;
+        width: 100%;
     }
 }
 
