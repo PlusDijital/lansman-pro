@@ -725,26 +725,28 @@ body.dashboard-page {
     margin-top: 8px;
 }
 
-/* Rating Maker Styles */
+/* Rating Maker Styles - Desktop First */
 .rating-maker-container {
     display: grid;
-    grid-template-columns: 1.5fr 0.5fr;
-    gap: 20px;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
     align-items: start;
     width: 100%;
     max-width: 100%;
     margin: 0;
 }
 
-/* Desktop optimization for rating maker */
-@media (min-width: 1200px) {
+/* Extra large screens */
+@media (min-width: 1600px) {
     .rating-maker-container {
-        grid-template-columns: 1.6fr 0.4fr;
-        gap: 24px;
+        grid-template-columns: 2.5fr 1fr;
+        gap: 32px;
     }
 }
 
-@media (max-width: 1400px) {
+
+/* Tablet and below - Single column layout */
+@media (max-width: 1199px) {
     .rating-maker-container {
         grid-template-columns: 1fr;
         gap: 20px;
@@ -759,19 +761,10 @@ body.dashboard-page {
     }
 }
 
-/* Medium screens */
-@media (max-width: 1024px) {
-    .rating-maker-container {
-        grid-template-columns: 1fr;
-        gap: 24px;
-    }
-}
-
-/* Mobile responsive for rating maker */
+/* Mobile responsive */
 @media (max-width: 768px) {
     .rating-maker-container {
-        grid-template-columns: 1fr;
-        gap: 24px;
+        gap: 16px;
     }
     
     .sidebar {
@@ -794,7 +787,7 @@ body.dashboard-page {
 }
 
 /* Desktop rating maker optimization */
-@media (min-width: 1025px) {
+@media (min-width: 1200px) {
     .rating-maker-container {
         width: 100%;
         max-width: none;
@@ -3291,13 +3284,8 @@ td {
     }
 }
 
-/* Responsive Design */
+/* Responsive Design - Cleaned up */
 @media (max-width: 1200px) {
-    .rating-maker-container {
-        grid-template-columns: 1fr;
-        gap: 24px;
-    }
-    
     .dashboard-content {
         padding: 20px;
     }
@@ -3324,11 +3312,6 @@ td {
 
     .activity-section {
         grid-template-columns: 1fr;
-    }
-
-    .rating-maker-container {
-        grid-template-columns: 1fr;
-        gap: 20px;
     }
     
     .dashboard-content {
