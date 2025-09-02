@@ -728,12 +728,28 @@ body.dashboard-page {
 /* Rating Maker Styles */
 .rating-maker-container {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 24px;
     align-items: start;
     width: 100%;
     max-width: 100%;
     margin: 0;
+}
+
+/* Desktop optimization for rating maker */
+@media (min-width: 1200px) {
+    .rating-maker-container {
+        grid-template-columns: 1.3fr 0.7fr;
+        gap: 32px;
+    }
+}
+
+/* Medium screens */
+@media (max-width: 1024px) {
+    .rating-maker-container {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
 }
 
 /* Mobile responsive for rating maker */
@@ -782,7 +798,16 @@ body.dashboard-page {
     background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%);
     border: 1px solid rgba(51, 51, 68, 0.4);
     border-radius: 16px;
-    padding: 32px;
+    padding: 24px;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+@media (min-width: 1200px) {
+    .rating-form-card,
+    .rating-preview-card {
+        padding: 32px;
+    }
 }
 
 .rating-form-card h3,
@@ -794,7 +819,13 @@ body.dashboard-page {
 
 /* Form Styles */
 .form-group {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.2rem;
+}
+
+@media (min-width: 1200px) {
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
 }
 
 /* URL Input Container */
@@ -1011,8 +1042,14 @@ body.dashboard-page {
 }
 
 .form-textarea {
-    min-height: 100px;
+    min-height: 80px;
     resize: vertical;
+}
+
+@media (min-width: 1200px) {
+    .form-textarea {
+        min-height: 100px;
+    }
 }
 
 .form-hint {
