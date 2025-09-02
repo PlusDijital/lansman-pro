@@ -192,6 +192,12 @@ function startServer(port = PORT, retries = 3) {
     if (error.code === 'EADDRINUSE' && retries > 0) {
       const newPort = parseInt(port) + 1000;
       console.log(`🔄 Port ${port} in use, trying port ${newPort}...`);
+      
+      // Port geçerli aralıkta olduğundan emin ol
+      if (newPort > 65535) {
+        console.error('❌ Geçerli port aralığı aşıldı');
+        process.exit(1);
+      }
       server.close();
       
       setTimeout(() => {
