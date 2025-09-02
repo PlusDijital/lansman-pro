@@ -1541,11 +1541,6 @@ function showPaymentWhatsAppPopup(orderData, totalPrice) {
                 </p>
 
                 <div style="display: grid; gap: 1rem; margin-bottom: 1.5rem;">
-                    <button onclick="startCryptoPayment('${orderData.id}', '${totalPrice}')" style="background: linear-gradient(135deg, #f7931a, #ff6b00); color: white; border: none; border-radius: 8px; padding: 1rem 2rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(247, 147, 26, 0.3);">
-                        <i class="fab fa-bitcoin"></i>
-                        Kripto Para ile Öde
-                    </button>
-
                     <button onclick="openPaymentWhatsApp()" style="background: linear-gradient(135deg, #25D366, #128C7E); color: white; border: none; border-radius: 8px; padding: 1rem 2rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(37, 211, 102, 0.3);">
                         <i class="fab fa-whatsapp"></i>
                         WhatsApp ile İletişim
@@ -1593,102 +1588,7 @@ function closePaymentWhatsAppPopup() {
     }
 }
 
-async function startCryptoPayment(orderId, amount) {
-    try {
-        const token = localStorage.getItem('trustreviewz_token');
 
-        showAlert('💰 Kripto ödeme oluşturuluyor...', 'info');
-
-        const response = await fetch('/api/payments/create-invoice', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify({
-                orderId: orderId,
-                amount: parseFloat(amount),
-                currency: 'USD'
-            })
-        });
-
-        const result = await response.json();
-        console.log('💳 Kripto ödeme yanıtı:', result);
-
-        if (result.success && result.payment_url) {
-            // Popup'ı kapat
-            closePaymentWhatsAppPopup();
-
-            showAlert('🚀 Ödeme sayfasına yönlendiriliyorsunuz...', 'success');
-
-            // 1 saniye bekle ve ardından yönlendir
-            setTimeout(() => {
-                // Yeni sekmede ödeme sayfasını aç
-                const paymentWindow = window.open(result.payment_url, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
-
-                if (!paymentWindow) {
-                    // Popup blocker varsa direkt yönlendir
-                    window.location.href = result.payment_url;
-                } else {
-                    console.log('✅ Ödeme sayfası yeni sekmede açıldı');
-                }
-
-                // Ödeme durumunu kontrol et
-                checkPaymentStatus(result.payment_id);
-            }, 1000);
-
-        } else {
-            throw new Error(result.error || 'Ödeme oluşturulamadı - URL alınamadı');
-        }
-
-    } catch (error) {
-        console.error('❌ Crypto payment error:', error);
-        showAlert('❌ Kripto ödeme oluşturulamadı: ' + error.message, 'error');
-    }
-}
-
-async function checkPaymentStatus(paymentId) {
-    const token = localStorage.getItem('trustreviewz_token');
-    let attempts = 0;
-    const maxAttempts = 60; // 5 dakika kontrol et
-
-    const checkInterval = setInterval(async () => {
-        try {
-            attempts++;
-
-            const response = await fetch(`/api/payments/status/${paymentId}`, {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            });
-
-            const result = await response.json();
-
-            if (result.success) {
-                if (result.status === 'paid') {
-                    clearInterval(checkInterval);
-                    showAlert('🎉 Ödeme başarıyla tamamlandı! Siparişiniz işleme alındı.', 'success');
-                    updateOrdersDisplay();
-                    updateDashboardStats();
-                } else if (result.status === 'failed' || result.status === 'cancel') {
-                    clearInterval(checkInterval);
-                    showAlert('❌ Ödeme başarısız oldu. Lütfen tekrar deneyin.', 'error');
-                }
-            }
-
-            // 5 dakika sonra kontrol etmeyi bırak
-            if (attempts >= maxAttempts) {
-                clearInterval(checkInterval);
-            }
-
-        } catch (error) {
-            console.error('Payment status check error:', error);
-            if (attempts >= maxAttempts) {
-                clearInterval(checkInterval);
-            }
-        }
-    }, 5000); // Her 5 saniyede kontrol et
-}
 
 async function syncOrderToAdmin(orderData) {
     try {
