@@ -105,6 +105,20 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
+app.get('/index.html', (req, res) => {
+  console.log('📱 Index sayfa istendi:', req.url);
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+// Serve admin page
+app.get('/admin.html', (req, res) => {
+    res.sendFile(path.join(__dirname, 'admin.html'));
+});
+
+app.get('/admin', (req, res) => {
+    res.sendFile(path.join(__dirname, 'admin.html'));
+});
+
 // Language-specific routes
 app.get('/tr', (req, res) => {
   console.log('📱 TR sayfa istendi:', req.url);
@@ -191,25 +205,25 @@ function startServer(port = PORT, retries = 3) {
     console.log(`🌐 Repl URL: https://${process.env.REPL_SLUG || 'workspace'}.${process.env.REPL_OWNER || 'plusdijital54'}.replit.dev`);
     console.log(`✅ Server successfully bound to 0.0.0.0:${port}`);
     console.log(`🔗 Web interface: https://${process.env.REPL_SLUG || 'workspace'}.${process.env.REPL_OWNER || 'plusdijital54'}.replit.dev`);
-    
+
     // Prevent multiple instances
     process.title = `revumesh-server-${port}`;
   });
 
   server.on('error', (error) => {
     console.error(`❌ Server error on port ${port}:`, error.message);
-    
+
     if (error.code === 'EADDRINUSE' && retries > 0) {
       const newPort = parseInt(port) + 1000;
       console.log(`🔄 Port ${port} in use, trying port ${newPort}...`);
-      
+
       // Port geçerli aralıkta olduğundan emin ol
       if (newPort > 65535) {
         console.error('❌ Geçerli port aralığı aşıldı');
         process.exit(1);
       }
       server.close();
-      
+
       setTimeout(() => {
         startServer(newPort, retries - 1);
       }, 1500);
