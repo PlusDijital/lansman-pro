@@ -1532,7 +1532,7 @@ function showPaymentWhatsAppPopup(orderData, totalPrice) {
                         <i class="fab fa-bitcoin"></i>
                         Kripto Para ile Öde
                     </button>
-                    
+
                     <button onclick="openPaymentWhatsApp()" style="background: linear-gradient(135deg, #25D366, #128C7E); color: white; border: none; border-radius: 8px; padding: 1rem 2rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(37, 211, 102, 0.3);">
                         <i class="fab fa-whatsapp"></i>
                         WhatsApp ile İletişim
@@ -1583,9 +1583,9 @@ function closePaymentWhatsAppPopup() {
 async function startCryptoPayment(orderId, amount) {
     try {
         const token = localStorage.getItem('trustreviewz_token');
-        
+
         showAlert('💰 Kripto ödeme oluşturuluyor...', 'info');
-        
+
         const response = await fetch('/api/payments/create-invoice', {
             method: 'POST',
             headers: {
@@ -1600,23 +1600,36 @@ async function startCryptoPayment(orderId, amount) {
         });
 
         const result = await response.json();
-        
-        if (result.success) {
+        console.log('💳 Kripto ödeme yanıtı:', result);
+
+        if (result.success && result.payment_url) {
+            // Popup'ı kapat
             closePaymentWhatsAppPopup();
+
             showAlert('🚀 Ödeme sayfasına yönlendiriliyorsunuz...', 'success');
-            
-            // Yeni sekmede ödeme sayfasını aç
-            window.open(result.payment_url, '_blank');
-            
-            // Ödeme durumunu kontrol et
-            checkPaymentStatus(result.payment_id);
-            
+
+            // 1 saniye bekle ve ardından yönlendir
+            setTimeout(() => {
+                // Yeni sekmede ödeme sayfasını aç
+                const paymentWindow = window.open(result.payment_url, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
+
+                if (!paymentWindow) {
+                    // Popup blocker varsa direkt yönlendir
+                    window.location.href = result.payment_url;
+                } else {
+                    console.log('✅ Ödeme sayfası yeni sekmede açıldı');
+                }
+
+                // Ödeme durumunu kontrol et
+                checkPaymentStatus(result.payment_id);
+            }, 1000);
+
         } else {
-            throw new Error(result.error || 'Ödeme oluşturulamadı');
+            throw new Error(result.error || 'Ödeme oluşturulamadı - URL alınamadı');
         }
-        
+
     } catch (error) {
-        console.error('Crypto payment error:', error);
+        console.error('❌ Crypto payment error:', error);
         showAlert('❌ Kripto ödeme oluşturulamadı: ' + error.message, 'error');
     }
 }
@@ -1625,19 +1638,19 @@ async function checkPaymentStatus(paymentId) {
     const token = localStorage.getItem('trustreviewz_token');
     let attempts = 0;
     const maxAttempts = 60; // 5 dakika kontrol et
-    
+
     const checkInterval = setInterval(async () => {
         try {
             attempts++;
-            
+
             const response = await fetch(`/api/payments/status/${paymentId}`, {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
             });
-            
+
             const result = await response.json();
-            
+
             if (result.success) {
                 if (result.status === 'paid') {
                     clearInterval(checkInterval);
@@ -1649,12 +1662,12 @@ async function checkPaymentStatus(paymentId) {
                     showAlert('❌ Ödeme başarısız oldu. Lütfen tekrar deneyin.', 'error');
                 }
             }
-            
+
             // 5 dakika sonra kontrol etmeyi bırak
             if (attempts >= maxAttempts) {
                 clearInterval(checkInterval);
             }
-            
+
         } catch (error) {
             console.error('Payment status check error:', error);
             if (attempts >= maxAttempts) {
@@ -1826,11 +1839,11 @@ function getUserData() {
 // Sipariş detayları görüntüleme fonksiyonu
 function viewOrderDetails(orderId) {
     console.log('🔍 Sipariş detayları görüntüleniyor:', orderId);
-    
+
     try {
         const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
         const order = orders.find(o => o.id == orderId);
-        
+
         if (!order) {
             showAlert('Sipariş bulunamadı!', 'error');
             return;
@@ -1846,7 +1859,7 @@ function viewOrderDetails(orderId) {
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
-                    
+
                     <div class="modal-body" style="padding: 2rem;">
                         <div class="order-info-grid" style="display: grid; gap: 1.5rem;">
                             <div class="order-basic-info">
@@ -1864,7 +1877,7 @@ function viewOrderDetails(orderId) {
                                     </div>
                                 </div>
                             </div>
-                            
+
                             <div class="order-product-info">
                                 <h4 style="color: #00d4aa; margin-bottom: 1rem;">Ürün Bilgileri</h4>
                                 <div style="background: rgba(51, 51, 68, 0.3); padding: 1rem; border-radius: 8px;">
@@ -1896,7 +1909,7 @@ function viewOrderDetails(orderId) {
                                     ` : ''}
                                 </div>
                             </div>
-                            
+
                             <div class="order-progress-info">
                                 <h4 style="color: #00d4aa; margin-bottom: 1rem;">İlerleme Durumu</h4>
                                 <div style="background: rgba(51, 51, 68, 0.3); padding: 1rem; border-radius: 8px;">
@@ -1917,7 +1930,7 @@ function viewOrderDetails(orderId) {
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="modal-footer" style="padding: 1.5rem 2rem; border-top: 1px solid rgba(51, 51, 68, 0.4); display: flex; gap: 1rem; justify-content: flex-end;">
                         <button onclick="closeOrderDetailsModal()" style="background: rgba(51, 51, 68, 0.4); color: #a0a0a0; border: 1px solid rgba(51, 51, 68, 0.6); padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer;">
                             Kapat
@@ -1928,7 +1941,7 @@ function viewOrderDetails(orderId) {
         `;
 
         document.body.insertAdjacentHTML('beforeend', modalHTML);
-        
+
     } catch (error) {
         console.error('❌ Sipariş detayları görüntüleme hatası:', error);
         showAlert('Sipariş detayları yüklenirken hata oluştu', 'error');
@@ -1945,7 +1958,7 @@ function closeOrderDetailsModal() {
 // Real-time sipariş güncellemeleri için gelişmiş listener
 function initializeRealTimeOrderUpdates() {
     console.log('🔄 Real-time sipariş güncellemeleri başlatılıyor...');
-    
+
     // Admin panel ile senkronizasyon
     window.addEventListener('storage', function(e) {
         if (e.key === 'admin-progress-update') {
@@ -1953,22 +1966,22 @@ function initializeRealTimeOrderUpdates() {
                 const updateData = JSON.parse(e.newValue || '{}');
                 if (updateData.action === 'progress-update') {
                     console.log('📊 Admin panelinden progress güncellemesi alındı:', updateData);
-                    
+
                     // Local orders'ı güncelle
                     const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
                     const orderIndex = orders.findIndex(o => o.id == updateData.orderId);
-                    
+
                     if (orderIndex !== -1) {
                         orders[orderIndex].progress = updateData.progress;
                         orders[orderIndex].status = updateData.status;
                         localStorage.setItem('userOrders', JSON.stringify(orders));
-                        
+
                         // UI'yi güncelle
                         if (currentSection === 'orders') {
                             updateOrdersDisplay();
                         }
                         updateDashboardStats();
-                        
+
                         // Progress bildirimi
                         if (updateData.progress >= 100) {
                             showAlert(`🎉 Sipariş #${updateData.orderId} tamamlandı!`, 'success');
@@ -1979,7 +1992,7 @@ function initializeRealTimeOrderUpdates() {
                 console.error('Progress update parse error:', error);
             }
         }
-        
+
         if (e.key === 'admin-order-sync') {
             try {
                 const syncData = JSON.parse(e.newValue || '{}');
@@ -1995,7 +2008,7 @@ function initializeRealTimeOrderUpdates() {
             }
         }
     });
-    
+
     // Periyodik senkronizasyon
     setInterval(() => {
         if (currentSection === 'orders') {
