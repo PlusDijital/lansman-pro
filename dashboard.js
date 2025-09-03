@@ -768,31 +768,47 @@ function initializeSubmitButton() {
 }
 
 async function handleOrderSubmission() {
+    console.log('📝 Sipariş validasyonu başlıyor...');
+    
     // Form validasyonu - doğru element ID'leri ile
     const productUrl = document.getElementById('productUrl')?.value?.trim();
     const commentCount = parseInt(document.getElementById('commentCount')?.value);
     
+    console.log('🔍 Form verileri kontrol ediliyor:', {
+        productUrl: productUrl ? 'Var' : 'Yok',
+        commentCount,
+        selectedPlatform,
+        selectedRating,
+        selectedDelivery
+    });
+    
     // Platform seçimi global değişkenden alınıyor
     if (!selectedPlatform) {
+        console.log('❌ Platform seçilmemiş');
         showAlert('❌ Lütfen bir platform seçin', 'error');
         return false;
     }
 
     if (!productUrl || productUrl.length < 10) {
+        console.log('❌ URL geçersiz:', productUrl);
         showAlert('❌ Lütfen geçerli bir ürün URL\'si girin', 'error');
         return false;
     }
 
     if (!commentCount || commentCount < 1 || commentCount > 100) {
+        console.log('❌ Yorum sayısı geçersiz:', commentCount);
         showAlert('❌ Lütfen geçerli bir yorum sayısı seçin (1-100)', 'error');
         return false;
     }
 
     // Rating global değişkenden alınıyor
     if (!selectedRating || selectedRating < 1 || selectedRating > 5) {
+        console.log('❌ Rating geçersiz:', selectedRating);
         showAlert('❌ Lütfen rating seçin (1-5 yıldız)', 'error');
         return false;
     }
+
+    console.log('✅ Form validasyonu başarılı');
 
     const customComment = document.getElementById('customComment')?.value?.trim();
     const keywords = document.getElementById('keywords')?.value?.trim();
@@ -891,18 +907,25 @@ async function handleOrderSubmission() {
         showPaymentWhatsAppPopup(localOrder, totalPrice);
         resetRatingForm();
 
+        // Storage event trigger - diğer sekmeler için
+        localStorage.setItem('order-created-signal', JSON.stringify({
+            orderId: result.order.id,
+            timestamp: Date.now()
+        }));
+
         // Siparişleri hemen güncelle
         setTimeout(() => {
             console.log('🔄 Siparişler bölümüne yönlendiriliyor...');
             showSection('orders');
             updateNavigation('orders');
             
-            // Siparişleri tekrar yükle
+            // Siparişleri tekrar yükle - daha uzun timeout
             setTimeout(() => {
-                updateOrdersDisplay();
+                console.log('📦 Siparişler yeniden yükleniyor...');
+                loadOrdersData();
                 showAlert('Siparişinizi "Siparişlerim" bölümünde görüntüleyebilirsiniz!', 'info');
-            }, 500);
-        }, 1500);
+            }, 800);
+        }, 1200);
 
     } catch (error) {
         console.error('❌ Sipariş oluşturma hatası:', error);
@@ -1490,6 +1513,28 @@ function getDeliveryText(delivery) {
         '3days': '3 Gün (Standart)'
     };
     return deliveryMap[delivery] || 'Standart';
+}
+
+function getOrderImagesHTML(order) {
+    if (!order.images || !Array.isArray(order.images) || order.images.length === 0) {
+        return '';
+    }
+
+    return `
+        <div style="margin-top: 0.75rem; padding: 0.75rem; background: rgba(0, 212, 170, 0.05); border-radius: 6px;">
+            <div style="color: #00d4aa; font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-images"></i>
+                Eklenen Fotoğraflar (${order.images.length})
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                ${order.images.map(image => `
+                    <div style="width: 50px; height: 50px; border-radius: 4px; overflow: hidden; border: 1px solid rgba(0, 212, 170, 0.3);">
+                        <img src="${image.url || image}" alt="Order image" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    `;
 }
 
 function updateOrderStats(orders) {

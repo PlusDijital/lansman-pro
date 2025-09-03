@@ -46,10 +46,23 @@ router.post('/', authenticateToken, async (req, res) => {
     );
 
     const newOrder = await db.get('SELECT * FROM orders WHERE id = ?', [result.lastID]);
+    
+    // Kullanıcı bilgilerini de ekle
+    const user = await db.get('SELECT name, email FROM users WHERE id = ?', [req.user.userId]);
+    
+    // Response'a kullanıcı bilgilerini ekle
+    const orderWithUser = {
+      ...newOrder,
+      user: user?.name || req.user.name || 'Kullanıcı',
+      user_email: user?.email || req.user.email || '',
+      userEmail: user?.email || req.user.email || ''
+    };
+
+    console.log('✅ Sipariş oluşturuldu ve kullanıcı bilgileri eklendi:', orderWithUser);
 
     res.status(201).json({
       message: 'Sipariş başarıyla oluşturuldu',
-      order: newOrder
+      order: orderWithUser
     });
 
   } catch (error) {
