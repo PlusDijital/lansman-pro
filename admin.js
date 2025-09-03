@@ -2251,8 +2251,8 @@ function editUser(userId) {
                             </select>
                         </div>
                         <div style="display: flex; gap: 12px; margin-top: 2rem;">
-                            <button type="button" class="btn btn-outline" onclick="closeEditUserModal()">İptal</button>
-                            <button type="submit" class="btn btn-primary">Kaydet</button>
+                            <button type="button" class="btn btn-outline" onclick="closeEditUserModal()" style="flex: 1; padding: 12px; background: transparent; border: 2px solid rgba(51, 51, 68, 0.4); color: #a0a0a0; border-radius: 8px; cursor: pointer;">İptal</button>
+                            <button type="submit" class="btn btn-primary" style="flex: 2; padding: 12px; background: #00d4aa; color: #0a0b1e; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Kaydet</button>
                         </div>
                     </form>
                 </div>
@@ -3350,36 +3350,23 @@ async function saveCommentDetails(orderId, commentCount) {
             // Local storage'ı da güncelle
             updateOrderStatusLocal(orderId, newStatus, progressPercent);
 
-            // Progress hesapla ve güncelle
-            const progressPercent = Math.floor((filledCount / commentCount) * 100);
-            const newStatus = progressPercent >= 100 ? 'completed' : 'processing';
-
-            // Local storage'ı da güncelle
-            updateOrderStatusLocal(orderId, newStatus, progressPercent);
-
-            // Dashboard'a hemen güncelleme sinyali gönder
-            const dashboardUpdate = {
-                action: 'progress-update',
+            // Dashboard'a özel yorum detayları güncellemesi sinyali gönder
+            const commentUpdateSignal = {
+                action: 'comment-details-updated',
                 orderId: orderId,
+                filledCount: filledCount,
+                totalCount: commentCount,
                 progress: progressPercent,
                 status: newStatus,
                 timestamp: Date.now(),
                 source: 'admin-comment-details'
             };
 
-            // Çoklu senkronizasyon sinyalleri gönder
-            localStorage.setItem('admin-progress-update', JSON.stringify(dashboardUpdate));
-            localStorage.setItem('dashboard-sync-progress', JSON.stringify(dashboardUpdate));
-            localStorage.setItem('order-progress-sync', JSON.stringify(dashboardUpdate));
-
-            // Dashboard'a sipariş tamamlanma bildirimi
-            if (progressPercent >= 100) {
-                localStorage.setItem('dashboard-order-completed', JSON.stringify({
-                    orderId: orderId,
-                    timestamp: Date.now(),
-                    source: 'admin-panel'
-                }));
-            }
+            // Çoklu senkronizasyon sinyalleri
+            localStorage.setItem('admin-comment-details-updated', JSON.stringify(commentUpdateSignal));
+            localStorage.setItem('admin-progress-update', JSON.stringify(commentUpdateSignal));
+            localStorage.setItem('dashboard-sync-progress', JSON.stringify(commentUpdateSignal));
+            localStorage.setItem('order-progress-sync', JSON.stringify(commentUpdateSignal));
 
             showAlert(`✅ ${filledCount} yorum detayı başarıyla kaydedildi! İlerleme: %${progressPercent}`, 'success');
 

@@ -1636,6 +1636,10 @@ function initializeRealTimeOrderUpdates() {
                     // Yorum detaylarından gelen güncelleme için özel mesaj
                     if (updateData.source === 'admin-comment-details') {
                         showAlert(`📝 Sipariş #${updateData.orderId}: Yorum detayları güncellendi - %${updateData.progress}`, 'success');
+                        // Sipariş verilerini hemen yenile
+                        setTimeout(async () => {
+                            await refreshOrderFromAPI(updateData.orderId);
+                        }, 1000);
                     }
                     // Diğer anlık bildirimler
                     else if (updateData.progress >= 100) {
@@ -1651,6 +1655,24 @@ function initializeRealTimeOrderUpdates() {
                 }
             } catch (error) {
                 console.error('❌ Progress update parse hatası:', error);
+            }
+        }
+
+        // Yorum detayları güncelleme sinyali
+        if (e.key === 'admin-comment-details-updated') {
+            try {
+                const updateData = JSON.parse(e.newValue || '{}');
+                console.log('💬 Yorum detayları güncelleme sinyali alındı:', updateData);
+                
+                // İlgili siparişi API'den yenile
+                if (updateData.orderId) {
+                    setTimeout(async () => {
+                        await refreshOrderFromAPI(updateData.orderId);
+                        showAlert(`📝 Sipariş #${updateData.orderId} yorum detayları güncellendi!`, 'success');
+                    }, 500);
+                }
+            } catch (error) {
+                console.error('❌ Comment details update parse hatası:', error);
             }
         }
 
@@ -1682,16 +1704,52 @@ function initializeRealTimeOrderUpdates() {
         updateOrderProgress(e.detail.orderId, e.detail.progress, e.detail.status);
     });
 
-    // Periyodik kontrol (her 30 saniyede bir)
+    // Periyodik kontrol (her 15 saniyede bir - daha sık kontrol)
     setInterval(async () => {
         try {
             await checkForOrderUpdates();
         } catch (error) {
             console.error('❌ Periyodik sipariş kontrolü hatası:', error);
         }
-    }, 30000);
+    }, 15000);
 
     console.log('✅ Real-time order updates aktif');
+}
+
+// Belirli bir siparişi API'den yenile
+async function refreshOrderFromAPI(orderId) {
+    try {
+        console.log(`🔄 Sipariş ${orderId} API'den yenileniyor...`);
+        
+        const response = await fetch('/api/admin/orders', {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`
+            }
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            const updatedOrder = data.orders.find(o => 
+                String(o.id) === String(orderId)
+            );
+            
+            if (updatedOrder) {
+                await updateLocalOrderWithCommentDetails(updatedOrder);
+                console.log(`✅ Sipariş ${orderId} başarıyla yenilendi`);
+                
+                // Eğer kullanıcı o anda sipariş detaylarını görüntülüyorsa modalı güncelle
+                const modal = document.getElementById('orderDetailsModal');
+                if (modal) {
+                    closeOrderDetailsModal();
+                    setTimeout(() => {
+                        showOrderDetailsModal(updatedOrder);
+                    }, 300);
+                }
+            }
+        }
+    } catch (error) {
+        console.error(`❌ Sipariş ${orderId} yenileme hatası:`, error);
+    }
 }
 
 function updateOrderProgress(orderId, progress, status) {
@@ -1800,7 +1858,12 @@ function animateProgressUpdate(orderId, progress) {
 
 async function checkForOrderUpdates() {
     try {
-        const response = await fetch('/api/admin/orders');
+        const response = await fetch('/api/admin/orders', {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`
+            }
+        });
+        
         if (response.ok) {
             const data = await response.json();
             const apiOrders = data.orders || [];
@@ -1814,17 +1877,31 @@ async function checkForOrderUpdates() {
                 if (localOrderIndex !== -1) {
                     const localOrder = localOrders[localOrderIndex];
 
-                    // Progress veya status değişikliği kontrol et
-                    if (localOrder.progress !== apiOrder.progress || localOrder.status !== apiOrder.status) {
+                    // Progress, status veya comment_details değişikliği kontrol et
+                    const progressChanged = localOrder.progress !== apiOrder.progress;
+                    const statusChanged = localOrder.status !== apiOrder.status;
+                    const commentDetailsChanged = JSON.stringify(localOrder.comment_details || []) !== JSON.stringify(apiOrder.comment_details || []);
+                    
+                    if (progressChanged || statusChanged || commentDetailsChanged) {
                         localOrders[localOrderIndex] = {
                             ...localOrder,
                             progress: apiOrder.progress,
                             status: apiOrder.status,
-                            comment_details: apiOrder.comment_details
+                            comment_details: apiOrder.comment_details,
+                            manual_order_number: apiOrder.manual_order_number,
+                            shipping_tracking_number: apiOrder.shipping_tracking_number,
+                            shipping_status: apiOrder.shipping_status,
+                            shipping_notes: apiOrder.shipping_notes,
+                            updated_at: apiOrder.updated_at || new Date().toISOString()
                         };
                         hasUpdates = true;
 
-                        console.log(`🔄 Sipariş ${apiOrder.id} güncellendi - Progress: %${apiOrder.progress}, Status: ${apiOrder.status}`);
+                        console.log(`🔄 Sipariş ${apiOrder.id} güncellendi - Progress: %${apiOrder.progress}, Status: ${apiOrder.status}, Comment Details: ${apiOrder.comment_details?.length || 0} adet`);
+                        
+                        // Yorum detayları güncellemesi varsa özel bildirim
+                        if (commentDetailsChanged && apiOrder.comment_details?.length > 0) {
+                            showAlert(`📝 Sipariş #${apiOrder.id}: ${apiOrder.comment_details.length} yorum detayı bulundu!`, 'info');
+                        }
                     }
                 }
             });
@@ -1833,6 +1910,7 @@ async function checkForOrderUpdates() {
                 localStorage.setItem('userOrders', JSON.stringify(localOrders));
                 updateOrdersDisplay();
                 updateDashboardStats();
+                console.log('✅ Dashboard siparişleri güncellendi');
             }
         }
     } catch (error) {
@@ -2135,12 +2213,17 @@ async function viewOrderDetails(orderId) {
     console.log(`🔍 Sipariş detayları görüntüleniyor, ID: ${orderId}`);
 
     try {
-        // Önce API'den sipariş detaylarını almaya çalış
+        // Önce API'den sipariş detaylarını almaya çalış (admin endpoint kullan)
         let order = null;
 
         try {
             // API'den siparişleri çekmek için /api/admin/orders endpoint'ini kullanıyoruz
-            const response = await fetch('/api/admin/orders');
+            const response = await fetch('/api/admin/orders', {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`
+                }
+            });
+            
             if (response.ok) {
                 const data = await response.json();
                 // Gelen siparişler arasından ilgili ID'ye sahip olanı bul
@@ -2149,6 +2232,11 @@ async function viewOrderDetails(orderId) {
                     o.id === parseInt(orderId)
                 );
                 console.log('🌐 API den sipariş bulundu:', order);
+                
+                // API'den gelen sipariş varsa ve comment_details varsa, local storage'ı da güncelle
+                if (order && order.comment_details) {
+                    await updateLocalOrderWithCommentDetails(order);
+                }
             } else {
                 console.warn('⚠️ API den sipariş çekme hatası:', response.status);
             }
@@ -2187,6 +2275,42 @@ async function viewOrderDetails(orderId) {
     } catch (error) {
         console.error('❌ Sipariş detayları yüklenirken hata:', error);
         showAlert('Sipariş detayları yüklenirken hata oluştu: ' + error.message, 'error');
+    }
+}
+
+// API'den gelen sipariş verilerini local storage'a senkronize et
+async function updateLocalOrderWithCommentDetails(apiOrder) {
+    try {
+        const ordersData = localStorage.getItem('userOrders');
+        if (ordersData && ordersData !== 'null') {
+            const localOrders = JSON.parse(ordersData);
+            const orderIndex = localOrders.findIndex(o => 
+                String(o.id) === String(apiOrder.id)
+            );
+
+            if (orderIndex !== -1) {
+                // Mevcut sipariş bilgilerini koru, sadece yeni bilgileri ekle
+                localOrders[orderIndex] = {
+                    ...localOrders[orderIndex],
+                    comment_details: apiOrder.comment_details,
+                    progress: apiOrder.progress,
+                    status: apiOrder.status,
+                    manual_order_number: apiOrder.manual_order_number,
+                    shipping_tracking_number: apiOrder.shipping_tracking_number,
+                    shipping_status: apiOrder.shipping_status,
+                    shipping_notes: apiOrder.shipping_notes,
+                    updated_at: new Date().toISOString()
+                };
+
+                localStorage.setItem('userOrders', JSON.stringify(localOrders));
+                console.log('✅ Local storage sipariş senkronize edildi:', apiOrder.id);
+
+                // UI'yi güncelle
+                updateOrdersDisplay();
+            }
+        }
+    } catch (error) {
+        console.error('❌ Local storage senkronizasyon hatası:', error);
     }
 }
 
