@@ -768,26 +768,30 @@ function initializeSubmitButton() {
 }
 
 async function handleOrderSubmission() {
-    const productUrl = document.getElementById('productUrl')?.value?.trim();
+    // Form validasyonu
+    const platform = document.getElementById('platform')?.value;
+    const productUrl = document.getElementById('productUrl')?.value;
+    const commentCount = parseInt(document.getElementById('commentCount')?.value);
+    const rating = parseInt(document.getElementById('rating')?.value);
+
+    if (!platform || !productUrl || !commentCount || !rating) {
+        showAlert('❌ Lütfen tüm zorunlu alanları doldurun', 'error');
+        return false;
+    }
+
+    if (commentCount < 1 || commentCount > 100) {
+        showAlert('❌ Yorum sayısı 1 ile 100 arasında olmalıdır', 'error');
+        return false;
+    }
+
+    if (rating < 1 || rating > 5) {
+        showAlert('❌ Rating 1 ile 5 arasında olmalıdır', 'error');
+        return false;
+    }
+
     const customComment = document.getElementById('customComment')?.value?.trim();
     const keywords = document.getElementById('keywords')?.value?.trim();
-    const commentCount = document.getElementById('commentCount')?.value;
     const deliveryOption = document.querySelector('input[name="delivery"]:checked')?.value;
-
-    if (!selectedPlatform) {
-        showAlert('Lütfen bir platform seçin!', 'error');
-        return;
-    }
-
-    if (!productUrl) {
-        showAlert('Lütfen ürün URL\'si girin!', 'error');
-        return;
-    }
-
-    if (!customComment) {
-        showAlert('Lütfen bir yorum yazın!', 'error');
-        return;
-    }
 
     const submitBtn = document.querySelector('.rating-submit-btn');
     const originalText = submitBtn.innerHTML;
@@ -880,14 +884,13 @@ async function handleOrderSubmission() {
     } catch (error) {
         console.error('❌ Sipariş oluşturma hatası:', error);
 
-        if (error.message.includes('Oturum')) {
-            showAlert('Oturum süresi dolmuş. Ana sayfaya yönlendiriliyorsunuz...', 'error');
-            setTimeout(() => {
-                window.location.href = 'auth.html?force=true';
-            }, 2000);
-        } else {
-            showAlert('Sipariş oluşturulamadı: ' + error.message, 'error');
+        let errorMessage = 'Sipariş oluşturulamadı';
+        if (error.message && error.message !== 'Sipariş oluşturulamadı') {
+            errorMessage = error.message;
         }
+
+        showAlert(`❌ ${errorMessage}`, 'error');
+        return false; // Hata durumunda false döndür
     } finally {
         submitBtn.innerHTML = originalText;
         submitBtn.disabled = false;
@@ -2173,7 +2176,7 @@ function showOrderDetailsModal(order) {
                                         <div>
                                             <strong style="color: var(--text-secondary);">Rating:</strong>
                                             <div style="color: var(--text-primary); font-size: 1.1rem;">
-                                                ${'★'.repeat(order.rating || 0)}${'☆'.repeat(5 - (order.rating || 0))}
+                                                ${'★'.repeat(order.rating || 0)}
                                             </div>
                                         </div>
 
