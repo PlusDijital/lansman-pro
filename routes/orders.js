@@ -40,9 +40,9 @@ router.post('/', authenticateToken, async (req, res) => {
     const imagesData = uploadedImages ? JSON.stringify(uploadedImages) : null;
     
     const result = await db.run(
-      `INSERT INTO orders (user_id, platform, product_url, comment_count, rating, custom_comment, keywords, delivery_option, total_price, status, progress, images_data)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, ?)`,
-      [req.user.userId, platform, productUrl, commentCount, rating, customComment, keywords, deliveryOption, totalPrice, imagesData]
+      `INSERT INTO orders (user_id, platform, product_url, comment_count, rating, custom_comment, keywords, delivery_option, total_price, status, progress)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0)`,
+      [req.user.userId, platform, productUrl, commentCount, rating, customComment, keywords, deliveryOption, totalPrice]
     );
 
     const newOrder = await db.get('SELECT * FROM orders WHERE id = ?', [result.lastID]);
@@ -50,15 +50,13 @@ router.post('/', authenticateToken, async (req, res) => {
     // Kullanıcı bilgilerini de ekle
     const user = await db.get('SELECT first_name, last_name, email FROM users WHERE id = ?', [req.user.userId]);
     
-    // Response'a kullanıcı bilgilerini ve resimleri ekle
+    // Response'a kullanıcı bilgilerini ekle
     const userName = user ? `${user.first_name} ${user.last_name}`.trim() : (req.user.name || 'Kullanıcı');
     const orderWithUser = {
       ...newOrder,
       user: userName,
       user_email: user?.email || req.user.email || '',
-      userEmail: user?.email || req.user.email || '',
-      images: newOrder.images_data ? JSON.parse(newOrder.images_data) : [],
-      uploadedImages: uploadedImages || []
+      userEmail: user?.email || req.user.email || ''
     };
 
     console.log('✅ Sipariş oluşturuldu ve kullanıcı bilgileri eklendi:', orderWithUser);
