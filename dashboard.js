@@ -1629,14 +1629,25 @@ function initializeRealTimeOrderUpdates() {
                 const updateData = JSON.parse(e.newValue || '{}');
                 if (updateData.action === 'progress-update') {
                     console.log(`🔄 Progress güncelleniyor: Sipariş ${updateData.orderId} - ${updateData.progress}%`);
+                    
+                    // Progress'i güncelle
                     updateOrderProgress(updateData.orderId, updateData.progress, updateData.status);
 
-                    // Anlık bildirim göster
-                    if (updateData.progress >= 100) {
+                    // Yorum detaylarından gelen güncelleme için özel mesaj
+                    if (updateData.source === 'admin-comment-details') {
+                        showAlert(`📝 Sipariş #${updateData.orderId}: Yorum detayları güncellendi - %${updateData.progress}`, 'success');
+                    }
+                    // Diğer anlık bildirimler
+                    else if (updateData.progress >= 100) {
                         showAlert(`🎉 Sipariş #${updateData.orderId} tamamlandı!`, 'success');
                     } else if (updateData.progress % 25 === 0) {
                         showAlert(`📊 Sipariş #${updateData.orderId}: %${updateData.progress} tamamlandı`, 'info');
                     }
+
+                    // Dashboard stats'ı da güncelle
+                    setTimeout(() => {
+                        updateDashboardStats();
+                    }, 500);
                 }
             } catch (error) {
                 console.error('❌ Progress update parse hatası:', error);

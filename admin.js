@@ -3008,10 +3008,10 @@ function showOrderDetailsModal(order) {
     const statusClass = getStatusClass(order.status);
     const userName = order.user || 'Bilinmeyen Kullanıcı';
     const userEmail = order.user_email || 'Email bulunamadı';
-    
+
     // Yorum sayısı kontrolü
     const commentCount = order.comment_count || order.commentCount || 0;
-    
+
     // Yorum detayları HTML'i oluştur
     let commentDetailsHTML = '';
     if (commentCount === 0) {
@@ -3070,7 +3070,7 @@ function showOrderDetailsModal(order) {
                 </div>
                 <form id="commentDetailsForm" style="margin-top: 1rem;">
             `;
-            
+
             for (let i = 0; i < commentCount; i++) {
                 commentDetailsHTML += `
                     <div class="comment-input-group" style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
@@ -3102,7 +3102,7 @@ function showOrderDetailsModal(order) {
                     </div>
                 `;
             }
-            
+
             commentDetailsHTML += `
                     <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem;">
                         <button type="button" id="saveManualInfo" class="btn btn-success" style="padding: 0.75rem 1.5rem; background: linear-gradient(135deg, #28a745, #20c997); color: white; border: none; border-radius: 8px; font-weight: 600;">
@@ -3263,7 +3263,7 @@ function showOrderDetailsModal(order) {
     `;
 
     document.body.insertAdjacentHTML('beforeend', modalHTML);
-    
+
     // Form submit handler ekle (eğer form varsa)
     const commentForm = document.getElementById('commentDetailsForm');
     if (commentForm) {
@@ -3350,8 +3350,39 @@ async function saveCommentDetails(orderId, commentCount) {
             // Local storage'ı da güncelle
             updateOrderStatusLocal(orderId, newStatus, progressPercent);
 
+            // Progress hesapla ve güncelle
+            const progressPercent = Math.floor((filledCount / commentCount) * 100);
+            const newStatus = progressPercent >= 100 ? 'completed' : 'processing';
+
+            // Local storage'ı da güncelle
+            updateOrderStatusLocal(orderId, newStatus, progressPercent);
+
+            // Dashboard'a hemen güncelleme sinyali gönder
+            const dashboardUpdate = {
+                action: 'progress-update',
+                orderId: orderId,
+                progress: progressPercent,
+                status: newStatus,
+                timestamp: Date.now(),
+                source: 'admin-comment-details'
+            };
+
+            // Çoklu senkronizasyon sinyalleri gönder
+            localStorage.setItem('admin-progress-update', JSON.stringify(dashboardUpdate));
+            localStorage.setItem('dashboard-sync-progress', JSON.stringify(dashboardUpdate));
+            localStorage.setItem('order-progress-sync', JSON.stringify(dashboardUpdate));
+
+            // Dashboard'a sipariş tamamlanma bildirimi
+            if (progressPercent >= 100) {
+                localStorage.setItem('dashboard-order-completed', JSON.stringify({
+                    orderId: orderId,
+                    timestamp: Date.now(),
+                    source: 'admin-panel'
+                }));
+            }
+
             showAlert(`✅ ${filledCount} yorum detayı başarıyla kaydedildi! İlerleme: %${progressPercent}`, 'success');
-            
+
             // Bildiri ekle
             addAdminNotification('order', `📝 Sipariş #${orderId}: ${filledCount}/${commentCount} yorum detayı girildi (%${progressPercent})`, orderId);
 
@@ -3365,6 +3396,8 @@ async function saveCommentDetails(orderId, commentCount) {
 
             // Dashboard'ı güncelle
             loadDashboardData();
+
+            console.log(`🔄 Dashboard'a yorum detayları güncellemesi gönderildi: Sipariş ${orderId} - ${progressPercent}%`);
 
         } else {
             const error = await response.json();
