@@ -857,9 +857,12 @@ async function handleOrderSubmission() {
             commentCount: parseInt(commentCount),
             rating: selectedRating,
             delivery: deliveryOption,
+            deliveryOption: deliveryOption, // Hem delivery hem deliveryOption ekle
             totalPrice: totalPrice,
+            total_price: totalPrice, // Hem totalPrice hem total_price ekle
             status: 'pending',
             createdAt: result.order.created_at,
+            created_at: result.order.created_at, // Hem createdAt hem created_at ekle
             progress: 0,
             user_id: result.order.user_id,
             user: result.order.user || userData.name,
@@ -867,24 +870,39 @@ async function handleOrderSubmission() {
             email: userData.email
         };
 
+        console.log('💾 LocalStorage\'a sipariş kaydediliyor:', localOrder);
+
         const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
         userOrders.unshift(localOrder);
         localStorage.setItem('userOrders', JSON.stringify(userOrders));
 
+        console.log('✅ Sipariş localStorage\'a kaydedildi, toplam sipariş sayısı:', userOrders.length);
+
         await syncOrderToAdmin(localOrder);
 
         showAlert('Sipariş başarıyla oluşturuldu! 🎉', 'success');
-        showPaymentWhatsAppPopup(localOrder, totalPrice);
+        
+        // Siparişleri hemen güncelle
+        setTimeout(() => {
+            updateOrdersDisplay();
+            updateSpentBudget();
+        }, 100);
 
-        updateOrdersDisplay();
-        updateSpentBudget();
+        showPaymentWhatsAppPopup(localOrder, totalPrice);
         resetRatingForm();
 
+        // Siparişleri hemen güncelle
         setTimeout(() => {
+            console.log('🔄 Siparişler bölümüne yönlendiriliyor...');
             showSection('orders');
             updateNavigation('orders');
-            showAlert('Siparişinizi "Siparişlerim" bölümünde görüntüleyebilirsiniz!', 'info');
-        }, 2000);
+            
+            // Siparişleri tekrar yükle
+            setTimeout(() => {
+                updateOrdersDisplay();
+                showAlert('Siparişinizi "Siparişlerim" bölümünde görüntüleyebilirsiniz!', 'info');
+            }, 500);
+        }, 1500);
 
     } catch (error) {
         console.error('❌ Sipariş oluşturma hatası:', error);
@@ -1244,14 +1262,27 @@ function addDashboardStats(stats) {
 
 function loadOrdersData() {
     console.log('📦 Sipariş verileri yükleniyor...');
+    
+    // Önce localStorage'ı kontrol et
+    const ordersData = localStorage.getItem('userOrders');
+    console.log('💾 Orders data from localStorage:', ordersData);
+    
+    // Siparişleri güncelle
     updateOrdersDisplay();
+    
+    // Dashboard stats'ı da güncelle
+    updateDashboardStats();
 }
 
 function updateOrdersDisplay() {
+    console.log('📦 Siparişler güncelleniyor...');
+    
     try {
         let orders = [];
         try {
             const ordersData = localStorage.getItem('userOrders');
+            console.log('💾 LocalStorage\'dan orders verisi:', ordersData);
+            
             if (ordersData && ordersData !== 'null' && ordersData !== 'undefined') {
                 orders = JSON.parse(ordersData);
                 if (!Array.isArray(orders)) {
@@ -1266,15 +1297,19 @@ function updateOrdersDisplay() {
             localStorage.setItem('userOrders', JSON.stringify([]));
         }
 
+        console.log('📋 Toplam sipariş sayısı:', orders.length);
+
         const ordersContainer = document.querySelector('.orders-container');
         const emptyOrders = document.querySelector('.empty-orders');
 
         if (orders.length === 0) {
+            console.log('📦 Sipariş bulunamadı, boş durum gösteriliyor');
             if (emptyOrders) emptyOrders.style.display = 'block';
             if (ordersContainer) ordersContainer.innerHTML = '';
             return;
         }
 
+        console.log('📋 Siparişler bulundu, gösteriliyor');
         if (emptyOrders) emptyOrders.style.display = 'none';
 
         const userData = getUserData();
