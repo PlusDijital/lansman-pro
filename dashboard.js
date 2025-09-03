@@ -2136,6 +2136,22 @@ async function viewOrderDetails(orderId) {
             return;
         }
 
+        // Debug: Sipariş verisini incele
+        console.log('🔎 Sipariş detayı debug:', {
+            id: order.id,
+            comment_details_count: order.comment_details_count,
+            comment_details: order.comment_details,
+            comment_details_length: order.comment_details ? order.comment_details.length : 0,
+            hasCommentDetails: !!(order.comment_details && order.comment_details.length > 0)
+        });
+        
+        // Eğer comment_details yoksa uyarı
+        if (!order.comment_details || order.comment_details.length === 0) {
+            console.warn('⚠️ Bu siparişin comment_details’i yok veya boş!');
+        } else {
+            console.log('✅ Comment_details bulundu, modal’da gösterilecek');
+        }
+
         // Sipariş detayları modalını göster
         showOrderDetailsModal(order);
 
@@ -2439,5 +2455,61 @@ function formatOrderDate(dateString) {
         minute: '2-digit'
     });
 }
+
+// Test Modal (debug için geçici)
+window.testOrderModal = function() {
+    const testOrder = {
+        id: 1,
+        platform: 'etsy',
+        user: 'Test User',
+        status: 'pending',
+        total_price: 40,
+        comment_count: 4,
+        comment_details: [
+            {
+                id: 20,
+                order_id: 1,
+                comment_index: 1,
+                order_number: 'sad',
+                tracking_number: null,
+                shipping_status: 'shipped',
+                shipping_notes: null
+            },
+            {
+                id: 21,
+                order_id: 1,
+                comment_index: 2,
+                order_number: 'asdasd',
+                tracking_number: null,
+                shipping_status: 'not_shipped',
+                shipping_notes: null
+            },
+            {
+                id: 23,
+                order_id: 1,
+                comment_index: 5,
+                order_number: '5554848',
+                tracking_number: '656562652',
+                shipping_status: 'shipped',
+                shipping_notes: '333'
+            }
+        ]
+    };
+    console.log('🧪 Test modal açılıyor:', testOrder);
+    showOrderDetailsModal(testOrder);
+};
+
+// Test butonu ekle (debug için)
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(() => {
+        if (document.getElementById('orders-container')) {
+            const testButton = document.createElement('button');
+            testButton.innerHTML = '🧪 Test Modal';
+            testButton.onclick = testOrderModal;
+            testButton.style.cssText = 'position:fixed;top:10px;right:10px;z-index:9999;padding:10px;background:#00d4aa;border:none;border-radius:5px;color:white;cursor:pointer;';
+            document.body.appendChild(testButton);
+        }
+    }, 1000);
+});
 
 console.log('✅ Dashboard başarıyla yüklendi!');
