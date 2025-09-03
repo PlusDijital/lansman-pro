@@ -1147,7 +1147,7 @@ async function loadOrdersData() {
         const formattedLocalOrders = localOnlyOrders.map(order => ({
             id: order.id || `local_${order.timestamp || Date.now()}`,
             user: order.user || order.customerName || 'Local Kullanıcı',
-            user_email: order.userEmail || 'email@yok.com',
+            user_email: order.user_email || order.email || 'email@yok.com',
             platform: order.platform || 'Bilinmiyor',
             comment_count: order.commentCount || order.comment_count || 0,
             rating: order.rating || 5,
@@ -1163,7 +1163,8 @@ async function loadOrdersData() {
             manual_order_number: order.manual_order_number || '',
             created_at: order.createdAt || order.created_at || order.timestamp || new Date().toISOString(),
             updated_at: order.updatedAt || order.updated_at || new Date().toISOString(),
-            source: 'localStorage'
+            source: 'localStorage',
+            images: order.images || [] // Add images field
         }));
 
         // Tüm siparişleri birleştir
@@ -1219,16 +1220,16 @@ async function loadOrdersData() {
 
         let ordersHTML = '';
         orders.forEach(order => {
-            const orderDate = formatOrderDate(order.created_at || order.createdAt || order.timestamp);
+            const orderDate = formatOrderDate(order.created_at);
             const statusClass = getStatusClass(order.status);
             const progress = order.progress || 0;
             const orderId = order.id || 'order_' + (order.timestamp || Date.now());
 
             // Kullanıcı verilerini al
-        const orderUser = order.user || order.first_name + ' ' + order.last_name || order.user_email || 'Bilinmeyen Kullanıcı';
-        const orderUserEmail = order.user_email || order.email || 'Email bulunamadı';
+            const orderUser = order.user || order.first_name + ' ' + order.last_name || order.user_email || 'Bilinmeyen Kullanıcı';
+            const orderUserEmail = order.user_email || order.email || 'Email bulunamadı';
 
-        ordersHTML += `
+            ordersHTML += `
                 <div class="order-card" data-order-id="${orderId}" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 1px solid rgba(51, 51, 68, 0.4); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; transition: all 0.3s ease;">
                     <div class="order-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
                         <div class="order-info" style="flex: 1;">
@@ -1273,7 +1274,7 @@ async function loadOrdersData() {
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem;">
                             <div class="order-detail-row" style="display: flex; justify-content: space-between; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 6px;">
                                 <span class="detail-label" style="color: #a0a0a0; font-size: 0.85rem;">Yorum Sayısı:</span>
-                                <span class="detail-value" style="color: #ffffff; font-weight: 600;">${order.comment_count || order.commentCount || 0}</span>
+                                <span class="detail-value" style="color: #ffffff; font-weight: 600;">${order.comment_count || 0}</span>
                             </div>
                             <div class="order-detail-row" style="display: flex; justify-content: space-between; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 6px;">
                                 <span class="detail-label" style="color: #a0a0a0; font-size: 0.85rem;">Rating:</span>
@@ -1287,6 +1288,7 @@ async function loadOrdersData() {
                                 <span class="detail-label" style="color: #a0a0a0; font-size: 0.85rem;">Tarih:</span>
                                 <span class="detail-value" style="color: #ffffff; font-weight: 600;">${orderDate}</span>
                             </div>
+                            ${getOrderImagesHTML(order)}
                         </div>
                     </div>
 
@@ -1785,7 +1787,6 @@ function startOrderProgressSimulation(orderId) {
                 addAdminNotification('order', `📊 Sipariş #${orderId}: %${progressPercent} - ${milestoneMessages[progressPercent]}`, orderId);
             } else if (progressPercent >= 100) {
                 addAdminNotification('order', `🎉 Sipariş #${orderId}: Tamamlandı! Tüm yorumlar başarıyla gönderildi`, orderId);
-                clearInterval(progressInterval);
                 showAlert(`🎉 Sipariş #${orderId} başarıyla tamamlandı!`, 'success');
             }
 
@@ -2339,7 +2340,7 @@ async function calculateOrderProgress(orderId) {
 
         const data = await response.json();
         const order = data.orders.find(o => String(o.id) === String(orderId));
-        
+
         if (!order) {
             console.warn(`⚠️ Sipariş bulunamadı: ${orderId}`);
             return 0;
@@ -2354,9 +2355,9 @@ async function calculateOrderProgress(orderId) {
 
         // Progress hesaplama: (girilen yorum detayları / toplam yorum) * 100
         const progressPercent = Math.floor((filledComments / totalComments) * 100);
-        
+
         console.log(`📊 Progress hesaplama: ${orderId} - ${filledComments}/${totalComments} = %${progressPercent}`);
-        
+
         return progressPercent;
 
     } catch (error) {
@@ -2370,10 +2371,10 @@ async function updateProgressBasedOnComments(orderId) {
     try {
         const calculatedProgress = await calculateOrderProgress(orderId);
         const status = calculatedProgress >= 100 ? 'completed' : calculatedProgress > 0 ? 'processing' : 'pending';
-        
+
         // Progress'i güncelle
         updateOrderProgressLocal(orderId, calculatedProgress, status);
-        
+
         // Bildiri gönder
         if (calculatedProgress >= 100) {
             addAdminNotification('order', `🎉 Sipariş #${orderId}: Tamamlandı! Tüm yorum detayları girildi`, orderId);
@@ -2460,12 +2461,12 @@ function updateOrderProgressLocal(orderId, progress, status) {
         timestamp: Date.now(),
         source: 'admin-panel'
     };
-    
+
     // Birden fazla kanaldan bildirim gönder
     localStorage.setItem('admin-progress-update', JSON.stringify(progressUpdate));
     localStorage.setItem('dashboard-sync-progress', JSON.stringify(progressUpdate));
     localStorage.setItem('order-progress-sync', JSON.stringify(progressUpdate));
-    
+
     // Dashboard'a senkronizasyon sinyali gönder
     localStorage.setItem('admin-order-update', JSON.stringify({
         action: 'order-progress',
@@ -2669,7 +2670,7 @@ function updateShippingInfo(orderId) {
     const modalHTML = `
         <div class="shipping-modal-overlay" id="shippingModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000;">
             <div class="shipping-modal" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 2px solid #00d4aa; border-radius: 16px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto;">
-                <div class="modal-header" style="padding: 2rem; border-bottom: 1px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between;">
+                <div class="modal-header" style="padding: 2rem; border-bottom: 2px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between;">
                     <h3 style="color: #ffffff; margin: 0;">🚚 Kargo Bilgileri - Sipariş #${orderId}</h3>
                     <button onclick="closeShippingModal()" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer;">
                         <i class="fas fa-times"></i>
@@ -3302,7 +3303,7 @@ function showOrderDetailsModal(order) {
                                                     <span style="color: #a0a0a0; font-size: 0.8rem; opacity: 0.7; font-weight: 400;">(Opsiyonel)</span>
                                                 </div>
                                             </label>
-                                            <textarea id="manualShippingNotes_${order.id}_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; min-height: 120px; resize: vertical; font-family: inherit; transition: all 0.3s ease; line-height: 1.5;" placeholder="Kargo ile ilgili ek bilgiler, özel talimatlar veya müşteriye yönelik notlar..." oninput="this.style.borderColor = this.value.trim() ? '#6c757d' : 'rgba(51, 51, 68, 0.6)'; this.style.boxShadow = this.value.trim() ? '0 0 0 3px rgba(108, 117, 125, 0.1)' : 'none'; markFormChanged();">${currentShippingNotes}</textarea>
+                                            <textarea id="manualShippingNotes_${order.id}_${i}" style="width: 100%; padding: 1.25rem; background: rgba(51, 51, 68, 0.3); border: 2px solid rgba(51, 51, 68, 0.6); border-radius: 12px; color: #ffffff; font-size: 1rem; min-height: 120px; resize: vertical; font-family: inherit; transition: all 0.3s ease; line-height: 1.5;" placeholder="Kargo ile ilgili ek bilgiler, özel talimatlar veya müşteriye yönelik notlar...">${currentShippingNotes}</textarea>
                                         </div>
                                     </div>
 
@@ -3704,5 +3705,230 @@ async function saveManualOrderInfo(orderId) {
             saveBtn.innerHTML = '<i class="fas fa-save"></i> Bilgileri Kaydet';
             saveBtn.disabled = false;
         }
+    }
+}
+
+// Helper function to get HTML for order images
+function getOrderImagesHTML(order) {
+    if (!order.images || order.images.length === 0) {
+        return '';
+    }
+
+    let imagesHTML = `
+        <div class="order-images-section" style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid rgba(51, 51, 68, 0.4);">
+            <h4 style="color: #ffc107; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.75rem;">
+                <i class="fas fa-image"></i> Sipariş Resimleri
+            </h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 1rem;">
+    `;
+
+    order.images.forEach(image => {
+        // Assuming image is a URL
+        imagesHTML += `
+            <div style="background: rgba(51, 51, 68, 0.3); border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform 0.3s ease;" 
+                 onclick="showImageFullScreen('${image.url || image}')">
+                <img src="${image.url || image}" alt="Order Image" style="width: 100%; height: 100px; object-fit: cover; border-radius: 12px;">
+            </div>
+        `;
+    });
+
+    imagesHTML += `
+            </div>
+        </div>
+    `;
+
+    return imagesHTML;
+}
+
+// Function to show image in full screen
+function showImageFullScreen(imageUrl) {
+    const overlay = document.createElement('div');
+    overlay.style.position = 'fixed';
+    overlay.style.top = '0';
+    overlay.style.left = '0';
+    overlay.style.width = '100%';
+    overlay.style.height = '100%';
+    overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.9)';
+    overlay.style.display = 'flex';
+    overlay.style.alignItems = 'center';
+    overlay.style.justifyContent = 'center';
+    overlay.style.zIndex = '10001';
+    overlay.style.cursor = 'pointer';
+    overlay.onclick = () => overlay.remove();
+
+    const img = document.createElement('img');
+    img.src = imageUrl;
+    img.style.maxWidth = '90%';
+    img.style.maxHeight = '90%';
+    img.style.objectFit = 'contain';
+
+    overlay.appendChild(img);
+    document.body.appendChild(overlay);
+}
+
+// Session timeout check (24 hours)
+setInterval(() => {
+    const loginTime = localStorage.getItem('admin-login-time');
+    const isLoggedIn = localStorage.getItem('admin-logged-in');
+
+    if (loginTime && isLoggedIn === 'true') {
+        const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+        const loginDate = new Date(loginTime);
+
+        if (loginDate < twentyFourHoursAgo) {
+            console.log('⏰ Session timeout!');
+            showAlert('Oturumunuz güvenlik nedeniyle sonlandırıldı. Lütfen tekrar giriş yapın.', 'error');
+            setTimeout(() => {
+                adminLogout();
+            }, 2000);
+        }
+    }
+}, 60000); // Check every minute
+
+// Initialize when document is ready
+// Form değişiklik işaretleme
+let formChanged = false;
+
+function markFormChanged() {
+    formChanged = true;
+    console.log('📝 Form değişikliği tespit edildi');
+
+    // Save butonunu vurgula
+    const saveBtn = document.querySelector('#saveManualInfo');
+    if (saveBtn && !saveBtn.disabled) {
+        saveBtn.style.background = 'linear-gradient(135deg, #28a745, #20c997)';
+        saveBtn.innerHTML = '<i class="fas fa-save"></i> Değişiklikleri Kaydet (*)';
+    }
+}
+
+// Admin debug ve test fonksiyonları
+function toggleAdminDebug() {
+    const currentMode = localStorage.getItem('admin-debug') === 'true';
+    localStorage.setItem('admin-debug', !currentMode);
+    console.log(`🧪 Admin debug modu: ${!currentMode ? 'AÇIK' : 'KAPALI'}`);
+    location.reload();
+}
+
+function testAdminSync() {
+    console.log('🧪 Admin senkronizasyon testi başlatılıyor...');
+
+    // Test progress güncellemesi
+    const testOrderId = 'test_' + Date.now();
+    const testProgress = Math.floor(Math.random() * 100);
+
+    // Dashboard'a progress güncellemesi gönder
+    localStorage.setItem('admin-progress-update', JSON.stringify({
+        action: 'progress-update',
+        orderId: testOrderId,
+        progress: testProgress,
+        status: 'processing',
+        timestamp: Date.now()
+    }));
+
+    console.log(`✅ Test progress güncellemesi gönderildi: Sipariş ${testOrderId} - %${testProgress}`);
+
+    // Test bildirimi
+    addAdminNotification('order', `🧪 Test: Sipariş ${testOrderId} %${testProgress} tamamlandı`, testOrderId);
+}
+
+function getSyncStats() {
+    const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+    const adminCache = JSON.parse(localStorage.getItem('admin-orders-cache') || '[]');
+
+    const stats = {
+        userOrders: orders.length,
+        adminOrders: adminOrders.length,
+        adminCache: adminCache.length,
+        notifications: adminNotifications.length,
+        lastSync: localStorage.getItem('last-admin-sync') || 'Henüz yok'
+    };
+
+    console.log('📊 Senkronizasyon İstatistikleri:', stats);
+    return stats;
+}
+
+// Global erişim için
+window.toggleAdminDebug = toggleAdminDebug;
+window.testAdminSync = testAdminSync;
+window.getSyncStats = getSyncStats;
+
+console.log('📋 Admin panel JavaScript yüklendi');
+
+// Migrate existing orders from localStorage to database
+function migrateExistingOrders() {
+    console.log('📦 Geçmiş siparişler migrate ediliyor...');
+
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+
+    // Siparişleri birleştir ve deduplicate et
+    const allOrders = [...adminOrders, ...userOrders];
+    const uniqueOrders = allOrders.filter((order, index, self) => 
+        index === self.findIndex(o => (o.id || o.timestamp) === (order.id || order.timestamp))
+    );
+
+    if (uniqueOrders.length > 0) {
+        console.log(`📦 ${uniqueOrders.length} adet sipariş migrate edilecek`);
+
+        // Backend API'ye migrate et
+        fetch('/api/orders/migrate-existing', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                orders: uniqueOrders
+            })
+        })
+        .then(response => {
+            if (response.ok) {
+                return response.json();
+            }
+            throw new Error('Migration failed');
+        })
+        .then(result => {
+            console.log('✅ Siparişler migrate edildi:', result);
+            localStorage.setItem('migration-completed', 'true');
+        })
+        .catch(error => {
+            console.error('❌ Migration hatası:', error);
+        });
+    } else {
+        console.log('📦 Migrate edilecek sipariş bulunamadı');
+    }
+}
+
+// Function to view order details
+async function viewOrderDetails(orderId) {
+    console.log(`🔍 Sipariş detayları görüntüleniyor, ID: ${orderId}`);
+
+    try {
+        // API'den sipariş detaylarını al
+        const response = await fetch('/api/admin/orders');
+        if (!response.ok) {
+            throw new Error('Sipariş verileri alınamadı');
+        }
+
+        const data = await response.json();
+        const orders = data.orders || [];
+
+        // Sipariş ID'sine göre bul
+        const order = orders.find(o => 
+            String(o.id) === String(orderId) || 
+            o.id === parseInt(orderId)
+        );
+
+        if (!order) {
+            showAlert('Sipariş bulunamadı!', 'error');
+            return;
+        }
+
+        // Sipariş detayları modalını göster
+        showOrderDetailsModal(order);
+
+    } catch (error) {
+        console.error('❌ Sipariş detayları yüklenirken hata:', error);
+        showAlert('Sipariş detayları yüklenirken hata oluştu: ' + error.message, 'error');
     }
 }

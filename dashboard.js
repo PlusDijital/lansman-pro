@@ -1347,7 +1347,7 @@ function updateOrdersDisplay() {
                             <span class="detail-label">Tarih:</span>
                             <span class="detail-value">${orderDate}</span>
                         </div>
-                        ${order.manual_order_number || order.shipping_tracking_number ? `
+                        ${order.manual_order_number || order.shipping_tracking_number || order.shipping_notes ? `
                         <div style="margin-top: 0.75rem; padding: 0.75rem; background: rgba(0, 212, 170, 0.1); border-radius: 6px; border: 1px solid rgba(0, 212, 170, 0.2);">
                             <div style="color: #00d4aa; font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
                                 <i class="fas fa-shipping-fast"></i>
@@ -1373,6 +1373,7 @@ function updateOrdersDisplay() {
                             ` : ''}
                         </div>
                         ` : ''}
+                        ${getOrderImagesHTML(order)}
                     </div>
 
                     <div class="order-progress">
@@ -1510,13 +1511,13 @@ function initializeRealTimeOrderUpdates() {
         // Admin panelden gelen progress güncellemeleri
         if (e.key === 'admin-progress-update' || e.key === 'order-progress-sync' || e.key === 'dashboard-sync-progress') {
             console.log('📊 Admin panelden sipariş progress güncellemesi alındı');
-            
+
             try {
                 const updateData = JSON.parse(e.newValue || '{}');
                 if (updateData.action === 'progress-update') {
                     console.log(`🔄 Progress güncelleniyor: Sipariş ${updateData.orderId} - ${updateData.progress}%`);
                     updateOrderProgress(updateData.orderId, updateData.progress, updateData.status);
-                    
+
                     // Anlık bildirim göster
                     if (updateData.progress >= 100) {
                         showAlert(`🎉 Sipariş #${updateData.orderId} tamamlandı!`, 'success');
@@ -1589,18 +1590,18 @@ function updateOrderProgress(orderId, progress, status) {
             orders[orderIndex].updated_at = new Date().toISOString();
 
             localStorage.setItem('userOrders', JSON.stringify(orders));
-            
+
             // Anlık UI güncellemesi (sadece ilgili sipariş kartı)
             updateSingleOrderCard(orderId, progress, status);
-            
+
             // Dashboard stats güncelle
             updateDashboardStats();
 
             console.log(`✅ Dashboard: Sipariş ${orderId} progress güncellendi: %${progress} (${status})`);
-            
+
             // Progress bar animasyonu
             animateProgressUpdate(orderId, progress);
-            
+
         } else {
             console.warn(`⚠️ Dashboard'da sipariş bulunamadı: ${orderId}`);
         }
@@ -1657,7 +1658,7 @@ function animateProgressUpdate(orderId, progress) {
     // Kartı vurgula
     orderCard.style.boxShadow = '0 0 20px rgba(0, 212, 170, 0.5)';
     orderCard.style.transform = 'scale(1.02)';
-    
+
     setTimeout(() => {
         orderCard.style.boxShadow = '';
         orderCard.style.transform = '';
@@ -1685,10 +1686,10 @@ async function checkForOrderUpdates() {
 
             apiOrders.forEach(apiOrder => {
                 const localOrderIndex = localOrders.findIndex(local => String(local.id) === String(apiOrder.id));
-                
+
                 if (localOrderIndex !== -1) {
                     const localOrder = localOrders[localOrderIndex];
-                    
+
                     // Progress veya status değişikliği kontrol et
                     if (localOrder.progress !== apiOrder.progress || localOrder.status !== apiOrder.status) {
                         localOrders[localOrderIndex] = {
@@ -1698,7 +1699,7 @@ async function checkForOrderUpdates() {
                             comment_details: apiOrder.comment_details
                         };
                         hasUpdates = true;
-                        
+
                         console.log(`🔄 Sipariş ${apiOrder.id} güncellendi - Progress: %${apiOrder.progress}, Status: ${apiOrder.status}`);
                     }
                 }
@@ -2017,7 +2018,7 @@ async function viewOrderDetails(orderId) {
                     o.id === parseInt(orderId)
                 );
                 console.log('🌐 API den sipariş bulundu:', order);
-                
+
                 // Debug log için
                 console.log(`🔎 Sipariş detayı debug:`, {
                     id: order?.id,
