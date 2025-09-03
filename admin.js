@@ -2281,9 +2281,9 @@ async function startOrderProcessing(orderId) {
         orderId
     );
 
-    // Hemen progress simülasyonu başlat
-    console.log('📈 Progress simülasyonu hemen başlatılıyor...');
-    startOrderProgressSimulation(orderId);
+    // Progress'i yorum detaylarına göre hesapla
+    console.log('📈 Progress yorum detaylarına göre hesaplanıyor...');
+    await updateProgressBasedOnComments(orderId);
 
     // Dashboard'a anında progress güncellemesi gönder
     setTimeout(() => {
@@ -2328,67 +2328,84 @@ async function startOrderProcessing(orderId) {
     }, 300);
 }
 
-// Progress simülasyonu başlat
-function startOrderProgressSimulation(orderId) {
-    console.log(`📈 Sipariş ${orderId} için progress simülasyonu başlatılıyor...`);
-
-    let currentProgress = 15; // Başlangıçta 15% olarak başla
-
-    // İlk güncellemeyi hemen yap
-    updateOrderProgressLocal(orderId, currentProgress, 'processing');
-
-    const progressInterval = setInterval(() => {
-        if (currentProgress < 100) {
-            // Rastgele progress artışı (2-6% arası)
-            const increment = Math.random() * 4 + 2;
-            currentProgress += increment;
-            
-            if (currentProgress > 100) currentProgress = 100;
-            
-            const progressMilestone = Math.floor(currentProgress);
-            
-            // Her %5'te bir progress güncellemesi gönder
-            if (progressMilestone % 5 === 0 || progressMilestone >= 100) {
-                updateOrderProgressLocal(orderId, progressMilestone, progressMilestone >= 100 ? 'completed' : 'processing');
-            }
-
-            // Milestone bildirimleri
-            if ([25, 50, 75].includes(progressMilestone)) {
-                const milestoneMessages = {
-                    25: 'Yorumlar hazırlanıyor',
-                    50: 'Yorumlar aktif gönderiliyor', 
-                    75: 'Son aşamada'
-                };
-                addAdminNotification('order', `📊 Sipariş #${orderId}: %${progressMilestone} tamamlandı - ${milestoneMessages[progressMilestone]}`, orderId);
-            } else if (progressMilestone >= 100) {
-                addAdminNotification('order', `🎉 Sipariş #${orderId}: Tamamlandı! Tüm yorumlar gönderildi`, orderId);
-                clearInterval(progressInterval);
-                showAlert(`🎉 Sipariş #${orderId} başarıyla tamamlandı!`, 'success');
-                
-                // Dashboard'a tamamlanma bilgisi gönder
-                localStorage.setItem('dashboard-order-completed', JSON.stringify({
-                    orderId: orderId,
-                    timestamp: Date.now(),
-                    progress: 100,
-                    status: 'completed'
-                }));
-            }
-
-            // Admin panel UI'yi kontrollü yenile (yanıp sönmeyi önlemek için)
-            if (currentSection === 'orders') {
-                // Sadece önemli güncellemelerde UI'yi yenile
-                const shouldRefreshUI = progressMilestone % 5 === 0 || progressMilestone >= 100;
-                if (shouldRefreshUI) {
-                    setTimeout(() => {
-                        updateSingleOrderProgress(orderId, progressMilestone, progressMilestone >= 100 ? 'completed' : 'processing');
-                    }, 300);
-                }
-            }
-
-        } else {
-            clearInterval(progressInterval);
+// Progress hesaplaması - yorum detaylarına göre
+async function calculateOrderProgress(orderId) {
+    try {
+        // API'den sipariş bilgilerini al
+        const response = await fetch('/api/admin/orders');
+        if (!response.ok) {
+            throw new Error('API çağrısı başarısız');
         }
-    }, 1200 + Math.random() * 800); // 1.2-2.0 saniye arası daha hızlı güncelleme
+
+        const data = await response.json();
+        const order = data.orders.find(o => String(o.id) === String(orderId));
+        
+        if (!order) {
+            console.warn(`⚠️ Sipariş bulunamadı: ${orderId}`);
+            return 0;
+        }
+
+        const totalComments = order.comment_count || 0;
+        const filledComments = order.comment_details ? order.comment_details.length : 0;
+
+        if (totalComments === 0) {
+            return 0; // Yorum sayısı 0 ise progress 0
+        }
+
+        // Progress hesaplama: (girilen yorum detayları / toplam yorum) * 100
+        const progressPercent = Math.floor((filledComments / totalComments) * 100);
+        
+        console.log(`📊 Progress hesaplama: ${orderId} - ${filledComments}/${totalComments} = %${progressPercent}`);
+        
+        return progressPercent;
+
+    } catch (error) {
+        console.error('❌ Progress hesaplama hatası:', error);
+        return 0;
+    }
+}
+
+// Yorum detaylarına göre progress güncelleme
+async function updateProgressBasedOnComments(orderId) {
+    try {
+        const calculatedProgress = await calculateOrderProgress(orderId);
+        const status = calculatedProgress >= 100 ? 'completed' : calculatedProgress > 0 ? 'processing' : 'pending';
+        
+        // Progress'i güncelle
+        updateOrderProgressLocal(orderId, calculatedProgress, status);
+        
+        // Bildiri gönder
+        if (calculatedProgress >= 100) {
+            addAdminNotification('order', `🎉 Sipariş #${orderId}: Tamamlandı! Tüm yorum detayları girildi`, orderId);
+            showAlert(`🎉 Sipariş #${orderId} tamamlandı! Tüm yorum bilgileri girildi.`, 'success');
+        } else if (calculatedProgress > 0) {
+            addAdminNotification('order', `📊 Sipariş #${orderId}: %${calculatedProgress} tamamlandı`, orderId);
+        }
+
+        // UI'yi güncelle
+        if (currentSection === 'orders') {
+            setTimeout(() => {
+                updateSingleOrderProgress(orderId, calculatedProgress, status);
+            }, 300);
+        }
+
+        return calculatedProgress;
+
+    } catch (error) {
+        console.error('❌ Progress güncelleme hatası:', error);
+        return 0;
+    }
+}
+
+// Progress simülasyonu başlat (artık sadece başlangıçta kullanılacak)
+function startOrderProgressSimulation(orderId) {
+    console.log(`📈 Sipariş ${orderId} için progress yorum detaylarına göre hesaplanacak...`);
+
+    // Başlangıçta progress'i hesapla
+    updateProgressBasedOnComments(orderId);
+
+    // Bildiri gönder
+    addAdminNotification('order', `✅ Sipariş #${orderId} başlatıldı! Yorum detayları girildikçe ilerleme güncellenecek`, orderId);
 }
 
 // Progress güncelleme helper fonksiyonu
@@ -3623,6 +3640,9 @@ async function saveManualOrderInfo(orderId) {
                 console.log('✅ API yanıtı:', result);
 
                 showAlert(`📝 ${commentDetails.length} yorum için bilgiler başarıyla kaydedildi!`, 'success');
+
+                // Progress'i yorum detaylarına göre güncelle
+                await updateProgressBasedOnComments(orderId);
 
                 // Orders listesini güncelle - sadece gerekirse
                 await loadOrdersData();
