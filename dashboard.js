@@ -905,7 +905,12 @@ async function handleOrderSubmission() {
             user: result.order.user || userData.name || 'Kullanıcı',
             userEmail: result.order.user_email || userData.email || '',
             email: result.order.user_email || userData.email || '',
-            images: uploadedPhotos ? uploadedPhotos.map(photo => ({ url: photo.url })) : [],
+            images: uploadedPhotos ? uploadedPhotos.map(photo => ({ 
+                url: photo.url, 
+                id: photo.id,
+                name: photo.file ? photo.file.name : 'image.jpg'
+            })) : [],
+            uploadedImages: uploadedPhotos || []
         };
 
         console.log('💾 LocalStorage\'a sipariş kaydediliyor:', localOrder);
@@ -2192,6 +2197,74 @@ function displayProductInfo(product) {
                         </div>
                         ` : ''}
 
+
+
+// Dashboard için resim modal fonksiyonu
+function showImageModal(imageUrl, imageName) {
+    const modalHTML = `
+        <div class="dashboard-image-modal-overlay" id="dashboardImageModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.9); display: flex; align-items: center; justify-content: center; z-index: 10001;">
+            <div class="dashboard-image-modal" style="position: relative; max-width: 90vw; max-height: 90vh; background: #1a1b2e; border-radius: 12px; overflow: hidden; border: 2px solid #00d4aa;">
+                <div class="modal-header" style="padding: 1rem; background: rgba(0, 212, 170, 0.1); border-bottom: 1px solid rgba(0, 212, 170, 0.3); display: flex; justify-content: space-between; align-items: center;">
+                    <h4 style="color: #ffffff; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-image" style="color: #00d4aa;"></i>
+                        ${imageName}
+                    </h4>
+                    <button onclick="closeDashboardImageModal()" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer; padding: 0.5rem;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body" style="padding: 1rem; text-align: center;">
+                    <img src="${imageUrl}" 
+                         alt="${imageName}" 
+                         style="max-width: 100%; max-height: 70vh; border-radius: 8px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);">
+                </div>
+                <div class="modal-footer" style="padding: 1rem; background: rgba(51, 51, 68, 0.3); display: flex; gap: 1rem; justify-content: center;">
+                    <button onclick="downloadDashboardImage('${imageUrl}', '${imageName}')" class="btn btn-outline btn-small">
+                        <i class="fas fa-download"></i> İndir
+                    </button>
+                    <button onclick="closeDashboardImageModal()" class="btn btn-primary btn-small">
+                        <i class="fas fa-check"></i> Kapat
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    // Modal dışına tıklanırsa kapat
+    const modalOverlay = document.getElementById('dashboardImageModal');
+    modalOverlay.addEventListener('click', function(e) {
+        if (e.target === modalOverlay) {
+            closeDashboardImageModal();
+        }
+    });
+}
+
+function closeDashboardImageModal() {
+    const modal = document.getElementById('dashboardImageModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function downloadDashboardImage(imageUrl, imageName) {
+    try {
+        const link = document.createElement('a');
+        link.href = imageUrl;
+        link.download = imageName || 'siparis-resmi.jpg';
+        link.target = '_blank';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showAlert('Resim indirme başlatıldı!', 'success');
+    } catch (error) {
+        console.error('Resim indirme hatası:', error);
+        showAlert('Resim indirilemedi', 'error');
+    }
+}
+
+
                         ${product.shopName || product.sellerName ? `
                         <div style="color: var(--text-secondary); font-size: 0.9rem;">
                             <i class="fas fa-store" style="margin-right: 0.5rem;"></i>
@@ -2499,6 +2572,36 @@ function showOrderDetailsModal(order) {
                                         <div style="color: var(--text-primary); margin-top: 0.25rem;">${getDeliveryText(order.delivery)}</div>
                                     </div>
                                 </div>
+
+                                ${(() => {
+                                    // Resim verilerini kontrol et
+                                    let orderImages = [];
+                                    if (order.images && Array.isArray(order.images)) {
+                                        orderImages = order.images;
+                                    } else if (order.uploadedImages && Array.isArray(order.uploadedImages)) {
+                                        orderImages = order.uploadedImages;
+                                    }
+                                    
+                                    if (orderImages.length > 0) {
+                                        return `
+                                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                                            <strong style="color: var(--text-secondary);">Yüklediğiniz Resimler (${orderImages.length}):</strong>
+                                            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap;">
+                                                ${orderImages.map((image, index) => {
+                                                    const imageUrl = image.url || image.src || image;
+                                                    return `
+                                                    <img src="${imageUrl}" 
+                                                         alt="Yüklenen resim ${index + 1}" 
+                                                         style="width: 60px; height: 60px; object-fit: cover; border-radius: 6px; border: 2px solid rgba(0, 212, 170, 0.3); cursor: pointer;"
+                                                         onclick="showImageModal('${imageUrl}', 'Yüklenen Resim ${index + 1}')">
+                                                    `;
+                                                }).join('')}
+                                            </div>
+                                        </div>
+                                        `;
+                                    }
+                                    return '';
+                                })()}
                             </div>
                         </div>
 
