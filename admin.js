@@ -2339,8 +2339,20 @@ function startOrderProgressSimulation(orderId) {
 
     const progressInterval = setInterval(() => {
         if (currentProgress < 100) {
-            // Milestone bildirimleri
+            // Rastgele progress artışı (2-6% arası)
+            const increment = Math.random() * 4 + 2;
+            currentProgress += increment;
+            
+            if (currentProgress > 100) currentProgress = 100;
+            
             const progressMilestone = Math.floor(currentProgress);
+            
+            // Her %5'te bir progress güncellemesi gönder
+            if (progressMilestone % 5 === 0 || progressMilestone >= 100) {
+                updateOrderProgressLocal(orderId, progressMilestone, progressMilestone >= 100 ? 'completed' : 'processing');
+            }
+
+            // Milestone bildirimleri
             if ([25, 50, 75].includes(progressMilestone)) {
                 const milestoneMessages = {
                     25: 'Yorumlar hazırlanıyor',
@@ -2352,6 +2364,14 @@ function startOrderProgressSimulation(orderId) {
                 addAdminNotification('order', `🎉 Sipariş #${orderId}: Tamamlandı! Tüm yorumlar gönderildi`, orderId);
                 clearInterval(progressInterval);
                 showAlert(`🎉 Sipariş #${orderId} başarıyla tamamlandı!`, 'success');
+                
+                // Dashboard'a tamamlanma bilgisi gönder
+                localStorage.setItem('dashboard-order-completed', JSON.stringify({
+                    orderId: orderId,
+                    timestamp: Date.now(),
+                    progress: 100,
+                    status: 'completed'
+                }));
             }
 
             // Admin panel UI'yi kontrollü yenile (yanıp sönmeyi önlemek için)
@@ -2360,7 +2380,7 @@ function startOrderProgressSimulation(orderId) {
                 const shouldRefreshUI = progressMilestone % 5 === 0 || progressMilestone >= 100;
                 if (shouldRefreshUI) {
                     setTimeout(() => {
-                        updateSingleOrderProgress(orderId, progressMilestone, 'processing');
+                        updateSingleOrderProgress(orderId, progressMilestone, progressMilestone >= 100 ? 'completed' : 'processing');
                     }, 300);
                 }
             }
@@ -2414,23 +2434,43 @@ function updateOrderProgressLocal(orderId, progress, status) {
         console.log(`⚠️ Admin order ${orderId} bulunamadı`);
     }
 
-    // Dashboard'a progress güncellemesi gönder
-    localStorage.setItem('admin-progress-update', JSON.stringify({
+    // Dashboard'a real-time progress güncellemesi gönder
+    const progressUpdate = {
         action: 'progress-update',
         orderId: orderId,
         progress: progress,
         status: status,
-        timestamp: Date.now()
-    }));
-
+        timestamp: Date.now(),
+        source: 'admin-panel'
+    };
+    
+    // Birden fazla kanaldan bildirim gönder
+    localStorage.setItem('admin-progress-update', JSON.stringify(progressUpdate));
+    localStorage.setItem('dashboard-sync-progress', JSON.stringify(progressUpdate));
+    localStorage.setItem('order-progress-sync', JSON.stringify(progressUpdate));
+    
     // Dashboard'a senkronizasyon sinyali gönder
     localStorage.setItem('admin-order-update', JSON.stringify({
         action: 'order-progress',
         orderId: orderId,
         progress: progress,
         status: status,
-        timestamp: Date.now()
+        timestamp: Date.now(),
+        source: 'admin-panel'
     }));
+
+    // Custom event dispatch (same-tab communication)
+    const event = new CustomEvent('adminProgressUpdate', {
+        detail: {
+            orderId: orderId,
+            progress: progress,
+            status: status,
+            timestamp: Date.now()
+        }
+    });
+    window.dispatchEvent(event);
+
+    console.log(`🔄 Dashboard'a progress güncellemesi gönderildi: Sipariş ${orderId} - ${progress}%`);
 }
 
 // Tek bir siparişin ilerlemesini güncellemek için yardımcı fonksiyon

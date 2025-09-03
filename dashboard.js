@@ -1507,16 +1507,37 @@ function initializeRealTimeOrderUpdates() {
 
     // Storage event listener for order updates
     window.addEventListener('storage', function(e) {
-        if (e.key === 'admin-progress-update' || e.key === 'order-progress-sync') {
-            console.log('📊 Sipariş progress güncellemesi alındı');
+        // Admin panelden gelen progress güncellemeleri
+        if (e.key === 'admin-progress-update' || e.key === 'order-progress-sync' || e.key === 'dashboard-sync-progress') {
+            console.log('📊 Admin panelden sipariş progress güncellemesi alındı');
             
             try {
                 const updateData = JSON.parse(e.newValue || '{}');
                 if (updateData.action === 'progress-update') {
+                    console.log(`🔄 Progress güncelleniyor: Sipariş ${updateData.orderId} - ${updateData.progress}%`);
                     updateOrderProgress(updateData.orderId, updateData.progress, updateData.status);
+                    
+                    // Anlık bildirim göster
+                    if (updateData.progress >= 100) {
+                        showAlert(`🎉 Sipariş #${updateData.orderId} tamamlandı!`, 'success');
+                    } else if (updateData.progress % 25 === 0) {
+                        showAlert(`📊 Sipariş #${updateData.orderId}: %${updateData.progress} tamamlandı`, 'info');
+                    }
                 }
             } catch (error) {
                 console.error('❌ Progress update parse hatası:', error);
+            }
+        }
+
+        // Sipariş tamamlanma bildirimi
+        if (e.key === 'dashboard-order-completed') {
+            try {
+                const completedData = JSON.parse(e.newValue || '{}');
+                console.log('🎉 Sipariş tamamlanma bildirimi alındı:', completedData.orderId);
+                updateOrderProgress(completedData.orderId, 100, 'completed');
+                showAlert(`🎉 Tebrikler! Sipariş #${completedData.orderId} başarıyla tamamlandı!`, 'success');
+            } catch (error) {
+                console.error('❌ Completion notification parse hatası:', error);
             }
         }
 
@@ -1528,6 +1549,12 @@ function initializeRealTimeOrderUpdates() {
                 updateDashboardStats();
             }, 500);
         }
+    });
+
+    // Custom event listener for same-tab communication
+    window.addEventListener('adminProgressUpdate', function(e) {
+        console.log('🔄 Admin panelden direkt progress güncellemesi alındı:', e.detail);
+        updateOrderProgress(e.detail.orderId, e.detail.progress, e.detail.status);
     });
 
     // Periyodik kontrol (her 30 saniyede bir)
@@ -1548,28 +1575,101 @@ function updateOrderProgress(orderId, progress, status) {
         const orderIndex = orders.findIndex(order => String(order.id) === String(orderId));
 
         if (orderIndex !== -1) {
+            // Mevcut progress'den küçükse güncelleme yapma (geriye gitmeyi önle)
+            const currentProgress = orders[orderIndex].progress || 0;
+            if (progress < currentProgress && progress !== 100) {
+                console.log(`⚠️ Progress geriye gitme engellendi: ${orderId} - mevcut: ${currentProgress}%, yeni: ${progress}%`);
+                return;
+            }
+
             orders[orderIndex].progress = progress;
             if (status) {
                 orders[orderIndex].status = status;
             }
+            orders[orderIndex].updated_at = new Date().toISOString();
 
             localStorage.setItem('userOrders', JSON.stringify(orders));
             
-            // UI'ı güncelle
-            updateOrdersDisplay();
+            // Anlık UI güncellemesi (sadece ilgili sipariş kartı)
+            updateSingleOrderCard(orderId, progress, status);
+            
+            // Dashboard stats güncelle
             updateDashboardStats();
 
-            console.log(`✅ Sipariş ${orderId} progress güncellendi: %${progress}`);
+            console.log(`✅ Dashboard: Sipariş ${orderId} progress güncellendi: %${progress} (${status})`);
             
-            // Başarı mesajı göster
-            if (progress >= 100) {
-                showAlert(`🎉 Sipariş ${orderId} tamamlandı!`, 'success');
-            }
+            // Progress bar animasyonu
+            animateProgressUpdate(orderId, progress);
+            
         } else {
-            console.warn(`⚠️ Sipariş bulunamadı: ${orderId}`);
+            console.warn(`⚠️ Dashboard'da sipariş bulunamadı: ${orderId}`);
         }
     } catch (error) {
         console.error('❌ Order progress güncelleme hatası:', error);
+    }
+}
+
+// Tek bir sipariş kartını güncelle (performans için)
+function updateSingleOrderCard(orderId, progress, status) {
+    const orderCard = document.querySelector(`.order-card[data-order-id="${orderId}"]`);
+    if (!orderCard) return;
+
+    // Progress bar güncelle
+    const progressFill = orderCard.querySelector('.progress-fill');
+    if (progressFill) {
+        progressFill.style.width = `${progress}%`;
+        progressFill.style.transition = 'width 0.8s ease-in-out';
+    }
+
+    // Progress text güncelle
+    const progressText = orderCard.querySelector('.progress-info span:last-child');
+    if (progressText) {
+        progressText.textContent = `${progress}%`;
+    }
+
+    // Status badge güncelle
+    if (status) {
+        const statusBadge = orderCard.querySelector('.status');
+        if (statusBadge) {
+            statusBadge.className = `status ${getStatusClass(status)}`;
+            statusBadge.textContent = getStatusText(status);
+        }
+    }
+
+    // Progress durumu mesajı güncelle
+    const progressMessage = orderCard.querySelector('.order-progress-message');
+    if (progressMessage) {
+        const message = progress >= 100 ? '🎉 Sipariş tamamlandı!' :
+                       progress >= 75 ? '🔄 Son aşamada...' :
+                       progress >= 50 ? '⚡ Hızla ilerliyor...' :
+                       progress >= 25 ? '🚀 İşlem başladı...' : '📝 Sipariş alındı';
+        progressMessage.textContent = message;
+    }
+
+    console.log(`🎨 Sipariş kartı güncellendi: ${orderId} - ${progress}%`);
+}
+
+// Progress animasyonu
+function animateProgressUpdate(orderId, progress) {
+    const orderCard = document.querySelector(`.order-card[data-order-id="${orderId}"]`);
+    if (!orderCard) return;
+
+    // Kartı vurgula
+    orderCard.style.boxShadow = '0 0 20px rgba(0, 212, 170, 0.5)';
+    orderCard.style.transform = 'scale(1.02)';
+    
+    setTimeout(() => {
+        orderCard.style.boxShadow = '';
+        orderCard.style.transform = '';
+        orderCard.style.transition = 'all 0.3s ease';
+    }, 1000);
+
+    // %100 olduğunda confetti animasyonu
+    if (progress >= 100) {
+        setTimeout(() => {
+            orderCard.style.background = 'linear-gradient(135deg, rgba(40, 167, 69, 0.1), rgba(0, 212, 170, 0.1))';
+            orderCard.style.border = '2px solid #28a745';
+        }, 500);
     }
 }
 
