@@ -1917,6 +1917,13 @@ async function viewOrderDetails(orderId) {
                     o.id === parseInt(orderId)
                 );
                 console.log('🌐 API den sipariş bulundu:', order);
+                
+                // Debug log için
+                console.log(`🔎 Sipariş detayı debug:`, {
+                    id: order?.id,
+                    comment_details_length: order?.comment_details?.length || 0,
+                    hasCommentDetails: !!(order?.comment_details && order?.comment_details.length > 0)
+                });
             }
         } catch (apiError) {
             console.warn('⚠️ API çağrısı başarısız, local storage a geçiliyor:', apiError);
@@ -2146,11 +2153,11 @@ function showOrderDetailsModal(order) {
                                             `}
                                         </div>
                                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                                            ${detail.order_number ? `
+                                            ${detail.order_number || detail.manual_order_number ? `
                                             <div>
                                                 <strong style="color: var(--text-secondary); font-size: 0.9rem;">Order No:</strong>
                                                 <div style="color: #00d4aa; font-family: monospace; font-weight: 600; margin-top: 0.25rem; padding: 0.5rem; background: rgba(0, 212, 170, 0.1); border-radius: 4px;">
-                                                    ${detail.order_number}
+                                                    ${detail.order_number || detail.manual_order_number}
                                                 </div>
                                             </div>
                                             ` : `
@@ -2159,11 +2166,11 @@ function showOrderDetailsModal(order) {
                                                 <div style="color: #6c757d; font-style: italic; margin-top: 0.25rem;">Henüz girilmedi</div>
                                             </div>
                                             `}
-                                            ${detail.tracking_number ? `
+                                            ${detail.tracking_number || detail.shipping_tracking_number ? `
                                             <div>
                                                 <strong style="color: var(--text-secondary); font-size: 0.9rem;">Takip No:</strong>
                                                 <div style="color: #17a2b8; font-family: monospace; font-weight: 600; margin-top: 0.25rem; padding: 0.5rem; background: rgba(23, 162, 184, 0.1); border-radius: 4px;">
-                                                    ${detail.tracking_number}
+                                                    ${detail.tracking_number || detail.shipping_tracking_number}
                                                 </div>
                                             </div>
                                             ` : `
@@ -2198,7 +2205,20 @@ function showOrderDetailsModal(order) {
                                 `).join('')}
                             </div>
                         </div>
-                        ` : ''}
+                        ` : `
+                        <div class="detail-section">
+                            <h4 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-comment-dots"></i> Yorum Detayları (0/${order.comment_count || 0})
+                            </h4>
+                            <div style="background: rgba(255, 193, 7, 0.1); border: 1px solid rgba(255, 193, 7, 0.3); border-radius: 8px; padding: 1.5rem; text-align: center;">
+                                <i class="fas fa-clock" style="font-size: 2rem; color: #ffc107; margin-bottom: 1rem;"></i>
+                                <h5 style="color: #ffffff; margin-bottom: 0.5rem;">Yorum Detayları Bekleniyor</h5>
+                                <p style="color: #a0a0a0; margin: 0; font-size: 0.9rem;">
+                                    Bu sipariş için ${order.comment_count || 0} adet yorum planlanmış. Admin panelinden yorum detayları girildiğinde burada görüntülenecek.
+                                </p>
+                            </div>
+                        </div>
+                        `}
                     </div>
                 </div>
 
