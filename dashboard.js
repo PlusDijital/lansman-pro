@@ -1502,6 +1502,119 @@ function initializeNotifications() {
     console.log('🔔 Bildirimler başlatılıyor...');
 }
 
+function initializeRealTimeOrderUpdates() {
+    console.log('🔄 Real-time sipariş güncellemeleri başlatılıyor...');
+
+    // Storage event listener for order updates
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'admin-progress-update' || e.key === 'order-progress-sync') {
+            console.log('📊 Sipariş progress güncellemesi alındı');
+            
+            try {
+                const updateData = JSON.parse(e.newValue || '{}');
+                if (updateData.action === 'progress-update') {
+                    updateOrderProgress(updateData.orderId, updateData.progress, updateData.status);
+                }
+            } catch (error) {
+                console.error('❌ Progress update parse hatası:', error);
+            }
+        }
+
+        if (e.key === 'userOrders' || e.key === 'admin-orders') {
+            console.log('📦 Sipariş verilerinde değişiklik, güncelleniyor...');
+            clearTimeout(window.orderUpdateTimeout);
+            window.orderUpdateTimeout = setTimeout(() => {
+                updateOrdersDisplay();
+                updateDashboardStats();
+            }, 500);
+        }
+    });
+
+    // Periyodik kontrol (her 30 saniyede bir)
+    setInterval(async () => {
+        try {
+            await checkForOrderUpdates();
+        } catch (error) {
+            console.error('❌ Periyodik sipariş kontrolü hatası:', error);
+        }
+    }, 30000);
+
+    console.log('✅ Real-time order updates aktif');
+}
+
+function updateOrderProgress(orderId, progress, status) {
+    try {
+        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const orderIndex = orders.findIndex(order => String(order.id) === String(orderId));
+
+        if (orderIndex !== -1) {
+            orders[orderIndex].progress = progress;
+            if (status) {
+                orders[orderIndex].status = status;
+            }
+
+            localStorage.setItem('userOrders', JSON.stringify(orders));
+            
+            // UI'ı güncelle
+            updateOrdersDisplay();
+            updateDashboardStats();
+
+            console.log(`✅ Sipariş ${orderId} progress güncellendi: %${progress}`);
+            
+            // Başarı mesajı göster
+            if (progress >= 100) {
+                showAlert(`🎉 Sipariş ${orderId} tamamlandı!`, 'success');
+            }
+        } else {
+            console.warn(`⚠️ Sipariş bulunamadı: ${orderId}`);
+        }
+    } catch (error) {
+        console.error('❌ Order progress güncelleme hatası:', error);
+    }
+}
+
+async function checkForOrderUpdates() {
+    try {
+        const response = await fetch('/api/admin/orders');
+        if (response.ok) {
+            const data = await response.json();
+            const apiOrders = data.orders || [];
+
+            const localOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+            let hasUpdates = false;
+
+            apiOrders.forEach(apiOrder => {
+                const localOrderIndex = localOrders.findIndex(local => String(local.id) === String(apiOrder.id));
+                
+                if (localOrderIndex !== -1) {
+                    const localOrder = localOrders[localOrderIndex];
+                    
+                    // Progress veya status değişikliği kontrol et
+                    if (localOrder.progress !== apiOrder.progress || localOrder.status !== apiOrder.status) {
+                        localOrders[localOrderIndex] = {
+                            ...localOrder,
+                            progress: apiOrder.progress,
+                            status: apiOrder.status,
+                            comment_details: apiOrder.comment_details
+                        };
+                        hasUpdates = true;
+                        
+                        console.log(`🔄 Sipariş ${apiOrder.id} güncellendi - Progress: %${apiOrder.progress}, Status: ${apiOrder.status}`);
+                    }
+                }
+            });
+
+            if (hasUpdates) {
+                localStorage.setItem('userOrders', JSON.stringify(localOrders));
+                updateOrdersDisplay();
+                updateDashboardStats();
+            }
+        }
+    } catch (error) {
+        console.error('❌ Order updates kontrol hatası:', error);
+    }
+}
+
 function showAlert(message, type = 'info') {
     const existingAlert = document.querySelector('.alert-notification');
     if (existingAlert) {
