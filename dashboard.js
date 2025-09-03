@@ -794,15 +794,7 @@ async function handleOrderSubmission() {
         return false;
     }
 
-    if (commentCount < 1 || commentCount > 100) {
-        showAlert('❌ Yorum sayısı 1 ile 100 arasında olmalıdır', 'error');
-        return false;
-    }
-
-    if (rating < 1 || rating > 5) {
-        showAlert('❌ Rating 1 ile 5 arasında olmalıdır', 'error');
-        return false;
-    }
+    // Bu kontroller zaten yukarıda yapılıyor, tekrarı kaldırılıyor
 
     const customComment = document.getElementById('customComment')?.value?.trim();
     const keywords = document.getElementById('keywords')?.value?.trim();
