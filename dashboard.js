@@ -1669,10 +1669,32 @@ function initializeRealTimeOrderUpdates() {
                     setTimeout(async () => {
                         await refreshOrderFromAPI(updateData.orderId);
                         showAlert(`📝 Sipariş #${updateData.orderId} yorum detayları güncellendi!`, 'success');
-                    }, 500);
+                        
+                        // Siparişleri hemen yeniden yükle
+                        updateOrdersDisplay();
+                        updateDashboardStats();
+                    }, 200);
                 }
             } catch (error) {
                 console.error('❌ Comment details update parse hatası:', error);
+            }
+        }
+
+        // Admin panel manuel bilgi güncellemeleri
+        if (e.key === 'admin-manual-info-updated') {
+            try {
+                const updateData = JSON.parse(e.newValue || '{}');
+                console.log('📝 Manuel bilgi güncelleme sinyali alındı:', updateData);
+                
+                if (updateData.orderId) {
+                    setTimeout(async () => {
+                        await refreshOrderFromAPI(updateData.orderId);
+                        showAlert(`📦 Sipariş #${updateData.orderId} manuel bilgileri güncellendi!`, 'info');
+                        updateOrdersDisplay();
+                    }, 200);
+                }
+            } catch (error) {
+                console.error('❌ Manual info update parse hatası:', error);
             }
         }
 
@@ -1704,14 +1726,19 @@ function initializeRealTimeOrderUpdates() {
         updateOrderProgress(e.detail.orderId, e.detail.progress, e.detail.status);
     });
 
-    // Periyodik kontrol (her 15 saniyede bir - daha sık kontrol)
+    // Periyodik kontrol (her 10 saniyede bir - daha sık kontrol)
     setInterval(async () => {
         try {
             await checkForOrderUpdates();
         } catch (error) {
             console.error('❌ Periyodik sipariş kontrolü hatası:', error);
         }
-    }, 15000);
+    }, 10000);
+
+    // İlk başlatmada hemen kontrol et
+    setTimeout(async () => {
+        await checkForOrderUpdates();
+    }, 2000);
 
     console.log('✅ Real-time order updates aktif');
 }
@@ -1870,6 +1897,7 @@ async function checkForOrderUpdates() {
 
             const localOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
             let hasUpdates = false;
+            let significantUpdates = false;
 
             apiOrders.forEach(apiOrder => {
                 const localOrderIndex = localOrders.findIndex(local => String(local.id) === String(apiOrder.id));
@@ -1881,8 +1909,13 @@ async function checkForOrderUpdates() {
                     const progressChanged = localOrder.progress !== apiOrder.progress;
                     const statusChanged = localOrder.status !== apiOrder.status;
                     const commentDetailsChanged = JSON.stringify(localOrder.comment_details || []) !== JSON.stringify(apiOrder.comment_details || []);
+                    const manualInfoChanged = 
+                        localOrder.manual_order_number !== apiOrder.manual_order_number ||
+                        localOrder.shipping_tracking_number !== apiOrder.shipping_tracking_number ||
+                        localOrder.shipping_status !== apiOrder.shipping_status ||
+                        localOrder.shipping_notes !== apiOrder.shipping_notes;
                     
-                    if (progressChanged || statusChanged || commentDetailsChanged) {
+                    if (progressChanged || statusChanged || commentDetailsChanged || manualInfoChanged) {
                         localOrders[localOrderIndex] = {
                             ...localOrder,
                             progress: apiOrder.progress,
@@ -1896,11 +1929,21 @@ async function checkForOrderUpdates() {
                         };
                         hasUpdates = true;
 
+                        // Önemli güncellemeleri işaretle
+                        if (commentDetailsChanged || manualInfoChanged) {
+                            significantUpdates = true;
+                        }
+
                         console.log(`🔄 Sipariş ${apiOrder.id} güncellendi - Progress: %${apiOrder.progress}, Status: ${apiOrder.status}, Comment Details: ${apiOrder.comment_details?.length || 0} adet`);
                         
                         // Yorum detayları güncellemesi varsa özel bildirim
                         if (commentDetailsChanged && apiOrder.comment_details?.length > 0) {
                             showAlert(`📝 Sipariş #${apiOrder.id}: ${apiOrder.comment_details.length} yorum detayı bulundu!`, 'info');
+                        }
+
+                        // Manuel bilgi güncellemesi varsa bildirim
+                        if (manualInfoChanged) {
+                            showAlert(`📦 Sipariş #${apiOrder.id}: Kargo bilgileri güncellendi!`, 'info');
                         }
                     }
                 }
@@ -1911,6 +1954,13 @@ async function checkForOrderUpdates() {
                 updateOrdersDisplay();
                 updateDashboardStats();
                 console.log('✅ Dashboard siparişleri güncellendi');
+
+                // Önemli güncellemeler varsa ek UI refresh
+                if (significantUpdates) {
+                    setTimeout(() => {
+                        updateOrdersDisplay();
+                    }, 1000);
+                }
             }
         }
     } catch (error) {

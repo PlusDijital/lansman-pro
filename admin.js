@@ -684,6 +684,40 @@ function initializeAdminPanel() {
                 console.error('Progress update parse error:', error);
             }
         }
+
+        // Comment details updated listener
+        if (e.key === 'admin-comment-details-updated') {
+            console.log('📝 Comment details güncelleme sinyali alındı...');
+            try {
+                const updateData = JSON.parse(e.newValue || '{}');
+                if (updateData.action === 'comment-details-updated') {
+                    console.log(`📊 Sipariş ${updateData.orderId} comment details: ${updateData.filledCount}/${updateData.totalCount}`);
+                    if (currentSection === 'orders') {
+                        loadOrdersData();
+                    }
+                    loadDashboardData();
+                }
+            } catch (error) {
+                console.error('Comment details update parse error:', error);
+            }
+        }
+
+        // Manual info updated listener
+        if (e.key === 'admin-manual-info-updated') {
+            console.log('🚚 Manual info güncelleme sinyali alındı...');
+            try {
+                const updateData = JSON.parse(e.newValue || '{}');
+                if (updateData.action === 'manual-info-updated') {
+                    console.log(`🚚 Sipariş ${updateData.orderId} manual info güncellendi`);
+                    if (currentSection === 'orders') {
+                        loadOrdersData();
+                    }
+                    loadDashboardData();
+                }
+            } catch (error) {
+                console.error('Manual info update parse error:', error);
+            }
+        }
     });
 
     // Custom event listener for same-tab updates
@@ -902,6 +936,11 @@ async function loadDashboardData() {
 
     // Load recent activity
     loadRecentActivity();
+
+    // Initialize platform chart if data is available
+    if (uniqueOrders.length > 0) {
+        initializePlatformChartData(uniqueOrders);
+    }
 }
 
 function loadRecentActivity() {
@@ -1732,7 +1771,20 @@ function getOrderImagesHTML(order) {
 }
 
 // Platform chart başlatma
-function initializePlatformChart() {
+function initializePlatformChartData(orders) {
+    const platformCounts = {
+        'etsy': 0,
+        'ebay': 0,
+        'fiverr': 0
+    };
+
+    orders.forEach(order => {
+        const platform = order.platform?.toLowerCase();
+        if (platform && platformCounts.hasOwnProperty(platform)) {
+            platformCounts[platform]++;
+        }
+    });
+
     const ctx = document.getElementById('platformChart');
     if (ctx && typeof Chart !== 'undefined') {
         new Chart(ctx, {
@@ -1740,7 +1792,7 @@ function initializePlatformChart() {
             data: {
                 labels: ['Etsy', 'eBay', 'Fiverr'],
                 datasets: [{
-                    data: [0, 0, 0],
+                    data: [platformCounts.etsy, platformCounts.ebay, platformCounts.fiverr],
                     backgroundColor: [
                         'rgba(255, 165, 0, 0.8)',
                         'rgba(0, 123, 255, 0.8)',
