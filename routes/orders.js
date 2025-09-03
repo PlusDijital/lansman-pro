@@ -40,9 +40,9 @@ router.post('/', authenticateToken, async (req, res) => {
     const imagesData = uploadedImages ? JSON.stringify(uploadedImages) : null;
     
     const result = await db.run(
-      `INSERT INTO orders (user_id, platform, product_url, comment_count, rating, custom_comment, keywords, delivery_option, total_price, status, progress, uploaded_images)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, ?)`,
-      [req.user.userId, platform, productUrl, commentCount, rating, customComment, keywords, deliveryOption, totalPrice, imagesData]
+      `INSERT INTO orders (user_id, platform, product_url, comment_count, rating, custom_comment, keywords, delivery_option, total_price, status, progress)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0)`,
+      [req.user.userId, platform, productUrl, commentCount, rating, customComment, keywords, deliveryOption, totalPrice]
     );
 
     const newOrder = await db.get('SELECT * FROM orders WHERE id = ?', [result.lastID]);

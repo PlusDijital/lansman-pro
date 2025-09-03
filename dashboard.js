@@ -794,8 +794,6 @@ async function handleOrderSubmission() {
         return false;
     }
 
-    // Bu kontroller zaten yukarıda yapılıyor, tekrarı kaldırılıyor
-
     const customComment = document.getElementById('customComment')?.value?.trim();
     const keywords = document.getElementById('keywords')?.value?.trim();
     const deliveryOption = document.querySelector('input[name="delivery"]:checked')?.value;
