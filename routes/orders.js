@@ -48,12 +48,13 @@ router.post('/', authenticateToken, async (req, res) => {
     const newOrder = await db.get('SELECT * FROM orders WHERE id = ?', [result.lastID]);
     
     // Kullanıcı bilgilerini de ekle
-    const user = await db.get('SELECT name, email FROM users WHERE id = ?', [req.user.userId]);
+    const user = await db.get('SELECT first_name, last_name, email FROM users WHERE id = ?', [req.user.userId]);
     
     // Response'a kullanıcı bilgilerini ekle
+    const userName = user ? `${user.first_name} ${user.last_name}`.trim() : (req.user.name || 'Kullanıcı');
     const orderWithUser = {
       ...newOrder,
-      user: user?.name || req.user.name || 'Kullanıcı',
+      user: userName,
       user_email: user?.email || req.user.email || '',
       userEmail: user?.email || req.user.email || ''
     };

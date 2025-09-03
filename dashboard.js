@@ -768,63 +768,56 @@ function initializeSubmitButton() {
 }
 
 async function handleOrderSubmission() {
-    console.log('📝 Sipariş validasyonu başlıyor...');
-    
-    // Form validasyonu - doğru element ID'leri ile
-    const productUrl = document.getElementById('productUrl')?.value?.trim();
-    const commentCount = parseInt(document.getElementById('commentCount')?.value);
-    
-    console.log('🔍 Form verileri kontrol ediliyor:', {
-        productUrl: productUrl ? 'Var' : 'Yok',
-        commentCount,
-        selectedPlatform,
-        selectedRating,
-        selectedDelivery
-    });
-    
-    // Platform seçimi global değişkenden alınıyor
-    if (!selectedPlatform) {
-        console.log('❌ Platform seçilmemiş');
-        showAlert('❌ Lütfen bir platform seçin', 'error');
-        return false;
-    }
-
-    if (!productUrl || productUrl.length < 10) {
-        console.log('❌ URL geçersiz:', productUrl);
-        showAlert('❌ Lütfen geçerli bir ürün URL\'si girin', 'error');
-        return false;
-    }
-
-    if (!commentCount || commentCount < 1 || commentCount > 100) {
-        console.log('❌ Yorum sayısı geçersiz:', commentCount);
-        showAlert('❌ Lütfen geçerli bir yorum sayısı seçin (1-100)', 'error');
-        return false;
-    }
-
-    // Rating global değişkenden alınıyor
-    if (!selectedRating || selectedRating < 1 || selectedRating > 5) {
-        console.log('❌ Rating geçersiz:', selectedRating);
-        showAlert('❌ Lütfen rating seçin (1-5 yıldız)', 'error');
-        return false;
-    }
-
-    console.log('✅ Form validasyonu başarılı');
-
-    const customComment = document.getElementById('customComment')?.value?.trim();
-    const keywords = document.getElementById('keywords')?.value?.trim();
-    const deliveryOption = document.querySelector('input[name="delivery"]:checked')?.value;
-
-    const submitBtn = document.querySelector('.rating-submit-btn');
-    const originalText = submitBtn.innerHTML;
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sipariş Oluşturuluyor...';
-    submitBtn.disabled = true;
-
     try {
+        console.log('📝 Sipariş gönderimi başlatılıyor...');
+
+        const platform = document.querySelector('.platform-option.selected')?.dataset.platform;
+        const productUrl = document.getElementById('productUrl')?.value?.trim();
+        const commentCount = document.getElementById('commentCount')?.value;
+        const selectedRating = currentRating;
+        const customComment = document.getElementById('customComment')?.value?.trim();
+        const keywords = document.getElementById('keywords')?.value?.trim();
+        const deliveryOption = document.querySelector('input[name="delivery"]:checked')?.value;
+
+        console.log('📋 Form verileri:', {
+            platform,
+            productUrl,
+            commentCount,
+            selectedRating,
+            deliveryOption
+        });
+
+        if (!platform) {
+            showAlert('❌ Lütfen bir platform seçin', 'error');
+            return;
+        }
+
+        if (!productUrl) {
+            showAlert('❌ Lütfen geçerli bir ürün URL\'si girin', 'error');
+            return;
+        }
+
+        if (!commentCount || parseInt(commentCount) <= 0) {
+            showAlert('❌ Lütfen geçerli bir yorum sayısı girin', 'error');
+            return;
+        }
+
+        if (!selectedRating || selectedRating < 1 || selectedRating > 5) {
+            showAlert('❌ Lütfen rating seçin (1-5 yıldız)', 'error');
+            return;
+        }
+
+        if (!deliveryOption) {
+            showAlert('❌ Lütfen teslimat seçeneği seçin', 'error');
+            return;
+        }
+
         const totalPrice = document.getElementById('totalPrice')?.textContent?.replace('$', '') || '0';
         const token = localStorage.getItem('trustreviewz_token');
 
         if (!token) {
-            throw new Error('Oturum süresi dolmuş, lütfen tekrar giriş yapın');
+            showAlert('Oturum süresi dolmuş, lütfen tekrar giriş yapın', 'error');
+            return false;
         }
 
         const orderData = {
@@ -838,7 +831,7 @@ async function handleOrderSubmission() {
             totalPrice: parseFloat(totalPrice)
         };
 
-        console.log('📦 API\'ye sipariş gönderiliyor:', orderData);
+        console.log('🚀 API\'ye sipariş gönderiliyor...');
 
         const response = await fetch('/api/orders', {
             method: 'POST',
@@ -852,14 +845,16 @@ async function handleOrderSubmission() {
             throw new Error('Ağ bağlantısı hatası: ' + error.message);
         });
 
-        console.log('📦 API Response Status:', response.status);
-
-        if (!response.ok) {
-            const errorData = await response.json().catch(() => ({ error: 'Bilinmeyen hata' }));
-            throw new Error(errorData.error || `HTTP ${response.status} hatası`);
-        }
+        console.log('📡 API Response status:', response.status);
 
         const result = await response.json();
+        console.log('📦 API Response data:', result);
+
+        if (!response.ok) {
+            console.error('❌ API Error:', result);
+            throw new Error(result.error || `HTTP ${response.status} hatası`);
+        }
+
         console.log('✅ Sipariş API\'den başarılı:', result);
 
         const userData = getUserData();
@@ -873,17 +868,18 @@ async function handleOrderSubmission() {
             commentCount: parseInt(commentCount),
             rating: selectedRating,
             delivery: deliveryOption,
-            deliveryOption: deliveryOption, // Hem delivery hem deliveryOption ekle
+            deliveryOption: deliveryOption,
             totalPrice: totalPrice,
-            total_price: totalPrice, // Hem totalPrice hem total_price ekle
+            total_price: totalPrice,
             status: 'pending',
             createdAt: result.order.created_at,
-            created_at: result.order.created_at, // Hem createdAt hem created_at ekle
+            created_at: result.order.created_at,
             progress: 0,
             user_id: result.order.user_id,
             user: result.order.user || userData.name,
             userEmail: result.order.user_email || userData.email,
-            email: userData.email
+            email: userData.email,
+            images: uploadedPhotos.map(photo => ({ url: photo.url })), // Sadece URL'leri kaydet
         };
 
         console.log('💾 LocalStorage\'a sipariş kaydediliyor:', localOrder);
@@ -897,7 +893,7 @@ async function handleOrderSubmission() {
         await syncOrderToAdmin(localOrder);
 
         showAlert('Sipariş başarıyla oluşturuldu! 🎉', 'success');
-        
+
         // Siparişleri hemen güncelle
         setTimeout(() => {
             updateOrdersDisplay();
@@ -918,7 +914,7 @@ async function handleOrderSubmission() {
             console.log('🔄 Siparişler bölümüne yönlendiriliyor...');
             showSection('orders');
             updateNavigation('orders');
-            
+
             // Siparişleri tekrar yükle - daha uzun timeout
             setTimeout(() => {
                 console.log('📦 Siparişler yeniden yükleniyor...');
@@ -938,8 +934,11 @@ async function handleOrderSubmission() {
         showAlert(`❌ ${errorMessage}`, 'error');
         return false; // Hata durumunda false döndür
     } finally {
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
+        const submitBtn = document.querySelector('.rating-submit-btn');
+        if (submitBtn) {
+            submitBtn.innerHTML = '<i class="fas fa-plus-circle"></i> Sipariş Oluştur';
+            submitBtn.disabled = false;
+        }
     }
 }
 
@@ -1285,27 +1284,27 @@ function addDashboardStats(stats) {
 
 function loadOrdersData() {
     console.log('📦 Sipariş verileri yükleniyor...');
-    
+
     // Önce localStorage'ı kontrol et
     const ordersData = localStorage.getItem('userOrders');
     console.log('💾 Orders data from localStorage:', ordersData);
-    
+
     // Siparişleri güncelle
     updateOrdersDisplay();
-    
+
     // Dashboard stats'ı da güncelle
     updateDashboardStats();
 }
 
 function updateOrdersDisplay() {
     console.log('📦 Siparişler güncelleniyor...');
-    
+
     try {
         let orders = [];
         try {
             const ordersData = localStorage.getItem('userOrders');
             console.log('💾 LocalStorage\'dan orders verisi:', ordersData);
-            
+
             if (ordersData && ordersData !== 'null' && ordersData !== 'undefined') {
                 orders = JSON.parse(ordersData);
                 if (!Array.isArray(orders)) {
@@ -2053,39 +2052,44 @@ function displayProductInfo(product) {
     }
 }
 
+function updatePriceFromProduct(productPrice) {
+    const basePriceElement = document.getElementById('basePrice');
+    if (basePriceElement) {
+        basePriceElement.textContent = `$${productPrice}`;
+    }
+    updatePrice(); // Bu fonksiyonu çağırarak diğer hesaplamaları tetikle
+}
+
 // Admin panel entegrasyonu için eksik fonksiyonlar
 function getUserData() {
     try {
-        const userData = localStorage.getItem('trustreviewz_user');
-        if (userData) {
-            return JSON.parse(userData);
+        const userDataStr = localStorage.getItem('trustreviewz_user');
+        if (!userDataStr || userDataStr === 'null' || userDataStr === 'undefined') {
+            // Eğer kullanıcı bilgisi yoksa, varsayılan bir kullanıcı nesnesi döndür
+            console.warn('⚠️ Kullanıcı bilgisi bulunamadı, varsayılan değerler kullanılıyor.');
+            return { name: 'Kullanıcı', email: 'email@example.com' };
         }
-        // Fallback - token'dan kullanıcı bilgisi çıkar
-        const token = localStorage.getItem('trustreviewz_token');
-        if (token) {
-            try {
-                const payload = JSON.parse(atob(token.split('.')[1]));
-                return {
-                    id: payload.userId,
-                    name: payload.name || 'Kullanıcı',
-                    email: payload.email || 'email@domain.com'
-                };
-            } catch (tokenError) {
-                console.error('Token parse hatası:', tokenError);
-            }
+
+        const userData = JSON.parse(userDataStr);
+
+        // Eğer name field'ı yoksa first_name ve last_name'den oluşturmayı dene
+        if (!userData.name && (userData.first_name || userData.last_name)) {
+            userData.name = `${userData.first_name || ''} ${userData.last_name || ''}`.trim();
         }
-        return {
-            id: 'guest',
-            name: 'Misafir Kullanıcı',
-            email: 'guest@domain.com'
-        };
+        // Eğer adı hala yoksa, varsayılan bir isim ata
+        if (!userData.name) {
+            userData.name = 'Kullanıcı';
+        }
+        // Email'i kontrol et, yoksa varsayılan bir email ata
+        if (!userData.email) {
+            userData.email = 'email@example.com';
+        }
+
+        return userData;
     } catch (error) {
-        console.error('User data alma hatası:', error);
-        return {
-            id: 'guest',
-            name: 'Misafir Kullanıcı',
-            email: 'guest@domain.com'
-        };
+        console.error('❌ User data parse hatası:', error);
+        // Hata durumunda varsayılan bir kullanıcı nesnesi döndür
+        return { name: 'Kullanıcı', email: 'email@example.com' };
     }
 }
 
@@ -2098,21 +2102,18 @@ async function viewOrderDetails(orderId) {
         let order = null;
 
         try {
+            // API'den siparişleri çekmek için /api/admin/orders endpoint'ini kullanıyoruz
             const response = await fetch('/api/admin/orders');
             if (response.ok) {
                 const data = await response.json();
+                // Gelen siparişler arasından ilgili ID'ye sahip olanı bul
                 order = data.orders.find(o => 
                     String(o.id) === String(orderId) || 
                     o.id === parseInt(orderId)
                 );
                 console.log('🌐 API den sipariş bulundu:', order);
-
-                // Debug log için
-                console.log(`🔎 Sipariş detayı debug:`, {
-                    id: order?.id,
-                    comment_details_length: order?.comment_details?.length || 0,
-                    hasCommentDetails: !!(order?.comment_details && order?.comment_details.length > 0)
-                });
+            } else {
+                console.warn('⚠️ API den sipariş çekme hatası:', response.status);
             }
         } catch (apiError) {
             console.warn('⚠️ API çağrısı başarısız, local storage a geçiliyor:', apiError);
@@ -2137,17 +2138,10 @@ async function viewOrderDetails(orderId) {
             }
         }
 
+        // Eğer sipariş hala bulunamadıysa, hata mesajı göster
         if (!order) {
             showAlert('Sipariş bulunamadı!', 'error');
             return;
-        }
-
-        // Comment details durumunu kontrol et
-        const hasCommentDetails = order.comment_details && order.comment_details.length > 0;
-        const expectedComments = order.comment_count || order.commentCount || 0;
-
-        if (!hasCommentDetails && expectedComments > 0) {
-            console.log(`ℹ️ Sipariş #${order.id}: ${expectedComments} yorum bekleniyor, henüz detaylar girilmemiş`);
         }
 
         // Sipariş detayları modalını göster
@@ -2178,12 +2172,14 @@ function showOrderDetailsModal(order) {
                 from { opacity: 0; }
                 to { opacity: 1; }
             }
-            @keyframes pulse {
-                0%, 100% { opacity: 1; }
-                50% { opacity: 0.5; }
+            @keyframes slideUp {
+                from { transform: translateY(20px); opacity: 0; }
+                to { transform: translateY(0); opacity: 1; }
             }
+            .order-details-modal-overlay { animation: fadeIn 0.3s ease; }
+            .order-details-modal { animation: slideUp 0.3s ease; }
         </style>
-        <div class="order-details-modal-overlay" id="orderDetailsModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn 0.3s ease;">
+        <div class="order-details-modal-overlay" id="orderDetailsModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; z-index: 10000;">
             <div class="order-details-modal" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 2px solid #00d4aa; border-radius: 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 95%; max-width: 800px; max-height: 95vh; overflow-y: auto;">
                 <div class="modal-header" style="padding: 1.5rem 2rem; border-bottom: 2px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between; background: rgba(0, 212, 170, 0.05);">
                     <h3 style="color: #ffffff; margin: 0; display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem;">
