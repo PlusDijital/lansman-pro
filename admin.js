@@ -1712,6 +1712,25 @@ function getTimeAgo(date) {
     return `${diffDays} gün önce`;
 }
 
+function getOrderImagesHTML(order) {
+    if (!order.images || order.images.length === 0) {
+        return '';
+    }
+
+    const imagesHtml = order.images.map(image => `
+        <img src="${image}" alt="Order Image" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; margin-right: 0.5rem;">
+    `).join('');
+
+    return `
+        <div class="order-detail-row" style="display: flex; justify-content: space-between; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 6px; align-items: center;">
+            <span class="detail-label" style="color: #a0a0a0; font-size: 0.85rem;">Görüntüler:</span>
+            <div class="detail-value" style="display: flex; flex-wrap: wrap;">
+                ${imagesHtml}
+            </div>
+        </div>
+    `;
+}
+
 // Platform chart başlatma
 function initializePlatformChart() {
     const ctx = document.getElementById('platformChart');
@@ -2055,6 +2074,14 @@ function updateElement(id, value) {
     if (element) {
         element.textContent = value;
     }
+}
+
+function updateUserCount(count) {
+    const userCountElement = document.getElementById('user-count');
+    if (userCountElement) {
+        userCountElement.textContent = count;
+    }
+    console.log('📊 Kullanıcı sayısı güncellendi:', count);
 }
 
 function getValue(id) {
