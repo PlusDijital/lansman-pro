@@ -768,14 +768,29 @@ function initializeSubmitButton() {
 }
 
 async function handleOrderSubmission() {
-    // Form validasyonu
-    const platform = document.getElementById('platform')?.value;
-    const productUrl = document.getElementById('productUrl')?.value;
+    // Form validasyonu - doğru element ID'leri ile
+    const productUrl = document.getElementById('productUrl')?.value?.trim();
     const commentCount = parseInt(document.getElementById('commentCount')?.value);
-    const rating = parseInt(document.getElementById('rating')?.value);
+    
+    // Platform seçimi global değişkenden alınıyor
+    if (!selectedPlatform) {
+        showAlert('❌ Lütfen bir platform seçin', 'error');
+        return false;
+    }
 
-    if (!platform || !productUrl || !commentCount || !rating) {
-        showAlert('❌ Lütfen tüm zorunlu alanları doldurun', 'error');
+    if (!productUrl || productUrl.length < 10) {
+        showAlert('❌ Lütfen geçerli bir ürün URL\'si girin', 'error');
+        return false;
+    }
+
+    if (!commentCount || commentCount < 1 || commentCount > 100) {
+        showAlert('❌ Lütfen geçerli bir yorum sayısı seçin (1-100)', 'error');
+        return false;
+    }
+
+    // Rating global değişkenden alınıyor
+    if (!selectedRating || selectedRating < 1 || selectedRating > 5) {
+        showAlert('❌ Lütfen rating seçin (1-5 yıldız)', 'error');
         return false;
     }
 
@@ -813,7 +828,7 @@ async function handleOrderSubmission() {
             rating: selectedRating,
             customComment: customComment,
             keywords: keywords || '',
-            deliveryOption: deliveryOption,
+            deliveryOption: deliveryOption || '3days',
             totalPrice: parseFloat(totalPrice)
         };
 
