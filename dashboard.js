@@ -771,10 +771,12 @@ async function handleOrderSubmission() {
     try {
         console.log('📝 Sipariş gönderimi başlatılıyor...');
 
-        const platform = document.querySelector('.platform-option.selected')?.dataset.platform;
+        // Platform kontrolü - aktif seçili olanı al
+        const selectedPlatformElement = document.querySelector('.platform-option.active');
+        const platform = selectedPlatformElement?.dataset.platform || selectedPlatform;
+        
         const productUrl = document.getElementById('productUrl')?.value?.trim();
         const commentCount = document.getElementById('commentCount')?.value;
-        const selectedRating = currentRating;
         const customComment = document.getElementById('customComment')?.value?.trim();
         const keywords = document.getElementById('keywords')?.value?.trim();
         const deliveryOption = document.querySelector('input[name="delivery"]:checked')?.value;
@@ -787,29 +789,30 @@ async function handleOrderSubmission() {
             deliveryOption
         });
 
+        // Validasyon kontrolleri
         if (!platform) {
             showAlert('❌ Lütfen bir platform seçin', 'error');
-            return;
+            return false;
         }
 
-        if (!productUrl) {
+        if (!productUrl || productUrl.length < 10) {
             showAlert('❌ Lütfen geçerli bir ürün URL\'si girin', 'error');
-            return;
+            return false;
         }
 
         if (!commentCount || parseInt(commentCount) <= 0) {
-            showAlert('❌ Lütfen geçerli bir yorum sayısı girin', 'error');
-            return;
+            showAlert('❌ Lütfen geçerli bir yorum sayısı seçin', 'error');
+            return false;
         }
 
         if (!selectedRating || selectedRating < 1 || selectedRating > 5) {
             showAlert('❌ Lütfen rating seçin (1-5 yıldız)', 'error');
-            return;
+            return false;
         }
 
         if (!deliveryOption) {
             showAlert('❌ Lütfen teslimat seçeneği seçin', 'error');
-            return;
+            return false;
         }
 
         const totalPrice = document.getElementById('totalPrice')?.textContent?.replace('$', '') || '0';
@@ -820,18 +823,26 @@ async function handleOrderSubmission() {
             return false;
         }
 
+        // Submit button'ı disable et
+        const submitBtn = document.querySelector('.rating-submit-btn');
+        if (submitBtn) {
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sipariş Oluşturuluyor...';
+            submitBtn.disabled = true;
+        }
+
         const orderData = {
-            platform: selectedPlatform,
+            platform: platform,
             productUrl: productUrl,
             commentCount: parseInt(commentCount),
             rating: selectedRating,
-            customComment: customComment,
+            customComment: customComment || '',
             keywords: keywords || '',
-            deliveryOption: deliveryOption || '3days',
-            totalPrice: parseFloat(totalPrice)
+            deliveryOption: deliveryOption,
+            totalPrice: parseFloat(totalPrice),
+            uploadedImages: uploadedPhotos || []
         };
 
-        console.log('🚀 API\'ye sipariş gönderiliyor...');
+        console.log('🚀 API\'ye sipariş gönderiliyor...', orderData);
 
         const response = await fetch('/api/orders', {
             method: 'POST',
@@ -841,18 +852,32 @@ async function handleOrderSubmission() {
             },
             body: JSON.stringify(orderData)
         }).catch(error => {
-            console.error('Network error:', error);
-            throw new Error('Ağ bağlantısı hatası: ' + error.message);
+            console.error('❌ Network error:', error);
+            throw new Error('Ağ bağlantısı hatası. Lütfen internet bağlantınızı kontrol edin.');
         });
 
         console.log('📡 API Response status:', response.status);
 
-        const result = await response.json();
-        console.log('📦 API Response data:', result);
+        console.log('📡 API Response status:', response.status);
+
+        let result;
+        try {
+            result = await response.json();
+            console.log('📦 API Response data:', result);
+        } catch (parseError) {
+            console.error('❌ JSON parse hatası:', parseError);
+            throw new Error('Sunucu yanıtı işlenemedi');
+        }
 
         if (!response.ok) {
             console.error('❌ API Error:', result);
-            throw new Error(result.error || `HTTP ${response.status} hatası`);
+            const errorMessage = result.error || result.message || `HTTP ${response.status} hatası`;
+            throw new Error(errorMessage);
+        }
+
+        if (!result.order) {
+            console.error('❌ API yanıtında sipariş verisi yok:', result);
+            throw new Error('Sipariş verisi alınamadı');
         }
 
         console.log('✅ Sipariş API\'den başarılı:', result);
@@ -861,25 +886,26 @@ async function handleOrderSubmission() {
 
         const localOrder = {
             id: result.order.id,
-            platform: selectedPlatform,
+            platform: platform,
             productUrl: productUrl,
-            customComment: customComment,
-            keywords: keywords,
+            customComment: customComment || '',
+            keywords: keywords || '',
             commentCount: parseInt(commentCount),
+            comment_count: parseInt(commentCount),
             rating: selectedRating,
             delivery: deliveryOption,
             deliveryOption: deliveryOption,
-            totalPrice: totalPrice,
-            total_price: totalPrice,
-            status: 'pending',
-            createdAt: result.order.created_at,
-            created_at: result.order.created_at,
-            progress: 0,
+            totalPrice: parseFloat(totalPrice),
+            total_price: parseFloat(totalPrice),
+            status: result.order.status || 'pending',
+            createdAt: result.order.created_at || new Date().toISOString(),
+            created_at: result.order.created_at || new Date().toISOString(),
+            progress: result.order.progress || 0,
             user_id: result.order.user_id,
-            user: result.order.user || userData.name,
-            userEmail: result.order.user_email || userData.email,
-            email: userData.email,
-            images: uploadedPhotos.map(photo => ({ url: photo.url })), // Sadece URL'leri kaydet
+            user: result.order.user || userData.name || 'Kullanıcı',
+            userEmail: result.order.user_email || userData.email || '',
+            email: result.order.user_email || userData.email || '',
+            images: uploadedPhotos ? uploadedPhotos.map(photo => ({ url: photo.url })) : [],
         };
 
         console.log('💾 LocalStorage\'a sipariş kaydediliyor:', localOrder);
