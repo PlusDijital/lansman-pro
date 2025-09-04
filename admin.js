@@ -684,40 +684,6 @@ function initializeAdminPanel() {
                 console.error('Progress update parse error:', error);
             }
         }
-
-        // Comment details updated listener
-        if (e.key === 'admin-comment-details-updated') {
-            console.log('📝 Comment details güncelleme sinyali alındı...');
-            try {
-                const updateData = JSON.parse(e.newValue || '{}');
-                if (updateData.action === 'comment-details-updated') {
-                    console.log(`📊 Sipariş ${updateData.orderId} comment details: ${updateData.filledCount}/${updateData.totalCount}`);
-                    if (currentSection === 'orders') {
-                        loadOrdersData();
-                    }
-                    loadDashboardData();
-                }
-            } catch (error) {
-                console.error('Comment details update parse error:', error);
-            }
-        }
-
-        // Manual info updated listener
-        if (e.key === 'admin-manual-info-updated') {
-            console.log('🚚 Manual info güncelleme sinyali alındı...');
-            try {
-                const updateData = JSON.parse(e.newValue || '{}');
-                if (updateData.action === 'manual-info-updated') {
-                    console.log(`🚚 Sipariş ${updateData.orderId} manual info güncellendi`);
-                    if (currentSection === 'orders') {
-                        loadOrdersData();
-                    }
-                    loadDashboardData();
-                }
-            } catch (error) {
-                console.error('Manual info update parse error:', error);
-            }
-        }
     });
 
     // Custom event listener for same-tab updates
@@ -936,11 +902,6 @@ async function loadDashboardData() {
 
     // Load recent activity
     loadRecentActivity();
-
-    // Initialize platform chart if data is available
-    if (uniqueOrders.length > 0) {
-        initializePlatformChartData(uniqueOrders);
-    }
 }
 
 function loadRecentActivity() {
@@ -1752,79 +1713,26 @@ function getTimeAgo(date) {
 }
 
 function getOrderImagesHTML(order) {
-    // Resim verilerini al (farklı formatları destekle)
-    let images = [];
-    
-    if (order.images && Array.isArray(order.images)) {
-        images = order.images;
-    } else if (order.uploadedImages && Array.isArray(order.uploadedImages)) {
-        images = order.uploadedImages;
-    } else if (order.images_data) {
-        try {
-            const parsedImages = typeof order.images_data === 'string' 
-                ? JSON.parse(order.images_data) 
-                : order.images_data;
-            images = Array.isArray(parsedImages) ? parsedImages : [];
-        } catch (e) {
-            console.error('Resim data parse hatası:', e);
-            images = [];
-        }
-    }
-
-    if (!images || images.length === 0) {
+    if (!order.images || order.images.length === 0) {
         return '';
     }
 
-    const imagesHtml = images.map((image, index) => {
-        const imageUrl = image.url || image.src || image;
-        const imageName = image.name || `Resim ${index + 1}`;
-        
-        return `
-            <div style="position: relative; display: inline-block; margin-right: 0.5rem; margin-bottom: 0.5rem;">
-                <img src="${imageUrl}" 
-                     alt="Order Image ${index + 1}" 
-                     title="${imageName}"
-                     style="width: 60px; height: 60px; object-fit: cover; border-radius: 6px; border: 2px solid rgba(0, 212, 170, 0.3); cursor: pointer; transition: all 0.3s ease;" 
-                     onclick="showImagePreview('${imageUrl}', '${imageName}')">
-                <div style="position: absolute; top: -5px; right: -5px; background: #00d4aa; color: white; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold;">
-                    ${index + 1}
-                </div>
-            </div>
-        `;
-    }).join('');
+    const imagesHtml = order.images.map(image => `
+        <img src="${image}" alt="Order Image" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; margin-right: 0.5rem;">
+    `).join('');
 
     return `
-        <div class="order-detail-row" style="display: block; padding: 0.75rem; background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 8px; margin-top: 0.5rem;">
-            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
-                <i class="fas fa-images" style="color: #00d4aa;"></i>
-                <span style="color: #00d4aa; font-weight: 600; font-size: 0.9rem;">Müşteri Resimleri (${images.length})</span>
-            </div>
-            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+        <div class="order-detail-row" style="display: flex; justify-content: space-between; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 6px; align-items: center;">
+            <span class="detail-label" style="color: #a0a0a0; font-size: 0.85rem;">Görüntüler:</span>
+            <div class="detail-value" style="display: flex; flex-wrap: wrap;">
                 ${imagesHtml}
-            </div>
-            <div style="margin-top: 0.5rem; color: #a0a0a0; font-size: 0.8rem; text-align: center;">
-                <i class="fas fa-info-circle" style="margin-right: 0.25rem;"></i>
-                Müşteri tarafından yüklenen resimler
             </div>
         </div>
     `;
 }
 
 // Platform chart başlatma
-function initializePlatformChartData(orders) {
-    const platformCounts = {
-        'etsy': 0,
-        'ebay': 0,
-        'fiverr': 0
-    };
-
-    orders.forEach(order => {
-        const platform = order.platform?.toLowerCase();
-        if (platform && platformCounts.hasOwnProperty(platform)) {
-            platformCounts[platform]++;
-        }
-    });
-
+function initializePlatformChart() {
     const ctx = document.getElementById('platformChart');
     if (ctx && typeof Chart !== 'undefined') {
         new Chart(ctx, {
@@ -1832,7 +1740,7 @@ function initializePlatformChartData(orders) {
             data: {
                 labels: ['Etsy', 'eBay', 'Fiverr'],
                 datasets: [{
-                    data: [platformCounts.etsy, platformCounts.ebay, platformCounts.fiverr],
+                    data: [0, 0, 0],
                     backgroundColor: [
                         'rgba(255, 165, 0, 0.8)',
                         'rgba(0, 123, 255, 0.8)',
@@ -2343,8 +2251,8 @@ function editUser(userId) {
                             </select>
                         </div>
                         <div style="display: flex; gap: 12px; margin-top: 2rem;">
-                            <button type="button" class="btn btn-outline" onclick="closeEditUserModal()" style="flex: 1; padding: 12px; background: transparent; border: 2px solid rgba(51, 51, 68, 0.4); color: #a0a0a0; border-radius: 8px; cursor: pointer;">İptal</button>
-                            <button type="submit" class="btn btn-primary" style="flex: 2; padding: 12px; background: #00d4aa; color: #0a0b1e; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Kaydet</button>
+                            <button type="button" class="btn btn-outline" onclick="closeEditUserModal()">İptal</button>
+                            <button type="submit" class="btn btn-primary">Kaydet</button>
                         </div>
                     </form>
                 </div>
@@ -3100,10 +3008,10 @@ function showOrderDetailsModal(order) {
     const statusClass = getStatusClass(order.status);
     const userName = order.user || 'Bilinmeyen Kullanıcı';
     const userEmail = order.user_email || 'Email bulunamadı';
-
+    
     // Yorum sayısı kontrolü
     const commentCount = order.comment_count || order.commentCount || 0;
-
+    
     // Yorum detayları HTML'i oluştur
     let commentDetailsHTML = '';
     if (commentCount === 0) {
@@ -3162,7 +3070,7 @@ function showOrderDetailsModal(order) {
                 </div>
                 <form id="commentDetailsForm" style="margin-top: 1rem;">
             `;
-
+            
             for (let i = 0; i < commentCount; i++) {
                 commentDetailsHTML += `
                     <div class="comment-input-group" style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
@@ -3194,7 +3102,7 @@ function showOrderDetailsModal(order) {
                     </div>
                 `;
             }
-
+            
             commentDetailsHTML += `
                     <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem;">
                         <button type="button" id="saveManualInfo" class="btn btn-success" style="padding: 0.75rem 1.5rem; background: linear-gradient(135deg, #28a745, #20c997); color: white; border: none; border-radius: 8px; font-weight: 600;">
@@ -3295,57 +3203,6 @@ function showOrderDetailsModal(order) {
                         </div>
                     </div>
 
-                    <!-- Müşteri Resimleri -->
-                    ${(() => {
-                        let images = [];
-                        if (order.images && Array.isArray(order.images)) {
-                            images = order.images;
-                        } else if (order.uploadedImages && Array.isArray(order.uploadedImages)) {
-                            images = order.uploadedImages;
-                        } else if (order.images_data) {
-                            try {
-                                const parsedImages = typeof order.images_data === 'string' 
-                                    ? JSON.parse(order.images_data) 
-                                    : order.images_data;
-                                images = Array.isArray(parsedImages) ? parsedImages : [];
-                            } catch (e) {
-                                images = [];
-                            }
-                        }
-                        
-                        if (images.length > 0) {
-                            return `
-                            <div class="customer-images-section" style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
-                                <h4 style="color: #00d4aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
-                                    <i class="fas fa-images"></i> Müşteri Resimleri (${images.length})
-                                </h4>
-                                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 1rem;">
-                                    ${images.map((image, index) => {
-                                        const imageUrl = image.url || image.src || image;
-                                        const imageName = image.name || `Resim ${index + 1}`;
-                                        return `
-                                        <div style="position: relative; cursor: pointer; border-radius: 8px; overflow: hidden; border: 2px solid rgba(0, 212, 170, 0.3); transition: all 0.3s ease;" onclick="showImagePreview('${imageUrl}', '${imageName}')">
-                                            <img src="${imageUrl}" 
-                                                 alt="Customer Image ${index + 1}" 
-                                                 style="width: 100%; height: 120px; object-fit: cover; transition: transform 0.3s ease;"
-                                                 onmouseover="this.style.transform='scale(1.05)'"
-                                                 onmouseout="this.style.transform='scale(1)'">
-                                            <div style="position: absolute; top: 5px; left: 5px; background: rgba(0, 0, 0, 0.7); color: white; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;">
-                                                ${index + 1}
-                                            </div>
-                                            <div style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0, 0, 0, 0.8)); color: white; padding: 0.5rem; font-size: 0.7rem; text-align: center;">
-                                                ${imageName}
-                                            </div>
-                                        </div>
-                                        `;
-                                    }).join('')}
-                                </div>
-                            </div>
-                            `;
-                        }
-                        return '';
-                    })()}
-
                     <!-- Ek Bilgiler -->
                     ${order.product_url || order.custom_comment || order.keywords ? `
                     <div class="additional-info-section" style="background: rgba(51, 51, 68, 0.3); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
@@ -3406,7 +3263,7 @@ function showOrderDetailsModal(order) {
     `;
 
     document.body.insertAdjacentHTML('beforeend', modalHTML);
-
+    
     // Form submit handler ekle (eğer form varsa)
     const commentForm = document.getElementById('commentDetailsForm');
     if (commentForm) {
@@ -3493,26 +3350,8 @@ async function saveCommentDetails(orderId, commentCount) {
             // Local storage'ı da güncelle
             updateOrderStatusLocal(orderId, newStatus, progressPercent);
 
-            // Dashboard'a özel yorum detayları güncellemesi sinyali gönder
-            const commentUpdateSignal = {
-                action: 'comment-details-updated',
-                orderId: orderId,
-                filledCount: filledCount,
-                totalCount: commentCount,
-                progress: progressPercent,
-                status: newStatus,
-                timestamp: Date.now(),
-                source: 'admin-comment-details'
-            };
-
-            // Çoklu senkronizasyon sinyalleri
-            localStorage.setItem('admin-comment-details-updated', JSON.stringify(commentUpdateSignal));
-            localStorage.setItem('admin-progress-update', JSON.stringify(commentUpdateSignal));
-            localStorage.setItem('dashboard-sync-progress', JSON.stringify(commentUpdateSignal));
-            localStorage.setItem('order-progress-sync', JSON.stringify(commentUpdateSignal));
-
             showAlert(`✅ ${filledCount} yorum detayı başarıyla kaydedildi! İlerleme: %${progressPercent}`, 'success');
-
+            
             // Bildiri ekle
             addAdminNotification('order', `📝 Sipariş #${orderId}: ${filledCount}/${commentCount} yorum detayı girildi (%${progressPercent})`, orderId);
 
@@ -3526,8 +3365,6 @@ async function saveCommentDetails(orderId, commentCount) {
 
             // Dashboard'ı güncelle
             loadDashboardData();
-
-            console.log(`🔄 Dashboard'a yorum detayları güncellemesi gönderildi: Sipariş ${orderId} - ${progressPercent}%`);
 
         } else {
             const error = await response.json();
@@ -3544,70 +3381,3 @@ async function saveCommentDetails(orderId, commentCount) {
         }
     }
 }
-
-
-// Resim önizleme modal fonksiyonu
-function showImagePreview(imageUrl, imageName) {
-    const modalHTML = `
-        <div class="image-preview-modal-overlay" id="imagePreviewModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.9); display: flex; align-items: center; justify-content: center; z-index: 10001;">
-            <div class="image-preview-modal" style="position: relative; max-width: 90vw; max-height: 90vh; background: #1a1b2e; border-radius: 12px; overflow: hidden; border: 2px solid #00d4aa;">
-                <div class="modal-header" style="padding: 1rem; background: rgba(0, 212, 170, 0.1); border-bottom: 1px solid rgba(0, 212, 170, 0.3); display: flex; justify-content: space-between; align-items: center;">
-                    <h4 style="color: #ffffff; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-                        <i class="fas fa-image" style="color: #00d4aa;"></i>
-                        ${imageName}
-                    </h4>
-                    <button onclick="closeImagePreview()" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer; padding: 0.5rem;">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-                <div class="modal-body" style="padding: 1rem; text-align: center;">
-                    <img src="${imageUrl}" 
-                         alt="${imageName}" 
-                         style="max-width: 100%; max-height: 70vh; border-radius: 8px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);">
-                </div>
-                <div class="modal-footer" style="padding: 1rem; background: rgba(51, 51, 68, 0.3); display: flex; gap: 1rem; justify-content: center;">
-                    <button onclick="downloadImage('${imageUrl}', '${imageName}')" class="btn btn-outline btn-small">
-                        <i class="fas fa-download"></i> İndir
-                    </button>
-                    <button onclick="closeImagePreview()" class="btn btn-primary btn-small">
-                        <i class="fas fa-check"></i> Kapat
-                    </button>
-                </div>
-            </div>
-        </div>
-    `;
-
-    document.body.insertAdjacentHTML('beforeend', modalHTML);
-
-    // Modal dışına tıklanırsa kapat
-    const modalOverlay = document.getElementById('imagePreviewModal');
-    modalOverlay.addEventListener('click', function(e) {
-        if (e.target === modalOverlay) {
-            closeImagePreview();
-        }
-    });
-}
-
-function closeImagePreview() {
-    const modal = document.getElementById('imagePreviewModal');
-    if (modal) {
-        modal.remove();
-    }
-}
-
-function downloadImage(imageUrl, imageName) {
-    try {
-        const link = document.createElement('a');
-        link.href = imageUrl;
-        link.download = imageName || 'siparis-resmi.jpg';
-        link.target = '_blank';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        showAlert('Resim indirme başlatıldı!', 'success');
-    } catch (error) {
-        console.error('Resim indirme hatası:', error);
-        showAlert('Resim indirilemedi', 'error');
-    }
-}
-
