@@ -19,6 +19,19 @@ let uploadedPhotos = [];
 // Global initialization flag
 let dashboardInitialized = false;
 
+// Font loading helper
+function ensureFontsLoaded() {
+    // Check if fonts are loaded, if not use fallback
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+            console.log('✅ Fonts loaded successfully');
+        }).catch(() => {
+            console.log('⚠️ Font loading fallback activated');
+            document.body.style.fontFamily = 'Arial, Helvetica, sans-serif';
+        });
+    }
+}
+
 // DOM yüklendiğinde çalışacak fonksiyonlar
 document.addEventListener('DOMContentLoaded', function() {
     if (dashboardInitialized) {
@@ -28,6 +41,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     console.log('🚀 Dashboard yükleniyor...');
     dashboardInitialized = true;
+
+    // Ensure fonts are loaded
+    ensureFontsLoaded();
 
     // Check authentication on page load
     const token = localStorage.getItem('trustreviewz_token');
