@@ -2241,3 +2241,96 @@ function showImageModal(imageUrl, imageName) {
         }
     });
 }
+
+function closeDashboardImageModal() {
+    const modal = document.getElementById('dashboardImageModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function downloadDashboardImage(imageUrl, imageName) {
+    const link = document.createElement('a');
+    link.href = imageUrl;
+    link.download = imageName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Update local order with comment details
+async function updateLocalOrderWithCommentDetails(apiOrder) {
+    try {
+        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const orderIndex = orders.findIndex(order => String(order.id) === String(apiOrder.id));
+
+        if (orderIndex !== -1) {
+            orders[orderIndex] = {
+                ...orders[orderIndex],
+                ...apiOrder,
+                comment_details: apiOrder.comment_details || [],
+                manual_order_number: apiOrder.manual_order_number || '',
+                shipping_tracking_number: apiOrder.shipping_tracking_number || '',
+                shipping_status: apiOrder.shipping_status || '',
+                shipping_notes: apiOrder.shipping_notes || '',
+                updated_at: new Date().toISOString()
+            };
+
+            localStorage.setItem('userOrders', JSON.stringify(orders));
+            console.log(`✅ Sipariş ${apiOrder.id} comment details ile güncellendi`);
+            return true;
+        }
+    } catch (error) {
+        console.error('❌ Local order comment details güncelleme hatası:', error);
+    }
+    return false;
+}
+
+// Update local order progress
+function updateLocalOrderProgress(orderId, progress, status, commentDetails) {
+    try {
+        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const orderIndex = orders.findIndex(order => String(order.id) === String(orderId));
+
+        if (orderIndex !== -1) {
+            // Progress geriye gitmeyi önle
+            const currentProgress = orders[orderIndex].progress || 0;
+            if (progress < currentProgress && progress !== 100) {
+                console.log(`⚠️ Progress geriye gitme engellendi: ${orderId} - mevcut: ${currentProgress}%, yeni: ${progress}%`);
+                return;
+            }
+
+            orders[orderIndex].progress = progress;
+            if (status) orders[orderIndex].status = status;
+            if (commentDetails) orders[orderIndex].comment_details = commentDetails;
+            orders[orderIndex].updated_at = new Date().toISOString();
+
+            localStorage.setItem('userOrders', JSON.stringify(orders));
+
+            // UI güncellemesi
+            updateSingleOrderCard(orderId, progress, status);
+            updateDashboardStats();
+
+            console.log(`✅ Sipariş ${orderId} progress güncellendi: %${progress}`);
+        }
+    } catch (error) {
+        console.error('❌ Local order progress güncelleme hatası:', error);
+    }
+}
+
+// Get user data helper
+function getUserData() {
+    try {
+        const userData = JSON.parse(localStorage.getItem('trustreviewz_user') || '{}');
+        return {
+            name: userData.name || userData.username || 'Kullanıcı',
+            email: userData.email || 'email@domain.com'
+        };
+    } catch (error) {
+        console.error('❌ User data alma hatası:', error);
+        return {
+            name: 'Kullanıcı',
+            email: 'email@domain.com'
+        };
+    }
+}
