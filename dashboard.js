@@ -2102,13 +2102,13 @@ function showOrderDetailsModal(order) {
                 </div>
 
                 <div class="modal-footer" style="padding: 20px 24px; background: rgba(51, 51, 68, 0.3); border-top: 1px solid rgba(51, 51, 68, 0.4); display: flex; gap: 12px; justify-content: flex-end; border-radius: 0 0 14px 14px;">
-                    <button onclick="downloadOrderReport('${order.id}')" class="btn btn-outline btn-small" style="padding: 8px 16px;">
-                        <i class="fas fa-download"></i> Rapor İndir
+                    <button onclick="downloadOrderReport('${order.id}')" class="btn btn-outline btn-small order-report-btn" style="padding: 8px 16px; background: rgba(0, 212, 170, 0.1); color: #00d4aa; border: 1px solid rgba(0, 212, 170, 0.3); transition: all 0.3s ease;" onmouseover="this.style.background='rgba(0, 212, 170, 0.2)'" onmouseout="this.style.background='rgba(0, 212, 170, 0.1)'">
+                        <i class="fas fa-download"></i> Detaylı Rapor İndir
                     </button>
-                    <button onclick="refreshOrderFromAPI('${order.id}')" class="btn btn-primary btn-small" style="padding: 8px 16px;">
-                        <i class="fas fa-sync"></i> Yenile
+                    <button onclick="refreshOrderFromAPI('${order.id}')" class="btn btn-primary btn-small order-refresh-btn" style="padding: 8px 16px; background: rgba(23, 162, 184, 0.1); color: #17a2b8; border: 1px solid rgba(23, 162, 184, 0.3); transition: all 0.3s ease;" onmouseover="this.style.background='rgba(23, 162, 184, 0.2)'" onmouseout="this.style.background='rgba(23, 162, 184, 0.1)'">
+                        <i class="fas fa-sync"></i> API'den Yenile
                     </button>
-                    <button onclick="closeOrderDetailsModal()" class="btn btn-secondary btn-small" style="padding: 8px 16px;">
+                    <button onclick="closeOrderDetailsModal()" class="btn btn-secondary btn-small" style="padding: 8px 16px; background: rgba(108, 117, 125, 0.1); color: #6c757d; border: 1px solid rgba(108, 117, 125, 0.3); transition: all 0.3s ease;" onmouseover="this.style.background='rgba(108, 117, 125, 0.2)'" onmouseout="this.style.background='rgba(108, 117, 125, 0.1)'">
                         <i class="fas fa-times"></i> Kapat
                     </button>
                 </div>
@@ -2275,6 +2275,8 @@ function downloadOrderReport(orderId) {
             return;
         }
 
+        // Gelişmiş rapor verilerini hazırla
+        const userData = getUserData();
         const reportData = {
             siparis_id: order.id,
             platform: order.platform?.toUpperCase() || 'BILINMIYOR',
@@ -2289,55 +2291,114 @@ function downloadOrderReport(orderId) {
             ozel_yorum: order.customComment || 'Yok',
             anahtar_kelimeler: order.keywords || 'Yok',
             yorum_detaylari: order.comment_details?.length || 0,
-            kullanici: order.user || order.userEmail || 'Bilinmiyor'
+            kullanici: order.user || order.userEmail || userData?.name || 'Bilinmiyor',
+            email: order.userEmail || userData?.email || 'Bilinmiyor',
+            manuel_order_no: order.manual_order_number || 'Yok',
+            kargo_takip_no: order.shipping_tracking_number || 'Yok',
+            kargo_durumu: order.shipping_status || 'Belirtilmemiş',
+            kargo_notlari: order.shipping_notes || 'Yok'
         };
 
-        let reportText = `=== SİPARİŞ RAPORU ===\n\n`;
+        // Detaylı rapor oluştur
+        let reportText = `===============================================\n`;
+        reportText += `            SİPARİŞ DETAY RAPORU\n`;
+        reportText += `===============================================\n\n`;
+        
+        reportText += `📋 TEMEL BİLGİLER\n`;
+        reportText += `─────────────────────────────\n`;
         reportText += `Sipariş ID: ${reportData.siparis_id}\n`;
         reportText += `Platform: ${reportData.platform}\n`;
-        reportText += `Ürün URL: ${reportData.urun_url}\n`;
-        reportText += `Yorum Sayısı: ${reportData.yorum_sayisi}\n`;
-        reportText += `Rating: ${reportData.rating} Yıldız\n`;
-        reportText += `Toplam Tutar: ${reportData.toplam_tutar}\n`;
         reportText += `Durum: ${reportData.durum}\n`;
         reportText += `İlerleme: ${reportData.ilerleme}\n`;
-        reportText += `Tarih: ${reportData.tarih}\n`;
-        reportText += `Teslimat: ${reportData.teslimat}\n`;
-        reportText += `Özel Yorum: ${reportData.ozel_yorum}\n`;
-        reportText += `Anahtar Kelimeler: ${reportData.anahtar_kelimeler}\n`;
-        reportText += `Yorum Detayları: ${reportData.yorum_detaylari} adet\n`;
-        reportText += `Kullanıcı: ${reportData.kullanici}\n`;
+        reportText += `Oluşturulma Tarihi: ${reportData.tarih}\n`;
+        reportText += `Toplam Tutar: ${reportData.toplam_tutar}\n`;
+        reportText += `Teslimat Seçeneği: ${reportData.teslimat}\n\n`;
 
+        reportText += `👤 KULLANICI BİLGİLERİ\n`;
+        reportText += `─────────────────────────────\n`;
+        reportText += `Kullanıcı: ${reportData.kullanici}\n`;
+        reportText += `E-posta: ${reportData.email}\n\n`;
+
+        reportText += `🛒 ÜRÜN BİLGİLERİ\n`;
+        reportText += `─────────────────────────────\n`;
+        reportText += `Ürün URL: ${reportData.urun_url || 'Belirtilmemiş'}\n`;
+        reportText += `Yorum Sayısı: ${reportData.yorum_sayisi}\n`;
+        reportText += `Rating: ${reportData.rating} Yıldız\n`;
+        reportText += `Özel Yorum: ${reportData.ozel_yorum}\n`;
+        reportText += `Anahtar Kelimeler: ${reportData.anahtar_kelimeler}\n\n`;
+
+        reportText += `📦 KARGO BİLGİLERİ\n`;
+        reportText += `─────────────────────────────\n`;
+        reportText += `Manuel Order No: ${reportData.manuel_order_no}\n`;
+        reportText += `Takip No: ${reportData.kargo_takip_no}\n`;
+        reportText += `Kargo Durumu: ${reportData.kargo_durumu}\n`;
+        reportText += `Kargo Notları: ${reportData.kargo_notlari}\n\n`;
+
+        // Yorum detayları varsa ekle
         if (order.comment_details?.length > 0) {
-            reportText += `\n=== YORUM DETAYLARI ===\n`;
+            reportText += `💬 YORUM DETAYLARI (${order.comment_details.length} Adet)\n`;
+            reportText += `═════════════════════════════════\n`;
             order.comment_details.forEach((comment, index) => {
-                reportText += `\nYorum ${index + 1}:\n`;
-                if (comment.order_number) reportText += `  Order Number: ${comment.order_number}\n`;
-                if (comment.tracking_number) reportText += `  Tracking Number: ${comment.tracking_number}\n`;
-                if (comment.shipping_status) reportText += `  Kargo Durumu: ${comment.shipping_status}\n`;
-                if (comment.shipping_notes) reportText += `  Notlar: ${comment.shipping_notes}\n`;
+                reportText += `\n📝 Yorum ${index + 1}:\n`;
+                reportText += `   ─────────────\n`;
+                if (comment.order_number) reportText += `   Order Number: ${comment.order_number}\n`;
+                if (comment.tracking_number) reportText += `   Tracking Number: ${comment.tracking_number}\n`;
+                if (comment.shipping_status) reportText += `   Kargo Durumu: ${comment.shipping_status.replace('_', ' ')}\n`;
+                if (comment.shipping_notes) reportText += `   Notlar: ${comment.shipping_notes}\n`;
+                if (comment.created_at) reportText += `   Tarih: ${new Date(comment.created_at).toLocaleDateString('tr-TR')}\n`;
             });
+            reportText += `\n`;
         }
 
-        reportText += `\n=== RAPOR BİLGİLERİ ===\n`;
-        reportText += `Rapor Tarihi: ${new Date().toLocaleDateString('tr-TR')} ${new Date().toLocaleTimeString('tr-TR')}\n`;
-        reportText += `Sistem: TrustReviewz Dashboard\n`;
+        // Fotoğraf bilgileri
+        if (order.images?.length > 0 || order.uploadedImages?.length > 0) {
+            const images = order.images || order.uploadedImages || [];
+            reportText += `📷 FOTOĞRAFLAR\n`;
+            reportText += `─────────────────────────────\n`;
+            reportText += `Toplam Fotoğraf: ${images.length} adet\n`;
+            images.forEach((image, index) => {
+                reportText += `   ${index + 1}. ${image.name || `Fotoğraf ${index + 1}`}\n`;
+            });
+            reportText += `\n`;
+        }
 
+        reportText += `═════════════════════════════════\n`;
+        reportText += `📊 RAPOR BİLGİLERİ\n`;
+        reportText += `─────────────────────────────\n`;
+        reportText += `Rapor Tarihi: ${new Date().toLocaleDateString('tr-TR')} ${new Date().toLocaleTimeString('tr-TR')}\n`;
+        reportText += `Rapor Sistemi: TrustReviewz Dashboard v2.0\n`;
+        reportText += `Rapor Formatı: Detaylı Sipariş Raporu\n`;
+        reportText += `═════════════════════════════════\n`;
+
+        // Dosyayı indir
         const blob = new Blob([reportText], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `siparis_raporu_${orderId}_${new Date().toISOString().split('T')[0]}.txt`;
+        link.download = `TrustReviewz_Siparis_Raporu_${orderId}_${new Date().toISOString().split('T')[0]}.txt`;
+        link.style.display = 'none';
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
 
-        showAlert('📄 Rapor başarıyla indirildi!', 'success');
+        console.log('✅ Rapor başarıyla oluşturuldu ve indirildi');
+        showAlert('📄 Detaylı rapor başarıyla indirildi!', 'success');
+
+        // Analytics için rapor indirme sayısını artır
+        try {
+            let reportStats = JSON.parse(localStorage.getItem('report-download-stats') || '{}');
+            reportStats[orderId] = (reportStats[orderId] || 0) + 1;
+            reportStats.total = (reportStats.total || 0) + 1;
+            reportStats.lastDownload = new Date().toISOString();
+            localStorage.setItem('report-download-stats', JSON.stringify(reportStats));
+        } catch (statsError) {
+            console.log('📊 Report stats kaydetme hatası:', statsError);
+        }
 
     } catch (error) {
         console.error('❌ Rapor indirme hatası:', error);
-        showAlert('Rapor indirilemedi: ' + error.message, 'error');
+        showAlert('❌ Rapor indirilemedi: ' + (error.message || 'Bilinmeyen hata'), 'error');
     }
 }
 
@@ -2474,37 +2535,119 @@ function initializeRealTimeOrderUpdates() {
 
 // Belirli bir siparişi API'den yenile
 async function refreshOrderFromAPI(orderId) {
-    try {
-        console.log(`🔄 Sipariş ${orderId} API'den yenileniyor...`);
+    console.log(`🔄 Sipariş ${orderId} API'den yenileniyor...`);
+    
+    // UI feedback için loading state
+    const refreshBtn = document.querySelector(`button[onclick="refreshOrderFromAPI('${orderId}')"]`);
+    let originalBtnText = '';
+    
+    if (refreshBtn) {
+        originalBtnText = refreshBtn.innerHTML;
+        refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Yenileniyor...';
+        refreshBtn.disabled = true;
+    }
 
+    try {
+        const token = localStorage.getItem('trustreviewz_token');
+        if (!token) {
+            throw new Error('Oturum süresi dolmuş, lütfen tekrar giriş yapın');
+        }
+
+        // API'den sipariş verilerini al
         const response = await fetch('/api/admin/orders', {
             headers: {
-                'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`
-            }
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            timeout: 10000 // 10 saniye timeout
         });
 
-        if (response.ok) {
-            const data = await response.json();
-            const updatedOrder = data.orders.find(o => 
-                String(o.id) === String(orderId)
-            );
-
-            if (updatedOrder) {
-                await updateLocalOrderWithCommentDetails(updatedOrder);
-                console.log(`✅ Sipariş ${orderId} başarıyla yenilendi`);
-
-                // Eğer kullanıcı o anda sipariş detaylarını görüntülüyorsa modalı güncelle
-                const modal = document.getElementById('orderDetailsModal');
-                if (modal) {
-                    closeOrderDetailsModal();
-                    setTimeout(() => {
-                        showOrderDetailsModal(updatedOrder);
-                    }, 300);
-                }
-            }
+        if (!response.ok) {
+            throw new Error(`API hatası: ${response.status} ${response.statusText}`);
         }
+
+        const data = await response.json();
+        console.log('📡 API'den alınan data:', data);
+
+        if (!data.orders || !Array.isArray(data.orders)) {
+            throw new Error('API yanıtında sipariş verisi bulunamadı');
+        }
+
+        const updatedOrder = data.orders.find(o => 
+            String(o.id) === String(orderId)
+        );
+
+        if (!updatedOrder) {
+            throw new Error(`Sipariş ${orderId} API'de bulunamadı`);
+        }
+
+        console.log(`📦 Sipariş ${orderId} API'den bulundu:`, updatedOrder);
+
+        // Local storage'ı güncelle
+        const success = await updateLocalOrderWithCommentDetails(updatedOrder);
+        if (!success) {
+            throw new Error('Local sipariş güncellenemedi');
+        }
+
+        // UI'yi güncelle
+        updateOrdersDisplay();
+        updateDashboardStats();
+
+        // Eğer kullanıcı o anda sipariş detaylarını görüntülüyorsa modalı güncelle
+        const modal = document.getElementById('orderDetailsModal');
+        if (modal) {
+            closeOrderDetailsModal();
+            setTimeout(() => {
+                showOrderDetailsModal(updatedOrder);
+                showAlert('📦 Sipariş detayları güncellendi!', 'success');
+            }, 300);
+        } else {
+            showAlert('✅ Sipariş başarıyla yenilendi!', 'success');
+        }
+
+        console.log(`✅ Sipariş ${orderId} başarıyla yenilendi`);
+
+        // Progress değişikliği varsa özel bildirim
+        const localOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const localOrder = localOrders.find(o => String(o.id) === String(orderId));
+        if (localOrder && localOrder.progress !== updatedOrder.progress) {
+            showAlert(`📊 Progress güncellendi: %${updatedOrder.progress}`, 'info');
+        }
+
+        // Yorum detayları değişikliği varsa bildirim
+        if (updatedOrder.comment_details?.length > 0) {
+            showAlert(`💬 ${updatedOrder.comment_details.length} yorum detayı bulundu!`, 'info');
+        }
+
     } catch (error) {
         console.error(`❌ Sipariş ${orderId} yenileme hatası:`, error);
+        
+        let errorMessage = 'Sipariş yenilenemedi';
+        if (error.message) {
+            errorMessage = error.message;
+        } else if (error.name === 'AbortError') {
+            errorMessage = 'İstek zaman aşımına uğradı';
+        } else if (error.code === 'NETWORK_ERROR') {
+            errorMessage = 'Ağ bağlantısı hatası';
+        }
+
+        showAlert(`❌ ${errorMessage}`, 'error');
+
+        // Fallback olarak local refresh dene
+        try {
+            console.log('🔄 Fallback: Local refresh deneniyor...');
+            updateOrdersDisplay();
+            showAlert('⚠️ Local veriler yenilendi', 'warning');
+        } catch (localError) {
+            console.error('❌ Local refresh de başarısız:', localError);
+        }
+
+    } finally {
+        // Button'ı geri getir
+        if (refreshBtn) {
+            refreshBtn.innerHTML = originalBtnText || '<i class="fas fa-sync"></i> Yenile';
+            refreshBtn.disabled = false;
+        }
     }
 }
 
