@@ -116,7 +116,12 @@ function initializeDashboard() {
 
 // Charts initialization
 function initializeCharts() {
-    // Sadece analytics bölümü aktifse chart'ları kontrol et
+    // Chart.js yüklü mü kontrol et
+    if (typeof Chart === 'undefined') {
+        console.log('📊 Chart.js yüklenmemiş, chart initialization atlanıyor');
+        return;
+    }
+
     const analyticsSection = document.getElementById('analytics-dashboard');
     const chartSection = document.querySelector('.chart-section');
 
@@ -130,20 +135,142 @@ function initializeCharts() {
     // Sales chart
     const salesCanvas = document.getElementById('salesChart');
     if (salesCanvas) {
-        console.log('✅ Sales chart canvas found');
-        // Chart kodu buraya eklenebilir
+        try {
+            new Chart(salesCanvas, {
+                type: 'line',
+                data: {
+                    labels: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran'],
+                    datasets: [{
+                        label: 'Satışlar',
+                        data: [12, 19, 3, 5, 2, 3],
+                        borderColor: '#00d4aa',
+                        backgroundColor: 'rgba(0, 212, 170, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#ffffff' }
+                        }
+                    },
+                    scales: {
+                        y: { ticks: { color: '#a0a0a0' } },
+                        x: { ticks: { color: '#a0a0a0' } }
+                    }
+                }
+            });
+            console.log('✅ Sales chart oluşturuldu');
+        } catch (error) {
+            console.error('❌ Sales chart hatası:', error);
+        }
     }
 
     // Platform chart
     const platformCanvas = document.getElementById('platformChart');
     if (platformCanvas) {
-        console.log('✅ Platform chart canvas found');
-        // Chart kodu buraya eklenebilir
+        try {
+            new Chart(platformCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Etsy', 'eBay', 'Fiverr'],
+                    datasets: [{
+                        data: [30, 40, 30],
+                        backgroundColor: [
+                            'rgba(255, 165, 0, 0.8)',
+                            'rgba(0, 123, 255, 0.8)',
+                            'rgba(40, 167, 69, 0.8)'
+                        ],
+                        borderColor: ['#ffa500', '#007bff', '#28a745'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#ffffff', padding: 20 }
+                        }
+                    }
+                }
+            });
+            console.log('✅ Platform chart oluşturuldu');
+        } catch (error) {
+            console.error('❌ Platform chart hatası:', error);
+        }
     }
 
-    // Chart elementleri bulunamadıysa sessizce devam et
-    if (!salesCanvas && !platformCanvas) {
-        console.log('📊 Chart elementleri bulunamadı, atlanıyor');
+    // Satisfaction chart
+    const satisfactionCanvas = document.getElementById('satisfactionChart');
+    if (satisfactionCanvas) {
+        try {
+            new Chart(satisfactionCanvas, {
+                type: 'bar',
+                data: {
+                    labels: ['1 Yıldız', '2 Yıldız', '3 Yıldız', '4 Yıldız', '5 Yıldız'],
+                    datasets: [{
+                        label: 'Değerlendirmeler',
+                        data: [2, 5, 10, 25, 58],
+                        backgroundColor: 'rgba(0, 212, 170, 0.8)',
+                        borderColor: '#00d4aa',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#ffffff' } }
+                    },
+                    scales: {
+                        y: { ticks: { color: '#a0a0a0' } },
+                        x: { ticks: { color: '#a0a0a0' } }
+                    }
+                }
+            });
+            console.log('✅ Satisfaction chart oluşturuldu');
+        } catch (error) {
+            console.error('❌ Satisfaction chart hatası:', error);
+        }
+    }
+
+    // Growth chart
+    const growthCanvas = document.getElementById('growthChart');
+    if (growthCanvas) {
+        try {
+            new Chart(growthCanvas, {
+                type: 'line',
+                data: {
+                    labels: ['1. Çeyrek', '2. Çeyrek', '3. Çeyrek', '4. Çeyrek'],
+                    datasets: [{
+                        label: 'Büyüme %',
+                        data: [10, 25, 40, 35],
+                        borderColor: '#ffc107',
+                        backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#ffffff' } }
+                    },
+                    scales: {
+                        y: { ticks: { color: '#a0a0a0' } },
+                        x: { ticks: { color: '#a0a0a0' } }
+                    }
+                }
+            });
+            console.log('✅ Growth chart oluşturuldu');
+        } catch (error) {
+            console.error('❌ Growth chart hatası:', error);
+        }
     }
 }
 
