@@ -774,7 +774,7 @@ async function handleOrderSubmission() {
         // Platform kontrolü - aktif seçili olanı al
         const selectedPlatformElement = document.querySelector('.platform-option.active');
         const platform = selectedPlatformElement?.dataset.platform || selectedPlatform;
-        
+
         const productUrl = document.getElementById('productUrl')?.value?.trim();
         const commentCount = document.getElementById('commentCount')?.value;
         const customComment = document.getElementById('customComment')?.value?.trim();
@@ -855,8 +855,6 @@ async function handleOrderSubmission() {
             console.error('❌ Network error:', error);
             throw new Error('Ağ bağlantısı hatası. Lütfen internet bağlantınızı kontrol edin.');
         });
-
-        console.log('📡 API Response status:', response.status);
 
         console.log('📡 API Response status:', response.status);
 
@@ -1624,112 +1622,85 @@ function initializeNotifications() {
 function initializeRealTimeOrderUpdates() {
     console.log('🔄 Real-time sipariş güncellemeleri başlatılıyor...');
 
-    // Storage event listener for order updates
+    // Enhanced progress synchronization listeners
     window.addEventListener('storage', function(e) {
-        // Admin panelden gelen progress güncellemeleri
-        if (e.key === 'admin-progress-update' || e.key === 'order-progress-sync' || e.key === 'dashboard-sync-progress') {
-            console.log('📊 Admin panelden sipariş progress güncellemesi alındı');
+        // Admin progress updates
+        if (e.key === 'admin-progress-update' || e.key === 'dashboard-sync-progress' || e.key === 'order-progress-sync') {
+            console.log(`📈 Progress güncellemesi alındı (${e.key})...`);
 
             try {
                 const updateData = JSON.parse(e.newValue || '{}');
                 if (updateData.action === 'progress-update') {
-                    console.log(`🔄 Progress güncelleniyor: Sipariş ${updateData.orderId} - ${updateData.progress}%`);
-                    
-                    // Progress'i güncelle
-                    updateOrderProgress(updateData.orderId, updateData.progress, updateData.status);
+                    console.log(`📊 Sipariş ${updateData.orderId} progress: ${updateData.progress}%`);
 
-                    // Yorum detaylarından gelen güncelleme için özel mesaj
-                    if (updateData.source === 'admin-comment-details') {
-                        showAlert(`📝 Sipariş #${updateData.orderId}: Yorum detayları güncellendi - %${updateData.progress}`, 'success');
-                        // Sipariş verilerini hemen yenile
-                        setTimeout(async () => {
-                            await refreshOrderFromAPI(updateData.orderId);
-                        }, 1000);
-                    }
-                    // Diğer anlık bildirimler
-                    else if (updateData.progress >= 100) {
-                        showAlert(`🎉 Sipariş #${updateData.orderId} tamamlandı!`, 'success');
-                    } else if (updateData.progress % 25 === 0) {
-                        showAlert(`📊 Sipariş #${updateData.orderId}: %${updateData.progress} tamamlandı`, 'info');
+                    // Mevcut siparişleri güncelle
+                    updateLocalOrderProgress(updateData.orderId, updateData.progress, updateData.status, updateData.commentDetails);
+
+                    // UI'yi güncelle
+                    if (currentView === 'orders') {
+                        setTimeout(() => {
+                            loadUserOrders();
+                        }, 100);
                     }
 
-                    // Dashboard stats'ı da güncelle
-                    setTimeout(() => {
-                        updateDashboardStats();
-                    }, 500);
+                    // Progress bildirimi göster
+                    if (updateData.progress >= 100) {
+                        showSuccessAlert(`🎉 Sipariş #${updateData.orderId} tamamlandı!`);
+                    } else if (updateData.progress > 0) {
+                        showSuccessAlert(`📊 Sipariş #${updateData.orderId} %${updateData.progress} tamamlandı`);
+                    }
+
+                    // Clear the sync signal
+                    localStorage.removeItem(e.key);
                 }
             } catch (error) {
-                console.error('❌ Progress update parse hatası:', error);
+                console.error('Progress update parse error:', error);
             }
         }
 
-        // Yorum detayları güncelleme sinyali
-        if (e.key === 'admin-comment-details-updated') {
+        // Admin order updates
+        if (e.key === 'admin-order-update') {
+            console.log('📦 Admin order güncellemesi alındı...');
+
             try {
                 const updateData = JSON.parse(e.newValue || '{}');
-                console.log('💬 Yorum detayları güncelleme sinyali alındı:', updateData);
-                
-                // İlgili siparişi API'den yenile
-                if (updateData.orderId) {
-                    setTimeout(async () => {
-                        await refreshOrderFromAPI(updateData.orderId);
-                        showAlert(`📝 Sipariş #${updateData.orderId} yorum detayları güncellendi!`, 'success');
-                        
-                        // Siparişleri hemen yeniden yükle
-                        updateOrdersDisplay();
-                        updateDashboardStats();
-                    }, 200);
+                if (updateData.action === 'progress-updated' || updateData.action === 'status-updated') {
+                    console.log(`🔄 Sipariş ${updateData.orderId} güncelleniyor...`);
+
+                    // Local orders'ı güncelle
+                    updateLocalOrderProgress(updateData.orderId, updateData.progress, updateData.status, updateData.commentDetails);
+
+                    // UI'yi yenile
+                    if (currentView === 'orders') {
+                        setTimeout(() => {
+                            loadUserOrders();
+                        }, 200);
+                    }
+
+                    // Clear the sync signal
+                    localStorage.removeItem('admin-order-update');
                 }
             } catch (error) {
-                console.error('❌ Comment details update parse hatası:', error);
+                console.error('Admin order update parse error:', error);
             }
-        }
-
-        // Admin panel manuel bilgi güncellemeleri
-        if (e.key === 'admin-manual-info-updated') {
-            try {
-                const updateData = JSON.parse(e.newValue || '{}');
-                console.log('📝 Manuel bilgi güncelleme sinyali alındı:', updateData);
-                
-                if (updateData.orderId) {
-                    setTimeout(async () => {
-                        await refreshOrderFromAPI(updateData.orderId);
-                        showAlert(`📦 Sipariş #${updateData.orderId} manuel bilgileri güncellendi!`, 'info');
-                        updateOrdersDisplay();
-                    }, 200);
-                }
-            } catch (error) {
-                console.error('❌ Manual info update parse hatası:', error);
-            }
-        }
-
-        // Sipariş tamamlanma bildirimi
-        if (e.key === 'dashboard-order-completed') {
-            try {
-                const completedData = JSON.parse(e.newValue || '{}');
-                console.log('🎉 Sipariş tamamlanma bildirimi alındı:', completedData.orderId);
-                updateOrderProgress(completedData.orderId, 100, 'completed');
-                showAlert(`🎉 Tebrikler! Sipariş #${completedData.orderId} başarıyla tamamlandı!`, 'success');
-            } catch (error) {
-                console.error('❌ Completion notification parse hatası:', error);
-            }
-        }
-
-        if (e.key === 'userOrders' || e.key === 'admin-orders') {
-            console.log('📦 Sipariş verilerinde değişiklik, güncelleniyor...');
-            clearTimeout(window.orderUpdateTimeout);
-            window.orderUpdateTimeout = setTimeout(() => {
-                updateOrdersDisplay();
-                updateDashboardStats();
-            }, 500);
         }
     });
 
-    // Custom event listener for same-tab communication
+    // Cross-tab event listener
     window.addEventListener('adminProgressUpdate', function(e) {
-        console.log('🔄 Admin panelden direkt progress güncellemesi alındı:', e.detail);
-        updateOrderProgress(e.detail.orderId, e.detail.progress, e.detail.status);
+        console.log('📈 Cross-tab progress güncellemesi alındı:', e.detail);
+
+        if (e.detail && e.detail.orderId) {
+            updateLocalOrderProgress(e.detail.orderId, e.detail.progress, e.detail.status, e.detail.commentDetails);
+
+            if (currentView === 'orders') {
+                setTimeout(() => {
+                    loadUserOrders();
+                }, 100);
+            }
+        }
     });
+
 
     // Periyodik kontrol (her 10 saniyede bir - daha sık kontrol)
     setInterval(async () => {
@@ -1752,23 +1723,23 @@ function initializeRealTimeOrderUpdates() {
 async function refreshOrderFromAPI(orderId) {
     try {
         console.log(`🔄 Sipariş ${orderId} API'den yenileniyor...`);
-        
+
         const response = await fetch('/api/admin/orders', {
             headers: {
                 'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`
             }
         });
-        
+
         if (response.ok) {
             const data = await response.json();
             const updatedOrder = data.orders.find(o => 
                 String(o.id) === String(orderId)
             );
-            
+
             if (updatedOrder) {
                 await updateLocalOrderWithCommentDetails(updatedOrder);
                 console.log(`✅ Sipariş ${orderId} başarıyla yenilendi`);
-                
+
                 // Eğer kullanıcı o anda sipariş detaylarını görüntülüyorsa modalı güncelle
                 const modal = document.getElementById('orderDetailsModal');
                 if (modal) {
@@ -1895,7 +1866,7 @@ async function checkForOrderUpdates() {
                 'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`
             }
         });
-        
+
         if (response.ok) {
             const data = await response.json();
             const apiOrders = data.orders || [];
@@ -1919,7 +1890,7 @@ async function checkForOrderUpdates() {
                         localOrder.shipping_tracking_number !== apiOrder.shipping_tracking_number ||
                         localOrder.shipping_status !== apiOrder.shipping_status ||
                         localOrder.shipping_notes !== apiOrder.shipping_notes;
-                    
+
                     if (progressChanged || statusChanged || commentDetailsChanged || manualInfoChanged) {
                         localOrders[localOrderIndex] = {
                             ...localOrder,
@@ -1940,7 +1911,7 @@ async function checkForOrderUpdates() {
                         }
 
                         console.log(`🔄 Sipariş ${apiOrder.id} güncellendi - Progress: %${apiOrder.progress}, Status: ${apiOrder.status}, Comment Details: ${apiOrder.comment_details?.length || 0} adet`);
-                        
+
                         // Yorum detayları güncellemesi varsa özel bildirim
                         if (commentDetailsChanged && apiOrder.comment_details?.length > 0) {
                             showAlert(`📝 Sipariş #${apiOrder.id}: ${apiOrder.comment_details.length} yorum detayı bulundu!`, 'info');
@@ -2346,7 +2317,7 @@ async function viewOrderDetails(orderId) {
                     'Authorization': `Bearer ${localStorage.getItem('trustreviewz_token')}`
                 }
             });
-            
+
             if (response.ok) {
                 const data = await response.json();
                 // Gelen siparişler arasından ilgili ID'ye sahip olanı bul
@@ -2355,7 +2326,7 @@ async function viewOrderDetails(orderId) {
                     o.id === parseInt(orderId)
                 );
                 console.log('🌐 API den sipariş bulundu:', order);
-                
+
                 // API'den gelen sipariş varsa ve comment_details varsa, local storage'ı da güncelle
                 if (order && order.comment_details) {
                     await updateLocalOrderWithCommentDetails(order);
@@ -2581,7 +2552,7 @@ function showOrderDetailsModal(order) {
                                     } else if (order.uploadedImages && Array.isArray(order.uploadedImages)) {
                                         orderImages = order.uploadedImages;
                                     }
-                                    
+
                                     if (orderImages.length > 0) {
                                         return `
                                         <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.1);">
@@ -2833,5 +2804,34 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }, 1000);
 });
+
+function updateLocalOrderProgress(orderId, progress, status, commentDetails = null) {
+    const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+
+    const orderIndex = userOrders.findIndex(order => 
+        String(order.id) === String(orderId) || 
+        String(order.timestamp) === String(orderId)
+    );
+
+    if (orderIndex !== -1) {
+        userOrders[orderIndex].progress = progress;
+        userOrders[orderIndex].status = status;
+        userOrders[orderIndex].updated_at = new Date().toISOString();
+
+        // Comment details güncelleme
+        if (commentDetails && Array.isArray(commentDetails)) {
+            userOrders[orderIndex].comment_details = commentDetails;
+            console.log(`📝 Order ${orderId} comment details updated: ${commentDetails.length} details`);
+        }
+
+        localStorage.setItem('userOrders', JSON.stringify(userOrders));
+        console.log(`📊 Order ${orderId} progress updated: ${progress}% - ${status}`);
+
+        return true;
+    }
+
+    console.log(`⚠️ Order ${orderId} not found for progress update`);
+    return false;
+}
 
 console.log('✅ Dashboard başarıyla yüklendi!');

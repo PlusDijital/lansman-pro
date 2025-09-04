@@ -2979,13 +2979,29 @@ async function viewOrderDetails(orderId) {
         const data = await response.json();
         const orders = data.orders || [];
 
-        // Sipariş ID'sine göre bul
+        // Sipariş ID'sine göre bul (daha esnek ID karşılaştırması)
         const order = orders.find(o => 
             String(o.id) === String(orderId) || 
-            o.id === parseInt(orderId)
+            o.id === parseInt(orderId) ||
+            String(o.id).includes(String(orderId))
         );
 
         if (!order) {
+            // Local storage'dan da kontrol et
+            const localOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+            const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+            const allLocalOrders = [...localOrders, ...adminOrders];
+            
+            const localOrder = allLocalOrders.find(o => 
+                String(o.id) === String(orderId) || 
+                String(o.timestamp) === String(orderId)
+            );
+            
+            if (localOrder) {
+                showOrderDetailsModal(localOrder);
+                return;
+            }
+            
             showAlert('Sipariş bulunamadı!', 'error');
             return;
         }
@@ -3350,6 +3366,9 @@ async function saveCommentDetails(orderId, commentCount) {
             // Local storage'ı da güncelle
             updateOrderStatusLocal(orderId, newStatus, progressPercent);
 
+            // Dashboard senkronizasyonu için özel sinyal gönder
+            syncProgressToAllSystems(orderId, progressPercent, newStatus, commentDetails);
+
             showAlert(`✅ ${filledCount} yorum detayı başarıyla kaydedildi! İlerleme: %${progressPercent}`, 'success');
             
             // Bildiri ekle
@@ -3380,4 +3399,62 @@ async function saveCommentDetails(orderId, commentCount) {
             saveBtn.disabled = false;
         }
     }
+}
+
+// Enhanced synchronization function to ensure dashboard gets updated
+function syncProgressToAllSystems(orderId, progress, status, commentDetails = null) {
+    console.log(`🔄 Tüm sistemlere progress senkronizasyonu: ${orderId} - %${progress}`);
+
+    // 1. Admin progress update
+    localStorage.setItem('admin-progress-update', JSON.stringify({
+        action: 'progress-update',
+        orderId: orderId,
+        progress: progress,
+        status: status,
+        commentDetails: commentDetails,
+        timestamp: Date.now()
+    }));
+
+    // 2. Dashboard sync signal
+    localStorage.setItem('dashboard-sync-progress', JSON.stringify({
+        action: 'progress-update',
+        orderId: orderId,
+        progress: progress,
+        status: status,
+        commentDetails: commentDetails,
+        timestamp: Date.now()
+    }));
+
+    // 3. Order progress sync
+    localStorage.setItem('order-progress-sync', JSON.stringify({
+        action: 'progress-update',
+        orderId: orderId,
+        progress: progress,
+        status: status,
+        commentDetails: commentDetails,
+        timestamp: Date.now()
+    }));
+
+    // 4. General admin order update
+    localStorage.setItem('admin-order-update', JSON.stringify({
+        action: 'progress-updated',
+        orderId: orderId,
+        progress: progress,
+        status: status,
+        commentDetails: commentDetails,
+        timestamp: Date.now()
+    }));
+
+    // 5. Cross-tab communication event
+    window.dispatchEvent(new CustomEvent('adminProgressUpdate', {
+        detail: {
+            orderId: orderId,
+            progress: progress,
+            status: status,
+            commentDetails: commentDetails,
+            timestamp: Date.now()
+        }
+    }));
+
+    console.log(`✅ Progress senkronizasyonu tamamlandı: ${orderId} - %${progress}`);
 }
