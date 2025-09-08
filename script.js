@@ -1017,17 +1017,22 @@ function updateActiveLanguageLink() {
     }
 }
 
-// Initialize language system (assuming this function exists and handles translation loading)
-function initializeLanguageSystem() {
-    const lang = getCurrentLanguageFromURL();
-    console.log(`🌍 Initializing language system for: ${lang}`);
-    // In a real scenario, you would load translation files based on 'lang' here.
-    // For this example, we'll just log.
-    if (typeof setLanguage === 'function') {
-        setLanguage(lang); // Assuming setLanguage exists and applies translations
-    } else {
-        console.log('⚠️ setLanguage function not found. Translation might not be applied.');
+// Language system initialization - prevent conflicts
+function initializeLanguageSystem(lang = 'tr') {
+    console.log('🌍 Initializing language system for:', lang);
+
+    // Prevent multiple initializations
+    if (window.languageSystemInitialized) {
+        console.log('⚠️ Language system already initialized');
+        return;
     }
+
+    if (typeof LANGUAGES === 'undefined') {
+        console.error('❌ Languages object not found');
+        return;
+    }
+
+    window.languageSystemInitialized = true;
 }
 
 // View order function for admin panel
@@ -1076,7 +1081,26 @@ function initializeSite() {
     console.log('Revumesh site initialized');
 }
 
-document.addEventListener('DOMContentLoaded', function() {
+// Prevent multiple initializations
+function initializeRevumeshSafely() {
+    if (window.revumeshSiteInitialized) {
+        console.log('⚠️ Revumesh site already initialized');
+        return;
+    }
+    window.revumeshSiteInitialized = true;
+    initializeRevumeshSite();
+}
+
+// Initialize when DOM is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeRevumeshSafely);
+} else {
+    // DOM already loaded
+    initializeRevumeshSafely();
+}
+
+// Main site initialization logic
+function initializeRevumeshSite() {
     // Load language system first
     if (typeof initializeLanguageSystem === 'function') {
         initializeLanguageSystem();
@@ -1084,8 +1108,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Update active language link (if language system is loaded)
     setTimeout(() => {
-        if (typeof updateActiveLangLink === 'function') {
-            updateActiveLangLink();
+        if (typeof updateActiveLanguageLink === 'function') {
+            updateActiveLanguageLink();
         }
     }, 200);
 
@@ -1118,7 +1142,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Mobile auth buttons are now used instead of hamburger menu
     console.log('Mobile auth buttons loaded');
-});
+}
+
 
 // Function to get a value from local storage by key
 function getValue(key) {

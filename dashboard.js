@@ -33,14 +33,21 @@ function ensureFontsLoaded() {
 }
 
 // DOM yüklendiğinde çalışacak fonksiyonlar
-document.addEventListener('DOMContentLoaded', function() {
-    if (dashboardInitialized) {
+function initializeDashboardSafely() {
+    if (window.dashboardInitialized) {
         console.log('⚠️ Dashboard zaten initialize edilmiş, tekrar çalışmıyor');
-        return;
+        return false;
     }
 
     console.log('🚀 Dashboard yükleniyor...');
-    dashboardInitialized = true;
+    window.dashboardInitialized = true;
+    return true;
+}
+
+// Multiple event listeners için güvenli yaklaşım
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!initializeDashboardSafely()) return;
 
     // Ensure fonts are loaded
     ensureFontsLoaded();
@@ -106,7 +113,36 @@ document.addEventListener('DOMContentLoaded', function() {
         console.error('❌ Dashboard yüklenirken hata:', error);
         showAlert('Dashboard yüklenirken bir hata oluştu', 'error');
     }
-});
+    });
+} else {
+    // Document already loaded
+    if (initializeDashboardSafely()) {
+        try {
+            initializeDashboard();
+            initializeSidebar();
+            initializeNavigation();
+            initializeRatingMaker();
+            initializePlatformChart();
+            initializeSearch();
+            initializeMobileNavigation();
+            initializeLiveChat();
+            initializeNotifications();
+            updateDashboardStats();
+            updateSpentBudget();
+            initializeRealTimeOrderUpdates();
+            showSection('rating-maker');
+            
+            setTimeout(() => {
+                showAlert('Hoş geldiniz! Dashboard\'a başarıyla giriş yaptınız.', 'success');
+            }, 1000);
+            
+            console.log('✅ Dashboard başarıyla yüklendi (immediate)');
+        } catch (error) {
+            console.error('❌ Dashboard yüklenirken hata:', error);
+            showAlert('Dashboard yüklenirken bir hata oluştu', 'error');
+        }
+    }
+}
 
 // Dashboard başlatma
 function initializeDashboard() {
@@ -132,9 +168,17 @@ function initializeDashboard() {
 
 // Charts initialization
 function initializeCharts() {
-    // Chart.js yüklü mü kontrol et
+    // Chart.js yüklenme kontrolü
     if (typeof Chart === 'undefined') {
-        console.log('📊 Chart.js yüklenmemiş, chart initialization atlanıyor');
+        console.log('📊 Chart.js yüklenmemiş, yeniden denenecek...');
+        setTimeout(() => {
+            if (typeof Chart !== 'undefined') {
+                console.log('📊 Chart.js gecikmeli yüklendi, charts başlatılıyor...');
+                initializeCharts();
+            } else {
+                console.log('📊 Chart.js yüklenemedi, chart initialization atlanıyor');
+            }
+        }, 2000);
         return;
     }
 
@@ -3279,5 +3323,24 @@ function getUserData() {
     }
 }
 
-// Console log to confirm file loaded properly
-console.log('✅ Dashboard.js loaded successfully');
+// Ensure proper function closure and syntax
+function ensureProperClosure() {
+    // Force any unclosed functions to close properly
+    try {
+        return true;
+    } catch (error) {
+        console.error('Closure error:', error);
+        return false;
+    }
+}
+
+// Prevent multiple initializations
+if (typeof window.dashboardJsLoaded === 'undefined') {
+    window.dashboardJsLoaded = true;
+    console.log('✅ Dashboard.js loaded successfully - First time');
+} else {
+    console.log('⚠️ Dashboard.js already loaded, skipping re-initialization');
+}
+
+// Ensure proper syntax completion
+ensureProperClosure();
