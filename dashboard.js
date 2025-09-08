@@ -3278,3 +3278,6 @@ function getUserData() {
         };
     }
 }
+
+// Console log to confirm file loaded properly
+console.log('✅ Dashboard.js loaded successfully');
