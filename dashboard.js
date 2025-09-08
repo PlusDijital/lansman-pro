@@ -665,12 +665,12 @@ function initializePlatformSelector() {
     if (productUrlInput) {
         productUrlInput.addEventListener('input', function() {
             const url = this.value.trim();
-            
+
             // URL'den platform otomatik tespit et
             if (url && !selectedPlatform) {
                 autoSelectPlatform(url);
             }
-            
+
             showFetchButton();
         });
     }
@@ -934,7 +934,7 @@ function initializeSubmitButton() {
 
 async function handleOrderSubmission() {
     let submitBtn = null;
-    
+
     try {
         console.log('📝 Sipariş gönderimi başlatılıyor...');
 
@@ -1057,7 +1057,7 @@ async function handleOrderSubmission() {
 
         } catch (fetchError) {
             clearTimeout(timeoutId);
-            
+
             if (fetchError.name === 'AbortError') {
                 console.log('⚠️ API isteği zaman aşımına uğradı, local olarak devam ediliyor...');
                 // API çalışmıyorsa local olarak sipariş oluştur
@@ -1074,7 +1074,7 @@ async function handleOrderSubmission() {
             try {
                 const responseText = await response.text();
                 console.log('📦 Raw API Response:', responseText);
-                
+
                 if (responseText && responseText.trim()) {
                     result = JSON.parse(responseText);
                 } else {
@@ -1122,13 +1122,13 @@ async function handleOrderSubmission() {
             totalPrice: parseFloat(totalPrice),
             total_price: parseFloat(totalPrice),
             status: orderResult.status || 'pending',
-            createdAt: orderResult.created_at || new Date().toISOString(),
-            created_at: orderResult.created_at || new Date().toISOString(),
             progress: orderResult.progress || 0,
             user_id: orderResult.user_id || userData.id,
             user: orderResult.user || userData.name,
             userEmail: orderResult.user_email || userData.email,
             email: orderResult.user_email || userData.email,
+            created_at: orderResult.created_at || new Date().toISOString(),
+            createdAt: orderResult.created_at || new Date().toISOString(),
             images: Array.isArray(uploadedPhotos) ? uploadedPhotos.map(photo => ({ 
                 url: photo.url || '', 
                 id: photo.id || Date.now(),
@@ -1166,7 +1166,7 @@ async function handleOrderSubmission() {
 
         // Payment popup göster
         showPaymentWhatsAppPopup(localOrder, totalPrice);
-        
+
         // Form'u temizle
         resetRatingForm();
 
@@ -1197,7 +1197,7 @@ async function handleOrderSubmission() {
         console.error('❌ Sipariş oluşturma hatası:', error);
 
         let errorMessage = 'Sipariş oluşturulamadı';
-        
+
         if (error?.message) {
             errorMessage = error.message;
         } else if (typeof error === 'string') {
@@ -1210,7 +1210,7 @@ async function handleOrderSubmission() {
         }
 
         showAlert(`❌ ${errorMessage}`, 'error');
-        
+
         // Son çare olarak local sipariş oluştur
         try {
             console.log('🔄 Son çare olarak local sipariş oluşturuluyor...');
@@ -1230,13 +1230,13 @@ async function handleOrderSubmission() {
                 user: getUserData()?.name || 'Kullanıcı',
                 userEmail: getUserData()?.email || 'user@domain.com'
             };
-            
+
             await createOrderLocally(basicOrderData);
             showAlert('⚠️ Sipariş yerel olarak oluşturuldu', 'warning');
         } catch (localError) {
             console.error('❌ Local sipariş oluşturma da başarısız:', localError);
         }
-        
+
         return false;
     } finally {
         // Submit button'ı her durumda geri getir
@@ -1254,7 +1254,7 @@ async function createOrderLocally(orderData) {
 
         // Benzersiz ID oluştur
         const orderId = orderData.id || Date.now();
-        
+
         const localOrder = {
             id: orderId,
             platform: orderData.platform || 'etsy',
@@ -1286,7 +1286,7 @@ async function createOrderLocally(orderData) {
 
         // localStorage'a kaydet
         const existingOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        
+
         // Mevcut sipariş kontrolü
         const existingIndex = existingOrders.findIndex(order => order.id === orderId);
         if (existingIndex !== -1) {
@@ -1294,7 +1294,7 @@ async function createOrderLocally(orderData) {
         } else {
             existingOrders.unshift(localOrder);
         }
-        
+
         localStorage.setItem('userOrders', JSON.stringify(existingOrders));
         console.log('✅ Sipariş local storage\'a kaydedildi:', orderId);
 
@@ -1316,7 +1316,7 @@ async function createOrderLocally(orderData) {
 
         // Payment popup göster
         showPaymentWhatsAppPopup(localOrder, localOrder.totalPrice);
-        
+
         // Form'u temizle
         resetRatingForm();
 
@@ -1798,7 +1798,7 @@ function updateOrdersDisplay() {
                             </div>
                             ${getOrderImagesHTML(order)}
                         </div>
-                        
+
                         ${order.productUrl ? `
                         <div style="margin-top: 0.75rem; padding: 0.75rem; background: rgba(0, 212, 170, 0.05); border-radius: 6px;">
                             <div style="color: #00d4aa; font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
@@ -1808,7 +1808,7 @@ function updateOrdersDisplay() {
                             <div style="color: #a0a0a0; font-size: 0.8rem; word-break: break-all;">${order.productUrl}</div>
                         </div>
                         ` : ''}
-                        
+
                         ${order.customComment ? `
                         <div style="margin-top: 0.75rem; padding: 0.75rem; background: rgba(0, 212, 170, 0.05); border-radius: 6px;">
                             <div style="color: #00d4aa; font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
@@ -1818,7 +1818,7 @@ function updateOrdersDisplay() {
                             <div style="color: #ffffff; font-style: italic;">"${order.customComment}"</div>
                         </div>
                         ` : ''}
-                        
+
                         ${order.keywords ? `
                         <div style="margin-top: 0.75rem; padding: 0.75rem; background: rgba(0, 212, 170, 0.05); border-radius: 6px;">
                             <div style="color: #00d4aa; font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
@@ -1889,11 +1889,11 @@ function updateOrdersDisplay() {
                                 İptal Edildi
                             </button>
                         `}
-                        <button class="btn btn-outline btn-small" onclick="viewOrderDetails('${order.id}')" style="background: rgba(23, 162, 184, 0.1); color: #17a2b8; border: 1px solid rgba(23, 162, 184, 0.3); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem;">
+                        <button class="btn btn-outline btn-small" onclick="viewOrderDetails('${orderId}')" style="background: rgba(23, 162, 184, 0.1); color: #17a2b8; border: 1px solid rgba(23, 162, 184, 0.3); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem;">
                             <i class="fas fa-eye"></i>
                             Detaylar
                         </button>
-                        <button class="btn btn-outline btn-small" onclick="downloadOrderReport('${order.id}')" style="background: rgba(0, 212, 170, 0.1); color: #00d4aa; border: 1px solid rgba(0, 212, 170, 0.3); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem;">
+                        <button class="btn btn-outline btn-small" onclick="downloadOrderReport('${orderId}')" style="background: rgba(0, 212, 170, 0.1); color: #00d4aa; border: 1px solid rgba(0, 212, 170, 0.3); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem;">
                             <i class="fas fa-download"></i>
                             Rapor
                         </button>
@@ -1988,16 +1988,16 @@ function updateOrderStats(orders) {
 
 function viewOrderDetails(orderId) {
     console.log('🔍 Sipariş detayı görüntüleniyor:', orderId);
-    
+
     try {
         const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
         const order = orders.find(o => String(o.id) === String(orderId));
-        
+
         if (!order) {
             showAlert('Sipariş bulunamadı!', 'error');
             return;
         }
-        
+
         showOrderDetailsModal(order);
     } catch (error) {
         console.error('❌ Sipariş detayı görüntüleme hatası:', error);
@@ -2018,7 +2018,7 @@ function showOrderDetailsModal(order) {
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
-                
+
                 <div class="modal-body" style="padding: 24px;">
                     <!-- Sipariş Bilgileri -->
                     <div style="background: rgba(51, 51, 68, 0.3); border-radius: 12px; padding: 20px; margin-bottom: 20px;">
@@ -2207,7 +2207,7 @@ function getCommentDetailsHTML(order) {
 
 function getShippingInfoHTML(order) {
     const hasShippingInfo = order.manual_order_number || order.shipping_tracking_number || order.shipping_notes;
-    
+
     if (!hasShippingInfo) {
         return '';
     }
@@ -2244,7 +2244,7 @@ function getShippingInfoHTML(order) {
 
 function getOrderPhotosHTML(order) {
     const images = order.images || order.uploadedImages || [];
-    
+
     if (!Array.isArray(images) || images.length === 0) {
         return '';
     }
@@ -2281,11 +2281,11 @@ function closeOrderDetailsModal() {
 
 function downloadOrderReport(orderId) {
     console.log('📄 Sipariş raporu indiriliyor:', orderId);
-    
+
     try {
         const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
         const order = orders.find(o => String(o.id) === String(orderId));
-        
+
         if (!order) {
             showAlert('Sipariş bulunamadı!', 'error');
             return;
@@ -2302,7 +2302,7 @@ function downloadOrderReport(orderId) {
             toplam_tutar: `$${order.totalPrice || order.total_price || 0}`,
             durum: getStatusText(order.status || 'pending'),
             ilerleme: `%${order.progress || 0}`,
-            tarih: new Date(order.createdAt || order.created_at).toLocaleDateString('tr-TR'),
+            tarih: new Date(order.createdAt).toLocaleDateString('tr-TR'),
             teslimat: getDeliveryText(order.delivery || order.deliveryOption),
             ozel_yorum: order.customComment || 'Yok',
             anahtar_kelimeler: order.keywords || 'Yok',
@@ -2319,7 +2319,7 @@ function downloadOrderReport(orderId) {
         let reportText = `===============================================\n`;
         reportText += `            SİPARİŞ DETAY RAPORU\n`;
         reportText += `===============================================\n\n`;
-        
+
         reportText += `📋 TEMEL BİLGİLER\n`;
         reportText += `─────────────────────────────\n`;
         reportText += `Sipariş ID: ${reportData.siparis_id}\n`;
@@ -2552,11 +2552,11 @@ function initializeRealTimeOrderUpdates() {
 // Belirli bir siparişi API'den yenile
 async function refreshOrderFromAPI(orderId) {
     console.log(`🔄 Sipariş ${orderId} API'den yenileniyor...`);
-    
+
     // UI feedback için loading state
     const refreshBtn = document.querySelector(`button[onclick="refreshOrderFromAPI('${orderId}')"]`);
     let originalBtnText = '';
-    
+
     if (refreshBtn) {
         originalBtnText = refreshBtn.innerHTML;
         refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Yenileniyor...';
@@ -2637,7 +2637,7 @@ async function refreshOrderFromAPI(orderId) {
 
     } catch (error) {
         console.error(`❌ Sipariş ${orderId} yenileme hatası:`, error);
-        
+
         let errorMessage = 'Sipariş yenilenemedi';
         if (error.message) {
             errorMessage = error.message;
