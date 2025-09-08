@@ -3394,7 +3394,7 @@ function getUserData() {
 
         const userData = JSON.parse(userDataRaw);
         return {
-            name: userData?.name || userData?.username || userData?.firstName + ' ' + userData?.lastName || 'Kullanıcı',
+            name: userData?.name || userData?.username || (userData?.firstName ? userData?.firstName + ' ' + userData?.lastName : '') || 'Kullanıcı',
             email: userData?.email || 'email@domain.com',
             id: userData?.id || userData?.user_id || null
         };
