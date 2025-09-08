@@ -3289,9 +3289,94 @@ function updateLocalOrderProgress(orderId, progress, status, commentDetails) {
             updateDashboardStats();
 
             console.log(`✅ Sipariş ${orderId} progress güncellendi: %${progress}`);
+
+            // Senkronizasyon sinyali gönder
+            broadcastSyncSignal('order-progress-update', {
+                orderId: orderId,
+                progress: progress,
+                status: status,
+                timestamp: Date.now()
+            });
         }
     } catch (error) {
         console.error('❌ Local order progress güncelleme hatası:', error);
+    }
+}
+
+// Enhanced sync signal broadcasting
+function broadcastSyncSignal(eventType, data) {
+    try {
+        // LocalStorage event için
+        const syncData = {
+            action: eventType,
+            data: data,
+            timestamp: Date.now()
+        };
+        
+        localStorage.setItem('sync-signal', JSON.stringify(syncData));
+        setTimeout(() => {
+            localStorage.removeItem('sync-signal');
+        }, 100);
+
+        // Custom event dispatch
+        const customEvent = new CustomEvent(eventType, { detail: data });
+        window.dispatchEvent(customEvent);
+
+        // Admin panel notification
+        if (eventType.includes('order')) {
+            localStorage.setItem('admin-order-update', JSON.stringify(syncData));
+        }
+
+        console.log(`📡 Sync signal broadcasted: ${eventType}`, data);
+    } catch (error) {
+        console.error('❌ Sync signal broadcast hatası:', error);
+    }
+}
+
+// Enhanced cross-tab sync listener
+function initializeEnhancedSync() {
+    // Storage event listener for cross-tab sync
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'sync-signal') {
+            try {
+                const syncData = JSON.parse(e.newValue || '{}');
+                handleSyncEvent(syncData.action, syncData.data);
+            } catch (error) {
+                console.error('❌ Sync event parse hatası:', error);
+            }
+        }
+    });
+
+    // Custom event listener
+    window.addEventListener('order-progress-update', function(e) {
+        console.log('📊 Order progress update received:', e.detail);
+        if (currentSection === 'orders') {
+            updateOrdersDisplay();
+        }
+    });
+
+    console.log('🔄 Enhanced sync system initialized');
+}
+
+// Handle sync events
+function handleSyncEvent(action, data) {
+    console.log(`🔄 Sync event received: ${action}`, data);
+    
+    switch (action) {
+        case 'order-progress-update':
+            if (data.orderId) {
+                updateSingleOrderCard(data.orderId, data.progress, data.status);
+            }
+            break;
+        case 'order-created':
+            updateOrdersDisplay();
+            updateDashboardStats();
+            break;
+        case 'user-registered':
+            // Handle user registration sync if needed
+            break;
+        default:
+            console.log('Unknown sync action:', action);
     }
 }
 
@@ -3309,7 +3394,7 @@ function getUserData() {
 
         const userData = JSON.parse(userDataRaw);
         return {
-            name: userData?.name || userData?.username || 'Kullanıcı',
+            name: userData?.name || userData?.username || userData?.firstName + ' ' + userData?.lastName || 'Kullanıcı',
             email: userData?.email || 'email@domain.com',
             id: userData?.id || userData?.user_id || null
         };
@@ -3323,9 +3408,15 @@ function getUserData() {
     }
 }
 
+// Initialize enhanced sync when dashboard loads
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.location.pathname.includes('dashboard')) {
+        initializeEnhancedSync();
+    }
+});
+
 // Ensure proper function closure and syntax
 function ensureProperClosure() {
-    // Force any unclosed functions to close properly
     try {
         return true;
     } catch (error) {
@@ -3342,8 +3433,6 @@ if (typeof window.dashboardJsLoaded === 'undefined') {
     console.log('⚠️ Dashboard.js already loaded, skipping re-initialization');
 }
 
-// Ensure proper syntax completion
-ensureProperClosure();
-
-// Console log to confirm file loaded properly
+// Enhanced sync system ready
+console.log('🔄 Enhanced synchronization system ready');
 console.log('✅ Dashboard.js loaded and syntax validated');
