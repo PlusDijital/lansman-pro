@@ -125,7 +125,7 @@ localPort = 8080
 externalPort = 8080
 
 [[ports]]
-localPort = 42279
+localPort = 44165
 externalPort = 3002
 
 [agent]

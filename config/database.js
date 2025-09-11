@@ -86,6 +86,16 @@ async function initializeTables() {
         }
       }
 
+      // Add uploaded_images column if it doesn't exist
+      try {
+        await db.exec(`ALTER TABLE orders ADD COLUMN uploaded_images TEXT`);
+        console.log('✅ Uploaded images column added to orders table');
+      } catch (error) {
+        if (!error.message.includes('duplicate column name')) {
+          console.error('❌ Error adding uploaded_images column:', error);
+        }
+      }
+
     console.log('✅ Database tables initialized successfully!');
   } catch (error) {
     console.error('❌ Database initialization error:', error);
