@@ -40,7 +40,7 @@ router.post('/', authenticateToken, async (req, res) => {
     const imagesData = uploadedImages ? JSON.stringify(uploadedImages) : null;
     
     const result = await db.run(
-      `INSERT INTO orders (user_id, platform, product_url, comment_count, rating, custom_comment, keywords, delivery_option, total_price, status, progress, images_data)
+      `INSERT INTO orders (user_id, platform, product_url, comment_count, rating, custom_comment, keywords, delivery_option, total_price, status, progress, uploaded_images)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, ?)`,
       [req.user.userId, platform, productUrl, commentCount, rating, customComment, keywords, deliveryOption, totalPrice, imagesData]
     );
@@ -57,7 +57,7 @@ router.post('/', authenticateToken, async (req, res) => {
       user: userName,
       user_email: user?.email || req.user.email || '',
       userEmail: user?.email || req.user.email || '',
-      images: newOrder.images_data ? JSON.parse(newOrder.images_data) : [],
+      images: newOrder.uploaded_images ? JSON.parse(newOrder.uploaded_images) : [],
       uploadedImages: uploadedImages || []
     };
 

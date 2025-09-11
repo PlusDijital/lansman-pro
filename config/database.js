@@ -69,6 +69,7 @@ async function initializeTables() {
           shipping_tracking_number TEXT,
           shipping_status TEXT DEFAULT 'not_shipped',
           shipping_notes TEXT,
+          uploaded_images TEXT,
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
           FOREIGN KEY (user_id) REFERENCES users (id)
