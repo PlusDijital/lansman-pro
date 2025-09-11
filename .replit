@@ -124,9 +124,5 @@ externalPort = 8000
 localPort = 8080
 externalPort = 8080
 
-[[ports]]
-localPort = 44165
-externalPort = 3002
-
 [agent]
 expertMode = true
