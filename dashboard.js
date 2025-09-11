@@ -223,7 +223,14 @@ function initializeCharts() {
     const salesCanvas = document.getElementById("salesChart");
     if (salesCanvas) {
         try {
-            // Mevcut chart'ı yok et
+            // Chart.js'in kendi yöntemiyle mevcut chart'ı kontrol et ve yok et
+            const existingChart = Chart.getChart(salesCanvas);
+            if (existingChart) {
+                existingChart.destroy();
+                console.log("🔄 Eski sales chart yok edildi");
+            }
+            
+            // Global değişkeni de temizle
             if (salesChart) {
                 salesChart.destroy();
                 salesChart = null;
@@ -274,7 +281,14 @@ function initializeCharts() {
     const platformCanvas = document.getElementById("platformChart");
     if (platformCanvas) {
         try {
-            // Mevcut chart'ı yok et
+            // Chart.js'in kendi yöntemiyle mevcut chart'ı kontrol et ve yok et
+            const existingChart = Chart.getChart(platformCanvas);
+            if (existingChart) {
+                existingChart.destroy();
+                console.log("🔄 Eski platform chart yok edildi");
+            }
+            
+            // Global değişkeni de temizle
             if (platformChart) {
                 platformChart.destroy();
                 platformChart = null;
@@ -318,7 +332,14 @@ function initializeCharts() {
     const satisfactionCanvas = document.getElementById("satisfactionChart");
     if (satisfactionCanvas) {
         try {
-            // Mevcut chart'ı yok et
+            // Chart.js'in kendi yöntemiyle mevcut chart'ı kontrol et ve yok et
+            const existingChart = Chart.getChart(satisfactionCanvas);
+            if (existingChart) {
+                existingChart.destroy();
+                console.log("🔄 Eski satisfaction chart yok edildi");
+            }
+            
+            // Global değişkeni de temizle
             if (satisfactionChart) {
                 satisfactionChart.destroy();
                 satisfactionChart = null;
