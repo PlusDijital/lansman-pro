@@ -70,6 +70,24 @@ if (document.readyState === "loading") {
             return;
         }
 
+        // Token format validation - clear malformed tokens
+        try {
+            const tokenParts = token.split('.');
+            if (tokenParts.length !== 3) {
+                console.log("❌ Malformed JWT token detected, clearing and redirecting");
+                localStorage.removeItem("trustreviewz_token");
+                localStorage.removeItem("trustreviewz_user");
+                window.location.href = "auth.html";
+                return;
+            }
+        } catch (e) {
+            console.log("❌ Invalid token format, clearing and redirecting");
+            localStorage.removeItem("trustreviewz_token");
+            localStorage.removeItem("trustreviewz_user");
+            window.location.href = "auth.html";
+            return;
+        }
+
         // Sayfa yüklenme animasyonu
         document.body.style.opacity = "0";
         setTimeout(() => {
@@ -1017,6 +1035,22 @@ async function handleOrderSubmission() {
 
         if (!token) {
             throw new Error("Oturum süresi dolmuş, lütfen tekrar giriş yapın");
+        }
+
+        // JWT token format validation
+        try {
+            const tokenParts = token.split('.');
+            if (tokenParts.length !== 3) {
+                console.log("❌ Malformed JWT token detected during order submission");
+                localStorage.removeItem("trustreviewz_token");
+                localStorage.removeItem("trustreviewz_user");
+                throw new Error("Geçersiz oturum. Lütfen tekrar giriş yapın.");
+            }
+        } catch (tokenError) {
+            console.error("❌ Token validation error:", tokenError);
+            localStorage.removeItem("trustreviewz_token");
+            localStorage.removeItem("trustreviewz_user");
+            throw new Error("Geçersiz oturum. Lütfen tekrar giriş yapın.");
         }
 
         const orderData = {
