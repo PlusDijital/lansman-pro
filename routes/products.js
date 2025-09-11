@@ -2,52 +2,46 @@
 const express = require('express');
 const router = express.Router();
 
-// Generic product fetch endpoint
-router.post('/fetch', async (req, res) => {
-  try {
-    const { url, platform } = req.body;
-
-    if (!url || !platform) {
-      return res.status(400).json({ 
-        success: false,
-        message: 'URL ve platform bilgisi gerekli' 
-      });
-    }
-
-    console.log(`🔍 ${platform.toUpperCase()} ürün bilgileri çekiliyor:`, url);
-
-    let productData;
-
-    switch (platform) {
-      case 'etsy':
-        productData = await fetchEtsyProduct(url);
-        break;
-      case 'ebay':
-        productData = await fetchEbayProduct(url);
-        break;
-      case 'fiverr':
-        productData = await fetchFiverrProduct(url);
-        break;
-      default:
-        return res.status(400).json({ 
-          success: false,
-          message: 'Desteklenmeyen platform' 
-        });
-    }
-
-    res.json({
-      success: true,
-      ...productData
-    });
-
-  } catch (error) {
-    console.error('Ürün bilgisi alma hatası:', error);
-    res.status(500).json({ 
-      success: false,
-      message: error.message || 'Ürün bilgileri alınamadı' 
-    });
-  }
-});
+// DISABLED: Generic product fetch endpoint - Removed per user request
+// router.post('/fetch', async (req, res) => {
+//   try {
+//     const { url, platform } = req.body;
+//     if (!url || !platform) {
+//       return res.status(400).json({ 
+//         success: false,
+//         message: 'URL ve platform bilgisi gerekli' 
+//       });
+//     }
+//     console.log(`🔍 ${platform.toUpperCase()} ürün bilgileri çekiliyor:`, url);
+//     let productData;
+//     switch (platform) {
+//       case 'etsy':
+//         productData = await fetchEtsyProduct(url);
+//         break;
+//       case 'ebay':
+//         productData = await fetchEbayProduct(url);
+//         break;
+//       case 'fiverr':
+//         productData = await fetchFiverrProduct(url);
+//         break;
+//       default:
+//         return res.status(400).json({ 
+//           success: false,
+//           message: 'Desteklenmeyen platform' 
+//         });
+//     }
+//     res.json({
+//       success: true,
+//       ...productData
+//     });
+//   } catch (error) {
+//     console.error('Ürün bilgisi alma hatası:', error);
+//     res.status(500).json({ 
+//       success: false,
+//       message: error.message || 'Ürün bilgileri alınamadı' 
+//     });
+//   }
+// });
 
 // Etsy ürün bilgilerini çek
 async function fetchEtsyProduct(url) {

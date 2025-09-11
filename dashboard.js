@@ -649,7 +649,6 @@ function initializePlatformSelector() {
                 updateUrlPlaceholder(selectedPlatform, productUrlInput);
             }
 
-            showFetchButton();
             console.log("🌐 Platform seçildi:", selectedPlatform);
             updatePrice();
         });
@@ -664,7 +663,6 @@ function initializePlatformSelector() {
                 autoSelectPlatform(url);
             }
 
-            showFetchButton();
         });
     }
 
@@ -674,23 +672,6 @@ function initializePlatformSelector() {
     }
 }
 
-function showFetchButton() {
-    const fetchProductBtn = document.getElementById("fetchProductBtn");
-    const productUrlInput = document.getElementById("productUrl");
-
-    if (fetchProductBtn && productUrlInput) {
-        const hasUrl = productUrlInput.value.trim().length > 10;
-        const hasPlatform = selectedPlatform !== null;
-
-        if (hasUrl && hasPlatform) {
-            fetchProductBtn.style.display = "block";
-            fetchProductBtn.innerHTML =
-                '<i class="fas fa-search"></i> Bilgi Çek';
-        } else {
-            fetchProductBtn.style.display = "none";
-        }
-    }
-}
 
 function updateUrlPlaceholder(platform, inputElement) {
     const placeholders = {
@@ -1438,8 +1419,6 @@ function resetRatingForm() {
     const keywords = document.getElementById("keywords");
     const commentCount = document.getElementById("commentCount");
     const productInfoPreview = document.getElementById("productInfoPreview");
-    const fetchProductBtn = document.getElementById("fetchProductBtn");
-
     if (productUrl) productUrl.value = "";
     if (customComment) customComment.value = "";
     if (keywords) keywords.value = "";
@@ -1448,10 +1427,6 @@ function resetRatingForm() {
     const platformOptions = document.querySelectorAll(".platform-option");
     platformOptions.forEach((option) => option.classList.remove("active"));
     selectedPlatform = null;
-
-    if (fetchProductBtn) {
-        fetchProductBtn.style.display = "none";
-    }
 
     if (productInfoPreview) {
         productInfoPreview.style.display = "none";
