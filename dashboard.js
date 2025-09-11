@@ -19,6 +19,11 @@ let selectedRating = 5;
 let selectedDelivery = "3days";
 let uploadedPhotos = [];
 
+// Chart instances
+let salesChart = null;
+let platformChart = null;
+let satisfactionChart = null;
+
 // Global initialization flag
 let dashboardInitialized = false;
 
@@ -218,7 +223,13 @@ function initializeCharts() {
     const salesCanvas = document.getElementById("salesChart");
     if (salesCanvas) {
         try {
-            new Chart(salesCanvas, {
+            // Mevcut chart'ı yok et
+            if (salesChart) {
+                salesChart.destroy();
+                salesChart = null;
+            }
+            
+            salesChart = new Chart(salesCanvas, {
                 type: "line",
                 data: {
                     labels: [
@@ -263,7 +274,13 @@ function initializeCharts() {
     const platformCanvas = document.getElementById("platformChart");
     if (platformCanvas) {
         try {
-            new Chart(platformCanvas, {
+            // Mevcut chart'ı yok et
+            if (platformChart) {
+                platformChart.destroy();
+                platformChart = null;
+            }
+            
+            platformChart = new Chart(platformCanvas, {
                 type: "doughnut",
                 data: {
                     labels: ["Etsy", "eBay", "Fiverr"],
@@ -301,7 +318,13 @@ function initializeCharts() {
     const satisfactionCanvas = document.getElementById("satisfactionChart");
     if (satisfactionCanvas) {
         try {
-            new Chart(satisfactionCanvas, {
+            // Mevcut chart'ı yok et
+            if (satisfactionChart) {
+                satisfactionChart.destroy();
+                satisfactionChart = null;
+            }
+            
+            satisfactionChart = new Chart(satisfactionCanvas, {
                 type: "bar",
                 data: {
                     labels: [
@@ -343,6 +366,12 @@ function initializeCharts() {
     const growthCanvas = document.getElementById("growthChart");
     if (growthCanvas) {
         try {
+            // Growth chart global olarak tanımlanmadığından direkt destroy kontrolü
+            const existingChart = Chart.getChart(growthCanvas);
+            if (existingChart) {
+                existingChart.destroy();
+            }
+            
             new Chart(growthCanvas, {
                 type: "line",
                 data: {
