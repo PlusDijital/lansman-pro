@@ -3340,11 +3340,11 @@ async function saveCommentDetails(orderId, commentCount) {
         if (orderNumber || trackingNumber) {
             filledCount++;
             commentDetails.push({
-                comment_index: i + 1,
-                order_number: orderNumber || '',
-                tracking_number: trackingNumber || '',
-                shipping_status: shippingStatus || 'not_shipped',
-                shipping_notes: shippingNotes || ''
+                commentIndex: i + 1,
+                orderNumber: orderNumber || '',
+                trackingNumber: trackingNumber || '',
+                shippingStatus: shippingStatus || 'not_shipped',
+                shippingNotes: shippingNotes || ''
             });
         }
     }
