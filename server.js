@@ -69,6 +69,25 @@ app.use('/api/', limiter);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
+// Handle missing success images with placeholder SVG
+app.get('/success-image1.jpg', (req, res) => {
+    const svg = `<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+        <rect width="200" height="200" fill="#4CAF50"/>
+        <text x="100" y="100" font-family="Arial" font-size="16" fill="white" text-anchor="middle" dy=".3em">SUCCESS</text>
+    </svg>`;
+    res.setHeader('Content-Type', 'image/svg+xml');
+    res.send(svg);
+});
+
+app.get('/success-image2.jpg', (req, res) => {
+    const svg = `<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+        <rect width="200" height="200" fill="#2196F3"/>
+        <text x="100" y="100" font-family="Arial" font-size="16" fill="white" text-anchor="middle" dy=".3em">COMPLETE</text>
+    </svg>`;
+    res.setHeader('Content-Type', 'image/svg+xml');
+    res.send(svg);
+});
+
 // Static files middleware - HTML dosyalarını serve et
 app.use(express.static('.', {
   index: ['index.html'],
