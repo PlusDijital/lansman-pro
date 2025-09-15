@@ -14,6 +14,7 @@ const CONFIG = {
 
 // Global değişkenler
 let currentSection = "rating-maker";
+let currentView = "orders"; // Added missing currentView variable
 let selectedPlatform = null;
 let selectedRating = 5;
 let selectedDelivery = "3days";
@@ -565,6 +566,9 @@ function initializeNavigation() {
 }
 
 function showSection(sectionName) {
+    // Update current view
+    currentView = sectionName;
+    
     // Mevcut aktif bölümü gizle
     const currentActiveSection = document.querySelector(
         ".content-section.active",
@@ -1242,6 +1246,7 @@ async function handleOrderSubmission() {
 
         // Siparişler bölümüne yönlendir
         setTimeout(() => {
+            currentView = "orders";
             showSection("orders");
             updateNavigation("orders");
 
@@ -1408,6 +1413,7 @@ async function createOrderLocally(orderData) {
 
         // Siparişler bölümüne yönlendir
         setTimeout(() => {
+            currentView = "orders";
             showSection("orders");
             updateNavigation("orders");
 
