@@ -302,12 +302,20 @@
                         <!-- Product Price -->
                         <div class="form-group">
                             <label class="form-label">Ürün Fiyatı</label>
-                            <div class="product-price-section">
-                                <div class="product-price-display">
-                                    <span class="price-label">Ürün Fiyatı:</span>
-                                    <span class="price-value">$1.25</span>
+                            <div class="product-price-input-section">
+                                <div class="input-group">
+                                    <span class="input-prefix">$</span>
+                                    <input type="number" 
+                                           id="productPriceInput" 
+                                           class="form-input" 
+                                           value="1.25" 
+                                           min="0.01" 
+                                           max="15" 
+                                           step="0.01" 
+                                           placeholder="Ürün fiyatını girin">
+                                    <span class="input-suffix">USD</span>
                                 </div>
-                                <small class="form-hint">Her siparişe eklenen sabit ürün fiyatı</small>
+                                <small class="form-hint">Maksimum $15.00 girebilirsiniz</small>
                             </div>
                         </div>
 

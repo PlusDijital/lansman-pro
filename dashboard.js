@@ -546,6 +546,21 @@ async function submitOrder() {
             (deliveryRadio.value === '24h' ? '24hours' : deliveryRadio.value) : 
             selectedDelivery || '3days';
 
+        // Ürün fiyatını manuel input'tan al ve validasyon yap
+        const productPriceInput = document.getElementById('productPriceInput');
+        const productPrice = productPriceInput ? parseFloat(productPriceInput.value) || 1.25 : 1.25;
+        
+        // Ürün fiyatı validasyonu
+        if (productPrice > 15) {
+            showErrorToast('Ürün fiyatı maksimum $15 olabilir', '🚫 Maksimum Fiyat Aşıldı');
+            return;
+        }
+        
+        if (productPrice < 0.01) {
+            showErrorToast('Ürün fiyatı minimum $0.01 olmalıdır', '⚠️ Minimum Fiyat');
+            return;
+        }
+
         // Prepare order data
         const orderData = {
             platform: selectedPlatform,
@@ -555,7 +570,7 @@ async function submitOrder() {
             rating: selectedRating,
             commentCount: parseInt(document.getElementById('commentCount').value) || 5,
             deliveryOption: finalDeliveryOption,
-            productPrice: 1.25,
+            productPrice: productPrice,
             totalPrice: parseFloat(calculateOrderPrice())
         };
 
@@ -677,8 +692,9 @@ function calculateOrderPrice() {
     
     totalPrice -= discount;
     
-    // Ürün fiyatı - sabit $1.25
-    const productPrice = 1.25;
+    // Ürün fiyatı - manuel input'tan al
+    const productPriceInput = document.getElementById('productPriceInput');
+    const productPrice = productPriceInput ? parseFloat(productPriceInput.value) || 1.25 : 1.25;
     
     // Teslimat ücreti - Admin ayarlarından al
     let deliveryPrice = 0;
@@ -706,7 +722,8 @@ function updatePriceDisplay() {
     const commentCount = commentCountSelect ? parseInt(commentCountSelect.value) || 5 : 5;
     
     const basePrice = commentCount * 8;
-    const productPrice = 1.25;
+    const productPriceInput = document.getElementById('productPriceInput');
+    const productPrice = productPriceInput ? parseFloat(productPriceInput.value) || 1.25 : 1.25;
     const totalPrice = parseFloat(calculateOrderPrice());
     const deliveryPrice = (selectedDelivery === '24h' || selectedDelivery === '24hours') ? 20 : 0;
     const discount = basePrice - (totalPrice - productPrice - deliveryPrice);
@@ -752,6 +769,7 @@ function updatePriceDisplay() {
 function setupPriceCalculation() {
     const commentCountSelect = document.getElementById('commentCount');
     const deliveryRadios = document.querySelectorAll('input[name="delivery"]');
+    const productPriceInput = document.getElementById('productPriceInput');
 
     if (commentCountSelect) {
         commentCountSelect.addEventListener('change', updatePriceDisplay);
@@ -761,11 +779,64 @@ function setupPriceCalculation() {
         radio.addEventListener('change', updatePriceDisplay);
     });
 
+    // Product price input validation
+    if (productPriceInput) {
+        productPriceInput.addEventListener('input', function() {
+            validateProductPrice(this);
+            updatePriceDisplay();
+        });
+
+        productPriceInput.addEventListener('blur', function() {
+            // Round to 2 decimal places on blur
+            const value = parseFloat(this.value);
+            if (!isNaN(value)) {
+                this.value = Math.min(15, Math.max(0.01, value)).toFixed(2);
+                updatePriceDisplay();
+            }
+        });
+    }
+
     // Initial price calculation
     setTimeout(() => {
         loadOrderFormSettings();
         updatePriceDisplay();
     }, 100);
+}
+
+function validateProductPrice(input) {
+    const value = parseFloat(input.value);
+    const maxPrice = 15;
+    
+    // Remove any existing error styling
+    input.parentElement.classList.remove('error');
+    
+    // Remove any existing error message
+    const existingError = input.parentElement.parentElement.querySelector('.price-error');
+    if (existingError) {
+        existingError.remove();
+    }
+    
+    if (isNaN(value) || value < 0.01) {
+        input.value = 0.01;
+        showWarningToast('Ürün fiyatı minimum $0.01 olmalıdır', '⚠️ Minimum Fiyat');
+        return false;
+    }
+    
+    if (value > maxPrice) {
+        input.value = maxPrice.toFixed(2);
+        input.parentElement.classList.add('error');
+        
+        // Add error message
+        const errorMsg = document.createElement('div');
+        errorMsg.className = 'price-error';
+        errorMsg.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Maksimum $${maxPrice} girebilirsiniz`;
+        input.parentElement.parentElement.appendChild(errorMsg);
+        
+        showErrorToast(`Ürün fiyatı maksimum $${maxPrice} olabilir`, '🚫 Maksimum Fiyat Aşıldı');
+        return false;
+    }
+    
+    return true;
 }
 
 function loadOrderFormSettings() {
