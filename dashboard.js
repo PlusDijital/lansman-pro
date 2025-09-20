@@ -71,7 +71,7 @@ document.addEventListener('DOMContentLoaded', function() {
         syncAdminPricingSettings();
     }, 500);
 
-    // Her 5 saniyede bir admin ayarlarını kontrol et
+    // Her 2 saniyede bir admin ayarlarını kontrol et (daha hızlı bildirim)
     setInterval(() => {
         const adminOrderSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
         if (adminOrderSettings && Object.keys(adminOrderSettings).length > 0) {
@@ -82,9 +82,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.log('🔄 Admin ayarları değişmiş, yeniden senkronize ediliyor...');
                 syncAdminPricingSettings();
                 localStorage.setItem('dashboard-last-sync-time', new Date().toISOString());
+                
+                // Anında bildirim göster
+                showInfoToast('Admin panelden güncelleme alındı! Veriler senkronize ediliyor...', '🔄 Güncelleme');
             }
         }
-    }, 5000);
+    }, 2000);
 
     console.log('✅ Dashboard initialized successfully');
     
@@ -130,24 +133,27 @@ function setupAdminPanelSync() {
                 if (updateData.action === 'progress-update' || updateData.action === 'order-progress') {
                     console.log(`📈 Sipariş ${updateData.orderId} progress güncelleniyor: ${updateData.progress}%`);
 
-                    // Dashboard bildirimi göster
+                    // Anında dashboard bildirimi göster
                     showAlert(`Sipariş #${updateData.orderId} ilerlemesi güncellendi: %${updateData.progress}`, 'success', '📈 Sipariş Güncellendi');
 
-                    // Hemen siparişleri yenile
+                    // Hemen siparişleri yenile (bekleme süresini azalt)
                     if (currentSection === 'orders') {
                         setTimeout(() => {
                             loadOrdersData();
-                        }, 500);
+                        }, 200); // 500ms'den 200ms'ye düşürüldü
                     }
 
-                    // Dashboard stats'ları güncelle
+                    // Dashboard stats'ları anında güncelle
                     updateDashboardStats();
+                    
+                    // Başarı sesi efekti (opsiyonel)
+                    console.log('🔔 Progress güncelleme bildirimi gönderildi!');
                 }
                 
                 if (updateData.action === 'comment-details-updated') {
                     console.log(`📝 Sipariş ${updateData.orderId} yorum detayları güncellendi`);
                     
-                    // Dashboard bildirimi göster
+                    // Anında dashboard bildirimi göster
                     const filledCount = updateData.filledCount || 0;
                     const totalCount = updateData.totalCount || 0;
                     showAlert(
@@ -156,22 +162,29 @@ function setupAdminPanelSync() {
                         '📝 Yorum Detayları Güncellendi'
                     );
                     
+                    // Ek başarı bildirimi
+                    setTimeout(() => {
+                        showSuccessToast(`${filledCount} yorum detayı başarıyla kaydedildi! 🎉`, '✅ Kayıt Tamamlandı');
+                    }, 1000);
+                    
                     // Order details modalı açık mı kontrol et
                     const detailsModal = document.getElementById('orderDetailsModal');
                     if (detailsModal && updateData.orderId) {
-                        // Modalı yeniden yükle
+                        // Modalı anında yeniden yükle
                         setTimeout(() => {
                             closeOrderDetailsModal();
                             viewOrderDetails(updateData.orderId);
-                        }, 1000);
+                        }, 800); // 1000ms'den 800ms'ye düşürüldü
                     }
 
-                    // Siparişleri yenile
+                    // Siparişleri anında yenile
                     if (currentSection === 'orders') {
                         setTimeout(() => {
                             loadOrdersData();
-                        }, 500);
+                        }, 200); // 500ms'den 200ms'ye düşürüldü
                     }
+                    
+                    console.log('🔔 Yorum detayları güncelleme bildirimi gönderildi!');
                 }
 
                 if (updateData.action === 'order-started') {
@@ -333,10 +346,10 @@ function setupAdminPanelSync() {
         updateDashboardStats();
     });
 
-    // Periodic sync check
+    // Periodic sync check - daha sık kontrol
     setInterval(() => {
         syncWithAdminPanel();
-    }, 10000); // Her 10 saniyede bir sync kontrolü
+    }, 3000); // Her 3 saniyede bir sync kontrolü (daha hızlı bildirim)
 
     console.log('✅ Admin panel senkronizasyonu kuruldu');
 }
