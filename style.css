@@ -151,6 +151,8 @@ h1, h2, h3, h4, h5, h6 {
 
 .nav-item {
     position: relative;
+    display: flex;
+    align-items: center;
 }
 
 .nav-link {
@@ -163,6 +165,7 @@ h1, h2, h3, h4, h5, h6 {
     align-items: center;
     gap: 4px;
     border-radius: 6px;
+    white-space: nowrap;
 }
 
 .nav-link:hover {
@@ -186,8 +189,9 @@ h1, h2, h3, h4, h5, h6 {
 /* Dropdown Menu */
 .dropdown-menu {
     position: absolute;
-    top: 100%;
-    left: 0;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
     min-width: 220px;
     background: rgba(10, 11, 30, 0.98);
     backdrop-filter: blur(25px);
@@ -197,16 +201,16 @@ h1, h2, h3, h4, h5, h6 {
     padding: 12px 0;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-10px);
     transition: all 0.3s ease;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
     z-index: 10000;
+    white-space: nowrap;
 }
 
 .nav-item:hover .dropdown-menu {
     opacity: 1;
     visibility: visible;
-    transform: translateY(0);
+    transform: translateX(-50%) translateY(0);
 }
 
 .dropdown-item {
