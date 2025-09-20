@@ -134,12 +134,23 @@
                 <div class="stats-grid">
                     <div class="stat-card">
                         <div class="stat-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 class="stat-number" id="totalOrders">0</h3>
+                            <p class="stat-label">Toplam Sipariş</p>
+                            <span class="stat-change positive" id="ordersChange">+0% bu ay</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
                             <i class="fas fa-comment"></i>
                         </div>
                         <div class="stat-info">
-                            <h3 class="stat-number">0</h3>
+                            <h3 class="stat-number" id="totalComments">0</h3>
                             <p class="stat-label">Toplam Yorumlar</p>
-                            <span class="stat-change positive">+0% bu ay</span>
+                            <span class="stat-change positive" id="commentsChange">+0% bu ay</span>
                         </div>
                     </div>
 
@@ -148,20 +159,20 @@
                             <i class="fas fa-star"></i>
                         </div>
                         <div class="stat-info">
-                            <h3 class="stat-number">0.0</h3>
+                            <h3 class="stat-number" id="avgRating">0.0</h3>
                             <p class="stat-label">Ortalama Rating</p>
-                            <span class="stat-change positive">+0.0 bu ay</span>
+                            <span class="stat-change positive" id="ratingChange">+0.0 bu ay</span>
                         </div>
                     </div>
 
                     <div class="stat-card">
                         <div class="stat-icon">
-                            <i class="fas fa-credit-card"></i>
+                            <i class="fas fa-dollar-sign"></i>
                         </div>
                         <div class="stat-info">
-                            <h3 class="stat-number">$0</h3>
+                            <h3 class="stat-number" id="totalSpent">$0</h3>
                             <p class="stat-label">Harcanan Bütçe</p>
-                            <span class="stat-change neutral">Bu ay toplam</span>
+                            <span class="stat-change neutral" id="spentChange">Bu ay toplam</span>
                         </div>
                     </div>
                 </div>

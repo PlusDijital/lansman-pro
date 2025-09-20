@@ -1728,53 +1728,99 @@ async function updateDashboardStats() {
 function updateStatsDisplay(orders) {
     console.log('📊 Updating stats display with', orders.length, 'orders');
 
+    const totalOrders = orders.length;
     const totalComments = orders.reduce((sum, order) => sum + (order.comment_count || 0), 0);
     const avgRating = orders.length > 0 ?
         (orders.reduce((sum, order) => sum + (order.rating || 5), 0) / orders.length).toFixed(1) : '0.0';
     const totalSpent = orders.reduce((sum, order) => sum + parseFloat(order.total_price || 0), 0);
     const completedOrders = orders.filter(order => order.status === 'completed').length;
+    const processingOrders = orders.filter(order => order.status === 'processing').length;
 
     console.log('📊 Stats calculated:', {
+        totalOrders,
         totalComments,
         avgRating,
         totalSpent: totalSpent.toFixed(2),
         completedOrders,
-        totalOrders: orders.length
+        processingOrders
     });
 
-    // Update stat cards
-    const statCards = document.querySelectorAll('.stat-card');
-    console.log('📊 Found stat cards:', statCards.length);
+    // Update specific stat elements by ID
+    const totalOrdersElement = document.getElementById('totalOrders');
+    const totalCommentsElement = document.getElementById('totalComments');
+    const avgRatingElement = document.getElementById('avgRating');
+    const totalSpentElement = document.getElementById('totalSpent');
 
-    statCards.forEach((card, index) => {
-        const label = card.querySelector('.stat-label');
-        const numberElement = card.querySelector('.stat-number');
+    if (totalOrdersElement) {
+        totalOrdersElement.textContent = totalOrders.toString();
+        console.log('📊 Updated total orders:', totalOrders);
+    }
 
-        if (!label || !numberElement) {
-            console.log('⚠️ Missing label or number element in stat card', index);
-            return;
+    if (totalCommentsElement) {
+        totalCommentsElement.textContent = totalComments.toString();
+        console.log('📊 Updated total comments:', totalComments);
+    }
+
+    if (avgRatingElement) {
+        avgRatingElement.textContent = avgRating;
+        console.log('📊 Updated avg rating:', avgRating);
+    }
+
+    if (totalSpentElement) {
+        totalSpentElement.textContent = `$${totalSpent.toFixed(2)}`;
+        console.log('📊 Updated total spent:', totalSpent.toFixed(2));
+    }
+
+    // Update change indicators
+    const ordersChangeElement = document.getElementById('ordersChange');
+    const commentsChangeElement = document.getElementById('commentsChange');
+    const ratingChangeElement = document.getElementById('ratingChange');
+    const spentChangeElement = document.getElementById('spentChange');
+
+    // Calculate monthly changes (simplified for demo)
+    const thisMonthOrders = orders.filter(order => {
+        try {
+            const orderDate = new Date(order.created_at);
+            const now = new Date();
+            return orderDate.getMonth() === now.getMonth() && orderDate.getFullYear() === now.getFullYear();
+        } catch (e) {
+            return false;
         }
+    }).length;
 
-        const labelText = label.textContent;
-        console.log('📊 Processing stat card:', labelText);
+    const monthlyGrowth = totalOrders > 0 ? Math.round((thisMonthOrders / totalOrders) * 100) : 0;
 
-        if (labelText.includes('Yorum') && numberElement) {
-            numberElement.textContent = totalComments.toString();
-            console.log('📊 Updated comments:', totalComments);
-        } else if (labelText.includes('Rating') && numberElement) {
-            numberElement.textContent = avgRating;
-            console.log('📊 Updated rating:', avgRating);
-        } else if (labelText.includes('Bütçe') && numberElement) {
-            numberElement.textContent = `$${totalSpent.toFixed(2)}`;
-            console.log('📊 Updated budget:', totalSpent.toFixed(2));
-        } else if (labelText.includes('Tamamlanan') && numberElement) {
-            numberElement.textContent = completedOrders.toString();
-            console.log('📊 Updated completed:', completedOrders);
-        } else if (labelText.includes('Toplam') && numberElement) {
-            numberElement.textContent = orders.length.toString();
-            console.log('📊 Updated total:', orders.length);
-        }
-    });
+    if (ordersChangeElement) {
+        ordersChangeElement.textContent = `+${monthlyGrowth}% bu ay`;
+        ordersChangeElement.className = monthlyGrowth > 0 ? 'stat-change positive' : 'stat-change neutral';
+    }
+
+    if (commentsChangeElement) {
+        const commentGrowth = Math.round(totalComments / Math.max(totalOrders, 1) * 10);
+        commentsChangeElement.textContent = `+${commentGrowth}% bu ay`;
+        commentsChangeElement.className = commentGrowth > 0 ? 'stat-change positive' : 'stat-change neutral';
+    }
+
+    if (ratingChangeElement) {
+        ratingChangeElement.textContent = `${avgRating}/5.0`;
+        ratingChangeElement.className = parseFloat(avgRating) >= 4.0 ? 'stat-change positive' : 'stat-change neutral';
+    }
+
+    if (spentChangeElement) {
+        const monthlySpent = orders.filter(order => {
+            try {
+                const orderDate = new Date(order.created_at);
+                const now = new Date();
+                return orderDate.getMonth() === now.getMonth() && orderDate.getFullYear() === now.getFullYear();
+            } catch (e) {
+                return false;
+            }
+        }).reduce((sum, order) => sum + parseFloat(order.total_price || 0), 0);
+        
+        spentChangeElement.textContent = `$${monthlySpent.toFixed(2)} bu ay`;
+    }
+
+    console.log('✅ Stats display updated successfully');
 }
 
 function updateOrderStats(orders) {
@@ -1826,6 +1872,12 @@ function updateOrderStats(orders) {
 function updateAnalyticsCharts(orders) {
     console.log('📊 Analitik grafikler güncelleniyor...');
 
+    // Ensure Chart.js is loaded
+    if (typeof Chart === 'undefined') {
+        console.log('⚠️ Chart.js not loaded, charts will not be displayed');
+        return;
+    }
+
     // Sipariş durumlarına göre veri toplama
     const orderStatusCounts = {
         pending: orders.filter(order => order.status === 'pending').length,
@@ -1836,11 +1888,12 @@ function updateAnalyticsCharts(orders) {
 
     // Platformlara göre sipariş sayısı
     const platformCounts = orders.reduce((acc, order) => {
-        acc[order.platform] = (acc[order.platform] || 0) + 1;
+        const platform = order.platform || 'unknown';
+        acc[platform] = (acc[platform] || 0) + 1;
         return acc;
     }, {});
 
-    // Aylık sipariş sayısı (varsayımsal olarak created_at üzerinden)
+    // Aylık sipariş sayısı
     const monthlyOrders = orders.reduce((acc, order) => {
         try {
             const month = new Date(order.created_at).toLocaleString('tr-TR', { month: 'short' });
@@ -1857,121 +1910,186 @@ function updateAnalyticsCharts(orders) {
     });
     const monthlyOrderCounts = months.map(month => monthlyOrders[month]);
 
-
-    // Chart.js ile grafikleri oluştur/güncelle
-
-    // 1. Sipariş Durumu Grafiği (Pie Chart)
-    const statusCtx = document.getElementById('orderStatusChart').getContext('2d');
-    if (salesChart) salesChart.destroy(); // Önceki grafiği yok et
-    salesChart = new Chart(statusCtx, {
-        type: 'pie',
-        data: {
-            labels: ['Beklemede', 'İşleniyor', 'Tamamlandı', 'İptal Edildi'],
-            datasets: [{
-                label: 'Sipariş Durumu',
-                data: [orderStatusCounts.pending, orderStatusCounts.processing, orderStatusCounts.completed, orderStatusCounts.cancelled],
-                backgroundColor: [
-                    'rgba(255, 193, 7, 0.7)',   // Yellow for pending
-                    'rgba(0, 123, 255, 0.7)',   // Blue for processing
-                    'rgba(40, 167, 69, 0.7)',   // Green for completed
-                    'rgba(220, 53, 69, 0.7)'    // Red for cancelled
-                ],
-                borderColor: [
-                    'rgba(255, 193, 7, 1)',
-                    'rgba(0, 123, 255, 1)',
-                    'rgba(40, 167, 69, 1)',
-                    'rgba(220, 53, 69, 1)'
-                ],
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'top',
-                },
-                title: {
-                    display: true,
-                    text: 'Sipariş Durum Dağılımı'
-                }
-            }
-        }
-    });
-    console.log('✅ Sipariş durumu grafiği oluşturuldu/güncellendi');
-
-
-    // 2. Platformlara Göre Sipariş Grafiği (Bar Chart)
-    const platformCtx = document.getElementById('platformOrdersChart').getContext('2d');
-    if (platformChart) platformChart.destroy();
-    platformChart = new Chart(platformCtx, {
-        type: 'bar',
-        data: {
-            labels: Object.keys(platformCounts).map(p => p.charAt(0).toUpperCase() + p.slice(1)), // Capitalize platform names
-            datasets: [{
-                label: 'Sipariş Sayısı',
-                data: Object.values(platformCounts),
-                backgroundColor: 'rgba(0, 212, 170, 0.6)', // Teal color
-                borderColor: 'rgba(0, 212, 170, 1)',
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'top',
-                },
-                title: {
-                    display: true,
-                    text: 'Platformlara Göre Siparişler'
-                }
+    // Platform Chart
+    const platformCtx = document.getElementById('platformChart');
+    if (platformCtx) {
+        if (platformChart) platformChart.destroy();
+        platformChart = new Chart(platformCtx, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(platformCounts).map(p => p.charAt(0).toUpperCase() + p.slice(1)),
+                datasets: [{
+                    data: Object.values(platformCounts),
+                    backgroundColor: [
+                        'rgba(0, 212, 170, 0.8)',
+                        'rgba(255, 99, 132, 0.8)',
+                        'rgba(54, 162, 235, 0.8)',
+                        'rgba(255, 205, 86, 0.8)'
+                    ],
+                    borderWidth: 2
+                }]
             },
-            scales: {
-                y: {
-                    beginAtZero: true
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#ffffff',
+                            padding: 20
+                        }
+                    }
                 }
             }
-        }
-    });
-    console.log('✅ Platformlara göre sipariş grafiği oluşturuldu/güncellendi');
+        });
+        console.log('✅ Platform chart oluşturuldu');
+    }
 
-
-    // 3. Aylık Sipariş Grafiği (Line Chart)
-    const satisfactionCtx = document.getElementById('monthlySalesChart').getContext('2d');
-    if (satisfactionChart) satisfactionChart.destroy();
-    satisfactionChart = new Chart(satisfactionCtx, {
-        type: 'line',
-        data: {
-            labels: months,
-            datasets: [{
-                label: 'Aylık Sipariş Sayısı',
-                data: monthlyOrderCounts,
-                borderColor: 'rgba(255, 105, 180, 0.8)', // Hot Pink color
-                backgroundColor: 'rgba(255, 105, 180, 0.2)',
-                fill: true,
-                tension: 0.4 // Makes the line curved
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'top',
-                },
-                title: {
-                    display: true,
-                    text: 'Aylık Sipariş Trendleri'
+    // Revenue Chart
+    const revenueCtx = document.getElementById('revenueChart');
+    if (revenueCtx) {
+        if (satisfactionChart) satisfactionChart.destroy();
+        const monthlyRevenue = months.map(month => {
+            const monthOrders = orders.filter(order => {
+                try {
+                    const orderMonth = new Date(order.created_at).toLocaleString('tr-TR', { month: 'short' });
+                    return orderMonth === month;
+                } catch (e) {
+                    return false;
                 }
+            });
+            return monthOrders.reduce((sum, order) => sum + parseFloat(order.total_price || 0), 0);
+        });
+
+        satisfactionChart = new Chart(revenueCtx, {
+            type: 'line',
+            data: {
+                labels: months,
+                datasets: [{
+                    label: 'Aylık Gelir ($)',
+                    data: monthlyRevenue,
+                    borderColor: 'rgba(0, 212, 170, 1)',
+                    backgroundColor: 'rgba(0, 212, 170, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
             },
-            scales: {
-                y: {
-                    beginAtZero: true
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#ffffff'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#a0a0a0' }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: '#a0a0a0' }
+                    }
                 }
             }
+        });
+        console.log('✅ Revenue chart oluşturuldu');
+    }
+
+    // Order Status Chart
+    const orderStatusCtx = document.getElementById('orderStatusChart');
+    if (orderStatusCtx) {
+        if (salesChart) salesChart.destroy();
+        salesChart = new Chart(orderStatusCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Beklemede', 'İşleniyor', 'Tamamlandı', 'İptal Edildi'],
+                datasets: [{
+                    data: [orderStatusCounts.pending, orderStatusCounts.processing, orderStatusCounts.completed, orderStatusCounts.cancelled],
+                    backgroundColor: [
+                        'rgba(255, 193, 7, 0.8)',
+                        'rgba(0, 123, 255, 0.8)',
+                        'rgba(40, 167, 69, 0.8)',
+                        'rgba(220, 53, 69, 0.8)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#ffffff',
+                            padding: 15
+                        }
+                    }
+                }
+            }
+        });
+        console.log('✅ Order status chart oluşturuldu');
+    }
+
+    // Daily Activity Chart
+    const dailyActivityCtx = document.getElementById('dailyActivityChart');
+    if (dailyActivityCtx) {
+        const last7Days = [];
+        const dailyActivities = [];
+        
+        for (let i = 6; i >= 0; i--) {
+            const date = new Date();
+            date.setDate(date.getDate() - i);
+            const dayStr = date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+            last7Days.push(dayStr);
+            
+            const dayOrders = orders.filter(order => {
+                const orderDate = new Date(order.created_at);
+                return orderDate.toDateString() === date.toDateString();
+            }).length;
+            
+            dailyActivities.push(dayOrders);
         }
-    });
-    console.log('✅ Aylık sipariş grafiği oluşturuldu/güncellendi');
+
+        new Chart(dailyActivityCtx, {
+            type: 'bar',
+            data: {
+                labels: last7Days,
+                datasets: [{
+                    label: 'Günlük Sipariş',
+                    data: dailyActivities,
+                    backgroundColor: 'rgba(0, 212, 170, 0.6)',
+                    borderColor: 'rgba(0, 212, 170, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#ffffff'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#a0a0a0' }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: '#a0a0a0' }
+                    }
+                }
+            }
+        });
+        console.log('✅ Daily activity chart oluşturuldu');
+    }
 }
 
 
