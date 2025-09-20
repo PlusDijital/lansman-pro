@@ -133,6 +133,21 @@ function setupAdminPanelSync() {
             }
         }
 
+        // Admin ayarları güncellemesi
+        if (e.key === 'admin-settings-sync') {
+            console.log('⚙️ Admin ayarları güncelleme sinyali alındı');
+
+            try {
+                const settingsData = JSON.parse(e.newValue || '{}');
+                if (settingsData.action === 'settings-updated') {
+                    console.log('📝 Sipariş ayarları güncelleniyor...');
+                    updateOrderFormSettings(settingsData.settings);
+                }
+            } catch (error) {
+                console.error('❌ Settings sync parse error:', error);
+            }
+        }
+
         // Order sync signals
         if (e.key === 'admin-order-sync' || e.key === 'order-progress-sync' || e.key === 'admin-comment-sync') {
             console.log('🔄 Order sync signal received:', e.key);
@@ -638,26 +653,45 @@ function calculateOrderPrice() {
     const commentCountSelect = document.getElementById('commentCount');
     const commentCount = commentCountSelect ? parseInt(commentCountSelect.value) || 5 : 5;
     
-    // Yorum başına $8 (yeni fiyat yapısı)
-    const basePrice = 8.0;
+    // Admin ayarlarından yorum başına fiyatı al
+    const basePrice = window.adminPerCommentPrice || 8.0;
     let totalPrice = commentCount * basePrice;
     
-    // İndirimler
+    // Admin ayarlarından indirim oranlarını al
+    const discountRates = window.adminDiscountRates || {
+        fifteen: 5,
+        twentyFive: 10,
+        thirty: 15
+    };
+    
+    // İndirimler - Admin ayarlarına göre
     let discount = 0;
     if (commentCount >= 30) {
-        discount = totalPrice * 0.15; // %15 indirim
+        discount = totalPrice * (discountRates.thirty / 100);
     } else if (commentCount >= 25) {
-        discount = totalPrice * 0.10; // %10 indirim
+        discount = totalPrice * (discountRates.twentyFive / 100);
     } else if (commentCount >= 15) {
-        discount = totalPrice * 0.05; // %5 indirim
+        discount = totalPrice * (discountRates.fifteen / 100);
     }
     
     totalPrice -= discount;
     
-    // Teslimat ücreti
+    // Teslimat ücreti - Admin ayarlarından al
     let deliveryPrice = 0;
-    if (selectedDelivery === '24h' || selectedDelivery === '24hours') {
-        deliveryPrice = 20; // Express teslimat +$20
+    const orderSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
+    
+    if (orderSettings.deliveryOptions && orderSettings.deliveryOptions.length > 0) {
+        const selectedDeliveryOption = orderSettings.deliveryOptions.find(option => 
+            option.value === selectedDelivery
+        );
+        if (selectedDeliveryOption) {
+            deliveryPrice = selectedDeliveryOption.price || 0;
+        }
+    } else {
+        // Fallback - eski sistem
+        if (selectedDelivery === '24h' || selectedDelivery === '24hours') {
+            deliveryPrice = 20;
+        }
     }
     
     return (totalPrice + deliveryPrice).toFixed(2);
@@ -718,7 +752,133 @@ function setupPriceCalculation() {
     });
 
     // Initial price calculation
-    setTimeout(updatePriceDisplay, 100);
+    setTimeout(() => {
+        loadOrderFormSettings();
+        updatePriceDisplay();
+    }, 100);
+}
+
+function loadOrderFormSettings() {
+    console.log('📝 Dashboard sipariş form ayarları yükleniyor...');
+
+    const orderSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
+    
+    if (orderSettings.commentOptions && orderSettings.commentOptions.length > 0) {
+        updateCommentCountOptions(orderSettings.commentOptions);
+    }
+    
+    if (orderSettings.deliveryOptions && orderSettings.deliveryOptions.length > 0) {
+        updateDeliveryOptions(orderSettings.deliveryOptions);
+    }
+
+    // Fiyat hesaplamasını güncelle
+    if (orderSettings.perCommentPrice) {
+        window.adminPerCommentPrice = orderSettings.perCommentPrice;
+    }
+
+    if (orderSettings.discountRates) {
+        window.adminDiscountRates = orderSettings.discountRates;
+    }
+}
+
+function updateOrderFormSettings(settings) {
+    console.log('🔄 Dashboard sipariş form ayarları güncelleniyor...', settings);
+    
+    if (settings.commentOptions && settings.commentOptions.length > 0) {
+        updateCommentCountOptions(settings.commentOptions);
+    }
+    
+    if (settings.deliveryOptions && settings.deliveryOptions.length > 0) {
+        updateDeliveryOptions(settings.deliveryOptions);
+    }
+
+    // Global ayarları güncelle
+    if (settings.perCommentPrice) {
+        window.adminPerCommentPrice = settings.perCommentPrice;
+    }
+
+    if (settings.discountRates) {
+        window.adminDiscountRates = settings.discountRates;
+    }
+
+    // Fiyatları yeniden hesapla
+    updatePriceDisplay();
+    
+    showSuccessToast('Sipariş ayarları güncellendi! ⚙️', '🔄 Ayarlar Senkronize');
+}
+
+function updateCommentCountOptions(commentOptions) {
+    const commentCountSelect = document.getElementById('commentCount');
+    if (!commentCountSelect || commentOptions.length === 0) return;
+
+    // Mevcut seçili değeri kaydet
+    const currentValue = commentCountSelect.value;
+
+    // Seçenekleri temizle ve yenilerini ekle
+    commentCountSelect.innerHTML = '';
+    
+    commentOptions.forEach(option => {
+        const optionElement = document.createElement('option');
+        optionElement.value = option.count;
+        optionElement.textContent = `${option.count} Yorum - $${option.price}`;
+        commentCountSelect.appendChild(optionElement);
+    });
+
+    // Önceki seçimi geri yükle
+    if (currentValue && commentCountSelect.querySelector(`option[value="${currentValue}"]`)) {
+        commentCountSelect.value = currentValue;
+    }
+
+    console.log('✅ Yorum sayısı seçenekleri güncellendi:', commentOptions.length, 'seçenek');
+}
+
+function updateDeliveryOptions(deliveryOptions) {
+    const deliveryContainer = document.querySelector('.delivery-options');
+    if (!deliveryContainer || deliveryOptions.length === 0) return;
+
+    // Mevcut seçili değeri kaydet
+    const currentSelected = document.querySelector('input[name="delivery"]:checked');
+    const currentValue = currentSelected ? currentSelected.value : null;
+
+    // Container'ı temizle
+    deliveryContainer.innerHTML = '';
+
+    deliveryOptions.forEach((option, index) => {
+        const deliveryDiv = document.createElement('div');
+        deliveryDiv.className = 'delivery-option';
+        deliveryDiv.setAttribute('data-delivery', option.value);
+
+        const isChecked = (currentValue === option.value) || (!currentValue && index === 0) ? 'checked' : '';
+        const priceText = option.price > 0 ? `+$${option.price}` : 'Standart';
+
+        deliveryDiv.innerHTML = `
+            <input type="radio" name="delivery" value="${option.value}" id="delivery_${option.value}" ${isChecked}>
+            <label for="delivery_${option.value}">${option.name}</label>
+            <span class="delivery-price">${priceText}</span>
+        `;
+
+        deliveryContainer.appendChild(deliveryDiv);
+    });
+
+    // Event listener'ları yeniden ekle
+    const newRadios = document.querySelectorAll('input[name="delivery"]');
+    newRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.checked) {
+                selectedDelivery = this.value;
+                updatePriceDisplay();
+            }
+        });
+    });
+
+    // Seçili değeri güncelle
+    if (currentValue) {
+        selectedDelivery = currentValue;
+    } else if (deliveryOptions.length > 0) {
+        selectedDelivery = deliveryOptions[0].value;
+    }
+
+    console.log('✅ Teslimat seçenekleri güncellendi:', deliveryOptions.length, 'seçenek');
 }
 
 function resetRatingForm() {

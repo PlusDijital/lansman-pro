@@ -540,6 +540,112 @@
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Sipariş Ayarları -->
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <h3>Sipariş Ayarları</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="admin-comment-options">Yorum Seçenekleri</label>
+                                    <div id="admin-comment-options" class="comment-options-list">
+                                        <div class="comment-option-item">
+                                            <input type="number" class="form-control comment-count" value="5" min="1" max="100">
+                                            <span class="comment-separator">Yorum -</span>
+                                            <span class="comment-price">$</span>
+                                            <input type="number" class="form-control price-input" value="40" min="1" step="0.01">
+                                            <button class="btn btn-danger btn-small remove-option" onclick="removeCommentOption(this)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                        <div class="comment-option-item">
+                                            <input type="number" class="form-control comment-count" value="10" min="1" max="100">
+                                            <span class="comment-separator">Yorum -</span>
+                                            <span class="comment-price">$</span>
+                                            <input type="number" class="form-control price-input" value="80" min="1" step="0.01">
+                                            <button class="btn btn-danger btn-small remove-option" onclick="removeCommentOption(this)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                        <div class="comment-option-item">
+                                            <input type="number" class="form-control comment-count" value="15" min="1" max="100">
+                                            <span class="comment-separator">Yorum -</span>
+                                            <span class="comment-price">$</span>
+                                            <input type="number" class="form-control price-input" value="114" min="1" step="0.01">
+                                            <span class="discount-badge">%5 İndirim</span>
+                                            <button class="btn btn-danger btn-small remove-option" onclick="removeCommentOption(this)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-outline btn-small" onclick="addCommentOption()">
+                                        <i class="fas fa-plus"></i>
+                                        Yeni Seçenek Ekle
+                                    </button>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="admin-delivery-options">Teslimat Seçenekleri</label>
+                                    <div id="admin-delivery-options" class="delivery-options-list">
+                                        <div class="delivery-option-item">
+                                            <input type="text" class="form-control delivery-name" value="24 Saat" placeholder="Teslimat adı">
+                                            <input type="text" class="form-control delivery-value" value="24h" placeholder="Değer">
+                                            <span class="delivery-separator">-</span>
+                                            <span class="delivery-price">+$</span>
+                                            <input type="number" class="form-control delivery-price-input" value="20" min="0" step="0.01">
+                                            <button class="btn btn-danger btn-small remove-delivery" onclick="removeDeliveryOption(this)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                        <div class="delivery-option-item">
+                                            <input type="text" class="form-control delivery-name" value="1-7 Gün" placeholder="Teslimat adı">
+                                            <input type="text" class="form-control delivery-value" value="3days" placeholder="Değer">
+                                            <span class="delivery-separator">-</span>
+                                            <span class="delivery-price">Standart</span>
+                                            <input type="number" class="form-control delivery-price-input" value="0" min="0" step="0.01">
+                                            <button class="btn btn-danger btn-small remove-delivery" onclick="removeDeliveryOption(this)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-outline btn-small" onclick="addDeliveryOption()">
+                                        <i class="fas fa-plus"></i>
+                                        Yeni Teslimat Seçeneği
+                                    </button>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="admin-per-comment-price">Yorum Başına Fiyat</label>
+                                    <div class="input-group">
+                                        <span class="input-prefix">$</span>
+                                        <input type="number" id="admin-per-comment-price" class="form-control" value="8" min="1" step="0.01">
+                                        <span class="input-suffix">/ yorum</span>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>İndirim Oranları</label>
+                                    <div class="discount-settings">
+                                        <div class="discount-item">
+                                            <span>15+ yorum:</span>
+                                            <input type="number" class="form-control discount-input" value="5" min="0" max="100">
+                                            <span>%</span>
+                                        </div>
+                                        <div class="discount-item">
+                                            <span>25+ yorum:</span>
+                                            <input type="number" class="form-control discount-input" value="10" min="0" max="100">
+                                            <span>%</span>
+                                        </div>
+                                        <div class="discount-item">
+                                            <span>30+ yorum:</span>
+                                            <input type="number" class="form-control discount-input" value="15" min="0" max="100">
+                                            <span>%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

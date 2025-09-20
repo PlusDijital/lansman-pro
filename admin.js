@@ -1508,6 +1508,162 @@ function loadSettingsData() {
         setValue('contact-email', data.contactEmail || 'info@revumesh.com');
         setValue('contact-phone', data.contactPhone || '+90 XXX XXX XX XX');
     }
+
+    // Sipariş ayarlarını yükle
+    loadOrderSettings();
+}
+
+// Sipariş ayarları yönetimi
+function loadOrderSettings() {
+    console.log('📝 Sipariş ayarları yükleniyor...');
+
+    const orderSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
+    
+    // Yorum başına fiyat
+    if (orderSettings.perCommentPrice) {
+        setValue('admin-per-comment-price', orderSettings.perCommentPrice);
+    }
+
+    // İndirim oranları
+    if (orderSettings.discountRates) {
+        const discountInputs = document.querySelectorAll('.discount-input');
+        if (discountInputs.length >= 3) {
+            discountInputs[0].value = orderSettings.discountRates.fifteen || 5;
+            discountInputs[1].value = orderSettings.discountRates.twentyFive || 10;
+            discountInputs[2].value = orderSettings.discountRates.thirty || 15;
+        }
+    }
+
+    // Yorum seçenekleri ve teslimat seçeneklerini güncelle
+    updateDashboardSettings();
+}
+
+function saveOrderSettings() {
+    console.log('💾 Sipariş ayarları kaydediliyor...');
+
+    const commentOptions = [];
+    const commentItems = document.querySelectorAll('.comment-option-item');
+    
+    commentItems.forEach(item => {
+        const count = parseInt(item.querySelector('.comment-count').value);
+        const price = parseFloat(item.querySelector('.price-input').value);
+        
+        if (count && price) {
+            commentOptions.push({ count, price });
+        }
+    });
+
+    const deliveryOptions = [];
+    const deliveryItems = document.querySelectorAll('.delivery-option-item');
+    
+    deliveryItems.forEach(item => {
+        const name = item.querySelector('.delivery-name').value;
+        const value = item.querySelector('.delivery-value').value;
+        const price = parseFloat(item.querySelector('.delivery-price-input').value);
+        
+        if (name && value) {
+            deliveryOptions.push({ name, value, price: price || 0 });
+        }
+    });
+
+    const discountInputs = document.querySelectorAll('.discount-input');
+    const discountRates = {
+        fifteen: parseInt(discountInputs[0]?.value) || 5,
+        twentyFive: parseInt(discountInputs[1]?.value) || 10,
+        thirty: parseInt(discountInputs[2]?.value) || 15
+    };
+
+    const orderSettings = {
+        commentOptions,
+        deliveryOptions,
+        perCommentPrice: parseFloat(getValue('admin-per-comment-price')) || 8,
+        discountRates,
+        lastUpdated: new Date().toISOString()
+    };
+
+    localStorage.setItem('admin-order-settings', JSON.stringify(orderSettings));
+    
+    // Dashboard'a güncelleme sinyali gönder
+    updateDashboardSettings();
+    
+    showAlert('Sipariş ayarları başarıyla kaydedildi! 📝', 'success');
+}
+
+function updateDashboardSettings() {
+    console.log('🔄 Dashboard ayarları güncelleniyor...');
+
+    const orderSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
+    
+    // Dashboard sync için özel storage key
+    localStorage.setItem('dashboard-order-settings', JSON.stringify(orderSettings));
+    
+    // Dashboard'a senkronizasyon sinyali gönder
+    localStorage.setItem('admin-settings-sync', JSON.stringify({
+        action: 'settings-updated',
+        settings: orderSettings,
+        timestamp: Date.now()
+    }));
+
+    console.log('✅ Dashboard ayarları güncellendi');
+}
+
+function addCommentOption() {
+    const container = document.getElementById('admin-comment-options');
+    const newItem = document.createElement('div');
+    newItem.className = 'comment-option-item';
+    
+    newItem.innerHTML = `
+        <input type="number" class="form-control comment-count" value="20" min="1" max="100">
+        <span class="comment-separator">Yorum -</span>
+        <span class="comment-price">$</span>
+        <input type="number" class="form-control price-input" value="160" min="1" step="0.01">
+        <button class="btn btn-danger btn-small remove-option" onclick="removeCommentOption(this)">
+            <i class="fas fa-trash"></i>
+        </button>
+    `;
+    
+    container.appendChild(newItem);
+    console.log('➕ Yeni yorum seçeneği eklendi');
+}
+
+function removeCommentOption(button) {
+    const item = button.closest('.comment-option-item');
+    if (item && document.querySelectorAll('.comment-option-item').length > 1) {
+        item.remove();
+        console.log('🗑️ Yorum seçeneği silindi');
+    } else {
+        showAlert('En az bir yorum seçeneği olmalıdır!', 'warning');
+    }
+}
+
+function addDeliveryOption() {
+    const container = document.getElementById('admin-delivery-options');
+    const newItem = document.createElement('div');
+    newItem.className = 'delivery-option-item';
+    
+    newItem.innerHTML = `
+        <input type="text" class="form-control delivery-name" value="Yeni Teslimat" placeholder="Teslimat adı">
+        <input type="text" class="form-control delivery-value" value="custom" placeholder="Değer">
+        <span class="delivery-separator">-</span>
+        <span class="delivery-price">+$</span>
+        <input type="number" class="form-control delivery-price-input" value="0" min="0" step="0.01">
+        <button class="btn btn-danger btn-small remove-delivery" onclick="removeDeliveryOption(this)">
+            <i class="fas fa-trash"></i>
+        </button>
+    `;
+    
+    container.appendChild(newItem);
+    console.log('➕ Yeni teslimat seçeneği eklendi');
+}
+
+function removeDeliveryOption(button) {
+    const item = button.closest('.delivery-option-item');
+    if (item && document.querySelectorAll('.delivery-option-item').length > 1) {
+        item.remove();
+        console.log('🗑️ Teslimat seçeneği silindi');
+    } else {
+        showAlert('En az bir teslimat seçeneği olmalıdır!', 'warning');
+    }
 }
 
 // New Members Data Functions
@@ -2026,6 +2182,9 @@ function saveAdminData() {
             localStorage.setItem('admin-content-data', JSON.stringify(adminData));
             localStorage.setItem('admin-settings-data', JSON.stringify(adminData.contact));
             localStorage.setItem('admin-seo-data', JSON.stringify(adminData.seo));
+
+            // Sipariş ayarlarını da kaydet
+            saveOrderSettings();
 
             // Success state
             saveBtn.classList.remove('loading');
