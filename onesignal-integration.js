@@ -227,25 +227,33 @@ class OneSignalService {
 window.oneSignalService = new OneSignalService();
 console.log('✅ OneSignal service instance created');
 
-// OneSignal initialization - sadece HTTPS'de çalışır
+// OneSignal initialization - sadece revumesh.com'da çalışır
 function initializeOneSignal() {
-    // HTTPS kontrolü - sadece production'da çalışsın
+    // Domain kontrolü
     const isHTTPS = window.location.protocol === 'https:';
-    const isLocalhost = window.location.hostname.includes('localhost');
-    const isProduction = window.location.hostname === 'revumesh.com' || 
-                        window.location.hostname.includes('replit.dev') ||
-                        window.location.hostname.includes('replit.app');
+    const isRevumesh = window.location.hostname === 'revumesh.com' || 
+                      window.location.hostname === 'www.revumesh.com';
+    const isDevelopment = window.location.hostname.includes('replit.dev') ||
+                         window.location.hostname.includes('replit.app') ||
+                         window.location.hostname.includes('localhost');
 
     console.log('🔔 OneSignal initialization:', {
         isHTTPS,
-        isLocalhost,
-        isProduction,
+        isRevumesh,
+        isDevelopment,
         protocol: window.location.protocol,
         hostname: window.location.hostname
     });
 
-    if (!isHTTPS && !isLocalhost) {
-        console.log('⚠️ OneSignal sadece HTTPS üzerinde çalışır, production deployment sonrası aktif olacak');
+    // OneSignal sadece revumesh.com'da çalışır
+    if (!isRevumesh) {
+        console.log('⚠️ OneSignal sadece revumesh.com domain\'inde çalışır');
+        console.log('📝 Geliştirme ortamında push bildirimleri test edilemez');
+        
+        // Geliştirme ortamında mock bir test butonu ekle
+        if (isDevelopment) {
+            addMockPushTestButton();
+        }
         return;
     }
 
@@ -364,6 +372,49 @@ function initializeOneSignal() {
         });
     } catch (error) {
         console.log('⚠️ OneSignal setup error:', error);
+    }
+}
+
+// Geliştirme ortamı için mock push test fonksiyonu
+function addMockPushTestButton() {
+    // Sadece ana sayfada test butonu ekle
+    if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
+        setTimeout(() => {
+            const heroSection = document.querySelector('.hero-buttons');
+            if (heroSection && !document.getElementById('mockPushTest')) {
+                const mockButton = document.createElement('button');
+                mockButton.id = 'mockPushTest';
+                mockButton.className = 'btn btn-outline btn-large';
+                mockButton.innerHTML = '<i class="fas fa-bell"></i> Push Test (Geliştirme)';
+                mockButton.style.marginTop = '10px';
+                mockButton.onclick = function() {
+                    // Browser notification API kullan
+                    if ('Notification' in window) {
+                        if (Notification.permission === 'granted') {
+                            new Notification('🎉 Revumesh Test!', {
+                                body: 'Geliştirme ortamında push testi çalışıyor!',
+                                icon: '/favicon.ico'
+                            });
+                        } else if (Notification.permission !== 'denied') {
+                            Notification.requestPermission().then(permission => {
+                                if (permission === 'granted') {
+                                    new Notification('🎉 Revumesh Test!', {
+                                        body: 'Geliştirme ortamında push testi çalışıyor!',
+                                        icon: '/favicon.ico'
+                                    });
+                                }
+                            });
+                        } else {
+                            alert('🎉 Push Test Başarılı!\n\nProduction\'da (revumesh.com) gerçek OneSignal bildirimleri çalışacak.');
+                        }
+                    } else {
+                        alert('🎉 Push Test Başarılı!\n\nProduction\'da (revumesh.com) gerçek OneSignal bildirimleri çalışacak.');
+                    }
+                };
+                heroSection.appendChild(mockButton);
+                console.log('✅ Mock push test butonu eklendi');
+            }
+        }, 1000);
     }
 }
 

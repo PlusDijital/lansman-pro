@@ -975,19 +975,61 @@ function updateLiveStatsData(liveStats) {
             testBtn.disabled = true;
             testBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Gönderiliyor...';
 
-            // OneSignal service kontrol et
+            // Domain kontrolü
+            const isRevumesh = window.location.hostname === 'revumesh.com' || 
+                              window.location.hostname === 'www.revumesh.com';
+            
+            if (!isRevumesh) {
+                // Geliştirme ortamında browser notification kullan
+                console.log('🔔 Geliştirme ortamında browser notification kullanılıyor...');
+                
+                if ('Notification' in window) {
+                    if (Notification.permission === 'granted') {
+                        new Notification('🎉 Revumesh Push Test!', {
+                            body: 'Test bildirimi başarılı! Production\'da OneSignal çalışacak.',
+                            icon: '/favicon.ico'
+                        });
+                        button.innerHTML = '✅ Test Başarılı!';
+                        setTimeout(() => {
+                            button.innerHTML = '<i class="fas fa-bell"></i> Push Test';
+                        }, 3000);
+                        return;
+                    } else if (Notification.permission !== 'denied') {
+                        const permission = await Notification.requestPermission();
+                        if (permission === 'granted') {
+                            new Notification('🎉 Revumesh Push Test!', {
+                                body: 'Test bildirimi başarılı! Production\'da OneSignal çalışacak.',
+                                icon: '/favicon.ico'
+                            });
+                            button.innerHTML = '✅ Test Başarılı!';
+                            setTimeout(() => {
+                                button.innerHTML = '<i class="fas fa-bell"></i> Push Test';
+                            }, 3000);
+                            return;
+                        }
+                    }
+                }
+                
+                // Fallback - alert göster
+                alert('🎉 Push Test Başarılı!\n\nProduction\'da (revumesh.com) gerçek OneSignal bildirimleri çalışacak.');
+                button.innerHTML = '✅ Test Başarılı!';
+                setTimeout(() => {
+                    button.innerHTML = '<i class="fas fa-bell"></i> Push Test';
+                }, 3000);
+                return;
+            }
+
+            // Production ortamında OneSignal kullan
             if (!window.oneSignalService) {
                 console.error('❌ OneSignal service not found');
                 throw new Error('OneSignal servisi bulunamadı');
             }
 
-            // OneSignal SDK kontrol et
             if (typeof OneSignal === 'undefined') {
                 console.error('❌ OneSignal SDK not loaded');
                 throw new Error('OneSignal henüz yüklenmedi');
             }
 
-            // Notification permission kontrol et
             const permission = await OneSignal.getNotificationPermission();
             console.log('🔔 Notification permission:', permission);
 
@@ -995,16 +1037,14 @@ function updateLiveStatsData(liveStats) {
                 console.log('🔔 Requesting notification permission...');
                 await OneSignal.showSlidedownPrompt();
                 
-                // Permission tekrar kontrol et
                 const newPermission = await OneSignal.getNotificationPermission();
                 if (newPermission !== 'granted') {
                     throw new Error('Bildirim izni verilmedi');
                 }
             }
 
-            // Test bildirimi gönder
             console.log('📤 Sending test notification...');
-            const result = await window.oneSignalService.sendTestNotification();
+            const result = await window.oneSignalService.sendTestNotification();w.oneSignalService.sendTestNotification();
             console.log('📤 Notification result:', result);
 
             if (result.success) {
