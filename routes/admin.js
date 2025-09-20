@@ -53,8 +53,8 @@ router.post('/login', async (req, res) => {
 
     // Admin token oluştur
     const token = jwt.sign(
-      { 
-        userId: 'admin', 
+      {
+        userId: 'admin',
         email: adminCredentials.email,
         role: 'admin'
       },
@@ -100,10 +100,10 @@ router.get('/users', async (req, res) => {
     });
   } catch (error) {
     console.error('❌ Get users error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       success: false,
       error: 'Kullanıcılar getirilemedi',
-      details: error.message 
+      details: error.message
     });
   }
 });
@@ -116,7 +116,7 @@ router.get('/orders', async (req, res) => {
 
     // Get orders with user information
     const orders = await db.all(`
-      SELECT 
+      SELECT
         o.*,
         COALESCE(u.first_name || ' ' || u.last_name, 'Kullanıcı Bulunamadı') as user,
         u.email as user_email
@@ -192,18 +192,18 @@ router.get('/stats', async (req, res) => {
     });
   } catch (error) {
     console.error('Admin stats fetch error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'İstatistikler alınırken hata oluştu',
-      details: error.message 
+      details: error.message
     });
   }
 });
 
 // Health check for admin
 router.get('/health', (req, res) => {
-  res.json({ 
-    status: 'Admin API OK', 
-    timestamp: new Date().toISOString() 
+  res.json({
+    status: 'Admin API OK',
+    timestamp: new Date().toISOString()
   });
 });
 
@@ -214,9 +214,9 @@ router.post('/users/approve', async (req, res) => {
     console.log(`🔓 Kullanıcı onaylama isteği: ${userId}, type: ${typeof userId}`);
 
     if (!userId) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         success: false,
-        error: 'Kullanıcı ID gerekli' 
+        error: 'Kullanıcı ID gerekli'
       });
     }
 
@@ -239,9 +239,9 @@ router.post('/users/approve', async (req, res) => {
 
       if (!userByEmail) {
         console.log(`❌ Kullanıcı bulunamadı: ${userId}`);
-        return res.status(404).json({ 
+        return res.status(404).json({
           success: false,
-          error: `Kullanıcı bulunamadı (ID: ${userId})` 
+          error: `Kullanıcı bulunamadı (ID: ${userId})`
         });
       } else {
         // Use email-found user
@@ -267,9 +267,9 @@ router.post('/users/approve', async (req, res) => {
     );
 
     if (result.changes === 0) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         success: false,
-        error: 'Kullanıcı güncellenemedi' 
+        error: 'Kullanıcı güncellenemedi'
       });
     }
 
@@ -283,10 +283,10 @@ router.post('/users/approve', async (req, res) => {
 
   } catch (error) {
     console.error('❌ Approve user error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       success: false,
       error: 'Kullanıcı onaylanırken hata oluştu',
-      details: error.message 
+      details: error.message
     });
   }
 });
@@ -306,9 +306,9 @@ router.post('/users/reject', async (req, res) => {
     );
 
     if (result.changes === 0) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         success: false,
-        error: 'Kullanıcı bulunamadı' 
+        error: 'Kullanıcı bulunamadı'
       });
     }
 
@@ -321,10 +321,10 @@ router.post('/users/reject', async (req, res) => {
 
   } catch (error) {
     console.error('❌ Reject user error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       success: false,
       error: 'Kullanıcı reddedilirken hata oluştu',
-      details: error.message 
+      details: error.message
     });
   }
 });
@@ -337,9 +337,9 @@ router.post('/users/update', async (req, res) => {
 
     // Validation
     if (!userId || !firstName || !lastName || !email) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         success: false,
-        error: 'Kullanıcı ID, ad, soyad ve e-posta gerekli' 
+        error: 'Kullanıcı ID, ad, soyad ve e-posta gerekli'
       });
     }
 
@@ -352,9 +352,9 @@ router.post('/users/update', async (req, res) => {
     );
 
     if (!existingUser) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         success: false,
-        error: 'Kullanıcı bulunamadı' 
+        error: 'Kullanıcı bulunamadı'
       });
     }
 
@@ -365,29 +365,29 @@ router.post('/users/update', async (req, res) => {
     );
 
     if (emailCheck) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         success: false,
-        error: 'Bu e-posta adresi başka bir kullanıcı tarafından kullanılıyor' 
+        error: 'Bu e-posta adresi başka bir kullanıcı tarafından kullanılıyor'
       });
     }
 
     // Update user
     const result = await db.run(`
-      UPDATE users SET 
-        first_name = ?, 
-        last_name = ?, 
-        email = ?, 
-        phone = ?, 
-        plan = ?, 
-        status = ?, 
-        updated_at = CURRENT_TIMESTAMP 
+      UPDATE users SET
+        first_name = ?,
+        last_name = ?,
+        email = ?,
+        phone = ?,
+        plan = ?,
+        status = ?,
+        updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
     `, [firstName, lastName, email, phone, plan, status, userId]);
 
     if (result.changes === 0) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         success: false,
-        error: 'Kullanıcı güncellenemedi' 
+        error: 'Kullanıcı güncellenemedi'
       });
     }
 
@@ -407,10 +407,10 @@ router.post('/users/update', async (req, res) => {
 
   } catch (error) {
     console.error('❌ Update user error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       success: false,
       error: 'Kullanıcı güncellenirken hata oluştu',
-      details: error.message 
+      details: error.message
     });
   }
 });
@@ -423,16 +423,16 @@ router.post('/users/change-password', async (req, res) => {
 
     // Validation
     if (!userId || !newPassword) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         success: false,
-        error: 'Kullanıcı ID ve yeni şifre gerekli' 
+        error: 'Kullanıcı ID ve yeni şifre gerekli'
       });
     }
 
     if (newPassword.length < 6) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         success: false,
-        error: 'Şifre en az 6 karakter olmalıdır' 
+        error: 'Şifre en az 6 karakter olmalıdır'
       });
     }
 
@@ -445,9 +445,9 @@ router.post('/users/change-password', async (req, res) => {
     );
 
     if (!existingUser) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         success: false,
-        error: 'Kullanıcı bulunamadı' 
+        error: 'Kullanıcı bulunamadı'
       });
     }
 
@@ -461,9 +461,9 @@ router.post('/users/change-password', async (req, res) => {
     );
 
     if (result.changes === 0) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         success: false,
-        error: 'Şifre güncellenemedi' 
+        error: 'Şifre güncellenemedi'
       });
     }
 
@@ -476,10 +476,10 @@ router.post('/users/change-password', async (req, res) => {
 
   } catch (error) {
     console.error('❌ Change password error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       success: false,
       error: 'Şifre değiştirilirken hata oluştu',
-      details: error.message 
+      details: error.message
     });
   }
 });
@@ -499,9 +499,9 @@ router.post('/users/delete', async (req, res) => {
     );
 
     if (result.changes === 0) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         success: false,
-        error: 'Kullanıcı bulunamadı' 
+        error: 'Kullanıcı bulunamadı'
       });
     }
 
@@ -514,10 +514,10 @@ router.post('/users/delete', async (req, res) => {
 
   } catch (error) {
     console.error('❌ Delete user error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       success: false,
       error: 'Kullanıcı silinirken hata oluştu',
-      details: error.message 
+      details: error.message
     });
   }
 });
@@ -529,9 +529,9 @@ router.post('/orders/progress', async (req, res) => {
     console.log(`📊 Progress güncelleme isteği: ${orderId} - ${progress}% - ${status}`);
 
     if (!orderId || progress === undefined) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         success: false,
-        error: 'Sipariş ID ve progress değeri gerekli' 
+        error: 'Sipariş ID ve progress değeri gerekli'
       });
     }
 
@@ -542,7 +542,7 @@ router.post('/orders/progress', async (req, res) => {
 
     // Mevcut progress'i kontrol et (geriye gitmeyi önlemek için)
     const currentOrder = await db.get('SELECT progress FROM orders WHERE id = ?', [orderId]);
-    
+
     if (currentOrder && currentOrder.progress > validProgress) {
       console.log(`⚠️ Progress geriye gidiyor, güncelleme iptal edildi: ${currentOrder.progress}% -> ${validProgress}%`);
       return res.json({
@@ -559,9 +559,9 @@ router.post('/orders/progress', async (req, res) => {
     );
 
     if (result.changes === 0) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         success: false,
-        error: 'Sipariş bulunamadı' 
+        error: 'Sipariş bulunamadı'
       });
     }
 
@@ -577,10 +577,10 @@ router.post('/orders/progress', async (req, res) => {
 
   } catch (error) {
     console.error('❌ Progress update error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       success: false,
       error: 'Progress güncellenirken hata oluştu',
-      details: error.message 
+      details: error.message
     });
   }
 });
@@ -600,9 +600,9 @@ router.post('/orders/start', async (req, res) => {
     );
 
     if (result.changes === 0) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         success: false,
-        error: 'Sipariş bulunamadı' 
+        error: 'Sipariş bulunamadı'
       });
     }
 
@@ -616,9 +616,9 @@ router.post('/orders/start', async (req, res) => {
 
   } catch (error) {
     console.error('❌ Start order error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       success: false,
-      error: 'Sipariş başlatılırken hata oluştu' 
+      error: 'Sipariş başlatılırken hata oluştu'
     });
   }
 });
@@ -630,9 +630,9 @@ router.post('/orders/shipping', async (req, res) => {
     console.log(`📦 Kargo bilgisi güncelleme isteği: ${orderId}`);
 
     if (!orderId || !trackingNumber || !shippingStatus) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         success: false,
-        error: 'Sipariş ID, takip numarası ve kargo durumu gerekli' 
+        error: 'Sipariş ID, takip numarası ve kargo durumu gerekli'
       });
     }
 
@@ -645,26 +645,26 @@ router.post('/orders/shipping', async (req, res) => {
     );
 
     if (!existingOrder) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         success: false,
-        error: 'Sipariş bulunamadı' 
+        error: 'Sipariş bulunamadı'
       });
     }
 
     // Update shipping information
     const result = await db.run(`
-      UPDATE orders SET 
-        shipping_tracking_number = ?, 
-        shipping_status = ?, 
-        shipping_notes = ?, 
-        updated_at = CURRENT_TIMESTAMP 
+      UPDATE orders SET
+        shipping_tracking_number = ?,
+        shipping_status = ?,
+        shipping_notes = ?,
+        updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
     `, [trackingNumber, shippingStatus, shippingNotes, orderId]);
 
     if (result.changes === 0) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         success: false,
-        error: 'Kargo bilgileri güncellenemedi' 
+        error: 'Kargo bilgileri güncellenemedi'
       });
     }
 
@@ -684,9 +684,9 @@ router.post('/orders/shipping', async (req, res) => {
 
   } catch (error) {
     console.error('Shipping update error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       success: false,
-      error: 'Kargo bilgileri güncellenirken hata oluştu' 
+      error: 'Kargo bilgileri güncellenirken hata oluştu'
     });
   }
 });
@@ -732,9 +732,9 @@ router.post('/orders/manual-info', async (req, res) => {
     const result = await db.run(updateQuery, params);
 
     if (result.changes === 0) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         success: false,
-        error: 'Manuel bilgiler güncellenemedi' 
+        error: 'Manuel bilgiler güncellenemedi'
       });
     }
 
@@ -756,9 +756,9 @@ router.post('/orders/manual-info', async (req, res) => {
 
   } catch (error) {
     console.error('Manual info update error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       success: false,
-      error: 'Manuel bilgiler güncellenirken hata oluştu' 
+      error: 'Manuel bilgiler güncellenirken hata oluştu'
     });
   }
 });
@@ -831,10 +831,10 @@ router.post('/orders/manual-info-multiple', async (req, res) => {
 
   } catch (error) {
     console.error('Multiple manual info update error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       success: false,
       error: 'Çoklu manuel bilgiler güncellenirken hata oluştu',
-      details: error.message 
+      details: error.message
     });
   }
 });
@@ -843,9 +843,9 @@ router.post('/orders/manual-info-multiple', async (req, res) => {
 router.post('/payments/create-invoice', async (req, res) => {
   try {
     const { orderId, userId, amount, currency = 'USD' } = req.body;
-    
+
     const db = await getDatabase();
-    
+
     // Create invoice
     const invoiceNumber = `INV-${Date.now()}`;
     const result = await db.run(
@@ -864,9 +864,9 @@ router.post('/payments/create-invoice', async (req, res) => {
 
   } catch (error) {
     console.error('Create invoice error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       success: false,
-      error: 'Fatura oluşturulamadı' 
+      error: 'Fatura oluşturulamadı'
     });
   }
 });
@@ -874,9 +874,9 @@ router.post('/payments/create-invoice', async (req, res) => {
 router.post('/payments/process', async (req, res) => {
   try {
     const { invoiceId, paymentMethod, paymentData } = req.body;
-    
+
     const db = await getDatabase();
-    
+
     // Get invoice
     const invoice = await db.get('SELECT * FROM invoices WHERE id = ?', [invoiceId]);
     if (!invoice) {
@@ -885,7 +885,7 @@ router.post('/payments/process', async (req, res) => {
 
     // Process payment (integrate with actual payment provider)
     const paymentResult = await processPayment(invoice, paymentMethod, paymentData);
-    
+
     if (paymentResult.success) {
       // Update invoice status
       await db.run(
@@ -913,9 +913,9 @@ router.post('/payments/process', async (req, res) => {
 
   } catch (error) {
     console.error('Process payment error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       success: false,
-      error: 'Ödeme işlenirken hata oluştu' 
+      error: 'Ödeme işlenirken hata oluştu'
     });
   }
 });
@@ -938,9 +938,9 @@ router.get('/payments/invoices', async (req, res) => {
 
   } catch (error) {
     console.error('Get invoices error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       success: false,
-      error: 'Faturalar getirilemedi' 
+      error: 'Faturalar getirilemedi'
     });
   }
 });
@@ -949,9 +949,9 @@ router.get('/payments/invoices', async (req, res) => {
 router.post('/subscriptions/create', async (req, res) => {
   try {
     const { userId, planId, interval = 'monthly' } = req.body;
-    
+
     const db = await getDatabase();
-    
+
     // Create subscription
     const result = await db.run(
       `INSERT INTO subscriptions (user_id, plan_id, interval, status, created_at, next_billing_date)
@@ -969,9 +969,9 @@ router.post('/subscriptions/create', async (req, res) => {
 
   } catch (error) {
     console.error('Create subscription error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       success: false,
-      error: 'Abonelik oluşturulamadı' 
+      error: 'Abonelik oluşturulamadı'
     });
   }
 });
@@ -980,7 +980,7 @@ router.post('/subscriptions/create', async (req, res) => {
 router.post('/subscriptions/auto-bill', async (req, res) => {
   try {
     const db = await getDatabase();
-    
+
     // Get subscriptions due for billing
     const dueSubscriptions = await db.all(`
       SELECT s.*, u.email, u.first_name, u.last_name
@@ -997,7 +997,7 @@ router.post('/subscriptions/auto-bill', async (req, res) => {
         // Create invoice for subscription
         const invoiceNumber = `SUB-${subscription.id}-${Date.now()}`;
         const planAmount = getSubscriptionAmount(subscription.plan_id, subscription.interval);
-        
+
         await db.run(
           `INSERT INTO invoices (invoice_number, subscription_id, user_id, amount, currency, status, created_at)
            VALUES (?, ?, ?, ?, 'USD', 'pending', CURRENT_TIMESTAMP)`,
@@ -1028,9 +1028,9 @@ router.post('/subscriptions/auto-bill', async (req, res) => {
 
   } catch (error) {
     console.error('Auto billing error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       success: false,
-      error: 'Otomatik faturalandırma hatası' 
+      error: 'Otomatik faturalandırma hatası'
     });
   }
 });
@@ -1039,7 +1039,7 @@ router.post('/subscriptions/auto-bill', async (req, res) => {
 async function processPayment(invoice, paymentMethod, paymentData) {
   // Simulated payment processing
   // In production, integrate with Stripe, PayPal, etc.
-  
+
   if (paymentMethod === 'stripe') {
     return processStripePayment(invoice, paymentData);
   } else if (paymentMethod === 'paypal') {
@@ -1053,7 +1053,7 @@ async function processStripePayment(invoice, paymentData) {
   try {
     // Stripe integration would go here
     // const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
-    
+
     // Simulated success
     return {
       success: true,
@@ -1068,7 +1068,7 @@ async function processStripePayment(invoice, paymentData) {
 async function processPayPalPayment(invoice, paymentData) {
   try {
     // PayPal integration would go here
-    
+
     // Simulated success
     return {
       success: true,
@@ -1086,7 +1086,7 @@ function getSubscriptionAmount(planId, interval) {
     'pro': { monthly: 59, yearly: 590 },
     'premium': { monthly: 99, yearly: 990 }
   };
-  
+
   return plans[planId]?.[interval] || 29;
 }
 

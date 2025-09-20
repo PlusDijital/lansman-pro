@@ -2708,6 +2708,9 @@ async function submitPasswordChange(userId) {
         if (response.ok) {
             showAlert(data.message || 'Şifre başarıyla değiştirildi!', 'success');
             closePasswordChangeModal();
+            
+            // Refresh users data
+            loadUsersData();
         } else {
             showAlert(data.error || 'Şifre değiştirme başarısız!', 'error');
         }
