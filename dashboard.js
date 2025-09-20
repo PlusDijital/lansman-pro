@@ -788,44 +788,36 @@ function calculateOrderPrice() {
     const commentCountSelect = document.getElementById('commentCount');
     const commentCount = commentCountSelect ? parseInt(commentCountSelect.value) || 5 : 5;
     
-    // Admin ayarlarından güncel fiyatları al
+    // Admin ayarlarını zorla senkronize et
+    syncAdminPricingSettings();
+    
+    // En güncel admin ayarlarını al
     const currentAdminSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
     const currentDashboardSettings = JSON.parse(localStorage.getItem('dashboard-order-settings') || '{}');
     
+    // Her zaman admin ayarlarını prioritize et
+    let activeSettings = currentAdminSettings;
+    if (Object.keys(currentAdminSettings).length === 0 && Object.keys(currentDashboardSettings).length > 0) {
+        activeSettings = currentDashboardSettings;
+    }
+    
     let basePrice = 0;
     
-    // Öncelikle admin panel comment options'dan direkt fiyatı al
-    if (currentAdminSettings.commentOptions && currentAdminSettings.commentOptions.length > 0) {
-        const matchingOption = currentAdminSettings.commentOptions.find(option => option.count === commentCount);
+    // Önce admin panel'den tanımlı comment options'ları kontrol et
+    if (activeSettings.commentOptions && activeSettings.commentOptions.length > 0) {
+        const matchingOption = activeSettings.commentOptions.find(option => option.count === commentCount);
         if (matchingOption) {
-            basePrice = matchingOption.price;
+            basePrice = parseFloat(matchingOption.price) || 0;
             console.log(`💰 Admin panel özel fiyat kullanıldı: ${commentCount} yorum = $${basePrice}`);
         }
     }
     
-    // Dashboard settings'den de kontrol et
-    if (basePrice === 0 && currentDashboardSettings.commentOptions && currentDashboardSettings.commentOptions.length > 0) {
-        const matchingOption = currentDashboardSettings.commentOptions.find(option => option.count === commentCount);
-        if (matchingOption) {
-            basePrice = matchingOption.price;
-            console.log(`💰 Dashboard özel fiyat kullanıldı: ${commentCount} yorum = $${basePrice}`);
-        }
-    }
-    
-    // Eğer özel fiyat bulunamazsa fallback hesaplama
+    // Eğer comment options'da bulunamazsa per comment price ile hesapla
     if (basePrice === 0) {
-        // En güncel ayarları belirle
-        let activeSettings = currentAdminSettings;
-        if (currentAdminSettings.lastUpdated && currentDashboardSettings.lastUpdated) {
-            activeSettings = new Date(currentAdminSettings.lastUpdated) > new Date(currentDashboardSettings.lastUpdated) 
-                ? currentAdminSettings : currentDashboardSettings;
-        } else if (!currentAdminSettings.lastUpdated && currentDashboardSettings.lastUpdated) {
-            activeSettings = currentDashboardSettings;
-        }
-
-        const perCommentPrice = activeSettings.perCommentPrice || window.adminPerCommentPrice || 8.0;
+        const perCommentPrice = parseFloat(activeSettings.perCommentPrice) || 
+                                parseFloat(window.adminPerCommentPrice) || 8.0;
         basePrice = commentCount * perCommentPrice;
-        console.log(`💰 Fallback fiyat hesaplama: ${commentCount} yorum × $${perCommentPrice} = $${basePrice}`);
+        console.log(`💰 Per comment fiyat hesaplama: ${commentCount} yorum × $${perCommentPrice} = $${basePrice}`);
     }
     
     let totalPrice = basePrice;
@@ -835,27 +827,25 @@ function calculateOrderPrice() {
     const taxFreeTotal = commentCount * taxFreePerComment;
     totalPrice += taxFreeTotal;
     
-    console.log(`🏷️ Tax Free eklendi: ${commentCount} × $${taxFreePerComment} = $${taxFreeTotal}`);
+    console.log(`🏷️ Tax Free eklendi: ${commentCount} × $${taxFreePerComment} = $${taxFreeTotal}, Yeni toplam: $${totalPrice}`);
     
-    // Admin ayarlarından indirim oranlarını al
+    // İndirim hesaplama - admin ayarlarından al
     const discountRates = activeSettings.discountRates || window.adminDiscountRates || {
         fifteen: 5,
         twentyFive: 10,
         thirty: 15
     };
     
-    // İndirimler - Admin ayarlarına göre (Tax Free dahil toplam üzerinden)
     let discount = 0;
     if (commentCount >= 30) {
         discount = totalPrice * (discountRates.thirty / 100);
+        console.log(`🎯 30+ yorum indirimi: %${discountRates.thirty} = $${discount.toFixed(2)}`);
     } else if (commentCount >= 25) {
         discount = totalPrice * (discountRates.twentyFive / 100);
+        console.log(`🎯 25+ yorum indirimi: %${discountRates.twentyFive} = $${discount.toFixed(2)}`);
     } else if (commentCount >= 15) {
         discount = totalPrice * (discountRates.fifteen / 100);
-    }
-    
-    if (discount > 0) {
-        console.log(`🎯 İndirim uygulandı: %${discountRates.fifteen || discountRates.twentyFive || discountRates.thirty} = $${discount.toFixed(2)}`);
+        console.log(`🎯 15+ yorum indirimi: %${discountRates.fifteen} = $${discount.toFixed(2)}`);
     }
     
     totalPrice -= discount;
@@ -864,27 +854,35 @@ function calculateOrderPrice() {
     const productPriceInput = document.getElementById('productPriceInput');
     const productPrice = productPriceInput ? parseFloat(productPriceInput.value) || 0 : 0;
     
-    // Teslimat ücreti - Admin ayarlarından al
+    // Teslimat ücreti hesaplama
     let deliveryPrice = 0;
+    const currentDelivery = selectedDelivery || '3days';
     
     if (activeSettings.deliveryOptions && activeSettings.deliveryOptions.length > 0) {
         const selectedDeliveryOption = activeSettings.deliveryOptions.find(option => 
-            option.value === selectedDelivery
+            option.value === currentDelivery
         );
         if (selectedDeliveryOption) {
-            deliveryPrice = selectedDeliveryOption.price || 0;
+            deliveryPrice = parseFloat(selectedDeliveryOption.price) || 0;
             console.log(`🚚 Admin teslimat fiyatı: ${selectedDeliveryOption.name} = $${deliveryPrice}`);
         }
     } else {
-        // Fallback - eski sistem
-        if (selectedDelivery === '24h' || selectedDelivery === '24hours') {
+        // Fallback teslimat fiyatları
+        if (currentDelivery === '24h' || currentDelivery === '24hours') {
             deliveryPrice = 20;
         }
         console.log(`🚚 Varsayılan teslimat fiyatı: $${deliveryPrice}`);
     }
     
     const finalPrice = totalPrice + productPrice + deliveryPrice;
-    console.log(`💵 Toplam fiyat: $${totalPrice.toFixed(2)} + $${productPrice} + $${deliveryPrice} = $${finalPrice.toFixed(2)}`);
+    
+    console.log(`💵 GÜNCEL FİYAT HESAPLAMA:
+        Base Price: $${basePrice}
+        Tax Free: $${taxFreeTotal} 
+        İndirim: -$${discount.toFixed(2)}
+        Ürün Fiyatı: $${productPrice}
+        Teslimat: $${deliveryPrice}
+        TOPLAM: $${finalPrice.toFixed(2)}`);
     
     return finalPrice.toFixed(2);
 }
@@ -893,70 +891,74 @@ function updatePriceDisplay() {
     const commentCountSelect = document.getElementById('commentCount');
     const commentCount = commentCountSelect ? parseInt(commentCountSelect.value) || 5 : 5;
     
-    // Admin ayarlarından güncel fiyatları al
+    // Admin ayarlarını zorla senkronize et
+    syncAdminPricingSettings();
+    
+    // En güncel admin ayarlarını al
     const currentAdminSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
     const currentDashboardSettings = JSON.parse(localStorage.getItem('dashboard-order-settings') || '{}');
     
-    // Admin panelde tanımlı yorum seçeneklerini kontrol et
-    let perCommentPrice = 8.0; // Default
-    
-    // Öncelikle comment options'dan direkt fiyatı al
-    if (currentAdminSettings.commentOptions && currentAdminSettings.commentOptions.length > 0) {
-        const matchingOption = currentAdminSettings.commentOptions.find(option => option.count === commentCount);
-        if (matchingOption) {
-            // Admin panelde bu yorum sayısı için özel fiyat tanımlanmış
-            const basePrice = matchingOption.price;
-            const taxFreePrice = commentCount * 1.25; // Tax Free - Her yorum için $1.25
-            const basePriceWithTax = basePrice + taxFreePrice;
-            
-            console.log(`💰 Admin panel özel fiyat kullanıldı: ${commentCount} yorum = $${basePrice} + $${taxFreePrice} Tax Free = $${basePriceWithTax}`);
-            
-            updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, basePriceWithTax);
-            return;
-        }
+    // Her zaman admin ayarlarını prioritize et
+    let activeSettings = currentAdminSettings;
+    if (Object.keys(currentAdminSettings).length === 0 && Object.keys(currentDashboardSettings).length > 0) {
+        activeSettings = currentDashboardSettings;
     }
     
-    // Dashboard settings'den de kontrol et
-    if (currentDashboardSettings.commentOptions && currentDashboardSettings.commentOptions.length > 0) {
-        const matchingOption = currentDashboardSettings.commentOptions.find(option => option.count === commentCount);
+    let basePrice = 0;
+    let perCommentPrice = 8.0; // Default fallback
+    
+    console.log(`🔄 FİYAT GÜNCELLEME - ${commentCount} yorum için hesaplama başlıyor...`);
+    console.log(`📊 Admin ayarları:`, activeSettings);
+    
+    // Önce admin panel comment options'ları kontrol et
+    if (activeSettings.commentOptions && activeSettings.commentOptions.length > 0) {
+        const matchingOption = activeSettings.commentOptions.find(option => option.count === commentCount);
         if (matchingOption) {
-            const basePrice = matchingOption.price;
+            basePrice = parseFloat(matchingOption.price) || 0;
+            console.log(`💰 Admin panel özel fiyat bulundu: ${commentCount} yorum = $${basePrice}`);
+            
             const taxFreePrice = commentCount * 1.25;
             const basePriceWithTax = basePrice + taxFreePrice;
             
-            console.log(`💰 Dashboard özel fiyat kullanıldı: ${commentCount} yorum = $${basePrice} + $${taxFreePrice} Tax Free = $${basePriceWithTax}`);
-            
-            updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, basePriceWithTax);
+            updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, basePriceWithTax, matchingOption.price);
             return;
         }
     }
     
-    // En güncel ayarları belirle (fallback)
-    let activeSettings = currentAdminSettings;
-    if (currentAdminSettings.lastUpdated && currentDashboardSettings.lastUpdated) {
-        activeSettings = new Date(currentAdminSettings.lastUpdated) > new Date(currentDashboardSettings.lastUpdated) 
-            ? currentAdminSettings : currentDashboardSettings;
-    } else if (!currentAdminSettings.lastUpdated && currentDashboardSettings.lastUpdated) {
-        activeSettings = currentDashboardSettings;
-    }
-
-    // Admin ayarlarından yorum başına fiyatı al (fallback hesaplama)
-    perCommentPrice = activeSettings.perCommentPrice || window.adminPerCommentPrice || 8.0;
-    const basePrice = commentCount * perCommentPrice;
-    const taxFreePrice = commentCount * 1.25; // Tax Free - Her yorum için $1.25
+    // Comment options'da bulunamazsa per comment price ile hesapla
+    perCommentPrice = parseFloat(activeSettings.perCommentPrice) || 
+                     parseFloat(window.adminPerCommentPrice) || 8.0;
+    basePrice = commentCount * perCommentPrice;
+    
+    console.log(`💰 Per comment hesaplama: ${commentCount} yorum × $${perCommentPrice} = $${basePrice}`);
+    
+    const taxFreePrice = commentCount * 1.25;
     const basePriceWithTax = basePrice + taxFreePrice;
     
-    console.log(`💰 Fallback fiyat hesaplama: ${commentCount} yorum × $${perCommentPrice} = $${basePrice} + $${taxFreePrice} Tax Free`);
-    
-    updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, basePriceWithTax);
+    updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, basePriceWithTax, perCommentPrice);
 }
 
-function updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, basePriceWithTax) {
-
+function updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, basePriceWithTax, perCommentPrice) {
     const productPriceInput = document.getElementById('productPriceInput');
     const productPrice = productPriceInput ? parseFloat(productPriceInput.value) || 0 : 0;
     const totalPrice = parseFloat(calculateOrderPrice());
-    const deliveryPrice = (selectedDelivery === '24h' || selectedDelivery === '24hours') ? 20 : 0;
+    
+    // Teslimat fiyatını dinamik olarak al
+    const currentAdminSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
+    let deliveryPrice = 0;
+    const currentDelivery = selectedDelivery || '3days';
+    
+    if (currentAdminSettings.deliveryOptions && currentAdminSettings.deliveryOptions.length > 0) {
+        const selectedDeliveryOption = currentAdminSettings.deliveryOptions.find(option => 
+            option.value === currentDelivery
+        );
+        if (selectedDeliveryOption) {
+            deliveryPrice = parseFloat(selectedDeliveryOption.price) || 0;
+        }
+    } else {
+        deliveryPrice = (currentDelivery === '24h' || currentDelivery === '24hours') ? 20 : 0;
+    }
+    
     const discount = basePriceWithTax - (totalPrice - productPrice - deliveryPrice);
     
     // Fiyat elemanlarını güncelle
@@ -968,9 +970,10 @@ function updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, baseP
     const deliveryPriceElement = document.getElementById('deliveryPrice');
     const totalPriceElement = document.getElementById('totalPrice');
     
-    // Base price ve Tax Free etiketlerini ayrı ayrı güncelle
+    // Base price etiketini güncel fiyat ile güncelle
     if (basePriceLabelElement) {
-        basePriceLabelElement.textContent = `Yorum Ücreti (${commentCount} yorum × $${perCommentPrice.toFixed(2)})`;
+        const displayPrice = perCommentPrice || (basePrice / commentCount);
+        basePriceLabelElement.textContent = `Yorum Ücreti (${commentCount} yorum × $${displayPrice.toFixed(2)})`;
     }
     
     if (basePriceElement) {
@@ -989,6 +992,7 @@ function updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, baseP
         taxFreePriceElement.textContent = `$${taxFreePrice.toFixed(2)}`;
     }
     
+    // İndirim gösterimi
     if (discount > 0 && discountRow && discountPriceElement) {
         discountRow.style.display = 'flex';
         discountPriceElement.textContent = `-$${discount.toFixed(2)}`;
@@ -1013,6 +1017,13 @@ function updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, baseP
     if (totalPriceDisplay) {
         totalPriceDisplay.textContent = `$${totalPrice}`;
     }
+    
+    console.log(`🎨 FİYAT GÖRÜNÜMÜ GÜNCELLENDİ:
+        Base: $${basePrice.toFixed(2)} (${commentCount} × $${(perCommentPrice || basePrice/commentCount).toFixed(2)})
+        Tax Free: $${taxFreePrice.toFixed(2)}
+        Ürün: $${productPrice.toFixed(2)}
+        Teslimat: $${deliveryPrice.toFixed(2)}
+        TOPLAM: $${totalPrice}`);
 }
 
 function setupPriceCalculation() {
