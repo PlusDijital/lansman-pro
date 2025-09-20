@@ -1,6 +1,10 @@
 // Multi-language support system
-if (typeof window !== 'undefined' && typeof window.LANGUAGES === 'undefined') {
-    window.LANGUAGES = {
+if (typeof window !== 'undefined') {
+    // Prevent redeclaration if already exists
+    if (typeof window.LANGUAGES !== 'undefined') {
+        console.log('⚠️ LANGUAGES already defined, skipping redeclaration');
+    } else {
+        window.LANGUAGES = {
     tr: {
         // Header
         login: 'Giriş Yap',
@@ -514,8 +518,8 @@ function redirectToLanguage(langCode) {
     window.location.href = newURL;
 }
 
-// End of LANGUAGES object
-    };
+}; // End of LANGUAGES object
+    }
 }
 
 // Export functions for global use
