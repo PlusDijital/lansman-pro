@@ -315,12 +315,12 @@
                         <div class="form-group">
                             <label class="form-label">Teslimat Süresi</label>
                             <div class="delivery-options">
-                                <div class="delivery-option">
+                                <div class="delivery-option" data-delivery="24hours">
                                     <input type="radio" name="delivery" value="24h" id="delivery24">
                                     <label for="delivery24">24 Saat</label>
                                     <span class="delivery-price">+$20</span>
                                 </div>
-                                <div class="delivery-option">
+                                <div class="delivery-option" data-delivery="3days">
                                     <input type="radio" name="delivery" value="3days" id="delivery3" checked>
                                     <label for="delivery3">1-7 Gün</label>
                                     <span class="delivery-price">Standart</span>
@@ -331,12 +331,12 @@
                         <!-- Price Summary -->
                         <div class="price-summary">
                             <div class="price-row">
-                                <span>Yorum Ücreti (5 yorum × $8)</span>
+                                <span id="basePriceLabel">Yorum Ücreti (5 yorum × $8)</span>
                                 <span id="basePrice">$40</span>
                             </div>
                             <div class="price-row" id="discountRow" style="display: none;">
                                 <span>İndirim</span>
-                                <span id="discountPrice" style="color: #00d4aa;">$0</span>
+                                <span id="discountPrice" style="color: #00d4aa;">-$0</span>
                             </div>
                             <div class="price-row">
                                 <span>Teslimat Ücreti</span>
@@ -548,16 +548,8 @@
 
                 <!-- Orders List -->
                 <div class="orders-container">
-                    <div class="empty-orders">
-                        <div class="empty-icon">
-                            <i class="fas fa-shopping-cart"></i>
-                        </div>
-                        <h3>Henüz siparişiniz yok</h3>
-                        <p>İlk siparişinizi vererek başlayın!</p>
-                        <button class="btn btn-primary" data-section="rating-maker">
-                            <i class="fas fa-plus"></i>
-                            İlk Siparişimi Ver
-                        </button>
+                    <div class="orders-list" id="orders-list">
+                        <!-- Orders will be dynamically loaded here -->
                     </div>
                 </div>
             </section>

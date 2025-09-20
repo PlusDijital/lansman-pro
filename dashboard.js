@@ -422,7 +422,22 @@ function setupRatingSelector() {
 
 function setupDeliverySelector() {
     const deliveryOptions = document.querySelectorAll('.delivery-option');
+    const deliveryRadios = document.querySelectorAll('input[name="delivery"]');
 
+    // Radio button değişikliklerini dinle
+    deliveryRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.checked) {
+                selectedDelivery = this.value;
+                console.log('Delivery selected:', selectedDelivery);
+                
+                // Fiyatı güncelle
+                updatePriceDisplay();
+            }
+        });
+    });
+
+    // Eğer delivery options elementleri varsa onları da dinle
     deliveryOptions.forEach(option => {
         option.addEventListener('click', function() {
             // Remove active from all
@@ -434,9 +449,23 @@ function setupDeliverySelector() {
             // Update selected delivery
             selectedDelivery = this.getAttribute('data-delivery');
 
+            // Radyo butonunu da güncelle
+            const radioValue = selectedDelivery === '24hours' ? '24h' : selectedDelivery;
+            const targetRadio = document.querySelector(`input[value="${radioValue}"]`);
+            if (targetRadio) {
+                targetRadio.checked = true;
+            }
+
             console.log('Delivery selected:', selectedDelivery);
+            updatePriceDisplay();
         });
     });
+
+    // Varsayılan değeri ayarla
+    const defaultRadio = document.querySelector('input[name="delivery"]:checked');
+    if (defaultRadio) {
+        selectedDelivery = defaultRadio.value === '24h' ? '24hours' : defaultRadio.value;
+    }
 }
 
 function setupPhotoUpload() {
@@ -556,6 +585,18 @@ async function submitOrder() {
             return;
         }
 
+        // URL formatını kontrol et
+        if (!isValidUrl(productUrl)) {
+            showAlert('Lütfen geçerli bir URL girin!', 'error');
+            return;
+        }
+
+        // Delivery seçimini kontrol et
+        const deliveryRadio = document.querySelector('input[name="delivery"]:checked');
+        const finalDeliveryOption = deliveryRadio ? 
+            (deliveryRadio.value === '24h' ? '24hours' : deliveryRadio.value) : 
+            selectedDelivery || '3days';
+
         // Prepare order data
         const orderData = {
             platform: selectedPlatform,
@@ -564,11 +605,12 @@ async function submitOrder() {
             keywords: document.getElementById('keywords').value,
             rating: selectedRating,
             commentCount: parseInt(document.getElementById('commentCount').value) || 5,
-            deliveryOption: selectedDelivery,
-            totalPrice: calculateOrderPrice(),
+            deliveryOption: finalDeliveryOption,
+            totalPrice: parseFloat(calculateOrderPrice()),
             uploadedImages: uploadedPhotos
         };
 
+        console.log('📦 Submitting order:', orderData);
         showAlert('Sipariş gönderiliyor...', 'info');
 
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
@@ -584,6 +626,7 @@ async function submitOrder() {
         const result = await response.json();
 
         if (response.ok) {
+            console.log('✅ Order created successfully:', result.order);
             showAlert('Sipariş başarıyla oluşturuldu!', 'success');
 
             // LocalStorage'a da ekle (admin panel sync için)
@@ -591,10 +634,19 @@ async function submitOrder() {
             userOrders.unshift(result.order);
             localStorage.setItem('userOrders', JSON.stringify(userOrders));
 
-            // Admin panel'e sinyali gönder
+            // Admin panel sync için sinyal gönder
             localStorage.setItem('admin-order-sync', JSON.stringify({
                 action: 'order-created',
                 order: result.order,
+                timestamp: Date.now()
+            }));
+
+            // Admin panel'e progress update sinyali de gönder
+            localStorage.setItem('admin-progress-update', JSON.stringify({
+                action: 'order-progress',
+                orderId: result.order.id,
+                progress: 0,
+                status: 'pending',
                 timestamp: Date.now()
             }));
 
@@ -606,48 +658,129 @@ async function submitOrder() {
 
             resetRatingForm();
 
-            // Refresh orders if on orders page
-            if (currentSection === 'orders') {
-                loadOrdersData();
-            }
+            // Dashboard'ı güncelle
+            setTimeout(() => {
+                updateDashboardStats();
+                if (currentSection === 'orders') {
+                    loadOrdersData();
+                }
+            }, 500);
 
-            // Update dashboard stats
-            updateDashboardStats();
+            // Otomatik olarak siparişler sayfasına git
+            setTimeout(() => {
+                showSection('orders');
+                const ordersNavItem = document.querySelector('[data-section="orders"]');
+                if (ordersNavItem) {
+                    const allNavItems = document.querySelectorAll('.nav-item');
+                    updateActiveNavItem(ordersNavItem, allNavItems);
+                }
+            }, 1500);
 
         } else {
+            console.error('❌ Order submission failed:', result);
             showAlert(result.error || 'Sipariş oluşturulamadı!', 'error');
         }
 
     } catch (error) {
-        console.error('Order submission error:', error);
+        console.error('❌ Order submission error:', error);
         showAlert('Sipariş gönderilirken hata oluştu!', 'error');
     }
 }
 
-function calculateOrderPrice() {
-    const commentCountInput = document.getElementById('commentCount');
-    const commentCount = commentCountInput ? parseInt(commentCountInput.value) || 5 : 5;
-    const basePrice = 2.99;
-    const deliveryMultiplier = selectedDelivery === '24hours' ? 1.5 :
-                             selectedDelivery === '3days' ? 1.0 : 0.8;
+function isValidUrl(string) {
+    try {
+        new URL(string);
+        return true;
+    } catch (_) {
+        return false;
+    }
+}
 
-    return (commentCount * basePrice * deliveryMultiplier).toFixed(2);
+function calculateOrderPrice() {
+    const commentCountSelect = document.getElementById('commentCount');
+    const commentCount = commentCountSelect ? parseInt(commentCountSelect.value) || 5 : 5;
+    
+    // Yorum başına $8 (yeni fiyat yapısı)
+    const basePrice = 8.0;
+    let totalPrice = commentCount * basePrice;
+    
+    // İndirimler
+    let discount = 0;
+    if (commentCount >= 30) {
+        discount = totalPrice * 0.15; // %15 indirim
+    } else if (commentCount >= 25) {
+        discount = totalPrice * 0.10; // %10 indirim
+    } else if (commentCount >= 15) {
+        discount = totalPrice * 0.05; // %5 indirim
+    }
+    
+    totalPrice -= discount;
+    
+    // Teslimat ücreti
+    let deliveryPrice = 0;
+    if (selectedDelivery === '24h' || selectedDelivery === '24hours') {
+        deliveryPrice = 20; // Express teslimat +$20
+    }
+    
+    return (totalPrice + deliveryPrice).toFixed(2);
+}
+
+function updatePriceDisplay() {
+    const commentCountSelect = document.getElementById('commentCount');
+    const commentCount = commentCountSelect ? parseInt(commentCountSelect.value) || 5 : 5;
+    
+    const basePrice = commentCount * 8;
+    const totalPrice = parseFloat(calculateOrderPrice());
+    const deliveryPrice = (selectedDelivery === '24h' || selectedDelivery === '24hours') ? 20 : 0;
+    const discount = basePrice - (totalPrice - deliveryPrice);
+    
+    // Fiyat elemanlarını güncelle
+    const basePriceElement = document.getElementById('basePrice');
+    const discountRow = document.getElementById('discountRow');
+    const discountPriceElement = document.getElementById('discountPrice');
+    const deliveryPriceElement = document.getElementById('deliveryPrice');
+    const totalPriceElement = document.getElementById('totalPrice');
+    
+    if (basePriceElement) {
+        basePriceElement.textContent = `$${basePrice}`;
+    }
+    
+    if (discount > 0 && discountRow && discountPriceElement) {
+        discountRow.style.display = 'flex';
+        discountPriceElement.textContent = `-$${discount.toFixed(2)}`;
+    } else if (discountRow) {
+        discountRow.style.display = 'none';
+    }
+    
+    if (deliveryPriceElement) {
+        deliveryPriceElement.textContent = deliveryPrice > 0 ? `+$${deliveryPrice}` : '$0';
+    }
+    
+    if (totalPriceElement) {
+        totalPriceElement.textContent = `$${totalPrice}`;
+    }
+    
+    // Dashboard'daki toplam fiyat göstergesini de güncelle
+    const totalPriceDisplay = document.getElementById('totalPriceDisplay');
+    if (totalPriceDisplay) {
+        totalPriceDisplay.textContent = `$${totalPrice}`;
+    }
 }
 
 function setupPriceCalculation() {
-    const commentCountInput = document.getElementById('commentCount');
-    const totalPriceDisplay = document.getElementById('totalPriceDisplay');
+    const commentCountSelect = document.getElementById('commentCount');
+    const deliveryRadios = document.querySelectorAll('input[name="delivery"]');
 
-    if (commentCountInput && totalPriceDisplay) {
-        const updatePrice = () => {
-            const calculatedPrice = calculateOrderPrice();
-            totalPriceDisplay.textContent = `$${calculatedPrice}`;
-        };
-
-        commentCountInput.addEventListener('input', updatePrice);
-        // Initial price calculation
-        updatePrice();
+    if (commentCountSelect) {
+        commentCountSelect.addEventListener('change', updatePriceDisplay);
     }
+
+    deliveryRadios.forEach(radio => {
+        radio.addEventListener('change', updatePriceDisplay);
+    });
+
+    // Initial price calculation
+    setTimeout(updatePriceDisplay, 100);
 }
 
 function resetRatingForm() {
@@ -841,20 +974,50 @@ async function loadOrdersData() {
 }
 
 function displayOrders(orders) {
-    const ordersContainer = document.getElementById('orders-list');
-    if (!ordersContainer) return;
+    let ordersContainer = document.getElementById('orders-list');
+    
+    // Eğer container yoksa oluştur
+    if (!ordersContainer) {
+        const ordersSection = document.getElementById('orders');
+        const ordersContainerParent = ordersSection.querySelector('.orders-container');
+        
+        if (ordersContainerParent) {
+            // Mevcut empty-orders div'ini kaldır
+            const emptyOrders = ordersContainerParent.querySelector('.empty-orders');
+            if (emptyOrders) {
+                emptyOrders.remove();
+            }
+            
+            // Yeni orders-list container'ı oluştur
+            ordersContainer = document.createElement('div');
+            ordersContainer.id = 'orders-list';
+            ordersContainer.className = 'orders-list';
+            ordersContainerParent.appendChild(ordersContainer);
+        } else {
+            console.error('❌ Orders container parent not found');
+            return;
+        }
+    }
 
     if (orders.length === 0) {
         ordersContainer.innerHTML = `
             <div class="empty-state">
-                <i class="fas fa-shopping-cart"></i>
+                <div class="empty-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
                 <h3>Henüz sipariş yok</h3>
                 <p>İlk siparişinizi oluşturmak için "Yorum & Rating Yap" bölümüne gidin</p>
+                <button class="btn btn-primary" data-section="rating-maker" onclick="showSection('rating-maker')">
+                    <i class="fas fa-plus"></i>
+                    İlk Siparişimi Ver
+                </button>
             </div>
         `;
         return;
     }
 
+    console.log('📦 Displaying', orders.length, 'orders');
+    
     ordersContainer.innerHTML = orders.map(order => `
         <div class="order-card" data-order-id="${order.id}">
             <div class="order-header">
@@ -881,8 +1044,18 @@ function displayOrders(orders) {
                 </div>
                 <div class="detail-item">
                     <span class="label">Tarih:</span>
-                    <span class="value">${new Date(order.created_at).toLocaleDateString('tr-TR')}</span>
+                    <span class="value">${new Date(order.created_at || order.timestamp).toLocaleDateString('tr-TR')}</span>
                 </div>
+                ${order.product_url ? `
+                <div class="detail-item">
+                    <span class="label">URL:</span>
+                    <span class="value">
+                        <a href="${order.product_url}" target="_blank" class="order-url">
+                            ${order.product_url.substring(0, 50)}...
+                        </a>
+                    </span>
+                </div>
+                ` : ''}
             </div>
             <div class="order-progress">
                 <div class="progress-info">
@@ -893,8 +1066,33 @@ function displayOrders(orders) {
                     <div class="progress-fill" style="width: ${order.progress || 0}%"></div>
                 </div>
             </div>
+            <div class="order-actions">
+                <button class="btn btn-outline btn-small" onclick="viewOrderDetails('${order.id}')">
+                    <i class="fas fa-eye"></i>
+                    Detaylar
+                </button>
+                ${order.status === 'pending' ? `
+                <button class="btn btn-outline btn-small" onclick="cancelOrder('${order.id}')">
+                    <i class="fas fa-times"></i>
+                    İptal Et
+                </button>
+                ` : ''}
+            </div>
         </div>
     `).join('');
+}
+
+function viewOrderDetails(orderId) {
+    console.log('📋 Viewing order details for:', orderId);
+    showAlert(`Sipariş #${orderId} detayları gösteriliyor...`, 'info');
+}
+
+function cancelOrder(orderId) {
+    if (confirm('Bu siparişi iptal etmek istediğinizden emin misiniz?')) {
+        console.log('❌ Cancelling order:', orderId);
+        showAlert(`Sipariş #${orderId} iptal ediliyor...`, 'warning');
+        // TODO: Implement order cancellation
+    }
 }
 
 function getStatusText(status) {
