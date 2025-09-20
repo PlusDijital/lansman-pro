@@ -23,6 +23,8 @@ class OneSignalService {
                 "tr": `Sipariş #${order.id} başarıyla oluşturuldu! ${order.comment_count} yorum ${order.platform?.toUpperCase()} platformu için işleme alındı.`,
                 "en": `Order #${order.id} created successfully! ${order.comment_count} comments for ${order.platform?.toUpperCase()} platform.`
             },
+            default_title: "🎉 Sipariş Alındı!",
+            default_message: `Sipariş başarıyla oluşturuldu ve işleme alındı!`,
             data: {
                 orderId: order.id,
                 platform: order.platform,
@@ -204,6 +206,8 @@ class OneSignalService {
                 "tr": "Sistemimiz aktif ve çalışıyor! Siparişlerinizde bildirimleri alacaksınız.",
                 "en": "Our system is active! You'll receive notifications for your orders."
             },
+            default_title: "🎉 Revumesh'e Hoş Geldiniz!",
+            default_message: "Sistemimiz aktif ve çalışıyor! Siparişlerinizde bildirimleri alacaksınız.",
             data: {
                 type: 'welcome_test',
                 test: true
@@ -237,6 +241,8 @@ class OneSignalService {
                 "tr": "Mükemmel! Artık sipariş güncellemelerinizi anında alacaksınız. İlk siparişinizi vererek başlayın!",
                 "en": "Perfect! You'll now receive instant order updates. Start by placing your first order!"
             },
+            default_title: "🔔 Bildirimler Aktif!",
+            default_message: "Mükemmel! Artık sipariş güncellemelerinizi anında alacaksınız. İlk siparişinizi vererek başlayın!",
             data: {
                 type: 'dashboard_welcome',
                 dashboard: true
@@ -310,6 +316,7 @@ function initializeOneSignal() {
                 allowLocalhostAsSecureOrigin: true,
                 serviceWorkerParam: { scope: '/' },
                 serviceWorkerPath: 'OneSignalSDKWorker.js',
+                defaultLanguageCode: 'tr', // Varsayılan dil Türkçe
                 promptOptions: {
                     slidedown: {
                         prompts: [
