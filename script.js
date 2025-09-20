@@ -950,62 +950,91 @@ function updateLiveStatsData(liveStats) {
             if (!document.getElementById('pushTestBtn')) {
                 const testButton = document.createElement('button');
                 testButton.id = 'pushTestBtn';
-                testButton.className = 'btn btn-outline btn-small';
+                testButton.className = 'btn btn-outline';
                 testButton.style.marginLeft = '10px';
                 testButton.innerHTML = '<i class="fas fa-bell"></i> Push Test';
-                testButton.onclick = testPushNotification;
+                
+                // Event listener ekle
+                testButton.addEventListener('click', testPushNotification);
                 heroButtons.appendChild(testButton);
+                console.log('✅ Push test button added to hero section');
             }
         }
     }
 
     // Test push bildirimi gönder
     async function testPushNotification() {
+        console.log('🔔 Push test button clicked');
         const testBtn = document.getElementById('pushTestBtn');
-        if (!testBtn) return;
+        if (!testBtn) {
+            console.error('❌ Push test button not found');
+            return;
+        }
 
         try {
             testBtn.disabled = true;
             testBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Gönderiliyor...';
 
-            // OneSignal hazır mı kontrol et
+            // OneSignal service kontrol et
+            if (!window.oneSignalService) {
+                console.error('❌ OneSignal service not found');
+                throw new Error('OneSignal servisi bulunamadı');
+            }
+
+            // OneSignal SDK kontrol et
             if (typeof OneSignal === 'undefined') {
+                console.error('❌ OneSignal SDK not loaded');
                 throw new Error('OneSignal henüz yüklenmedi');
             }
 
-            // Kullanıcı abone mi kontrol et
-            const isSubscribed = await OneSignal.getNotificationPermission();
-            if (isSubscribed !== 'granted') {
-                // İzin iste
-                await OneSignal.showSlidedownPrompt();
-                testBtn.innerHTML = '<i class="fas fa-bell"></i> Push Test';
-                testBtn.disabled = false;
-                return;
-            }
+            // Notification permission kontrol et
+            const permission = await OneSignal.getNotificationPermission();
+            console.log('🔔 Notification permission:', permission);
 
-            // Test bildirimi gönder
-            if (window.oneSignalService) {
-                const result = await window.oneSignalService.sendTestNotification();
-                if (result.success) {
-                    testBtn.innerHTML = '<i class="fas fa-check"></i> Gönderildi!';
-                    testBtn.style.backgroundColor = '#00d4aa';
-                    setTimeout(() => {
-                        testBtn.innerHTML = '<i class="fas fa-bell"></i> Push Test';
-                        testBtn.style.backgroundColor = '';
-                        testBtn.disabled = false;
-                    }, 3000);
-                } else {
-                    throw new Error('Bildirim gönderilemedi');
+            if (permission !== 'granted') {
+                console.log('🔔 Requesting notification permission...');
+                await OneSignal.showSlidedownPrompt();
+                
+                // Permission tekrar kontrol et
+                const newPermission = await OneSignal.getNotificationPermission();
+                if (newPermission !== 'granted') {
+                    throw new Error('Bildirim izni verilmedi');
                 }
             }
 
+            // Test bildirimi gönder
+            console.log('📤 Sending test notification...');
+            const result = await window.oneSignalService.sendTestNotification();
+            console.log('📤 Notification result:', result);
+
+            if (result.success) {
+                testBtn.innerHTML = '<i class="fas fa-check"></i> Gönderildi!';
+                testBtn.style.backgroundColor = '#00d4aa';
+                testBtn.style.color = 'white';
+                
+                setTimeout(() => {
+                    testBtn.innerHTML = '<i class="fas fa-bell"></i> Push Test';
+                    testBtn.style.backgroundColor = '';
+                    testBtn.style.color = '';
+                    testBtn.disabled = false;
+                }, 3000);
+            } else {
+                throw new Error('Bildirim gönderilemedi: ' + (result.error?.message || 'Bilinmeyen hata'));
+            }
+
         } catch (error) {
-            console.error('Push test hatası:', error);
+            console.error('❌ Push test hatası:', error);
             testBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Hata!';
             testBtn.style.backgroundColor = '#e74c3c';
+            testBtn.style.color = 'white';
+            
+            // Hata mesajını kullanıcıya göster
+            alert('Push test hatası: ' + error.message);
+            
             setTimeout(() => {
                 testBtn.innerHTML = '<i class="fas fa-bell"></i> Push Test';
                 testBtn.style.backgroundColor = '';
+                testBtn.style.color = '';
                 testBtn.disabled = false;
             }, 3000);
         }

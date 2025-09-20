@@ -225,6 +225,7 @@ class OneSignalService {
 
 // Global instance oluştur
 window.oneSignalService = new OneSignalService();
+console.log('✅ OneSignal service instance created');
 
 // OneSignal initialization - sadece HTTPS'de çalışır
 function initializeOneSignal() {
@@ -234,6 +235,14 @@ function initializeOneSignal() {
     const isProduction = window.location.hostname === 'revumesh.com' || 
                         window.location.hostname.includes('replit.dev') ||
                         window.location.hostname.includes('replit.app');
+
+    console.log('🔔 OneSignal initialization:', {
+        isHTTPS,
+        isLocalhost,
+        isProduction,
+        protocol: window.location.protocol,
+        hostname: window.location.hostname
+    });
 
     if (!isHTTPS && !isLocalhost) {
         console.log('⚠️ OneSignal sadece HTTPS üzerinde çalışır, production deployment sonrası aktif olacak');
