@@ -87,6 +87,12 @@ document.addEventListener('DOMContentLoaded', function() {
     }, 5000);
 
     console.log('✅ Dashboard initialized successfully');
+    
+    // Test bildirim sistemi
+    setTimeout(() => {
+        console.log('🧪 Testing notification system...');
+        showAlert('Dashboard başarıyla yüklendi! Bildirim sistemi çalışıyor.', 'success', '🎉 Hoş Geldiniz');
+    }, 2000);
 });
 
 function checkAuthStatus() {
@@ -112,21 +118,26 @@ function setupAdminPanelSync() {
 
     // Storage event listener (cross-tab communication)
     window.addEventListener('storage', function(e) {
+        console.log('📡 Storage event received:', e.key);
+        
         if (e.key === 'admin-order-update' || e.key === 'admin-progress-update' || e.key === 'admin-comment-details-update') {
-            console.log('📊 Admin panelden güncelleme sinyali alındı:', e.key);
+            console.log('📊 Admin panelden güncelleme sinyali alındı:', e.key, e.newValue);
 
             try {
                 const updateData = JSON.parse(e.newValue || '{}');
+                console.log('📊 Update data parsed:', updateData);
                 
                 if (updateData.action === 'progress-update' || updateData.action === 'order-progress') {
                     console.log(`📈 Sipariş ${updateData.orderId} progress güncelleniyor: ${updateData.progress}%`);
 
                     // Dashboard bildirimi göster
-                    showSuccessToast(`Sipariş #${updateData.orderId} ilerlemesi güncellendi: %${updateData.progress}`, '📈 Sipariş Güncellendi');
+                    showAlert(`Sipariş #${updateData.orderId} ilerlemesi güncellendi: %${updateData.progress}`, 'success', '📈 Sipariş Güncellendi');
 
                     // Hemen siparişleri yenile
                     if (currentSection === 'orders') {
-                        loadOrdersData();
+                        setTimeout(() => {
+                            loadOrdersData();
+                        }, 500);
                     }
 
                     // Dashboard stats'ları güncelle
@@ -139,8 +150,9 @@ function setupAdminPanelSync() {
                     // Dashboard bildirimi göster
                     const filledCount = updateData.filledCount || 0;
                     const totalCount = updateData.totalCount || 0;
-                    showSuccessToast(
+                    showAlert(
                         `Sipariş #${updateData.orderId} için ${filledCount}/${totalCount} yorum detayı girildi!`, 
+                        'success',
                         '📝 Yorum Detayları Güncellendi'
                     );
                     
@@ -156,11 +168,38 @@ function setupAdminPanelSync() {
 
                     // Siparişleri yenile
                     if (currentSection === 'orders') {
-                        loadOrdersData();
+                        setTimeout(() => {
+                            loadOrdersData();
+                        }, 500);
                     }
+                }
+
+                if (updateData.action === 'order-started') {
+                    console.log(`🚀 Sipariş ${updateData.orderId} başlatıldı`);
+                    showAlert(`Sipariş #${updateData.orderId} başarıyla başlatıldı ve işleme alındı!`, 'success', '🚀 Sipariş Başlatıldı');
+                    
+                    if (currentSection === 'orders') {
+                        setTimeout(() => {
+                            loadOrdersData();
+                        }, 500);
+                    }
+                    updateDashboardStats();
+                }
+
+                if (updateData.action === 'order-completed') {
+                    console.log(`✅ Sipariş ${updateData.orderId} tamamlandı`);
+                    showAlert(`Sipariş #${updateData.orderId} başarıyla tamamlandı! 🎉`, 'success', '✅ Sipariş Tamamlandı');
+                    
+                    if (currentSection === 'orders') {
+                        setTimeout(() => {
+                            loadOrdersData();
+                        }, 500);
+                    }
+                    updateDashboardStats();
                 }
             } catch (error) {
                 console.error('❌ Admin sync parse error:', error);
+                showAlert('Senkronizasyon verisi işlenirken hata oluştu', 'error');
             }
         }
 
@@ -857,8 +896,8 @@ async function submitOrder() {
         if (response.ok && result.order) {
             console.log('✅ Sipariş başarıyla oluşturuldu:', result.order);
             
-            // Success toast göster
-            showSuccessToast('Sipariş başarıyla oluşturuldu! Siparişlerim sayfasına yönlendiriliyorsunuz...', '🎉 Başarılı');
+            // Success alert göster
+            showAlert('Sipariş başarıyla oluşturuldu! Siparişlerim sayfasına yönlendiriliyorsunuz...', 'success', '🎉 Sipariş Oluşturuldu');
 
             // LocalStorage güncelle (admin sync için)
             try {
@@ -2021,7 +2060,13 @@ function loadSupportData() {
 
 // Modern Toast Notification System
 function showAlert(message, type = 'info', title = null, duration = 5000) {
-    const toastContainer = document.getElementById('toast-container') || createToastContainer();
+    console.log('🔔 Showing alert:', type, title, message);
+    
+    let toastContainer = document.getElementById('toast-container');
+    if (!toastContainer) {
+        toastContainer = createToastContainer();
+        console.log('📱 Toast container created');
+    }
 
     // Determine title and icon based on type
     const toastConfig = {
@@ -2043,7 +2088,7 @@ function showAlert(message, type = 'info', title = null, duration = 5000) {
         },
         loading: {
             title: title || '🔄 Yükleniyor',
-            icon: 'fas fa-spinner'
+            icon: 'fas fa-spinner fa-spin'
         }
     };
 
@@ -2053,6 +2098,21 @@ function showAlert(message, type = 'info', title = null, duration = 5000) {
     const toast = document.createElement('div');
     toast.id = toastId;
     toast.className = `toast toast-${type}`;
+    toast.style.cssText = `
+        position: relative;
+        background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : type === 'info' ? '#17a2b8' : '#6c757d'};
+        color: white;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        animation: slideInRight 0.3s ease-out;
+        max-width: 400px;
+        word-wrap: break-word;
+    `;
     
     // Special class for order creation
     if (message.includes('Sipariş başarıyla oluşturuldu')) {
@@ -2066,20 +2126,21 @@ function showAlert(message, type = 'info', title = null, duration = 5000) {
     }
 
     toast.innerHTML = `
-        <div class="toast-icon">
+        <div class="toast-icon" style="font-size: 1.2rem; flex-shrink: 0;">
             <i class="${config.icon}"></i>
         </div>
-        <div class="toast-content">
-            <div class="toast-title">${config.title}</div>
-            <div class="toast-message">${message}</div>
+        <div class="toast-content" style="flex: 1;">
+            <div class="toast-title" style="font-weight: 600; font-size: 0.9rem; margin-bottom: 0.25rem;">${config.title}</div>
+            <div class="toast-message" style="font-size: 0.85rem; opacity: 0.9; line-height: 1.4;">${message}</div>
         </div>
-        <button class="toast-close" onclick="removeToast('${toastId}')">
+        <button class="toast-close" onclick="removeToast('${toastId}')" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.1rem; padding: 0.25rem; opacity: 0.8; flex-shrink: 0;">
             <i class="fas fa-times"></i>
         </button>
-        ${duration > 0 ? '<div class="toast-progress"></div>' : ''}
+        ${duration > 0 ? '<div class="toast-progress" style="position: absolute; bottom: 0; left: 0; height: 3px; background: rgba(255,255,255,0.3); animation: progressBar ' + duration + 'ms linear;"></div>' : ''}
     `;
 
     toastContainer.appendChild(toast);
+    console.log('🔔 Toast added to container');
 
     // Auto remove after specified duration
     if (duration > 0) {
@@ -2093,23 +2154,84 @@ function showAlert(message, type = 'info', title = null, duration = 5000) {
 }
 
 function removeToast(toastId) {
+    console.log('🗑️ Removing toast:', toastId);
     const toast = document.getElementById(toastId);
     if (toast) {
         toast.classList.add('removing');
         setTimeout(() => {
             if (toast.parentNode) {
                 toast.remove();
+                console.log('🗑️ Toast removed:', toastId);
             }
         }, 300);
     }
 }
 
 function createToastContainer() {
+    // Remove existing container if any
+    const existingContainer = document.getElementById('toast-container');
+    if (existingContainer) {
+        existingContainer.remove();
+    }
+
     const container = document.createElement('div');
     container.id = 'toast-container';
     container.className = 'toast-container';
+    container.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 10000;
+        pointer-events: none;
+        max-width: 400px;
+    `;
+
+    // Add CSS animations
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes progressBar {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+        
+        .toast {
+            pointer-events: auto;
+        }
+        
+        .toast.removing {
+            animation: slideOutRight 0.3s ease-out forwards;
+        }
+        
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+    `;
+    
+    if (!document.getElementById('toast-styles')) {
+        style.id = 'toast-styles';
+        document.head.appendChild(style);
+    }
 
     document.body.appendChild(container);
+    console.log('📱 Toast container created and styled');
     return container;
 }
 
