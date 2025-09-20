@@ -745,13 +745,25 @@ function updatePriceDisplay() {
     const deliveryPriceElement = document.getElementById('deliveryPrice');
     const totalPriceElement = document.getElementById('totalPrice');
     
-    // Base price etiketini yorum sayısına göre güncelle
+    // Base price ve Tax Free etiketlerini ayrı ayrı güncelle
     if (basePriceLabelElement) {
-        basePriceLabelElement.textContent = `Yorum Ücreti + Tax Free (${commentCount} yorum × $${(8 + 1.25).toFixed(2)})`;
+        basePriceLabelElement.textContent = `Yorum Ücreti (${commentCount} yorum × $8.00)`;
     }
     
     if (basePriceElement) {
-        basePriceElement.textContent = `$${basePriceWithTax.toFixed(2)}`;
+        basePriceElement.textContent = `$${basePrice.toFixed(2)}`;
+    }
+    
+    // Tax Free etiket ve fiyatını güncelle
+    const taxFreeLabelElement = document.getElementById('taxFreeLabel');
+    const taxFreePriceElement = document.getElementById('taxFreePrice');
+    
+    if (taxFreeLabelElement) {
+        taxFreeLabelElement.textContent = `Tax Free (${commentCount} yorum × $1.25)`;
+    }
+    
+    if (taxFreePriceElement) {
+        taxFreePriceElement.textContent = `$${taxFreePrice.toFixed(2)}`;
     }
     
     if (discount > 0 && discountRow && discountPriceElement) {
