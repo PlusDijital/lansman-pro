@@ -13,7 +13,7 @@ let currentView = "orders";
 let selectedPlatform = null;
 let selectedRating = 5;
 let selectedDelivery = "3days";
-let uploadedPhotos = [];
+
 
 // Chart instances
 let salesChart = null;
@@ -367,7 +367,6 @@ function initializeRatingForm() {
     setupPlatformSelector();
     setupRatingSelector();
     setupDeliverySelector();
-    setupPhotoUpload();
     setupOrderForm();
     // Setup price calculation
     setupPriceCalculation();
@@ -488,98 +487,13 @@ function setupDeliverySelector() {
     }
 }
 
-function setupPhotoUpload() {
-    const uploadArea = document.getElementById('photoUploadArea');
-    const photoInput = document.getElementById('photoInput');
-    const uploadedPhotosContainer = document.getElementById('uploadedPhotos');
 
-    if (!uploadArea || !photoInput) return;
 
-    // Click to upload
-    uploadArea.addEventListener('click', function() {
-        photoInput.click();
-    });
 
-    // Drag and drop
-    uploadArea.addEventListener('dragover', function(e) {
-        e.preventDefault();
-        this.classList.add('drag-over');
-    });
 
-    uploadArea.addEventListener('dragleave', function() {
-        this.classList.remove('drag-over');
-    });
 
-    uploadArea.addEventListener('drop', function(e) {
-        e.preventDefault();
-        this.classList.remove('drag-over');
 
-        const files = Array.from(e.dataTransfer.files);
-        handlePhotoFiles(files);
-    });
 
-    // File input change
-    photoInput.addEventListener('change', function() {
-        const files = Array.from(this.files);
-        handlePhotoFiles(files);
-    });
-}
-
-function handlePhotoFiles(files) {
-    const uploadedPhotosContainer = document.getElementById('uploadedPhotos');
-    if (!uploadedPhotosContainer) return;
-
-    files.forEach(file => {
-        if (file.type.startsWith('image/') && file.size <= 5 * 1024 * 1024) {
-            const reader = new FileReader();
-
-            reader.onload = function(e) {
-                const photoData = {
-                    name: file.name,
-                    size: file.size,
-                    data: e.target.result
-                };
-
-                uploadedPhotos.push(photoData);
-                displayUploadedPhoto(photoData);
-            };
-
-            reader.readAsDataURL(file);
-        }
-    });
-}
-
-function displayUploadedPhoto(photoData) {
-    const uploadedPhotosContainer = document.getElementById('uploadedPhotos');
-    if (!uploadedPhotosContainer) return;
-
-    const photoElement = document.createElement('div');
-    photoElement.className = 'uploaded-photo';
-    photoElement.innerHTML = `
-        <img src="${photoData.data}" alt="${photoData.name}">
-        <div class="photo-info">
-            <span class="photo-name">${photoData.name}</span>
-            <button class="remove-photo-btn" onclick="removePhoto('${photoData.name}')">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-    `;
-
-    uploadedPhotosContainer.appendChild(photoElement);
-}
-
-function removePhoto(photoName) {
-    uploadedPhotos = uploadedPhotos.filter(photo => photo.name !== photoName);
-
-    // Remove from DOM
-    const photoElements = document.querySelectorAll('.uploaded-photo');
-    photoElements.forEach(element => {
-        const nameElement = element.querySelector('.photo-name');
-        if (nameElement && nameElement.textContent === photoName) {
-            element.remove();
-        }
-    });
-}
 
 function setupOrderForm() {
     const orderForm = document.getElementById('orderForm');
@@ -626,8 +540,7 @@ async function submitOrder() {
             rating: selectedRating,
             commentCount: parseInt(document.getElementById('commentCount').value) || 5,
             deliveryOption: finalDeliveryOption,
-            totalPrice: parseFloat(calculateOrderPrice()),
-            uploadedImages: uploadedPhotos
+            totalPrice: parseFloat(calculateOrderPrice())
         };
 
         console.log('📦 Submitting order:', orderData);
@@ -812,12 +725,7 @@ function resetRatingForm() {
     const form = document.getElementById('orderForm');
     if (form) form.reset();
 
-    // Reset uploaded photos
-    uploadedPhotos = [];
-    const uploadedPhotosContainer = document.getElementById('uploadedPhotos');
-    if (uploadedPhotosContainer) {
-        uploadedPhotosContainer.innerHTML = '';
-    }
+    
 
     // Reset rating to 5 stars
     selectedRating = 5;
