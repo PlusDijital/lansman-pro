@@ -548,7 +548,7 @@ async function submitOrder() {
 
         // Ürün fiyatını manuel input'tan al ve validasyon yap
         const productPriceInput = document.getElementById('productPriceInput');
-        const productPrice = productPriceInput ? parseFloat(productPriceInput.value) || 1.25 : 1.25;
+        const productPrice = productPriceInput ? parseFloat(productPriceInput.value) || 0 : 0;
         
         // Ürün fiyatı validasyonu
         if (productPrice > 15) {
@@ -694,7 +694,7 @@ function calculateOrderPrice() {
     
     // Ürün fiyatı - manuel input'tan al
     const productPriceInput = document.getElementById('productPriceInput');
-    const productPrice = productPriceInput ? parseFloat(productPriceInput.value) || 1.25 : 1.25;
+    const productPrice = productPriceInput ? parseFloat(productPriceInput.value) || 0 : 0;
     
     // Teslimat ücreti - Admin ayarlarından al
     let deliveryPrice = 0;
@@ -723,7 +723,7 @@ function updatePriceDisplay() {
     
     const basePrice = commentCount * 8;
     const productPriceInput = document.getElementById('productPriceInput');
-    const productPrice = productPriceInput ? parseFloat(productPriceInput.value) || 1.25 : 1.25;
+    const productPrice = productPriceInput ? parseFloat(productPriceInput.value) || 0 : 0;
     const totalPrice = parseFloat(calculateOrderPrice());
     const deliveryPrice = (selectedDelivery === '24h' || selectedDelivery === '24hours') ? 20 : 0;
     const discount = basePrice - (totalPrice - productPrice - deliveryPrice);
