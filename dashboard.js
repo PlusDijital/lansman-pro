@@ -1,13 +1,9 @@
+
 // Dashboard.js - Kullanıcı Dashboard Yönetimi
 
 // Configuration
 const CONFIG = {
-    API_BASE_URL: window.location.hostname.includes("replit.dev")
-        ? "/api"
-        : window.location.protocol +
-          "//" +
-          window.location.hostname +
-          ":6000/api", // Changed port to 6000 as per common practice and potential server setup
+    API_BASE_URL: "/api",
     TOKEN_KEY: "trustreviewz_token",
     USER_KEY: "trustreviewz_user",
 };
@@ -68,6 +64,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Load initial data
     loadDashboardData();
 
+    // Setup real-time sync with admin panel
+    setupAdminPanelSync();
+
     console.log('✅ Dashboard initialized successfully');
 });
 
@@ -88,6 +87,112 @@ function initializeDashboard() {
     dashboardInitialized = true;
 }
 
+// Admin panel senkronizasyonu için setup
+function setupAdminPanelSync() {
+    console.log('🔄 Admin panel senkronizasyonu kuruluyor...');
+
+    // Storage event listener (cross-tab communication)
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'admin-order-update' || e.key === 'admin-progress-update') {
+            console.log('📊 Admin panelden güncelleme sinyali alındı:', e.key);
+            
+            try {
+                const updateData = JSON.parse(e.newValue || '{}');
+                if (updateData.action === 'progress-update' || updateData.action === 'order-progress') {
+                    console.log(`📈 Sipariş ${updateData.orderId} progress güncelleniyor: ${updateData.progress}%`);
+                    
+                    // Hemen siparişleri yenile
+                    if (currentSection === 'orders') {
+                        loadOrdersData();
+                    }
+                    
+                    // Dashboard stats'ları güncelle
+                    updateDashboardStats();
+                }
+            } catch (error) {
+                console.error('❌ Admin sync parse error:', error);
+            }
+        }
+
+        // Order sync signals
+        if (e.key === 'admin-order-sync' || e.key === 'order-progress-sync') {
+            console.log('🔄 Order sync signal received');
+            setTimeout(() => {
+                loadOrdersData();
+                updateDashboardStats();
+            }, 500);
+        }
+    });
+
+    // Custom event listeners for same-tab updates
+    window.addEventListener('adminProgressUpdate', function(event) {
+        console.log('📊 Admin progress update event received:', event.detail);
+        
+        if (currentSection === 'orders') {
+            loadOrdersData();
+        }
+        updateDashboardStats();
+    });
+
+    // Periodic sync check
+    setInterval(() => {
+        syncWithAdminPanel();
+    }, 10000); // Her 10 saniyede bir sync kontrolü
+
+    console.log('✅ Admin panel senkronizasyonu kuruldu');
+}
+
+// Admin panel ile senkronizasyon fonksiyonu
+async function syncWithAdminPanel() {
+    try {
+        // Backend'den güncel verileri al
+        const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+        if (!token) return;
+
+        const response = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (response.ok) {
+            const orders = await response.json();
+            
+            // LocalStorage'daki orders ile karşılaştır
+            const localOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+            
+            // Eğer backend'den gelen veriler farklıysa güncelle
+            if (orders.length !== localOrders.length || hasOrderChanges(orders, localOrders)) {
+                console.log('📊 Backend ile senkronizasyon gerekli, güncelleniyor...');
+                
+                // LocalStorage'ı güncelle
+                localStorage.setItem('userOrders', JSON.stringify(orders));
+                
+                // UI'yi yenile
+                if (currentSection === 'orders') {
+                    displayOrders(orders);
+                }
+                updateDashboardStats();
+            }
+        }
+    } catch (error) {
+        console.log('⚠️ Admin sync error (normal during development):', error);
+    }
+}
+
+// Order değişikliklerini kontrol et
+function hasOrderChanges(backendOrders, localOrders) {
+    for (let backendOrder of backendOrders) {
+        const localOrder = localOrders.find(o => o.id === backendOrder.id);
+        if (!localOrder || 
+            localOrder.status !== backendOrder.status || 
+            localOrder.progress !== backendOrder.progress) {
+            return true;
+        }
+    }
+    return false;
+}
+
 function loadUserData() {
     try {
         const userData = JSON.parse(localStorage.getItem(CONFIG.USER_KEY));
@@ -97,7 +202,7 @@ function loadUserData() {
             const userPlan = document.querySelector('.user-plan');
 
             if (userName) {
-                userName.textContent = `${userData.first_name} ${userData.last_name}`;
+                userName.textContent = `${userData.first_name || userData.firstName || 'User'} ${userData.last_name || userData.lastName || ''}`;
             }
 
             if (userPlan) {
@@ -479,12 +584,35 @@ async function submitOrder() {
 
         if (response.ok) {
             showAlert('Sipariş başarıyla oluşturuldu!', 'success');
+            
+            // LocalStorage'a da ekle (admin panel sync için)
+            const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+            userOrders.unshift(result.order);
+            localStorage.setItem('userOrders', JSON.stringify(userOrders));
+            
+            // Admin panel'e sinyali gönder
+            localStorage.setItem('admin-order-sync', JSON.stringify({
+                action: 'order-created',
+                order: result.order,
+                timestamp: Date.now()
+            }));
+            
+            // Custom event dispatch
+            const event = new CustomEvent('orderCreated', {
+                detail: { order: result.order }
+            });
+            document.dispatchEvent(event);
+            
             resetRatingForm();
 
             // Refresh orders if on orders page
             if (currentSection === 'orders') {
                 loadOrdersData();
             }
+            
+            // Update dashboard stats
+            updateDashboardStats();
+            
         } else {
             showAlert(result.error || 'Sipariş oluşturulamadı!', 'error');
         }
@@ -545,17 +673,35 @@ async function updateDashboardStats() {
     try {
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
 
-        // Load orders for stats
-        const ordersResponse = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        });
+        // Load orders for stats - Backend'den önce localStorage'dan al
+        let orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        
+        // Backend'den de al ve karşılaştır
+        try {
+            const ordersResponse = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
 
-        if (ordersResponse.ok) {
-            const orders = await ordersResponse.json();
-            updateStatsDisplay(orders);
+            if (ordersResponse.ok) {
+                const backendOrders = await ordersResponse.json();
+                
+                // Backend verilerini prioritize et ama localStorage'ı da güncelle
+                if (backendOrders.length > 0) {
+                    orders = backendOrders;
+                    localStorage.setItem('userOrders', JSON.stringify(orders));
+                }
+                
+                console.log('📊 Dashboard stats güncellendi - Backend verileri kullanıldı');
+            } else {
+                console.log('📊 Dashboard stats - localStorage verileri kullanıldı');
+            }
+        } catch (apiError) {
+            console.log('📊 Dashboard stats - API error, localStorage fallback:', apiError);
         }
+
+        updateStatsDisplay(orders);
 
     } catch (error) {
         console.error('Error loading dashboard stats:', error);
@@ -567,6 +713,7 @@ function updateStatsDisplay(orders) {
     const avgRating = orders.length > 0 ? 
         (orders.reduce((sum, order) => sum + (order.rating || 5), 0) / orders.length).toFixed(1) : '0.0';
     const totalSpent = orders.reduce((sum, order) => sum + parseFloat(order.total_price || 0), 0);
+    const completedOrders = orders.filter(order => order.status === 'completed').length;
 
     // Update stat cards
     const statCards = document.querySelectorAll('.stat-card');
@@ -580,6 +727,10 @@ function updateStatsDisplay(orders) {
             numberElement.textContent = avgRating;
         } else if (label.includes('Bütçe') && numberElement) {
             numberElement.textContent = `$${totalSpent.toFixed(2)}`;
+        } else if (label.includes('Tamamlanan') && numberElement) {
+            numberElement.textContent = completedOrders.toString();
+        } else if (label.includes('Toplam') && numberElement) {
+            numberElement.textContent = orders.length.toString();
         }
     });
 }
@@ -588,19 +739,26 @@ function loadRecentActivities() {
     const activityList = document.querySelector('.activity-list');
     if (!activityList) return;
 
-    // Sample activities - replace with real data
-    const activities = [
-        {
-            icon: 'fas fa-plus',
-            message: 'Yeni sipariş oluşturuldu',
-            time: 'Az önce'
-        },
-        {
-            icon: 'fas fa-check',
-            message: 'Sipariş tamamlandı',
-            time: '2 saat önce'
-        }
-    ];
+    // Get recent orders for activities
+    const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    const recentOrders = orders.slice(0, 5); // Son 5 sipariş
+
+    const activities = recentOrders.map(order => ({
+        icon: order.status === 'completed' ? 'fas fa-check' : 'fas fa-clock',
+        message: `${order.platform?.toUpperCase()} siparişi ${getStatusText(order.status)}`,
+        time: new Date(order.created_at).toLocaleDateString('tr-TR')
+    }));
+
+    // Eğer sipariş yoksa varsayılan aktiviteler göster
+    if (activities.length === 0) {
+        activities.push(
+            {
+                icon: 'fas fa-info',
+                message: 'Dashboard\'a hoş geldiniz',
+                time: 'Bugün'
+            }
+        );
+    }
 
     activityList.innerHTML = activities.map(activity => `
         <div class="activity-item">
@@ -618,21 +776,41 @@ function loadRecentActivities() {
 async function loadOrdersData() {
     try {
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-        const response = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        });
+        
+        // Önce localStorage'dan al
+        let orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        
+        // Backend'den güncel verileri al
+        try {
+            const response = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
 
-        if (response.ok) {
-            const orders = await response.json();
-            displayOrders(orders);
-        } else {
-            console.error('Error loading orders:', await response.text());
+            if (response.ok) {
+                const backendOrders = await response.json();
+                orders = backendOrders;
+                
+                // localStorage'ı güncel verilerle güncelle
+                localStorage.setItem('userOrders', JSON.stringify(orders));
+                
+                console.log('📦 Siparişler backend\'den yüklendi ve localStorage güncellendi');
+            } else {
+                console.log('📦 Siparişler localStorage\'dan yüklendi (backend error)');
+            }
+        } catch (apiError) {
+            console.log('📦 API error, localStorage fallback kullanıldı:', apiError);
         }
+
+        displayOrders(orders);
 
     } catch (error) {
         console.error('Error loading orders:', error);
+        
+        // Fallback: localStorage'dan yükle
+        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        displayOrders(orders);
     }
 }
 
@@ -656,7 +834,7 @@ function displayOrders(orders) {
             <div class="order-header">
                 <div class="order-info">
                     <h4>Sipariş #${order.id}</h4>
-                    <span class="platform-badge ${order.platform}">${order.platform.toUpperCase()}</span>
+                    <span class="platform-badge ${order.platform}">${order.platform?.toUpperCase()}</span>
                 </div>
                 <div class="order-status status-${order.status}">
                     ${getStatusText(order.status)}
@@ -681,10 +859,13 @@ function displayOrders(orders) {
                 </div>
             </div>
             <div class="order-progress">
+                <div class="progress-info">
+                    <span>İlerleme</span>
+                    <span>${order.progress || 0}% Tamamlandı</span>
+                </div>
                 <div class="progress-bar">
                     <div class="progress-fill" style="width: ${order.progress || 0}%"></div>
                 </div>
-                <span class="progress-text">${order.progress || 0}% Tamamlandı</span>
             </div>
         </div>
     `).join('');
@@ -801,4 +982,4 @@ window.showSection = showSection;
 window.removePhoto = removePhoto;
 window.submitOrder = submitOrder;
 
-console.log('✅ Dashboard.js loaded successfully');
+console.log('✅ Dashboard.js loaded with admin panel sync');
