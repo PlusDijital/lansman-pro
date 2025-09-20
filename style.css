@@ -102,7 +102,7 @@ h1, h2, h3, h4, h5, h6 {
     left: 0;
     right: 0;
     width: 100%;
-    z-index: 9999;
+    z-index: 99990;
     background: rgba(10, 11, 30, 0.95);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
@@ -203,7 +203,7 @@ h1, h2, h3, h4, h5, h6 {
     visibility: hidden;
     transition: all 0.3s ease;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-    z-index: 10000;
+    z-index: 99999;
     white-space: nowrap;
 }
 
@@ -211,6 +211,7 @@ h1, h2, h3, h4, h5, h6 {
     opacity: 1;
     visibility: visible;
     transform: translateX(-50%) translateY(0);
+    z-index: 99999;
 }
 
 .dropdown-item {
