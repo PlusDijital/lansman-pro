@@ -1,15 +1,22 @@
-const { getDatabase, initializeTables } = require('../config/database');
 
-async function runMigration() {
+const sqlite3 = require('sqlite3').verbose();
+const { open } = require('sqlite');
+const path = require('path');
+
+async function migrate() {
   try {
-    console.log('🚀 Database migration başlatılıyor...');
+    console.log('🔧 Database migration başlatılıyor...');
 
-    await initializeTables();
+    const db = await open({
+      filename: path.join(__dirname, '..', 'database.sqlite'),
+      driver: sqlite3.Database
+    });
 
-    const db = await getDatabase();
+    // Enable foreign keys
+    await db.exec('PRAGMA foreign_keys = ON');
 
-    // Users tablosu
-    await db.run(`
+    // Users table
+    await db.exec(`
       CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         first_name TEXT NOT NULL,
@@ -17,26 +24,26 @@ async function runMigration() {
         email TEXT UNIQUE NOT NULL,
         phone TEXT,
         password_hash TEXT NOT NULL,
-        plan TEXT DEFAULT 'free',
-        status TEXT DEFAULT 'active',
+        plan TEXT DEFAULT 'basic',
+        status TEXT DEFAULT 'pending',
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
       )
     `);
 
-    // Orders tablosu
+    // Orders table
     await db.exec(`
       CREATE TABLE IF NOT EXISTS orders (
-        id INTEGER PRIMARYKEY AUTOINCREMENT,
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER NOT NULL,
         platform TEXT NOT NULL,
         product_url TEXT,
-        comment_count INTEGER DEFAULT 0,
+        comment_count INTEGER DEFAULT 5,
         rating INTEGER DEFAULT 5,
         custom_comment TEXT,
         keywords TEXT,
         delivery_option TEXT DEFAULT '3days',
-        total_price REAL DEFAULT 0,
+        total_price DECIMAL(10,2) DEFAULT 0,
         status TEXT DEFAULT 'pending',
         progress INTEGER DEFAULT 0,
         manual_order_number TEXT,
@@ -50,24 +57,42 @@ async function runMigration() {
       )
     `);
 
-    // Add uploaded_images column if it doesn't exist
-    try {
-      await db.exec(`ALTER TABLE orders ADD COLUMN uploaded_images TEXT`);
-      console.log('✅ uploaded_images kolonu eklendi');
-    } catch (error) {
-      if (error.message.includes('duplicate column name')) {
-        console.log('✅ uploaded_images kolonu zaten mevcut');
-      } else {
-        console.error('❌ uploaded_images kolonu eklenirken hata:', error);
-      }
-    }
+    // Order comment details table
+    await db.exec(`
+      CREATE TABLE IF NOT EXISTS order_comment_details (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_id INTEGER NOT NULL,
+        comment_index INTEGER NOT NULL,
+        comment_text TEXT NOT NULL,
+        rating INTEGER DEFAULT 5,
+        status TEXT DEFAULT 'pending',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
+      )
+    `);
+
+    // Admin settings table
+    await db.exec(`
+      CREATE TABLE IF NOT EXISTS admin_settings (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        setting_key TEXT UNIQUE NOT NULL,
+        setting_value TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
 
     console.log('✅ Database migration tamamlandı!');
-    process.exit(0);
+    await db.close();
+
   } catch (error) {
     console.error('❌ Migration hatası:', error);
     process.exit(1);
   }
 }
 
-runMigration();
+if (require.main === module) {
+  migrate();
+}
+
+module.exports = { migrate };

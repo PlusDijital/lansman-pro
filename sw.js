@@ -1,99 +1,92 @@
 
-// Service Worker for PWA
-const CACHE_NAME = 'reviewboost-admin-v1';
+const CACHE_NAME = 'revumesh-v1.0.0';
 const urlsToCache = [
-    '/admin.html',
-    '/admin.css',
-    '/admin.js',
-    '/manifest.json',
-    'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css',
-    'https://cdn.jsdelivr.net/npm/chart.js'
+  '/',
+  '/index.html',
+  '/auth.html',
+  '/dashboard.html',
+  '/admin.html',
+  '/style.css',
+  '/auth.css',
+  '/dashboard.css',
+  '/admin.css',
+  '/script.js',
+  '/auth.js',
+  '/dashboard.js',
+  '/admin.js',
+  '/languages.js',
+  '/security.js',
+  '/automation.js',
+  '/analytics.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css',
+  'https://cdn.jsdelivr.net/npm/chart.js'
 ];
 
 // Install event
-self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then((cache) => {
-                console.log('Opened cache');
-                return cache.addAll(urlsToCache);
-            })
-    );
+self.addEventListener('install', function(event) {
+  console.log('🔧 Service Worker installing...');
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(function(cache) {
+        console.log('📦 Opened cache');
+        return cache.addAll(urlsToCache);
+      })
+  );
 });
 
 // Fetch event
-self.addEventListener('fetch', (event) => {
-    event.respondWith(
-        caches.match(event.request)
-            .then((response) => {
-                // Return cached version or fetch from network
-                return response || fetch(event.request);
-            }
-        )
-    );
+self.addEventListener('fetch', function(event) {
+  event.respondWith(
+    caches.match(event.request)
+      .then(function(response) {
+        // Return cached version or fetch from network
+        return response || fetch(event.request);
+      }
+    )
+  );
 });
 
 // Activate event
-self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys().then((cacheNames) => {
-            return Promise.all(
-                cacheNames.map((cacheName) => {
-                    if (cacheName !== CACHE_NAME) {
-                        console.log('Deleting old cache:', cacheName);
-                        return caches.delete(cacheName);
-                    }
-                })
-            );
+self.addEventListener('activate', function(event) {
+  console.log('✅ Service Worker activated');
+  event.waitUntil(
+    caches.keys().then(function(cacheNames) {
+      return Promise.all(
+        cacheNames.map(function(cacheName) {
+          if (cacheName !== CACHE_NAME) {
+            console.log('🗑️ Deleting old cache:', cacheName);
+            return caches.delete(cacheName);
+          }
         })
-    );
+      );
+    })
+  );
 });
 
-// Background sync for offline functionality
-self.addEventListener('sync', (event) => {
-    if (event.tag === 'background-sync') {
-        event.waitUntil(doBackgroundSync());
-    }
+// Background sync for offline form submissions
+self.addEventListener('sync', function(event) {
+  if (event.tag === 'background-sync') {
+    event.waitUntil(doBackgroundSync());
+  }
 });
 
 function doBackgroundSync() {
-    // Handle background sync tasks
-    console.log('Background sync triggered');
+  return new Promise(function(resolve, reject) {
+    // Handle offline form submissions when back online
+    console.log('🔄 Background sync triggered');
+    resolve();
+  });
 }
 
 // Push notifications
-self.addEventListener('push', (event) => {
-    const options = {
-        body: event.data ? event.data.text() : 'Yeni bildirim var!',
-        icon: '/icon-192x192.png',
-        badge: '/badge-72x72.png',
-        tag: 'reviewboost-notification',
-        actions: [
-            {
-                action: 'open',
-                title: 'Aç',
-                icon: '/icon-open.png'
-            },
-            {
-                action: 'close',
-                title: 'Kapat',
-                icon: '/icon-close.png'
-            }
-        ]
-    };
+self.addEventListener('push', function(event) {
+  const options = {
+    body: event.data ? event.data.text() : 'Yeni bildirim!',
+    icon: '/favicon.ico',
+    badge: '/favicon.ico'
+  };
 
-    event.waitUntil(
-        self.registration.showNotification('ReviewBoost Admin', options)
-    );
-});
-
-// Notification click handling
-self.addEventListener('notificationclick', (event) => {
-    event.notification.close();
-
-    if (event.action === 'open') {
-        event.waitUntil(
-            clients.openWindow('/admin.html')
-        );
-    }
+  event.waitUntil(
+    self.registration.showNotification('Revumesh', options)
+  );
 });
