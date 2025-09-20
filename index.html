@@ -605,6 +605,14 @@
 
     <!-- OneSignal SDK -->
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+            await OneSignal.init({
+                appId: "013d2f13-8b84-46ff-af8a-ae18aa82fc8e",
+            });
+        });
+    </script>
 
     <!-- Scripts -->
     <script src="onesignal-integration.js"></script>
