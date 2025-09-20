@@ -245,16 +245,16 @@ function initializeOneSignal() {
         hostname: window.location.hostname
     });
 
-    // OneSignal sadece revumesh.com'da çalışır
-    if (!isRevumesh) {
-        console.log('⚠️ OneSignal sadece revumesh.com domain\'inde çalışır');
-        console.log('📝 Geliştirme ortamında push bildirimleri test edilemez');
-        
-        // Geliştirme ortamında mock bir test butonu ekle
-        if (isDevelopment) {
-            addMockPushTestButton();
-        }
+    // OneSignal hem production hem development'ta çalışsın
+    if (!isRevumesh && !isDevelopment) {
+        console.log('⚠️ OneSignal sadece revumesh.com veya development ortamında çalışır');
+        addMockPushTestButton();
         return;
+    }
+    
+    // Development ortamında da OneSignal'ı başlat ama fallback ekle
+    if (isDevelopment) {
+        console.log('🔧 Development ortamında OneSignal başlatılıyor...');
     }
 
     // OneSignal SDK'nın yüklendiğinden emin ol
