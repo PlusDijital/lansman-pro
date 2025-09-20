@@ -1032,7 +1032,7 @@ function displayOrders(orders) {
             <div class="order-details">
                 <div class="detail-item">
                     <span class="label">Yorum Sayısı:</span>
-                    <span class="value">${order.comment_count}</span>
+                    <span class="value">${order.comment_count}${order.comment_details ? ` (${order.comment_details.length} detay girildi)` : ''}</span>
                 </div>
                 <div class="detail-item">
                     <span class="label">Rating:</span>
@@ -1086,9 +1086,31 @@ async function viewOrderDetails(orderId) {
     console.log('📋 Viewing order details for:', orderId);
     
     try {
-        // Sipariş bilgilerini localStorage'dan al
-        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        const order = orders.find(o => o.id == orderId);
+        // Önce backend'den güncel sipariş bilgilerini al
+        let order = null;
+        
+        try {
+            const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+            const response = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (response.ok) {
+                const orders = await response.json();
+                order = orders.find(o => o.id == orderId);
+                console.log('📦 Order data from backend:', order);
+            }
+        } catch (apiError) {
+            console.log('📦 Backend error, falling back to localStorage');
+        }
+
+        // Eğer backend'den alınamazsa localStorage'dan al
+        if (!order) {
+            const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+            order = orders.find(o => o.id == orderId);
+        }
         
         if (!order) {
             showAlert('Sipariş bulunamadı!', 'error');
@@ -1106,10 +1128,10 @@ async function viewOrderDetails(orderId) {
                         </button>
                     </div>
                     
-                    <div class="modal-body">
+                    <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
                         <!-- Sipariş Bilgileri -->
-                        <div class="order-info-section">
-                            <h4><i class="fas fa-info-circle"></i> Sipariş Bilgileri</h4>
+                        <div class="order-info-section" style="margin-bottom: 1.5rem;">
+                            <h4 style="color: #00d4aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;"><i class="fas fa-info-circle"></i> Sipariş Bilgileri</h4>
                             <div class="info-grid">
                                 <div class="info-item">
                                     <span class="info-label">Sipariş ID:</span>
@@ -1190,6 +1212,9 @@ async function viewOrderDetails(orderId) {
                                 <span class="info-value">${order.delivery_option === '24hours' || order.delivery_option === '24h' ? 'Express (24 Saat)' : 'Standart (1-7 Gün)'}</span>
                             </div>
                         </div>
+
+                        <!-- Yorum Detayları Bölümü -->
+                        ${getCommentDetailsHTML(order)}
 
                         <!-- İlerleme Çubuğu -->
                         <div class="progress-section">
@@ -1345,6 +1370,113 @@ function createAlertContainer() {
 
     document.body.appendChild(container);
     return container;
+}
+
+function getCommentDetailsHTML(order) {
+    const commentCount = order.comment_count || order.commentCount || 0;
+    
+    if (commentCount === 0) {
+        return `
+            <div class="comment-details-section">
+                <h4><i class="fas fa-comments"></i> Yorum Detayları</h4>
+                <div class="no-comments-info">
+                    <p style="color: #a0a0a0; text-align: center; padding: 1rem;">
+                        Bu sipariş için yorum sayısı belirtilmemiş.
+                    </p>
+                </div>
+            </div>
+        `;
+    }
+
+    // Admin panel tarafından girilen yorum detayları
+    const commentDetails = order.comment_details || [];
+    const filledComments = commentDetails.length;
+    
+    if (filledComments === 0) {
+        return `
+            <div class="comment-details-section">
+                <h4><i class="fas fa-comments"></i> Yorum Detayları (0/${commentCount})</h4>
+                <div class="comment-status-info" style="background: rgba(255, 193, 7, 0.1); border: 1px solid rgba(255, 193, 7, 0.3); border-radius: 8px; padding: 1rem; text-align: center;">
+                    <i class="fas fa-clock" style="color: #ffc107; font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                    <p style="color: #ffffff; margin: 0;">
+                        ${commentCount} yorum için detaylar henüz girilmedi.
+                    </p>
+                    <small style="color: #a0a0a0;">Admin panel üzerinden yorum detayları girilecek</small>
+                </div>
+            </div>
+        `;
+    }
+
+    // Yorum detayları varsa göster
+    let commentsHTML = '';
+    commentDetails.forEach((detail, index) => {
+        commentsHTML += `
+            <div class="comment-detail-item" style="background: rgba(0, 212, 170, 0.1); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 8px; padding: 1rem; margin-bottom: 0.75rem;">
+                <div class="comment-header" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+                    <i class="fas fa-comment" style="color: #00d4aa;"></i>
+                    <span style="color: #00d4aa; font-weight: 600;">${index + 1}. Yorum Detayları</span>
+                    <span style="color: #28a745; background: rgba(40, 167, 69, 0.2); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; margin-left: auto;">✓ Tamamlandı</span>
+                </div>
+                
+                ${detail.order_number ? `
+                <div class="detail-row" style="margin-bottom: 0.5rem;">
+                    <span style="color: #a0a0a0; font-size: 0.9rem;">📋 Order Number:</span>
+                    <span style="color: #ffffff; font-weight: 600; margin-left: 0.5rem; font-family: monospace; background: rgba(51, 51, 68, 0.4); padding: 0.25rem 0.5rem; border-radius: 4px;">${detail.order_number}</span>
+                </div>
+                ` : ''}
+                
+                ${detail.tracking_number ? `
+                <div class="detail-row" style="margin-bottom: 0.5rem;">
+                    <span style="color: #a0a0a0; font-size: 0.9rem;">📦 Takip Numarası:</span>
+                    <span style="color: #ffffff; font-weight: 600; margin-left: 0.5rem; font-family: monospace; background: rgba(51, 51, 68, 0.4); padding: 0.25rem 0.5rem; border-radius: 4px;">${detail.tracking_number}</span>
+                </div>
+                ` : ''}
+                
+                <div class="detail-row" style="margin-bottom: 0.5rem;">
+                    <span style="color: #a0a0a0; font-size: 0.9rem;">🚚 Kargo Durumu:</span>
+                    <span style="color: #00d4aa; margin-left: 0.5rem; background: rgba(0, 212, 170, 0.2); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">${getShippingStatusText(detail.shipping_status || 'not_shipped')}</span>
+                </div>
+                
+                ${detail.shipping_notes ? `
+                <div class="detail-row" style="margin-top: 0.75rem;">
+                    <span style="color: #a0a0a0; font-size: 0.9rem;">📝 Notlar:</span>
+                    <div style="color: #ffffff; margin-top: 0.25rem; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 4px; line-height: 1.4; font-size: 0.9rem;">${detail.shipping_notes}</div>
+                </div>
+                ` : ''}
+            </div>
+        `;
+    });
+
+    return `
+        <div class="comment-details-section">
+            <h4><i class="fas fa-comments"></i> Yorum Detayları (${filledComments}/${commentCount})</h4>
+            <div class="comments-container">
+                ${commentsHTML}
+                ${filledComments < commentCount ? `
+                <div class="remaining-comments-info" style="background: rgba(255, 193, 7, 0.1); border: 1px solid rgba(255, 193, 7, 0.3); border-radius: 8px; padding: 1rem; text-align: center; margin-top: 0.75rem;">
+                    <i class="fas fa-clock" style="color: #ffc107; margin-right: 0.5rem;"></i>
+                    <span style="color: #ffffff;">${commentCount - filledComments} yorum detayı daha girilecek</span>
+                </div>
+                ` : `
+                <div class="all-comments-completed" style="background: rgba(40, 167, 69, 0.1); border: 1px solid rgba(40, 167, 69, 0.3); border-radius: 8px; padding: 1rem; text-align: center; margin-top: 0.75rem;">
+                    <i class="fas fa-check-circle" style="color: #28a745; margin-right: 0.5rem;"></i>
+                    <span style="color: #ffffff;">Tüm yorum detayları tamamlandı! 🎉</span>
+                </div>
+                `}
+            </div>
+        </div>
+    `;
+}
+
+function getShippingStatusText(status) {
+    const statusMap = {
+        'not_shipped': '🔸 Henüz Kargoya Verilmedi',
+        'preparing': '📦 Hazırlanıyor',
+        'shipped': '🚚 Kargoya Verildi',
+        'in_transit': '🛣️ Dağıtımda',
+        'delivered': '✅ Teslim Edildi'
+    };
+    return statusMap[status] || '❓ Bilinmiyor';
 }
 
 function getAlertIcon(type) {
