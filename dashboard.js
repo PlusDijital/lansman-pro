@@ -571,9 +571,7 @@ function handleSectionSpecificTasks(sectionName) {
         case "support":
             loadSupportData();
             break;
-        case "analytics-dashboard":
-            loadAnalyticsData();
-            break;
+        
     }
 }
 
@@ -2019,10 +2017,7 @@ function loadSupportData() {
     // Implementation for loading support tickets, FAQ, etc.
 }
 
-function loadAnalyticsData() {
-    console.log('Loading analytics data...');
-    // Implementation for analytics charts and data
-}
+
 
 // Modern Toast Notification System
 function showAlert(message, type = 'info', title = null, duration = 5000) {
