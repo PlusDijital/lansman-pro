@@ -67,7 +67,7 @@
                         </a>
                     </div>
                 </div>
-                
+
                 <div class="nav-item">
                     <a href="#contact" class="nav-link has-dropdown" data-lang="contact">İletişim</a>
                     <div class="dropdown-menu">
@@ -394,7 +394,7 @@
                     </p>
                 </div>
 
-                
+
 
                 <div class="feature-card">
                     <div class="feature-icon">
@@ -615,9 +615,9 @@
     </script>
 
     <!-- Scripts -->
-    <script src="onesignal-integration.js"></script>
-    <script src="languages.js"></script>
-    <script src="script.js"></script>
+    <script src="languages.js" onerror="console.error('❌ Languages.js failed to load')"></script>
+    <script src="onesignal-integration.js" onerror="console.error('❌ OneSignal integration failed to load')"></script>
+    <script src="script.js" onerror="console.error('❌ Script.js failed to load')"></script>
 </body>
 
 </html>
