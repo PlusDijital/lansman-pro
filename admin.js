@@ -1604,7 +1604,21 @@ function updateDashboardSettings() {
         timestamp: Date.now()
     }));
 
-    console.log('✅ Dashboard ayarları güncellendi');
+    // Dashboard fiyat hesaplama senkronizasyonu için ek sinyal
+    localStorage.setItem('admin-pricing-sync', JSON.stringify({
+        action: 'pricing-updated',
+        perCommentPrice: orderSettings.perCommentPrice || 8.0,
+        discountRates: orderSettings.discountRates || { fifteen: 5, twentyFive: 10, thirty: 15 },
+        commentOptions: orderSettings.commentOptions || [],
+        deliveryOptions: orderSettings.deliveryOptions || [],
+        timestamp: Date.now()
+    }));
+
+    console.log('✅ Dashboard ayarları ve fiyat senkronizasyonu güncellendi');
+    console.log('💰 Güncel fiyat ayarları:', {
+        perCommentPrice: orderSettings.perCommentPrice || 8.0,
+        discountRates: orderSettings.discountRates
+    });
 }
 
 function addCommentOption() {
