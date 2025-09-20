@@ -1,4 +1,3 @@
-
 // OneSignal Integration for Customer Notifications
 class OneSignalService {
     constructor() {
@@ -290,7 +289,7 @@ function initializeOneSignal() {
         addMockPushTestButton();
         return;
     }
-    
+
     // Development ortamında da OneSignal'ı başlat ama fallback ekle
     if (isDevelopment) {
         console.log('🔧 Development ortamında OneSignal başlatılıyor...');
@@ -326,7 +325,7 @@ function initializeOneSignal() {
                                 text: {
                                     actionMessage: isDashboardPage ? 
                                         "Sipariş durumu güncellemelerini anında almak için bildirim izni verin" :
-                                        "Sipariş güncellemelerini almak için bildirimlere abone olun",
+                                        "Sipariş durumunuz ve önemli güncellemeler için bildirimleri açın. İstediğiniz zaman kapatabilirsiniz.",
                                     acceptButton: "İzin Ver", 
                                     cancelButton: "Şimdi Değil"
                                 },
@@ -411,7 +410,7 @@ function initializeOneSignal() {
                                     if (playerId && window.oneSignalService) {
                                         const userName = `${userData.first_name || userData.firstName || ''} ${userData.last_name || userData.lastName || ''}`.trim();
                                         window.oneSignalService.tagUserWithEmail(playerId, userData.email, userName);
-                                        
+
                                         // Dashboard'da abone olursa özel hoş geldin mesajı
                                         if (isDashboardPage) {
                                             setTimeout(() => {
