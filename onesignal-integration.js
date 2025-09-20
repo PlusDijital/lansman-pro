@@ -264,6 +264,25 @@ function initializeOneSignal() {
                 allowLocalhostAsSecureOrigin: true,
                 serviceWorkerParam: { scope: '/' },
                 serviceWorkerPath: 'OneSignalSDKWorker.js',
+                promptOptions: {
+                    slidedown: {
+                        prompts: [
+                            {
+                                type: "push",
+                                autoPrompt: true,
+                                text: {
+                                    actionMessage: "Sipariş güncellemelerini almak için bildirimlere abone olun",
+                                    acceptButton: "İzin Ver", 
+                                    cancelButton: "Şimdi Değil"
+                                },
+                                delay: {
+                                    pageViews: 1,
+                                    timeDelay: 3
+                                }
+                            }
+                        ]
+                    }
+                },
                 notifyButton: {
                     enable: true, // Hem localhost hem production'da göster
                     text: {
@@ -279,6 +298,26 @@ function initializeOneSignal() {
                         'dialog.main.button.unsubscribe': 'Hayır Teşekkürler',
                         'dialog.blocked.title': 'Bildirimler Engellendi',
                         'dialog.blocked.message': "Sipariş güncellemelerini almak için tarayıcı ayarlarından bildirimleri açın"
+                    },
+                    // Prompt mesajlarını Türkçeleştir
+                    promptOptions: {
+                        slidedown: {
+                            prompts: [
+                                {
+                                    type: "push",
+                                    autoPrompt: true,
+                                    text: {
+                                        actionMessage: "Sipariş güncellemelerini almak ister misiniz?",
+                                        acceptButton: "İzin Ver",
+                                        cancelButton: "Hayır"
+                                    },
+                                    delay: {
+                                        pageViews: 1,
+                                        timeDelay: 3
+                                    }
+                                }
+                            ]
+                        }
                     },
                     size: 'medium',
                     theme: 'default',
