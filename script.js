@@ -97,10 +97,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Initialize charts with single timing approach
     let chartsInitialized = false;
-    
+
     function tryInitializeCharts() {
         if (chartsInitialized) return;
-        
+
         if (typeof Chart !== 'undefined') {
             chartsInitialized = true;
             initializeCharts();
@@ -933,6 +933,88 @@ function updateLiveStatsData(liveStats) {
     });
 }
 
+// Testimonials carousel functionality
+    function initTestimonials() {
+        const testimonialsGrid = document.querySelector('.testimonials-grid');
+        if (!testimonialsGrid) return;
+
+        console.log('Testimonials initialized');
+    }
+
+    // Push notification test functionality
+    function initPushNotificationTest() {
+        // Ana sayfada push test butonu ekle
+        const heroButtons = document.querySelector('.hero-buttons');
+        if (heroButtons && (window.location.pathname === '/' || window.location.pathname === '/index.html')) {
+            // Test butonu zaten varsa ekleme
+            if (!document.getElementById('pushTestBtn')) {
+                const testButton = document.createElement('button');
+                testButton.id = 'pushTestBtn';
+                testButton.className = 'btn btn-outline btn-small';
+                testButton.style.marginLeft = '10px';
+                testButton.innerHTML = '<i class="fas fa-bell"></i> Push Test';
+                testButton.onclick = testPushNotification;
+                heroButtons.appendChild(testButton);
+            }
+        }
+    }
+
+    // Test push bildirimi gönder
+    async function testPushNotification() {
+        const testBtn = document.getElementById('pushTestBtn');
+        if (!testBtn) return;
+
+        try {
+            testBtn.disabled = true;
+            testBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Gönderiliyor...';
+
+            // OneSignal hazır mı kontrol et
+            if (typeof OneSignal === 'undefined') {
+                throw new Error('OneSignal henüz yüklenmedi');
+            }
+
+            // Kullanıcı abone mi kontrol et
+            const isSubscribed = await OneSignal.getNotificationPermission();
+            if (isSubscribed !== 'granted') {
+                // İzin iste
+                await OneSignal.showSlidedownPrompt();
+                testBtn.innerHTML = '<i class="fas fa-bell"></i> Push Test';
+                testBtn.disabled = false;
+                return;
+            }
+
+            // Test bildirimi gönder
+            if (window.oneSignalService) {
+                const result = await window.oneSignalService.sendTestNotification();
+                if (result.success) {
+                    testBtn.innerHTML = '<i class="fas fa-check"></i> Gönderildi!';
+                    testBtn.style.backgroundColor = '#00d4aa';
+                    setTimeout(() => {
+                        testBtn.innerHTML = '<i class="fas fa-bell"></i> Push Test';
+                        testBtn.style.backgroundColor = '';
+                        testBtn.disabled = false;
+                    }, 3000);
+                } else {
+                    throw new Error('Bildirim gönderilemedi');
+                }
+            }
+
+        } catch (error) {
+            console.error('Push test hatası:', error);
+            testBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Hata!';
+            testBtn.style.backgroundColor = '#e74c3c';
+            setTimeout(() => {
+                testBtn.innerHTML = '<i class="fas fa-bell"></i> Push Test';
+                testBtn.style.backgroundColor = '';
+                testBtn.disabled = false;
+            }, 3000);
+        }
+    }
+
+    // Global fonksiyon olarak da erişilebilir yap
+    window.testPushNotification = testPushNotification;
+
+
 // Initialize header scroll effect
 function initializeHeaderScrollEffect() {
     const header = document.querySelector('.header');
@@ -1128,6 +1210,7 @@ function initializeRevumeshSite() {
     initializeFormValidation();
     initializeAnimations();
     initializeTestimonials();
+    initPushNotificationTest(); // Call the new function here
     initializeMobileAuthButtons();
     initializeCharts();
 

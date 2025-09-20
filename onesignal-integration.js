@@ -186,6 +186,41 @@ class OneSignalService {
             return null;
         }
     }
+
+    // Test push bildirimi gönder (ana sayfa için)
+    async sendTestNotification(userEmail = null) {
+        const notificationData = {
+            app_id: this.appId,
+            // Eğer email verilmişse spesifik kullanıcıya, yoksa tüm abonelere gönder
+            ...(userEmail ? 
+                { filters: [{"field": "email", "value": userEmail}] } : 
+                { included_segments: ["All"] }
+            ),
+            headings: {
+                "tr": "🎉 Revumesh'e Hoş Geldiniz!",
+                "en": "🎉 Welcome to Revumesh!"
+            },
+            contents: {
+                "tr": "Sistemimiz aktif ve çalışıyor! Siparişlerinizde bildirimleri alacaksınız.",
+                "en": "Our system is active! You'll receive notifications for your orders."
+            },
+            data: {
+                type: 'welcome_test',
+                test: true
+            },
+            web_buttons: [
+                {
+                    "id": "explore-services",
+                    "text": "Hizmetleri Keşfet",
+                    "icon": "https://via.placeholder.com/16x16/00d4aa/ffffff?text=🚀",
+                    "url": `${window.location.origin}/dashboard.html`
+                }
+            ],
+            url: `${window.location.origin}/dashboard.html`
+        };
+
+        return this.sendNotification(notificationData);
+    }
 }
 
 // Global instance oluştur
@@ -221,7 +256,7 @@ function initializeOneSignal() {
                 serviceWorkerParam: { scope: '/' },
                 serviceWorkerPath: 'OneSignalSDKWorker.js',
                 notifyButton: {
-                    enable: isProduction, // Sadece production'da göster
+                    enable: true, // Hem localhost hem production'da göster
                     text: {
                         'tip.state.unsubscribed': 'Bildirimlere abone ol',
                         'tip.state.subscribed': "Bildirimler açık",
