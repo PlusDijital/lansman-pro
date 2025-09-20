@@ -1,5 +1,5 @@
 // Multi-language support system
-if (typeof window.LANGUAGES === 'undefined') {
+if (typeof window !== 'undefined' && typeof window.LANGUAGES === 'undefined') {
     window.LANGUAGES = {
     tr: {
         // Header
