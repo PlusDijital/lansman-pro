@@ -1531,55 +1531,55 @@ function loadTicketsData() {
 // Ticket action functions
 function viewTicket(ticketId) {
     console.log('👁️ Ticket görüntüleniyor:', ticketId);
-    
+
     const tickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
     const ticket = tickets.find(t => t.id === ticketId);
-    
+
     if (!ticket) {
         showAlert('Ticket bulunamadı!', 'error');
         return;
     }
-    
+
     // Ticket detay modalı göster
     showAlert(`Ticket detayları görüntüleniyor: ${ticket.subject}`, 'info');
 }
 
 function respondToTicket(ticketId) {
     console.log('📝 Ticket yanıtlanıyor:', ticketId);
-    
+
     const response = prompt('Ticket yanıtını yazın:');
     if (!response || !response.trim()) {
         return;
     }
-    
+
     // Ticket'a yanıt ekle
     const tickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
     const ticketIndex = tickets.findIndex(t => t.id === ticketId);
-    
+
     if (ticketIndex !== -1) {
         if (!tickets[ticketIndex].responses) {
             tickets[ticketIndex].responses = [];
         }
-        
+
         tickets[ticketIndex].responses.push({
             id: Date.now(),
             message: response.trim(),
             author: 'Admin',
             timestamp: new Date().toISOString()
         });
-        
+
         tickets[ticketIndex].status = 'in-progress';
         tickets[ticketIndex].updatedAt = new Date().toISOString();
-        
+
         localStorage.setItem('supportTickets', JSON.stringify(tickets));
-        
+
         // Dashboard'a sync sinyali gönder
         localStorage.setItem('admin-ticket-sync', JSON.stringify({
             action: 'ticket-updated',
             ticket: tickets[ticketIndex],
             timestamp: Date.now()
         }));
-        
+
         showAlert('Ticket yanıtı başarıyla gönderildi!', 'success');
         loadTicketsData();
     }
@@ -1589,23 +1589,23 @@ function resolveTicket(ticketId) {
     if (!confirm('Bu ticket\'ı çözüldü olarak işaretlemek istediğinizden emin misiniz?')) {
         return;
     }
-    
+
     const tickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
     const ticketIndex = tickets.findIndex(t => t.id === ticketId);
-    
+
     if (ticketIndex !== -1) {
         tickets[ticketIndex].status = 'resolved';
         tickets[ticketIndex].updatedAt = new Date().toISOString();
-        
+
         localStorage.setItem('supportTickets', JSON.stringify(tickets));
-        
+
         // Dashboard'a sync sinyali gönder
         localStorage.setItem('admin-ticket-sync', JSON.stringify({
             action: 'ticket-updated',
             ticket: tickets[ticketIndex],
             timestamp: Date.now()
         }));
-        
+
         showAlert('Ticket başarıyla çözüldü!', 'success');
         loadTicketsData();
     }
@@ -2179,6 +2179,7 @@ function updateOrderProgressInStorage(orderId, progress) {
     if (userOrderIndex !== -1) {
         userOrders[userOrderIndex].progress = progress;
         userOrders[userOrderIndex].status = status;
+        userOrders[userOrderIndex].updated_at = new Date().toISOString();
         localStorage.setItem('userOrders', JSON.stringify(userOrders));
     }
 
@@ -2188,6 +2189,7 @@ function updateOrderProgressInStorage(orderId, progress) {
     if (adminOrderIndex !== -1) {
         adminOrders[adminOrderIndex].progress = progress;
         adminOrders[adminOrderIndex].status = status;
+        adminOrders[adminOrderIndex].updated_at = new Date().toISOString();
         localStorage.setItem('admin-orders', JSON.stringify(adminOrders));
     }
 }
@@ -2909,13 +2911,22 @@ async async function startOrderProcessing(orderId) {
         orderId
     );
 
-    // OneSignal bildirimi gönder (müşteriye)
+    // OneSignal bildirimi gönder (müşteriye) - her yorum detayı güncellendiğinde
     if (window.oneSignalService && order && order.user_email) {
         try {
-            await window.oneSignalService.sendProgressUpdateNotification(order, 15, order.user_email);
-            console.log('📱 OneSignal bildirimi müşteriye gönderildi');
+            const filledCount = order.comment_details?.length || 0;
+            const totalCount = order.comment_count || 0;
+
+            // Yorum detayları güncellendiğinde özel bildirim gönder
+            await window.oneSignalService.sendCommentDetailsUpdateNotification(
+                order, 
+                filledCount,
+                totalCount,
+                order.user_email
+            );
+            console.log('📱 OneSignal yorum detayları bildirimi müşteriye gönderildi');
         } catch (error) {
-            console.error('❌ OneSignal bildirim hatası:', error);
+            console.error('❌ OneSignal yorum detayları bildirim hatası:', error);
         }
     }
 
