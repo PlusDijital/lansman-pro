@@ -249,13 +249,15 @@ async function checkForNewUsers() {
                 localStorage.setItem('admin-users-cache', JSON.stringify(users));
 
                 // UI'yi güncelle
-                if (currentSection === 'users') {
-                    loadUsersData();
-                }
-                if (currentSection === 'new-members') {
-                    loadNewMembersData();
-                }
-                loadDashboardData();
+                setTimeout(() => {
+                    if (currentSection === 'users') {
+                        loadUsersData();
+                    }
+                    if (currentSection === 'new-members') {
+                        loadNewMembersData();
+                    }
+                    loadDashboardData();
+                }, 500);
 
                 // Ana alert göster
                 const newUsersCount = users.length - localUsers.length;
@@ -2545,7 +2547,7 @@ function closeEditUserModal() {
 
 function saveUserChanges(userId) {
     console.log('💾 Kullanıcı değişiklikleri kaydediliyor:', userId);
-    
+
     const formData = {
         userId: userId,
         firstName: document.getElementById('editUserName').value.split(' ')[0] || '',
@@ -2655,7 +2657,7 @@ function togglePasswordVisibility(inputId) {
     const input = document.getElementById(inputId);
     const button = input.parentElement.querySelector('.password-toggle');
     const icon = button.querySelector('i');
-    
+
     if (input.type === 'password') {
         input.type = 'text';
         icon.classList.remove('fa-eye');
@@ -2708,7 +2710,7 @@ async function submitPasswordChange(userId) {
         if (response.ok) {
             showAlert(data.message || 'Şifre başarıyla değiştirildi!', 'success');
             closePasswordChangeModal();
-            
+
             // Refresh users data
             loadUsersData();
         } else {
@@ -2908,6 +2910,7 @@ function updateOrderProgressLocal(orderId, progress, status) {
         console.log(`⚠️ User order ${orderId} bulunamadı`);
     }
 
+    // Admin orders'ı güncelle
     const adminOrderIndex = adminOrders.findIndex(order => order.id == orderId);
     if (adminOrderIndex !== -1) {
         adminOrders[adminOrderIndex].progress = progress;
@@ -3470,7 +3473,7 @@ function showOrderDetailsModal(order) {
                         parseInt(order.commentCount) || 
                         parseInt(order.comments) || 
                         parseInt(order.total_comments) || 0;
-    
+
     console.log(`📝 Sipariş ${order.id} için yorum sayısı belirlendi: ${commentCount}`, {
         comment_count: order.comment_count,
         commentCount: order.commentCount,
@@ -3539,10 +3542,10 @@ function showOrderDetailsModal(order) {
 
             // Yorum sayısı kadar input kartı oluştur
             console.log(`📝 ${commentCount} adet yorum için input kartları oluşturuluyor...`);
-            
+
             for (let i = 0; i < commentCount; i++) {
                 console.log(`📝 ${i + 1}. yorum kartı oluşturuluyor...`);
-                
+
                 commentDetailsHTML += `
                     <div class="comment-input-group" style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; border-left: 3px solid #00d4aa;">
                         <h5 style="color: #00d4aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
@@ -3588,7 +3591,7 @@ function showOrderDetailsModal(order) {
                     </div>
                 `;
             }
-            
+
             console.log(`✅ ${commentCount} adet yorum kartı başarıyla oluşturuldu!`);
 
             commentDetailsHTML += `
@@ -3651,7 +3654,7 @@ function showOrderDetailsModal(order) {
                                 <div style="color: #ffffff; font-weight: 600; margin-top: 0.25rem;">${'★'.repeat(order.rating || 5)}</div>
                             </div>
                             <div>
-                                <span style="color: #a0a0a0; font-size: 0.9rem;">Tutar:</span>
+                                <span style="color: #a0a0; font-size: 0.9rem;">Tutar:</span>
                                 <div style="color: #00d4aa; font-weight: 700; font-size: 1.1rem; margin-top: 0.25rem;">$${order.total_price || order.totalPrice}</div>
                             </div>
                             <div>
@@ -3752,7 +3755,7 @@ function showOrderDetailsModal(order) {
 
     document.body.insertAdjacentHTML('beforeend', modalHTML);
 
-    // Form submit handler ekle (eğer form varsa)
+    // Form submit handler eklenecek (eğer form varsa)
     const commentForm = document.getElementById('commentDetailsForm');
     if (commentForm) {
         const saveBtn = document.getElementById('saveManualInfo');
@@ -3964,3 +3967,4 @@ function syncProgressToAllSystems(orderId, progress, status, commentDetails = nu
 
     console.log(`✅ Progress senkronizasyonu tamamlandı: ${orderId} - %${progress}`);
 }
+<
