@@ -3313,6 +3313,15 @@ function openWhatsApp() {
     window.open('https://wa.me/905xxxxxxxxx', '_blank');
 }
 
+// Photo removal function
+function removePhoto(photoElement) {
+    console.log('🗑️ Removing photo:', photoElement);
+    if (photoElement && photoElement.parentElement) {
+        photoElement.parentElement.remove();
+        console.log('✅ Photo removed successfully');
+    }
+}
+
 // Export functions for global access
 window.showSection = showSection;
 window.removePhoto = removePhoto;
