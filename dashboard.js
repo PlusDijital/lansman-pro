@@ -1024,6 +1024,19 @@ async function submitOrder() {
             // Success alert göster
             showAlert('Sipariş başarıyla oluşturuldu! Siparişlerim sayfasına yönlendiriliyorsunuz...', 'success', '🎉 Sipariş Oluşturuldu');
 
+            // OneSignal bildirimi gönder (müşteriye)
+            if (window.oneSignalService) {
+                try {
+                    const userData = JSON.parse(localStorage.getItem('trustreviewz_user') || '{}');
+                    if (userData.email) {
+                        await window.oneSignalService.sendOrderCreatedNotification(result.order, userData.email);
+                        console.log('📱 OneSignal sipariş bildirimi müşteriye gönderildi');
+                    }
+                } catch (error) {
+                    console.error('❌ OneSignal bildirim hatası:', error);
+                }
+            }
+
             // Dashboard bildirim sistemine ekle
             addDashboardNotification({
                 type: 'success',

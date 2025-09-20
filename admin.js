@@ -2880,7 +2880,7 @@ async function submitPasswordChange(userId) {
 }
 
 // Sipariş başlatma özel fonksiyonu
-async function startOrderProcessing(orderId) {
+async async function startOrderProcessing(orderId) {
     console.log('▶️ Sipariş başlatılıyor:', orderId);
 
     // Başlat butonunu bulup loading durumu göster
@@ -2890,6 +2890,10 @@ async function startOrderProcessing(orderId) {
         startButton.disabled = true;
         startButton.style.opacity = '0.7';
     }
+
+    // Sipariş bilgilerini al
+    const orders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+    const order = orders.find(o => o.id == orderId);
 
     // Hemen status'u processing olarak güncelle ve progress'i 15% yap
     console.log('🚀 Sipariş durumu processing olarak güncelleniyor...');
@@ -2904,6 +2908,16 @@ async function startOrderProcessing(orderId) {
         `✅ Sipariş #${orderId} başarıyla başlatıldı ve işleme alındı!`,
         orderId
     );
+
+    // OneSignal bildirimi gönder (müşteriye)
+    if (window.oneSignalService && order && order.user_email) {
+        try {
+            await window.oneSignalService.sendProgressUpdateNotification(order, 15, order.user_email);
+            console.log('📱 OneSignal bildirimi müşteriye gönderildi');
+        } catch (error) {
+            console.error('❌ OneSignal bildirim hatası:', error);
+        }
+    }
 
     // Progress'i yorum detaylarına göre hesapla
     console.log('📈 Progress yorum detaylarına göre hesaplanıyor...');
@@ -3033,7 +3047,7 @@ function startOrderProgressSimulation(orderId) {
 }
 
 // Progress güncelleme helper fonksiyonu
-function updateOrderProgressLocal(orderId, progress, status) {
+async function updateOrderProgressLocal(orderId, progress, status) {
     // Backend API'ye progress güncellemeyi gönder
     fetch('/api/admin/orders/progress', {
         method: 'POST',
@@ -3060,6 +3074,21 @@ function updateOrderProgressLocal(orderId, progress, status) {
         userOrders[userOrderIndex].updated_at = new Date().toISOString();
         localStorage.setItem('userOrders', JSON.stringify(userOrders));
         console.log(`📊 User order ${orderId} progress: ${progress}%`);
+
+        // OneSignal bildirimi gönder (müşteriye) - sadece önemli milestone'larda
+        if (window.oneSignalService && userOrders[userOrderIndex].user_email && 
+            (progress % 25 === 0 || progress >= 100)) {
+            try {
+                await window.oneSignalService.sendProgressUpdateNotification(
+                    userOrders[userOrderIndex], 
+                    progress, 
+                    userOrders[userOrderIndex].user_email
+                );
+                console.log('📱 OneSignal progress bildirimi müşteriye gönderildi');
+            } catch (error) {
+                console.error('❌ OneSignal progress bildirim hatası:', error);
+            }
+        }
     } else {
         console.log(`⚠️ User order ${orderId} bulunamadı`);
     }
