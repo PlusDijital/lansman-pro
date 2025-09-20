@@ -4,7 +4,7 @@ class OneSignalService {
     constructor() {
         // Browser environment için environment variables
         this.appId = '013d2f13-8b84-46ff-af8a-ae18aa82fc8e'; // .env'den alındı
-        this.restApiKey = window.ONESIGNAL_REST_API_KEY || 'YOUR_ACTUAL_REST_API_KEY_HERE'; 
+        this.restApiKey = 'os_v2_app_ae6s6e4lqrdp7l4kvymkvax4rzmjozfdcjxu2knwf3rxr3g4dptrpzwklhjhxj2olpfgbufeutlm6b3ppowzkd5r4ntvodfhcx4tgoq'; 
         this.baseUrl = 'https://onesignal.com/api/v1';
     }
 
