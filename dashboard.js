@@ -40,6 +40,76 @@ function ensureFontsLoaded() {
     }
 }
 
+// Fix for button event handlers
+function setupQuickActionButtons() {
+    console.log('🔧 Setting up quick action buttons...');
+    
+    // Quick action buttons
+    const quickActionBtns = document.querySelectorAll('.quick-action-btn');
+    quickActionBtns.forEach(btn => {
+        // Remove existing listeners
+        btn.removeEventListener('click', handleQuickAction);
+        // Add new listener
+        btn.addEventListener('click', handleQuickAction);
+        console.log('✅ Quick action button listener added:', btn.getAttribute('data-section'));
+    });
+
+    // Yeni Sipariş Ver buttons
+    const newOrderBtns = document.querySelectorAll('button[data-section="rating-maker"]');
+    newOrderBtns.forEach(btn => {
+        btn.removeEventListener('click', handleNewOrderClick);
+        btn.addEventListener('click', handleNewOrderClick);
+        console.log('✅ Yeni Sipariş Ver button listener added');
+    });
+
+    // Section buttons
+    const sectionBtns = document.querySelectorAll('[data-section]');
+    sectionBtns.forEach(btn => {
+        if (!btn.classList.contains('quick-action-btn') && btn.tagName === 'BUTTON') {
+            btn.removeEventListener('click', handleSectionButton);
+            btn.addEventListener('click', handleSectionButton);
+            console.log('✅ Section button listener added:', btn.getAttribute('data-section'));
+        }
+    });
+}
+
+function handleQuickAction(e) {
+    e.preventDefault();
+    const section = this.getAttribute('data-section');
+    console.log('🔧 Quick action clicked:', section);
+    if (section) {
+        showSection(section);
+        updateActiveNavItem();
+    }
+}
+
+function handleNewOrderClick(e) {
+    e.preventDefault();
+    console.log('🔧 Yeni Sipariş Ver clicked');
+    showSection('rating-maker');
+    updateActiveNavItem();
+}
+
+function handleSectionButton(e) {
+    e.preventDefault();
+    const section = this.getAttribute('data-section');
+    console.log('🔧 Section button clicked:', section);
+    if (section) {
+        showSection(section);
+        updateActiveNavItem();
+    }
+}
+
+function updateActiveNavItem() {
+    const navItems = document.querySelectorAll('.nav-item');
+    const currentSectionNav = document.querySelector(`.nav-item[data-section="${currentSection}"]`);
+    
+    navItems.forEach(item => item.classList.remove('active'));
+    if (currentSectionNav) {
+        currentSectionNav.classList.add('active');
+    }
+}
+
 // DOM yüklendiğinde çalış
 document.addEventListener('DOMContentLoaded', function() {
     console.log('🚀 Dashboard initializing...');
@@ -60,11 +130,15 @@ document.addEventListener('DOMContentLoaded', function() {
     // Setup navigation
     setupNavigation();
 
+    // Setup quick action buttons
+    setupQuickActionButtons();
+
     // Initialize forms
     initializeRatingForm();
 
-    // Load initial data
+    // Load initial data - force reload from backend/localStorage
     loadDashboardData();
+    loadOrdersData();
 
     // Setup real-time sync with admin panel
     setupAdminPanelSync();
@@ -77,6 +151,12 @@ document.addEventListener('DOMContentLoaded', function() {
     setTimeout(() => {
         syncAdminPricingSettings();
     }, 500);
+
+    // Force update stats after initialization
+    setTimeout(() => {
+        console.log('🔄 Force updating dashboard stats...');
+        updateDashboardStats();
+    }, 1000);
 
     // Her 2 saniyede bir admin ayarlarını kontrol et (daha hızlı bildirim)
     setInterval(() => {
@@ -541,13 +621,16 @@ function loadUserData() {
 }
 
 function setupNavigation() {
+    console.log('🔧 Setting up navigation...');
+    
     const navItems = document.querySelectorAll('.nav-item');
-    const quickActionBtns = document.querySelectorAll('.quick-action-btn');
+    console.log('📍 Found nav items:', navItems.length);
 
     navItems.forEach(item => {
         item.addEventListener('click', function(e) {
             e.preventDefault();
             const section = this.getAttribute('data-section');
+            console.log('📍 Nav item clicked:', section);
             if (section) {
                 showSection(section);
                 updateActiveNavItem(this, navItems);
@@ -555,20 +638,30 @@ function setupNavigation() {
         });
     });
 
-    quickActionBtns.forEach(btn => {
-        btn.addEventListener('click', function(e) {
-            e.preventDefault();
-            const section = this.getAttribute('data-section');
-            if (section) {
-                showSection(section);
-                // Update nav item as well
-                const targetNavItem = document.querySelector(`[data-section="${section}"]`);
-                if (targetNavItem) {
-                    updateActiveNavItem(targetNavItem, navItems);
+    // Setup all data-section buttons
+    const allSectionButtons = document.querySelectorAll('[data-section]');
+    console.log('📍 Found all section buttons:', allSectionButtons.length);
+    
+    allSectionButtons.forEach(btn => {
+        // Skip nav items as they're already handled
+        if (!btn.classList.contains('nav-item')) {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const section = this.getAttribute('data-section');
+                console.log('📍 Section button clicked:', section);
+                if (section) {
+                    showSection(section);
+                    // Update nav item as well
+                    const targetNavItem = document.querySelector(`.nav-item[data-section="${section}"]`);
+                    if (targetNavItem) {
+                        updateActiveNavItem(targetNavItem, navItems);
+                    }
                 }
-            }
-        });
+            });
+        }
     });
+
+    console.log('✅ Navigation setup complete');
 }
 
 function showSection(sectionName) {
@@ -1580,66 +1673,147 @@ function loadDashboardData() {
 
 async function updateDashboardStats() {
     try {
+        console.log('📊 Dashboard stats güncelleniyor...');
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
 
         // Load orders for stats - Backend'den önce localStorage'dan al
         let orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        console.log('📦 LocalStorage orders:', orders.length);
 
         // Backend'den de al ve karşılaştır
-        try {
-            const ordersResponse = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
-                headers: {
-                    'Authorization': `Bearer ${token}`
+        if (token) {
+            try {
+                const ordersResponse = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (ordersResponse.ok) {
+                    const backendOrders = await ordersResponse.json();
+                    console.log('📦 Backend orders:', backendOrders.length);
+
+                    // Backend verilerini prioritize et ama localStorage'ı da güncelle
+                    if (backendOrders.length >= 0) {
+                        orders = backendOrders;
+                        localStorage.setItem('userOrders', JSON.stringify(orders));
+                        console.log('📊 Dashboard stats güncellendi - Backend verileri kullanıldı');
+                    }
+                } else {
+                    console.log('📊 Dashboard stats - API error, localStorage verileri kullanıldı');
                 }
-            });
-
-            if (ordersResponse.ok) {
-                const backendOrders = await ordersResponse.json();
-
-                // Backend verilerini prioritize et ama localStorage'ı da güncelle
-                if (backendOrders.length > 0) {
-                    orders = backendOrders;
-                    localStorage.setItem('userOrders', JSON.stringify(orders));
-                }
-
-                console.log('📊 Dashboard stats güncellendi - Backend verileri kullanıldı');
-            } else {
-                console.log('📊 Dashboard stats - localStorage verileri kullanıldı');
+            } catch (apiError) {
+                console.log('📊 Dashboard stats - API connection error, localStorage fallback:', apiError);
             }
-        } catch (apiError) {
-            console.log('📊 Dashboard stats - API error, localStorage fallback:', apiError);
         }
 
+        // Stats'ları güncelle
         updateStatsDisplay(orders);
 
+        // Order stats'ları da güncelle
+        updateOrderStats(orders);
+
     } catch (error) {
-        console.error('Error loading dashboard stats:', error);
+        console.error('❌ Error loading dashboard stats:', error);
+        // Fallback: boş array ile stats'ları göster
+        updateStatsDisplay([]);
+        updateOrderStats([]);
     }
 }
 
 function updateStatsDisplay(orders) {
+    console.log('📊 Updating stats display with', orders.length, 'orders');
+    
     const totalComments = orders.reduce((sum, order) => sum + (order.comment_count || 0), 0);
     const avgRating = orders.length > 0 ?
         (orders.reduce((sum, order) => sum + (order.rating || 5), 0) / orders.length).toFixed(1) : '0.0';
     const totalSpent = orders.reduce((sum, order) => sum + parseFloat(order.total_price || 0), 0);
     const completedOrders = orders.filter(order => order.status === 'completed').length;
 
+    console.log('📊 Stats calculated:', {
+        totalComments,
+        avgRating,
+        totalSpent: totalSpent.toFixed(2),
+        completedOrders,
+        totalOrders: orders.length
+    });
+
     // Update stat cards
     const statCards = document.querySelectorAll('.stat-card');
-    statCards.forEach(card => {
-        const label = card.querySelector('.stat-label').textContent;
+    console.log('📊 Found stat cards:', statCards.length);
+    
+    statCards.forEach((card, index) => {
+        const label = card.querySelector('.stat-label');
         const numberElement = card.querySelector('.stat-number');
+        
+        if (!label || !numberElement) {
+            console.log('⚠️ Missing label or number element in stat card', index);
+            return;
+        }
 
-        if (label.includes('Yorum') && numberElement) {
+        const labelText = label.textContent;
+        console.log('📊 Processing stat card:', labelText);
+
+        if (labelText.includes('Yorum') && numberElement) {
             numberElement.textContent = totalComments.toString();
-        } else if (label.includes('Rating') && numberElement) {
+            console.log('📊 Updated comments:', totalComments);
+        } else if (labelText.includes('Rating') && numberElement) {
             numberElement.textContent = avgRating;
-        } else if (label.includes('Bütçe') && numberElement) {
+            console.log('📊 Updated rating:', avgRating);
+        } else if (labelText.includes('Bütçe') && numberElement) {
             numberElement.textContent = `$${totalSpent.toFixed(2)}`;
-        } else if (label.includes('Tamamlanan') && numberElement) {
+            console.log('📊 Updated budget:', totalSpent.toFixed(2));
+        } else if (labelText.includes('Tamamlanan') && numberElement) {
             numberElement.textContent = completedOrders.toString();
-        } else if (label.includes('Toplam') && numberElement) {
+            console.log('📊 Updated completed:', completedOrders);
+        } else if (labelText.includes('Toplam') && numberElement) {
             numberElement.textContent = orders.length.toString();
+            console.log('📊 Updated total:', orders.length);
+        }
+    });
+}
+
+function updateOrderStats(orders) {
+    console.log('📊 Updating order stats with', orders.length, 'orders');
+    
+    const totalOrders = orders.length;
+    const pendingOrders = orders.filter(order => order.status === 'pending').length;
+    const processingOrders = orders.filter(order => order.status === 'processing').length;
+    const completedOrders = orders.filter(order => order.status === 'completed').length;
+    const cancelledOrders = orders.filter(order => order.status === 'cancelled').length;
+
+    console.log('📊 Order stats calculated:', {
+        totalOrders,
+        pendingOrders,
+        processingOrders,
+        completedOrders,
+        cancelledOrders
+    });
+
+    // Update order stat cards
+    const orderStatCards = document.querySelectorAll('.order-stat-card');
+    console.log('📊 Found order stat cards:', orderStatCards.length);
+    
+    orderStatCards.forEach((card, index) => {
+        const label = card.querySelector('p');
+        const numberElement = card.querySelector('h3');
+        
+        if (!label || !numberElement) {
+            console.log('⚠️ Missing label or number element in order stat card', index);
+            return;
+        }
+
+        const labelText = label.textContent;
+        console.log('📊 Processing order stat card:', labelText);
+
+        if (labelText.includes('Toplam')) {
+            numberElement.textContent = totalOrders.toString();
+        } else if (labelText.includes('İşlemde')) {
+            numberElement.textContent = processingOrders.toString();
+        } else if (labelText.includes('Tamamlandı')) {
+            numberElement.textContent = completedOrders.toString();
+        } else if (labelText.includes('İptal')) {
+            numberElement.textContent = cancelledOrders.toString();
         }
     });
 }
