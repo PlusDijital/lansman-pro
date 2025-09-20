@@ -192,11 +192,12 @@ window.oneSignalService = new OneSignalService();
 function initializeOneSignal() {
     // HTTPS kontrolü - sadece production'da çalışsın
     const isHTTPS = window.location.protocol === 'https:';
+    const isLocalhost = window.location.hostname.includes('localhost');
     const isProduction = window.location.hostname === 'revumesh.com' || 
                         window.location.hostname.includes('replit.dev') ||
                         window.location.hostname.includes('replit.app');
 
-    if (!isHTTPS && !window.location.hostname.includes('localhost')) {
+    if (!isHTTPS && !isLocalhost) {
         console.log('⚠️ OneSignal sadece HTTPS üzerinde çalışır, production deployment sonrası aktif olacak');
         return;
     }
@@ -214,6 +215,8 @@ function initializeOneSignal() {
             OneSignal.init({
                 appId: "013d2f13-8b84-46ff-af8a-ae18aa82fc8e",
                 allowLocalhostAsSecureOrigin: true,
+                serviceWorkerParam: { scope: '/' },
+                serviceWorkerPath: 'OneSignalSDKWorker.js',
                 notifyButton: {
                     enable: isProduction, // Sadece production'da göster
                     text: {
