@@ -35,7 +35,8 @@ class OneSignalService {
                     "icon": "https://via.placeholder.com/16x16/00d4aa/ffffff?text=👁",
                     "url": `${window.location.origin}/dashboard.html#orders`
                 }
-            ]
+            ],
+            url: `${window.location.origin}/dashboard.html#orders`
         };
 
         return this.sendNotification(notificationData);
@@ -88,7 +89,8 @@ class OneSignalService {
                     "icon": "https://via.placeholder.com/16x16/00d4aa/ffffff?text=📊",
                     "url": `${window.location.origin}/dashboard.html#orders`
                 }
-            ]
+            ],
+            url: `${window.location.origin}/dashboard.html#orders`
         };
 
         return this.sendNotification(notificationData);
@@ -122,7 +124,8 @@ class OneSignalService {
                     "icon": "https://via.placeholder.com/16x16/00d4aa/ffffff?text=📋",
                     "url": `${window.location.origin}/dashboard.html#orders`
                 }
-            ]
+            ],
+            url: `${window.location.origin}/dashboard.html#orders`
         };
 
         return this.sendNotification(notificationData);
