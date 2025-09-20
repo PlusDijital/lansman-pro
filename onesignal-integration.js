@@ -12,7 +12,8 @@ class OneSignalService {
         const notificationData = {
             app_id: this.appId,
             filters: [
-                {"field": "email", "value": userEmail}
+                {"field": "email", "value": userEmail},
+                {"field": "tag", "key": "order_updates", "relation": "exists"}
             ],
             headings: {
                 "tr": "🎉 Sipariş Alındı!",
@@ -68,7 +69,8 @@ class OneSignalService {
         const notificationData = {
             app_id: this.appId,
             filters: [
-                {"field": "email", "value": userEmail}
+                {"field": "email", "value": userEmail},
+                {"field": "tag", "key": "order_updates", "relation": "exists"}
             ],
             headings: {
                 "tr": `${emoji} Sipariş Güncellendi`,
@@ -173,7 +175,10 @@ class OneSignalService {
                     tags: {
                         email: email,
                         name: userName,
-                        registered_date: new Date().toISOString()
+                        registered_date: new Date().toISOString(),
+                        order_updates: true,  // Varsayılan olarak sipariş güncellemelerini aç
+                        system_notifications: true,  // Sistem bildirimlerini aç
+                        promotions: false  // Promosyonları varsayılan olarak kapalı tut
                     }
                 })
             });
@@ -216,6 +221,48 @@ class OneSignalService {
                     "id": "explore-services",
                     "text": "Hizmetleri Keşfet",
                     "icon": "https://via.placeholder.com/16x16/00d4aa/ffffff?text=🚀",
+                    "url": `${window.location.origin}/dashboard.html`
+                }
+            ],
+            url: `${window.location.origin}/dashboard.html`
+        };
+
+        return this.sendNotification(notificationData);
+    }
+
+    // Promosyon bildirimi gönder
+    async sendPromotionalNotification(title, message, userEmail = null) {
+        const notificationData = {
+            app_id: this.appId,
+            ...(userEmail ? 
+                { 
+                    filters: [
+                        {"field": "email", "value": userEmail},
+                        {"field": "tag", "key": "promotions", "relation": "exists"}
+                    ] 
+                } : 
+                { 
+                    filters: [
+                        {"field": "tag", "key": "promotions", "relation": "exists"}
+                    ]
+                }
+            ),
+            headings: {
+                "tr": `🎁 ${title}`,
+                "en": `🎁 ${title}`
+            },
+            contents: {
+                "tr": message,
+                "en": message
+            },
+            data: {
+                type: 'promotion'
+            },
+            web_buttons: [
+                {
+                    "id": "view-offers",
+                    "text": "Teklifleri Gör",
+                    "icon": "https://via.placeholder.com/16x16/00d4aa/ffffff?text=🎁",
                     "url": `${window.location.origin}/dashboard.html`
                 }
             ],
