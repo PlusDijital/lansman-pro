@@ -2478,9 +2478,11 @@ function editUser(userId) {
                 </div>
                 <div class="modal-body" style="padding: 2rem;">
                     <form id="editUserForm">
+                        <input type="hidden" id="editUserId" value="${userId}">
                         <div class="form-group">
                             <label>Ad Soyad</label>
-                            <input type="text" class="form-control" id="editUserName" placeholder="Kullanıcı adı">
+                            <input type="text" class="form-control" id="editUserFirstName" placeholder="Ad">
+                            <input type="text" class="form-control" id="editUserLastName" placeholder="Soyad">
                         </div>
                         <div class="form-group">
                             <label>E-posta</label>
@@ -2506,6 +2508,16 @@ function editUser(userId) {
                                 <option value="inactive">Pasif</option>
                             </select>
                         </div>
+                        <div class="form-group">
+                            <label>Yeni Şifre (Opsiyonel)</label>
+                            <div class="input-wrapper" style="position: relative;">
+                                <i class="fas fa-lock input-icon"></i>
+                                <input type="password" class="form-control" id="editUserPassword" placeholder="Yeni şifre girin">
+                                <button type="button" class="password-toggle" onclick="togglePasswordVisibility('editUserPassword')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
                         <div style="display: flex; gap: 12px; margin-top: 2rem;">
                             <button type="button" class="btn btn-outline" onclick="closeEditUserModal()">İptal</button>
                             <button type="submit" class="btn btn-primary">Kaydet</button>
@@ -2522,8 +2534,9 @@ function editUser(userId) {
     fetch('/api/admin/users').then(res => res.json()).then(data => {
         const user = data.users.find(u => String(u.id) === String(userId) || u.email === userId);
         if (user) {
-            const fullName = `${user.first_name || ''} ${user.last_name || ''}`.trim();
-            document.getElementById('editUserName').value = fullName;
+            document.getElementById('editUserId').value = user.id;
+            document.getElementById('editUserFirstName').value = user.first_name || '';
+            document.getElementById('editUserLastName').value = user.last_name || '';
             document.getElementById('editUserEmail').value = user.email || '';
             document.getElementById('editUserPhone').value = user.phone || '';
             document.getElementById('editUserPlan').value = user.plan || 'basic';
@@ -2548,15 +2561,22 @@ function closeEditUserModal() {
 function saveUserChanges(userId) {
     console.log('💾 Kullanıcı değişiklikleri kaydediliyor:', userId);
 
+    const newPassword = document.getElementById('editUserPassword').value;
+
     const formData = {
-        userId: userId,
-        firstName: document.getElementById('editUserName').value.split(' ')[0] || '',
-        lastName: document.getElementById('editUserName').value.split(' ').slice(1).join(' ') || '',
+        id: document.getElementById('editUserId').value,
+        firstName: document.getElementById('editUserFirstName').value,
+        lastName: document.getElementById('editUserLastName').value,
         email: document.getElementById('editUserEmail').value,
         phone: document.getElementById('editUserPhone').value,
         plan: document.getElementById('editUserPlan').value,
         status: document.getElementById('editUserStatus').value
     };
+
+    // Şifre alanı dolu ise ekle
+    if (newPassword && newPassword.trim() !== '') {
+        formData.password = newPassword.trim();
+    }
 
     // Backend API'ye güncelleme gönder
     fetch('/api/admin/users/update', {
@@ -3209,7 +3229,7 @@ function saveShippingInfo(orderId) {
     // User orders güncelle
     const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
     const userOrderIndex = userOrders.findIndex(order => order.id == orderId);
-    if (userOrderIndex !== -1) {
+    if (userOrdersIndex !== -1) {
         userOrders[userOrderIndex].manual_order_number = manualOrderNumber;
         userOrders[userOrderIndex].shipping_tracking_number = trackingNumber;
         userOrders[userOrderIndex].shipping_status = shippingStatus;
