@@ -1,4 +1,3 @@
-
 // Dashboard.js - Kullanıcı Dashboard Yönetimi
 
 // Configuration
@@ -95,17 +94,17 @@ function setupAdminPanelSync() {
     window.addEventListener('storage', function(e) {
         if (e.key === 'admin-order-update' || e.key === 'admin-progress-update') {
             console.log('📊 Admin panelden güncelleme sinyali alındı:', e.key);
-            
+
             try {
                 const updateData = JSON.parse(e.newValue || '{}');
                 if (updateData.action === 'progress-update' || updateData.action === 'order-progress') {
                     console.log(`📈 Sipariş ${updateData.orderId} progress güncelleniyor: ${updateData.progress}%`);
-                    
+
                     // Hemen siparişleri yenile
                     if (currentSection === 'orders') {
                         loadOrdersData();
                     }
-                    
+
                     // Dashboard stats'ları güncelle
                     updateDashboardStats();
                 }
@@ -127,7 +126,7 @@ function setupAdminPanelSync() {
     // Custom event listeners for same-tab updates
     window.addEventListener('adminProgressUpdate', function(event) {
         console.log('📊 Admin progress update event received:', event.detail);
-        
+
         if (currentSection === 'orders') {
             loadOrdersData();
         }
@@ -157,17 +156,17 @@ async function syncWithAdminPanel() {
 
         if (response.ok) {
             const orders = await response.json();
-            
+
             // LocalStorage'daki orders ile karşılaştır
             const localOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-            
+
             // Eğer backend'den gelen veriler farklıysa güncelle
             if (orders.length !== localOrders.length || hasOrderChanges(orders, localOrders)) {
                 console.log('📊 Backend ile senkronizasyon gerekli, güncelleniyor...');
-                
+
                 // LocalStorage'ı güncelle
                 localStorage.setItem('userOrders', JSON.stringify(orders));
-                
+
                 // UI'yi yenile
                 if (currentSection === 'orders') {
                     displayOrders(orders);
@@ -184,8 +183,8 @@ async function syncWithAdminPanel() {
 function hasOrderChanges(backendOrders, localOrders) {
     for (let backendOrder of backendOrders) {
         const localOrder = localOrders.find(o => o.id === backendOrder.id);
-        if (!localOrder || 
-            localOrder.status !== backendOrder.status || 
+        if (!localOrder ||
+            localOrder.status !== backendOrder.status ||
             localOrder.progress !== backendOrder.progress) {
             return true;
         }
@@ -350,6 +349,8 @@ function initializeRatingForm() {
     setupDeliverySelector();
     setupPhotoUpload();
     setupOrderForm();
+    // Setup price calculation
+    setupPriceCalculation();
 }
 
 function setupPlatformSelector() {
@@ -584,35 +585,35 @@ async function submitOrder() {
 
         if (response.ok) {
             showAlert('Sipariş başarıyla oluşturuldu!', 'success');
-            
+
             // LocalStorage'a da ekle (admin panel sync için)
             const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
             userOrders.unshift(result.order);
             localStorage.setItem('userOrders', JSON.stringify(userOrders));
-            
+
             // Admin panel'e sinyali gönder
             localStorage.setItem('admin-order-sync', JSON.stringify({
                 action: 'order-created',
                 order: result.order,
                 timestamp: Date.now()
             }));
-            
+
             // Custom event dispatch
             const event = new CustomEvent('orderCreated', {
                 detail: { order: result.order }
             });
             document.dispatchEvent(event);
-            
+
             resetRatingForm();
 
             // Refresh orders if on orders page
             if (currentSection === 'orders') {
                 loadOrdersData();
             }
-            
+
             // Update dashboard stats
             updateDashboardStats();
-            
+
         } else {
             showAlert(result.error || 'Sipariş oluşturulamadı!', 'error');
         }
@@ -624,12 +625,29 @@ async function submitOrder() {
 }
 
 function calculateOrderPrice() {
-    const commentCount = parseInt(document.getElementById('commentCount').value) || 5;
+    const commentCountInput = document.getElementById('commentCount');
+    const commentCount = commentCountInput ? parseInt(commentCountInput.value) || 5 : 5;
     const basePrice = 2.99;
-    const deliveryMultiplier = selectedDelivery === '24hours' ? 1.5 : 
+    const deliveryMultiplier = selectedDelivery === '24hours' ? 1.5 :
                              selectedDelivery === '3days' ? 1.0 : 0.8;
 
     return (commentCount * basePrice * deliveryMultiplier).toFixed(2);
+}
+
+function setupPriceCalculation() {
+    const commentCountInput = document.getElementById('commentCount');
+    const totalPriceDisplay = document.getElementById('totalPriceDisplay');
+
+    if (commentCountInput && totalPriceDisplay) {
+        const updatePrice = () => {
+            const calculatedPrice = calculateOrderPrice();
+            totalPriceDisplay.textContent = `$${calculatedPrice}`;
+        };
+
+        commentCountInput.addEventListener('input', updatePrice);
+        // Initial price calculation
+        updatePrice();
+    }
 }
 
 function resetRatingForm() {
@@ -654,8 +672,16 @@ function resetRatingForm() {
     stars.forEach((star, index) => {
         if (index < 5) {
             star.classList.add('active');
+        } else {
+            star.classList.remove('active');
         }
     });
+
+    // Update rating text
+    const ratingText = document.querySelector('.rating-text');
+    if (ratingText) {
+        ratingText.textContent = `${selectedRating} Yıldız`;
+    }
 
     // Update URL placeholder
     updateUrlPlaceholder();
@@ -675,7 +701,7 @@ async function updateDashboardStats() {
 
         // Load orders for stats - Backend'den önce localStorage'dan al
         let orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        
+
         // Backend'den de al ve karşılaştır
         try {
             const ordersResponse = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
@@ -686,13 +712,13 @@ async function updateDashboardStats() {
 
             if (ordersResponse.ok) {
                 const backendOrders = await ordersResponse.json();
-                
+
                 // Backend verilerini prioritize et ama localStorage'ı da güncelle
                 if (backendOrders.length > 0) {
                     orders = backendOrders;
                     localStorage.setItem('userOrders', JSON.stringify(orders));
                 }
-                
+
                 console.log('📊 Dashboard stats güncellendi - Backend verileri kullanıldı');
             } else {
                 console.log('📊 Dashboard stats - localStorage verileri kullanıldı');
@@ -710,7 +736,7 @@ async function updateDashboardStats() {
 
 function updateStatsDisplay(orders) {
     const totalComments = orders.reduce((sum, order) => sum + (order.comment_count || 0), 0);
-    const avgRating = orders.length > 0 ? 
+    const avgRating = orders.length > 0 ?
         (orders.reduce((sum, order) => sum + (order.rating || 5), 0) / orders.length).toFixed(1) : '0.0';
     const totalSpent = orders.reduce((sum, order) => sum + parseFloat(order.total_price || 0), 0);
     const completedOrders = orders.filter(order => order.status === 'completed').length;
@@ -776,10 +802,10 @@ function loadRecentActivities() {
 async function loadOrdersData() {
     try {
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-        
+
         // Önce localStorage'dan al
         let orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        
+
         // Backend'den güncel verileri al
         try {
             const response = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
@@ -791,10 +817,10 @@ async function loadOrdersData() {
             if (response.ok) {
                 const backendOrders = await response.json();
                 orders = backendOrders;
-                
+
                 // localStorage'ı güncel verilerle güncelle
                 localStorage.setItem('userOrders', JSON.stringify(orders));
-                
+
                 console.log('📦 Siparişler backend\'den yüklendi ve localStorage güncellendi');
             } else {
                 console.log('📦 Siparişler localStorage\'dan yüklendi (backend error)');
@@ -807,7 +833,7 @@ async function loadOrdersData() {
 
     } catch (error) {
         console.error('Error loading orders:', error);
-        
+
         // Fallback: localStorage'dan yükle
         const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
         displayOrders(orders);

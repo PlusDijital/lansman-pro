@@ -104,12 +104,27 @@
                         <span class="notification-badge">3</span>
                     </button>
                     <div class="user-menu">
-                        <button class="user-menu-btn">
+                        <button class="user-menu-btn" onclick="toggleUserMenu()">
                             <div class="user-avatar">
                                 <i class="fas fa-user"></i>
                             </div>
                             <i class="fas fa-chevron-down"></i>
                         </button>
+                        <div class="user-menu-dropdown" id="userMenuDropdown">
+                            <a href="#profile" class="user-menu-item" data-section="profile">
+                                <i class="fas fa-user"></i>
+                                <span>Profil</span>
+                            </a>
+                            <a href="#support" class="user-menu-item" data-section="support">
+                                <i class="fas fa-headset"></i>
+                                <span>Destek</span>
+                            </a>
+                            <div class="user-menu-divider"></div>
+                            <a href="#" class="user-menu-item" onclick="logout()">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Çıkış Yap</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -198,6 +213,7 @@
                     <div class="rating-form-card">
                         <h3>Yeni Yorum & Rating Talebi</h3>
 
+                        <form id="orderForm">
                         <!-- Platform Selection -->
                         <div class="form-group">
                             <label class="form-label">Platform Seçin</label>
@@ -333,10 +349,11 @@
                         </div>
 
                         <!-- Submit Button -->
-                        <button class="btn btn-primary btn-large rating-submit-btn">
+                        <button type="submit" class="btn btn-primary btn-large rating-submit-btn">
                             <i class="fas fa-rocket"></i>
                             Sipariş Oluştur
                         </button>
+                        </form>
                     </div>
 
                 </div>
