@@ -3967,4 +3967,3 @@ function syncProgressToAllSystems(orderId, progress, status, commentDetails = nu
 
     console.log(`✅ Progress senkronizasyonu tamamlandı: ${orderId} - %${progress}`);
 }
-<
