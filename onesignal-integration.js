@@ -188,66 +188,97 @@ class OneSignalService {
 // Global instance oluştur
 window.oneSignalService = new OneSignalService();
 
-// OneSignal initialization
-window.OneSignalDeferred = window.OneSignalDeferred || [];
-OneSignalDeferred.push(function(OneSignal) {
-    OneSignal.init({
-        appId: "013d2f13-8b84-46ff-af8a-ae18aa82fc8e", // .env'den alındı
-        safari_web_id: "web.onesignal.auto.GERÇEK_SAFARI_WEB_ID", // Safari Web ID (opsiyonel)
-        notifyButton: {
-            enable: true,
-            text: {
-                'tip.state.unsubscribed': 'Bildirimlere abone ol',
-                'tip.state.subscribed': "Bildirimler açık",
-                'tip.state.blocked': "Bildirimler engellenmiş",
-                'message.prenotify': 'Sipariş güncellemelerini almak için bildirimlere izin verin',
-                'message.action.subscribed': "Teşekkürler! Sipariş güncellemelerinizi alacaksınız",
-                'message.action.resubscribed': "Tekrar bildirimler açık!",
-                'message.action.unsubscribed': "Bildirimler kapatıldı",
-                'dialog.main.title': 'Sipariş Bildirimleri',
-                'dialog.main.button.subscribe': 'İzin Ver',
-                'dialog.main.button.unsubscribe': 'Hayır Teşekkürler',
-                'dialog.blocked.title': 'Bildirimler Engellendi',
-                'dialog.blocked.message': "Sipariş güncellemelerini almak için tarayıcı ayarlarından bildirimleri açın"
-            },
-            size: 'medium',
-            theme: 'default',
-            position: 'bottom-right',
-            colors: {
-                'circle.background': '#00d4aa',
-                'circle.foreground': 'white',
-                'badge.background': '#00d4aa',
-                'badge.foreground': 'white',
-                'badge.bordercolor': 'white',
-                'pulse.color': '#00d4aa',
-                'dialog.button.background.hovering': '#00b894',
-                'dialog.button.background': '#00d4aa',
-                'dialog.button.foreground': 'white'
-            }
-        },
-        allowLocalhostAsSecureOrigin: true
-    });
+// OneSignal initialization - sadece HTTPS'de çalışır
+function initializeOneSignal() {
+    // HTTPS kontrolü - sadece production'da çalışsın
+    const isHTTPS = window.location.protocol === 'https:';
+    const isProduction = window.location.hostname === 'revumesh.com' || 
+                        window.location.hostname.includes('replit.dev') ||
+                        window.location.hostname.includes('replit.app');
 
-    // Kullanıcı abone olduğunda email tag'i ekle
-    OneSignal.on('subscriptionChange', function(isSubscribed) {
-        if (isSubscribed) {
-            // Kullanıcı bilgilerini al ve tag'le
-            const userData = JSON.parse(localStorage.getItem('trustreviewz_user') || '{}');
-            if (userData.email) {
-                OneSignal.getUserId().then(function(playerId) {
-                    if (playerId) {
-                        const userName = `${userData.first_name || userData.firstName || ''} ${userData.last_name || userData.lastName || ''}`.trim();
-                        window.oneSignalService.tagUserWithEmail(playerId, userData.email, userName);
+    if (!isHTTPS && !window.location.hostname.includes('localhost')) {
+        console.log('⚠️ OneSignal sadece HTTPS üzerinde çalışır, production deployment sonrası aktif olacak');
+        return;
+    }
+
+    // OneSignal SDK'nın yüklendiğinden emin ol
+    if (typeof OneSignal === 'undefined') {
+        console.log('⚠️ OneSignal SDK henüz yüklenmedi, tekrar denenecek...');
+        setTimeout(initializeOneSignal, 2000);
+        return;
+    }
+
+    try {
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(function(OneSignal) {
+            OneSignal.init({
+                appId: "013d2f13-8b84-46ff-af8a-ae18aa82fc8e",
+                allowLocalhostAsSecureOrigin: true,
+                notifyButton: {
+                    enable: isProduction, // Sadece production'da göster
+                    text: {
+                        'tip.state.unsubscribed': 'Bildirimlere abone ol',
+                        'tip.state.subscribed': "Bildirimler açık",
+                        'tip.state.blocked': "Bildirimler engellenmiş",
+                        'message.prenotify': 'Sipariş güncellemelerini almak için bildirimlere izin verin',
+                        'message.action.subscribed': "Teşekkürler! Sipariş güncellemelerinizi alacaksınız",
+                        'message.action.resubscribed': "Tekrar bildirimler açık!",
+                        'message.action.unsubscribed': "Bildirimler kapatıldı",
+                        'dialog.main.title': 'Sipariş Bildirimleri',
+                        'dialog.main.button.subscribe': 'İzin Ver',
+                        'dialog.main.button.unsubscribe': 'Hayır Teşekkürler',
+                        'dialog.blocked.title': 'Bildirimler Engellendi',
+                        'dialog.blocked.message': "Sipariş güncellemelerini almak için tarayıcı ayarlarından bildirimleri açın"
+                    },
+                    size: 'medium',
+                    theme: 'default',
+                    position: 'bottom-right',
+                    colors: {
+                        'circle.background': '#00d4aa',
+                        'circle.foreground': 'white',
+                        'badge.background': '#00d4aa',
+                        'badge.foreground': 'white',
+                        'badge.bordercolor': 'white',
+                        'pulse.color': '#00d4aa',
+                        'dialog.button.background.hovering': '#00b894',
+                        'dialog.button.background': '#00d4aa',
+                        'dialog.button.foreground': 'white'
                     }
-                });
-            }
-        }
-    });
+                }
+            }).then(() => {
+                console.log('✅ OneSignal başarıyla başlatıldı');
 
-    // Test bildirim gönder (development için)
-    OneSignal.on('notificationPermissionChange', function(permissionChange) {
-        console.log("OneSignal permission state changed:", permissionChange.to);
-    });
-});
+                // Event listener'ları güvenli şekilde ekle
+                if (OneSignal && typeof OneSignal.on === 'function') {
+                    // Kullanıcı abone olduğunda email tag'i ekle
+                    OneSignal.on('subscriptionChange', function(isSubscribed) {
+                        if (isSubscribed) {
+                            const userData = JSON.parse(localStorage.getItem('trustreviewz_user') || '{}');
+                            if (userData.email) {
+                                OneSignal.getUserId().then(function(playerId) {
+                                    if (playerId && window.oneSignalService) {
+                                        const userName = `${userData.first_name || userData.firstName || ''} ${userData.last_name || userData.lastName || ''}`.trim();
+                                        window.oneSignalService.tagUserWithEmail(playerId, userData.email, userName);
+                                    }
+                                });
+                            }
+                        }
+                    });
+
+                    OneSignal.on('notificationPermissionChange', function(permissionChange) {
+                        console.log("OneSignal permission state changed:", permissionChange.to);
+                    });
+                }
+            }).catch(error => {
+                console.log('⚠️ OneSignal initialization error:', error);
+            });
+        });
+    } catch (error) {
+        console.log('⚠️ OneSignal setup error:', error);
+    }
+}
+
+// OneSignal'ı güvenli şekilde başlat
+setTimeout(initializeOneSignal, 1000);
 
 console.log('✅ OneSignal integration loaded');
