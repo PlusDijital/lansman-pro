@@ -308,83 +308,98 @@ async function syncAdminPricingSettings() {
         const adminOrderSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
         const dashboardOrderSettings = JSON.parse(localStorage.getItem('dashboard-order-settings') || '{}');
         
-        console.log('📊 Mevcut admin ayarları:', adminOrderSettings);
-        console.log('📊 Mevcut dashboard ayarları:', dashboardOrderSettings);
+        console.log('📊 Admin ayarları:', adminOrderSettings);
+        console.log('📊 Dashboard ayarları:', dashboardOrderSettings);
         
-        // Her zaman admin ayarlarını prioritize et
+        // Admin ayarları varsa ve geçerliyse kullan
         if (adminOrderSettings && Object.keys(adminOrderSettings).length > 0) {
-            console.log('🔄 Admin ayarları dashboard\'a aktarılıyor...');
-            console.log('📊 Admin comment options:', adminOrderSettings.commentOptions);
+            console.log('🔄 Admin ayarları aktarılıyor...');
             
             // Global değişkenleri güncelle
             if (adminOrderSettings.perCommentPrice) {
-                window.adminPerCommentPrice = adminOrderSettings.perCommentPrice;
-                // localStorage'a da kaydet
+                window.adminPerCommentPrice = parseFloat(adminOrderSettings.perCommentPrice);
                 localStorage.setItem('admin-per-comment-price', adminOrderSettings.perCommentPrice);
-                console.log(`💰 Yorum başına fiyat güncellendi: $${adminOrderSettings.perCommentPrice}`);
+                console.log(`💰 Per comment price: $${adminOrderSettings.perCommentPrice}`);
+            } else {
+                window.adminPerCommentPrice = 8.0; // Fallback
             }
 
             if (adminOrderSettings.discountRates) {
                 window.adminDiscountRates = adminOrderSettings.discountRates;
-                console.log('🎯 İndirim oranları güncellendi:', adminOrderSettings.discountRates);
+                console.log('🎯 Discount rates:', adminOrderSettings.discountRates);
+            } else {
+                window.adminDiscountRates = { fifteen: 5, twentyFive: 10, thirty: 15 }; // Fallback
             }
 
             // Form seçeneklerini güncelle
-            if (adminOrderSettings.commentOptions && adminOrderSettings.commentOptions.length > 0) {
-                console.log('📝 Yorum seçenekleri güncelleniyor:', adminOrderSettings.commentOptions);
+            let optionsUpdated = false;
+            if (adminOrderSettings.commentOptions && Array.isArray(adminOrderSettings.commentOptions) && adminOrderSettings.commentOptions.length > 0) {
+                console.log('📝 Admin comment options güncelleniyor:', adminOrderSettings.commentOptions.length);
                 updateCommentCountOptions(adminOrderSettings.commentOptions);
-            } else {
-                console.log('⚠️ Admin comment options bulunamadı, varsayılan değerler kullanılacak');
-                
-                // Varsayılan seçenekleri oluştur
-                const defaultOptions = [
-                    { count: 5, price: 40 },
-                    { count: 10, price: 80 },
-                    { count: 15, price: 114 },
-                    { count: 20, price: 160 },
-                    { count: 25, price: 180 },
-                    { count: 30, price: 204 }
-                ];
-                updateCommentCountOptions(defaultOptions);
+                optionsUpdated = true;
             }
 
-            if (adminOrderSettings.deliveryOptions && adminOrderSettings.deliveryOptions.length > 0) {
+            if (adminOrderSettings.deliveryOptions && Array.isArray(adminOrderSettings.deliveryOptions) && adminOrderSettings.deliveryOptions.length > 0) {
+                console.log('🚚 Admin delivery options güncelleniyor:', adminOrderSettings.deliveryOptions.length);
                 updateDeliveryOptions(adminOrderSettings.deliveryOptions);
-                console.log('🚚 Teslimat seçenekleri güncellendi:', adminOrderSettings.deliveryOptions.length, 'seçenek');
             }
 
-            // Dashboard ayarlarını güncelle
+            // Eğer comment options güncellenmemişse varsayılan seçenekleri yükle
+            if (!optionsUpdated) {
+                console.log('⚠️ Admin comment options boş, varsayılan değerler yükleniyor');
+                loadDefaultCommentOptions();
+            }
+
+            // Dashboard ayarlarını senkronize et
             localStorage.setItem('dashboard-order-settings', JSON.stringify(adminOrderSettings));
             
-            // Fiyat hesaplamasını yeniden yap
-            setTimeout(() => {
-                updatePriceDisplay();
-            }, 200);
-            
-            console.log('✅ Admin ayarları dashboard\'a başarıyla senkronize edildi!');
-            
-            // UI güncellemesi için sinyal gönder
-            const event = new CustomEvent('adminSettingsUpdated', {
-                detail: { settings: adminOrderSettings }
-            });
-            document.dispatchEvent(event);
+            console.log('✅ Admin ayarları başarıyla senkronize edildi');
             
         } else {
-            console.log('⚠️ Admin ayarları bulunamadı, mevcut ayarlar korunacak');
-            
-            // En azından varsayılan seçenekleri yükle
-            const defaultOptions = [
-                { count: 5, price: 40 },
-                { count: 10, price: 80 },
-                { count: 15, price: 114 },
-                { count: 20, price: 160 },
-                { count: 25, price: 180 },
-                { count: 30, price: 204 }
-            ];
-            updateCommentCountOptions(defaultOptions);
+            console.log('⚠️ Admin ayarları bulunamadı, varsayılan ayarlar yükleniyor');
+            loadDefaultSettings();
         }
+        
+        // Fiyat displayini güncelle (hata olsa bile)
+        setTimeout(() => {
+            try {
+                updatePriceDisplay();
+            } catch (displayError) {
+                console.error('⚠️ Price display update error:', displayError);
+            }
+        }, 300);
+        
     } catch (error) {
         console.error('❌ Admin pricing sync error:', error);
+        // Hata durumunda varsayılan ayarları yükle
+        loadDefaultSettings();
+    }
+}
+
+function loadDefaultSettings() {
+    console.log('🔧 Varsayılan ayarlar yükleniyor...');
+    
+    window.adminPerCommentPrice = 8.0;
+    window.adminDiscountRates = { fifteen: 5, twentyFive: 10, thirty: 15 };
+    
+    loadDefaultCommentOptions();
+}
+
+function loadDefaultCommentOptions() {
+    const defaultOptions = [
+        { count: 5, price: 41.25 },   // 5 * 8 + 5 * 1.25 = 46.25
+        { count: 10, price: 82.5 },   // 10 * 8 + 10 * 1.25 = 92.5
+        { count: 15, price: 123.75 }, // 15 * 8 + 15 * 1.25 = 138.75
+        { count: 20, price: 165 },    // 20 * 8 + 20 * 1.25 = 185
+        { count: 25, price: 206.25 }, // 25 * 8 + 25 * 1.25 = 231.25
+        { count: 30, price: 247.5 }   // 30 * 8 + 30 * 1.25 = 277.5
+    ];
+    
+    try {
+        updateCommentCountOptions(defaultOptions);
+        console.log('📝 Varsayılan comment options yüklendi');
+    } catch (error) {
+        console.error('❌ Default comment options yükleme hatası:', error);
     }
 }
 
@@ -696,13 +711,15 @@ function setupOrderForm() {
 
 async function submitOrder() {
     try {
-        // Validate form
+        console.log('🚀 Sipariş gönderimi başlıyor...');
+        
+        // Form validasyonu - detaylı kontrol
         if (!selectedPlatform) {
             showWarningToast('Lütfen önce bir platform seçin (Etsy, eBay veya Fiverr)', '⚠️ Platform Seçimi');
             return;
         }
 
-        const productUrl = document.getElementById('productUrl').value;
+        const productUrl = document.getElementById('productUrl')?.value?.trim();
         if (!productUrl) {
             showWarningToast('Lütfen ürün veya hizmet URL\'sini girin', '📎 URL Gerekli');
             return;
@@ -714,17 +731,29 @@ async function submitOrder() {
             return;
         }
 
-        // Delivery seçimini kontrol et
+        // Comment count kontrolü
+        const commentCountSelect = document.getElementById('commentCount');
+        const commentCount = commentCountSelect ? parseInt(commentCountSelect.value) : 5;
+        if (!commentCount || commentCount < 1) {
+            showErrorToast('Geçerli bir yorum sayısı seçin', '📝 Yorum Sayısı Hatası');
+            return;
+        }
+
+        // Delivery seçimi kontrolü
         const deliveryRadio = document.querySelector('input[name="delivery"]:checked');
+        if (!deliveryRadio && !selectedDelivery) {
+            showWarningToast('Lütfen teslimat seçeneği belirleyin', '🚚 Teslimat Seçimi');
+            return;
+        }
+        
         const finalDeliveryOption = deliveryRadio ? 
             (deliveryRadio.value === '24h' ? '24hours' : deliveryRadio.value) : 
-            selectedDelivery || '3days';
+            (selectedDelivery || '3days');
 
-        // Ürün fiyatını manuel input'tan al ve validasyon yap
+        // Ürün fiyatı kontrolü
         const productPriceInput = document.getElementById('productPriceInput');
-        const productPrice = productPriceInput ? parseFloat(productPriceInput.value) || 0 : 0;
+        const productPrice = productPriceInput ? (parseFloat(productPriceInput.value) || 0) : 0;
         
-        // Ürün fiyatı validasyonu
         if (productPrice > 15) {
             showErrorToast('Ürün fiyatı maksimum $15 olabilir', '🚫 Maksimum Fiyat Aşıldı');
             return;
@@ -735,23 +764,42 @@ async function submitOrder() {
             return;
         }
 
-        // Prepare order data
+        // Toplam fiyat hesapla
+        const calculatedTotalPrice = calculateOrderPrice();
+        const totalPrice = parseFloat(calculatedTotalPrice);
+        
+        if (isNaN(totalPrice) || totalPrice <= 0) {
+            showErrorToast('Fiyat hesaplanırken hata oluştu. Sayfayı yenileyin.', '💰 Fiyat Hatası');
+            return;
+        }
+
+        // Sipariş verilerini hazırla
         const orderData = {
             platform: selectedPlatform,
             productUrl: productUrl,
-            customComment: document.getElementById('customComment').value,
-            keywords: document.getElementById('keywords').value,
-            rating: selectedRating,
-            commentCount: parseInt(document.getElementById('commentCount').value) || 5,
+            customComment: document.getElementById('customComment')?.value?.trim() || '',
+            keywords: document.getElementById('keywords')?.value?.trim() || '',
+            rating: selectedRating || 5,
+            commentCount: commentCount,
             deliveryOption: finalDeliveryOption,
             productPrice: productPrice,
-            totalPrice: parseFloat(calculateOrderPrice())
+            totalPrice: totalPrice
         };
 
-        console.log('📦 Submitting order:', orderData);
+        console.log('📦 Sipariş verileri hazırlandı:', orderData);
+        
+        // Loading toast göster
         const loadingToastId = showLoadingToast('Sipariş oluşturuluyor, lütfen bekleyin...', '🚀 İşleniyor');
 
+        // Backend'e gönder
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+        if (!token) {
+            removeToast(loadingToastId);
+            showErrorToast('Oturum süresi dolmuş. Lütfen tekrar giriş yapın.', '🔐 Oturum Hatası');
+            window.location.href = 'auth.html';
+            return;
+        }
+
         const response = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
             method: 'POST',
             headers: {
@@ -762,27 +810,31 @@ async function submitOrder() {
         });
 
         const result = await response.json();
+        removeToast(loadingToastId);
 
-        if (response.ok) {
-            console.log('✅ Order created successfully:', result.order);
-            // Remove loading toast
-            removeToast(loadingToastId);
-            // Show success toast
-            showSuccessToast('Sipariş başarıyla oluşturuldu! Siparişlerim sayfasına yönlendiriliyorsunuz...', '🎉 Tamamlandı');
+        if (response.ok && result.order) {
+            console.log('✅ Sipariş başarıyla oluşturuldu:', result.order);
+            
+            // Success toast göster
+            showSuccessToast('Sipariş başarıyla oluşturuldu! Siparişlerim sayfasına yönlendiriliyorsunuz...', '🎉 Başarılı');
 
-            // LocalStorage'a da ekle (admin panel sync için)
-            const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-            userOrders.unshift(result.order);
-            localStorage.setItem('userOrders', JSON.stringify(userOrders));
+            // LocalStorage güncelle (admin sync için)
+            try {
+                const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+                userOrders.unshift(result.order);
+                localStorage.setItem('userOrders', JSON.stringify(userOrders));
+                console.log('📊 LocalStorage güncellendi');
+            } catch (storageError) {
+                console.error('⚠️ LocalStorage güncelleme hatası:', storageError);
+            }
 
-            // Admin panel sync için sinyal gönder
+            // Admin panel sync sinyalleri
             localStorage.setItem('admin-order-sync', JSON.stringify({
                 action: 'order-created',
                 order: result.order,
                 timestamp: Date.now()
             }));
 
-            // Admin panel'e progress update sinyali de gönder
             localStorage.setItem('admin-progress-update', JSON.stringify({
                 action: 'order-progress',
                 orderId: result.order.id,
@@ -791,42 +843,63 @@ async function submitOrder() {
                 timestamp: Date.now()
             }));
 
-            // Custom event dispatch
-            const event = new CustomEvent('orderCreated', {
-                detail: { order: result.order }
-            });
-            document.dispatchEvent(event);
+            // Event dispatch
+            try {
+                const event = new CustomEvent('orderCreated', {
+                    detail: { order: result.order }
+                });
+                document.dispatchEvent(event);
+            } catch (eventError) {
+                console.error('⚠️ Event dispatch hatası:', eventError);
+            }
 
+            // Form'u sıfırla
             resetRatingForm();
 
-            // Dashboard'ı güncelle
+            // Dashboard güncelle
             setTimeout(() => {
-                updateDashboardStats();
-                if (currentSection === 'orders') {
-                    loadOrdersData();
+                try {
+                    updateDashboardStats();
+                    if (currentSection === 'orders') {
+                        loadOrdersData();
+                    }
+                } catch (updateError) {
+                    console.error('⚠️ Dashboard güncelleme hatası:', updateError);
                 }
             }, 500);
 
-            // Otomatik olarak siparişler sayfasına git
+            // Siparişler sayfasına yönlendir
             setTimeout(() => {
-                showSection('orders');
-                const ordersNavItem = document.querySelector('[data-section="orders"]');
-                if (ordersNavItem) {
-                    const allNavItems = document.querySelectorAll('.nav-item');
-                    updateActiveNavItem(ordersNavItem, allNavItems);
+                try {
+                    showSection('orders');
+                    const ordersNavItem = document.querySelector('[data-section="orders"]');
+                    if (ordersNavItem) {
+                        const allNavItems = document.querySelectorAll('.nav-item');
+                        updateActiveNavItem(ordersNavItem, allNavItems);
+                    }
+                } catch (navError) {
+                    console.error('⚠️ Navigation hatası:', navError);
                 }
             }, 1500);
 
         } else {
-            console.error('❌ Order submission failed:', result);
-            removeToast(loadingToastId);
-            showErrorToast(result.error || 'Sipariş oluşturulamadı. Lütfen tekrar deneyin.', '❌ Sipariş Hatası');
+            console.error('❌ Sipariş oluşturma başarısız:', result);
+            const errorMessage = result.error || result.message || 'Sipariş oluşturulamadı. Lütfen tekrar deneyin.';
+            showErrorToast(errorMessage, '❌ Sipariş Hatası');
         }
 
     } catch (error) {
-        console.error('❌ Order submission error:', error);
-        removeToast(loadingToastId);
-        showErrorToast('Sipariş gönderilirken hata oluştu. İnternet bağlantınızı kontrol edin.', '🔌 Bağlantı Hatası');
+        console.error('❌ Sipariş gönderimi sırasında hata:', error);
+        
+        if (window.loadingToastId) {
+            removeToast(window.loadingToastId);
+        }
+        
+        if (error.name === 'TypeError' && error.message.includes('fetch')) {
+            showErrorToast('İnternet bağlantınızı kontrol edin ve tekrar deneyin.', '🔌 Bağlantı Hatası');
+        } else {
+            showErrorToast('Beklenmeyen bir hata oluştu. Lütfen sayfayı yenileyip tekrar deneyin.', '⚠️ Sistem Hatası');
+        }
     }
 }
 
@@ -840,157 +913,164 @@ function isValidUrl(string) {
 }
 
 function calculateOrderPrice() {
-    const commentCountSelect = document.getElementById('commentCount');
-    const commentCount = commentCountSelect ? parseInt(commentCountSelect.value) || 5 : 5;
-    
-    // Admin ayarlarını zorla senkronize et
-    syncAdminPricingSettings();
-    
-    // En güncel admin ayarlarını al
-    const currentAdminSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
-    const currentDashboardSettings = JSON.parse(localStorage.getItem('dashboard-order-settings') || '{}');
-    
-    // Her zaman admin ayarlarını prioritize et
-    let activeSettings = currentAdminSettings;
-    if (Object.keys(currentAdminSettings).length === 0 && Object.keys(currentDashboardSettings).length > 0) {
-        activeSettings = currentDashboardSettings;
-    }
-    
-    let basePrice = 0;
-    
-    // Önce admin panel'den tanımlı comment options'ları kontrol et
-    if (activeSettings.commentOptions && activeSettings.commentOptions.length > 0) {
-        const matchingOption = activeSettings.commentOptions.find(option => option.count === commentCount);
-        if (matchingOption) {
-            basePrice = parseFloat(matchingOption.price) || 0;
-            console.log(`💰 Admin panel özel fiyat kullanıldı: ${commentCount} yorum = $${basePrice}`);
+    try {
+        const commentCountSelect = document.getElementById('commentCount');
+        const commentCount = commentCountSelect ? parseInt(commentCountSelect.value) || 5 : 5;
+        
+        console.log(`💰 TOPLAM FİYAT HESAPLAMA - ${commentCount} yorum için`);
+        
+        // Admin ayarlarını al
+        const currentAdminSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
+        const currentDashboardSettings = JSON.parse(localStorage.getItem('dashboard-order-settings') || '{}');
+        
+        let activeSettings = Object.keys(currentAdminSettings).length > 0 ? currentAdminSettings : currentDashboardSettings;
+        
+        let basePrice = 0;
+        
+        // Admin panel özel fiyatlarını kontrol et
+        if (activeSettings.commentOptions && Array.isArray(activeSettings.commentOptions)) {
+            const matchingOption = activeSettings.commentOptions.find(option => 
+                parseInt(option.count) === commentCount
+            );
+            if (matchingOption && matchingOption.price) {
+                basePrice = parseFloat(matchingOption.price);
+                console.log(`💰 Özel fiyat kullanıldı: ${commentCount} yorum = $${basePrice}`);
+            }
         }
-    }
-    
-    // Eğer comment options'da bulunamazsa per comment price ile hesapla
-    if (basePrice === 0) {
-        const perCommentPrice = parseFloat(activeSettings.perCommentPrice) || 
-                                parseFloat(window.adminPerCommentPrice) || 8.0;
-        basePrice = commentCount * perCommentPrice;
-        console.log(`💰 Per comment fiyat hesaplama: ${commentCount} yorum × $${perCommentPrice} = $${basePrice}`);
-    }
-    
-    let totalPrice = basePrice;
-    
-    // Tax Free - Her yorum için $1.25 ekle
-    const taxFreePerComment = 1.25;
-    const taxFreeTotal = commentCount * taxFreePerComment;
-    totalPrice += taxFreeTotal;
-    
-    console.log(`🏷️ Tax Free eklendi: ${commentCount} × $${taxFreePerComment} = $${taxFreeTotal}, Yeni toplam: $${totalPrice}`);
-    
-    // İndirim hesaplama - admin ayarlarından al
-    const discountRates = activeSettings.discountRates || window.adminDiscountRates || {
-        fifteen: 5,
-        twentyFive: 10,
-        thirty: 15
-    };
-    
-    let discount = 0;
-    if (commentCount >= 30) {
-        discount = totalPrice * (discountRates.thirty / 100);
-        console.log(`🎯 30+ yorum indirimi: %${discountRates.thirty} = $${discount.toFixed(2)}`);
-    } else if (commentCount >= 25) {
-        discount = totalPrice * (discountRates.twentyFive / 100);
-        console.log(`🎯 25+ yorum indirimi: %${discountRates.twentyFive} = $${discount.toFixed(2)}`);
-    } else if (commentCount >= 15) {
-        discount = totalPrice * (discountRates.fifteen / 100);
-        console.log(`🎯 15+ yorum indirimi: %${discountRates.fifteen} = $${discount.toFixed(2)}`);
-    }
-    
-    totalPrice -= discount;
-    
-    // Ürün fiyatı - manuel input'tan al
-    const productPriceInput = document.getElementById('productPriceInput');
-    const productPrice = productPriceInput ? parseFloat(productPriceInput.value) || 0 : 0;
-    
-    // Teslimat ücreti hesaplama
-    let deliveryPrice = 0;
-    const currentDelivery = selectedDelivery || '3days';
-    
-    if (activeSettings.deliveryOptions && activeSettings.deliveryOptions.length > 0) {
-        const selectedDeliveryOption = activeSettings.deliveryOptions.find(option => 
-            option.value === currentDelivery
-        );
-        if (selectedDeliveryOption) {
-            deliveryPrice = parseFloat(selectedDeliveryOption.price) || 0;
-            console.log(`🚚 Admin teslimat fiyatı: ${selectedDeliveryOption.name} = $${deliveryPrice}`);
+        
+        // Yoksa per comment price ile hesapla
+        if (basePrice === 0) {
+            const perCommentPrice = parseFloat(activeSettings.perCommentPrice) || 8.0;
+            basePrice = commentCount * perCommentPrice;
+            console.log(`💰 Per comment hesaplama: ${commentCount} × $${perCommentPrice} = $${basePrice}`);
         }
-    } else {
-        // Fallback teslimat fiyatları
-        if (currentDelivery === '24h' || currentDelivery === '24hours') {
-            deliveryPrice = 20;
+        
+        // Tax Free - her yorum için $1.25
+        const taxFreeTotal = commentCount * 1.25;
+        let totalPrice = basePrice + taxFreeTotal;
+        
+        console.log(`🏷️ Tax Free eklendi: ${commentCount} × $1.25 = $${taxFreeTotal}`);
+        
+        // İndirim hesaplama
+        const discountRates = activeSettings.discountRates || { fifteen: 5, twentyFive: 10, thirty: 15 };
+        
+        let discount = 0;
+        if (commentCount >= 30) {
+            discount = totalPrice * (discountRates.thirty / 100);
+        } else if (commentCount >= 25) {
+            discount = totalPrice * (discountRates.twentyFive / 100);
+        } else if (commentCount >= 15) {
+            discount = totalPrice * (discountRates.fifteen / 100);
         }
-        console.log(`🚚 Varsayılan teslimat fiyatı: $${deliveryPrice}`);
+        
+        if (discount > 0) {
+            totalPrice -= discount;
+            console.log(`🎯 İndirim uygulandı: -$${discount.toFixed(2)}`);
+        }
+        
+        // Ürün fiyatı
+        const productPriceInput = document.getElementById('productPriceInput');
+        const productPrice = productPriceInput ? (parseFloat(productPriceInput.value) || 0) : 0;
+        
+        // Teslimat ücreti
+        let deliveryPrice = 0;
+        const currentDelivery = selectedDelivery || '3days';
+        
+        // Admin teslimat seçeneklerini kontrol et
+        if (activeSettings.deliveryOptions && Array.isArray(activeSettings.deliveryOptions)) {
+            const selectedDeliveryOption = activeSettings.deliveryOptions.find(option => 
+                option.value === currentDelivery
+            );
+            if (selectedDeliveryOption) {
+                deliveryPrice = parseFloat(selectedDeliveryOption.price) || 0;
+            }
+        } else {
+            // Fallback teslimat fiyatları
+            deliveryPrice = (currentDelivery === '24h' || currentDelivery === '24hours') ? 20 : 0;
+        }
+        
+        const finalPrice = totalPrice + productPrice + deliveryPrice;
+        
+        console.log(`💵 FİNAL FİYAT HESAPLAMA:
+            Base: $${basePrice}
+            Tax Free: $${taxFreeTotal}
+            İndirim: -$${discount.toFixed(2)}
+            Ürün: $${productPrice}
+            Teslimat: $${deliveryPrice}
+            TOPLAM: $${finalPrice.toFixed(2)}`);
+        
+        return finalPrice.toFixed(2);
+        
+    } catch (error) {
+        console.error('❌ Fiyat hesaplama hatası:', error);
+        // Fallback - basit hesaplama
+        const commentCount = 5;
+        const basePrice = 40;
+        const taxFree = 6.25;
+        return (basePrice + taxFree).toFixed(2);
     }
-    
-    const finalPrice = totalPrice + productPrice + deliveryPrice;
-    
-    console.log(`💵 GÜNCEL FİYAT HESAPLAMA:
-        Base Price: $${basePrice}
-        Tax Free: $${taxFreeTotal} 
-        İndirim: -$${discount.toFixed(2)}
-        Ürün Fiyatı: $${productPrice}
-        Teslimat: $${deliveryPrice}
-        TOPLAM: $${finalPrice.toFixed(2)}`);
-    
-    return finalPrice.toFixed(2);
 }
 
 function updatePriceDisplay() {
-    const commentCountSelect = document.getElementById('commentCount');
-    const commentCount = commentCountSelect ? parseInt(commentCountSelect.value) || 5 : 5;
-    
-    // Admin ayarlarını zorla senkronize et
-    syncAdminPricingSettings();
-    
-    // En güncel admin ayarlarını al
-    const currentAdminSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
-    const currentDashboardSettings = JSON.parse(localStorage.getItem('dashboard-order-settings') || '{}');
-    
-    // Her zaman admin ayarlarını prioritize et
-    let activeSettings = currentAdminSettings;
-    if (Object.keys(currentAdminSettings).length === 0 && Object.keys(currentDashboardSettings).length > 0) {
-        activeSettings = currentDashboardSettings;
-    }
-    
-    let basePrice = 0;
-    let perCommentPrice = 8.0; // Default fallback
-    
-    console.log(`🔄 FİYAT GÜNCELLEME - ${commentCount} yorum için hesaplama başlıyor...`);
-    console.log(`📊 Admin ayarları:`, activeSettings);
-    
-    // Önce admin panel comment options'ları kontrol et
-    if (activeSettings.commentOptions && activeSettings.commentOptions.length > 0) {
-        const matchingOption = activeSettings.commentOptions.find(option => option.count === commentCount);
-        if (matchingOption) {
-            basePrice = parseFloat(matchingOption.price) || 0;
-            console.log(`💰 Admin panel özel fiyat bulundu: ${commentCount} yorum = $${basePrice}`);
-            
-            const taxFreePrice = commentCount * 1.25;
-            const basePriceWithTax = basePrice + taxFreePrice;
-            
-            updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, basePriceWithTax, matchingOption.price);
+    try {
+        const commentCountSelect = document.getElementById('commentCount');
+        if (!commentCountSelect) {
+            console.error('❌ Comment count select element bulunamadı');
             return;
         }
+        
+        const commentCount = parseInt(commentCountSelect.value) || 5;
+        
+        console.log(`🔄 FİYAT GÜNCELLEME - ${commentCount} yorum için hesaplama başlıyor...`);
+        
+        // Admin ayarlarını al (senkronizasyon yapmadan)
+        const currentAdminSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
+        const currentDashboardSettings = JSON.parse(localStorage.getItem('dashboard-order-settings') || '{}');
+        
+        // Aktif ayarları belirle
+        let activeSettings = Object.keys(currentAdminSettings).length > 0 ? currentAdminSettings : currentDashboardSettings;
+        
+        let basePrice = 0;
+        let perCommentPrice = 8.0; // Default fallback
+        
+        console.log(`📊 Kullanılan ayarlar:`, activeSettings);
+        
+        // Admin panel'den özel yorum fiyatlarını kontrol et
+        if (activeSettings.commentOptions && Array.isArray(activeSettings.commentOptions)) {
+            const matchingOption = activeSettings.commentOptions.find(option => 
+                parseInt(option.count) === commentCount
+            );
+            if (matchingOption && matchingOption.price) {
+                basePrice = parseFloat(matchingOption.price);
+                console.log(`💰 Admin panel özel fiyat: ${commentCount} yorum = $${basePrice}`);
+            }
+        }
+        
+        // Eğer özel fiyat bulunamazsa per comment price ile hesapla
+        if (basePrice === 0) {
+            perCommentPrice = parseFloat(activeSettings.perCommentPrice) || 
+                             parseFloat(window.adminPerCommentPrice) || 8.0;
+            basePrice = commentCount * perCommentPrice;
+            console.log(`💰 Per comment hesaplama: ${commentCount} × $${perCommentPrice} = $${basePrice}`);
+        }
+        
+        // Tax Free hesaplama - her yorum için $1.25
+        const taxFreePrice = commentCount * 1.25;
+        const basePriceWithTax = basePrice + taxFreePrice;
+        
+        console.log(`🏷️ Tax Free: ${commentCount} × $1.25 = $${taxFreePrice}`);
+        
+        // Display elementlerini güncelle
+        updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, basePriceWithTax, perCommentPrice);
+        
+    } catch (error) {
+        console.error('❌ Fiyat güncelleme hatası:', error);
+        // Fallback değerlerle devam et
+        const commentCount = 5;
+        const basePrice = 40;
+        const taxFreePrice = 6.25;
+        updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, basePrice + taxFreePrice, 8.0);
     }
-    
-    // Comment options'da bulunamazsa per comment price ile hesapla
-    perCommentPrice = parseFloat(activeSettings.perCommentPrice) || 
-                     parseFloat(window.adminPerCommentPrice) || 8.0;
-    basePrice = commentCount * perCommentPrice;
-    
-    console.log(`💰 Per comment hesaplama: ${commentCount} yorum × $${perCommentPrice} = $${basePrice}`);
-    
-    const taxFreePrice = commentCount * 1.25;
-    const basePriceWithTax = basePrice + taxFreePrice;
-    
-    updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, basePriceWithTax, perCommentPrice);
 }
 
 function updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, basePriceWithTax, perCommentPrice) {
