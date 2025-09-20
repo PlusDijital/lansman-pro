@@ -555,6 +555,7 @@ async function submitOrder() {
             rating: selectedRating,
             commentCount: parseInt(document.getElementById('commentCount').value) || 5,
             deliveryOption: finalDeliveryOption,
+            productPrice: 1.25,
             totalPrice: parseFloat(calculateOrderPrice())
         };
 
@@ -676,6 +677,9 @@ function calculateOrderPrice() {
     
     totalPrice -= discount;
     
+    // Ürün fiyatı - sabit $1.25
+    const productPrice = 1.25;
+    
     // Teslimat ücreti - Admin ayarlarından al
     let deliveryPrice = 0;
     const orderSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
@@ -694,7 +698,7 @@ function calculateOrderPrice() {
         }
     }
     
-    return (totalPrice + deliveryPrice).toFixed(2);
+    return (totalPrice + productPrice + deliveryPrice).toFixed(2);
 }
 
 function updatePriceDisplay() {
@@ -702,14 +706,16 @@ function updatePriceDisplay() {
     const commentCount = commentCountSelect ? parseInt(commentCountSelect.value) || 5 : 5;
     
     const basePrice = commentCount * 8;
+    const productPrice = 1.25;
     const totalPrice = parseFloat(calculateOrderPrice());
     const deliveryPrice = (selectedDelivery === '24h' || selectedDelivery === '24hours') ? 20 : 0;
-    const discount = basePrice - (totalPrice - deliveryPrice);
+    const discount = basePrice - (totalPrice - productPrice - deliveryPrice);
     
     // Fiyat elemanlarını güncelle
     const basePriceElement = document.getElementById('basePrice');
     const discountRow = document.getElementById('discountRow');
     const discountPriceElement = document.getElementById('discountPrice');
+    const productPriceElement = document.getElementById('productPrice');
     const deliveryPriceElement = document.getElementById('deliveryPrice');
     const totalPriceElement = document.getElementById('totalPrice');
     
@@ -722,6 +728,10 @@ function updatePriceDisplay() {
         discountPriceElement.textContent = `-$${discount.toFixed(2)}`;
     } else if (discountRow) {
         discountRow.style.display = 'none';
+    }
+    
+    if (productPriceElement) {
+        productPriceElement.textContent = `$${productPrice.toFixed(2)}`;
     }
     
     if (deliveryPriceElement) {

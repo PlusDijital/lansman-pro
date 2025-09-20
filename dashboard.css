@@ -348,6 +348,38 @@ body.dashboard-page {
     }
 }
 
+/* Product Price Section */
+.product-price-section {
+    background: rgba(0, 212, 170, 0.1);
+    border: 1px solid rgba(0, 212, 170, 0.3);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.product-price-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.price-label {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.price-value {
+    color: #00d4aa;
+    font-weight: 700;
+    font-size: 1.1rem;
+    background: rgba(0, 212, 170, 0.2);
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 212, 170, 0.4);
+}
+
 .header-left {
     display: flex;
     align-items: center;
