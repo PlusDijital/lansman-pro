@@ -2,8 +2,9 @@
 // OneSignal Integration for Customer Notifications
 class OneSignalService {
     constructor() {
-        this.appId = process.env.ONESIGNAL_APP_ID || 'YOUR_ONESIGNAL_APP_ID'; // OneSignal App ID'nizi buraya ekleyin
-        this.restApiKey = process.env.ONESIGNAL_REST_API_KEY || 'YOUR_ONESIGNAL_REST_API_KEY'; // OneSignal REST API Key'inizi buraya ekleyin
+        // Browser environment için environment variables
+        this.appId = window.ONESIGNAL_APP_ID || 'YOUR_ONESIGNAL_APP_ID'; // OneSignal App ID'nizi buraya ekleyin
+        this.restApiKey = window.ONESIGNAL_REST_API_KEY || 'YOUR_ONESIGNAL_REST_API_KEY'; // OneSignal REST API Key'inizi buraya ekleyin
         this.baseUrl = 'https://onesignal.com/api/v1';
     }
 

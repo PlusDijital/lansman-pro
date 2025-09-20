@@ -1,6 +1,7 @@
 
 // Multi-language support system
-const LANGUAGES = {
+if (typeof window.LANGUAGES === 'undefined') {
+    window.LANGUAGES = {
     tr: {
         // Header
         login: 'Giriş Yap',
@@ -234,7 +235,7 @@ function getCurrentLanguage() {
 }
 
 function setLanguage(lang) {
-    if (LANGUAGES[lang]) {
+    if (window.LANGUAGES[lang]) {
         currentLanguage = lang;
         localStorage.setItem('preferred_language', lang);
         return true;
@@ -243,7 +244,7 @@ function setLanguage(lang) {
 }
 
 function getTranslation(key) {
-    return LANGUAGES[currentLanguage][key] || LANGUAGES['en'][key] || key;
+    return window.LANGUAGES[currentLanguage][key] || window.LANGUAGES['en'][key] || key;
 }
 
 function translatePage() {
@@ -514,8 +515,11 @@ function redirectToLanguage(langCode) {
     window.location.href = newURL;
 }
 
+// End of LANGUAGES object
+    };
+}
+
 // Export functions for global use
-window.LANGUAGES = LANGUAGES;
 window.getCurrentLanguage = getCurrentLanguage;
 window.setLanguage = setLanguage;
 window.getTranslation = getTranslation;
