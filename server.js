@@ -21,13 +21,13 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "'unsafe-hashes'", "https:", "data:", "blob:"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "'unsafe-hashes'", "https:", "data:", "blob:", "https://cdn.onesignal.com"],
       scriptSrcAttr: ["'self'", "'unsafe-inline'", "'unsafe-hashes'"],
       styleSrc: ["'self'", "'unsafe-inline'", "https:", "data:"],
       styleSrcAttr: ["'self'", "'unsafe-inline'"],
       imgSrc: ["'self'", "data:", "https:", "blob:", "*.qrserver.com", "*.ipify.org"],
       fontSrc: ["'self'", "https:", "data:", "*.googleapis.com", "*.gstatic.com"],
-      connectSrc: ["'self'", "https:", "wss:", "ws:", "*.ipify.org", "api.qrserver.com"],
+      connectSrc: ["'self'", "https:", "wss:", "ws:", "*.ipify.org", "api.qrserver.com", "https://onesignal.com"],
       mediaSrc: ["'self'", "https:", "data:"],
       objectSrc: ["'none'"],
       childSrc: ["'self'", "https:"],

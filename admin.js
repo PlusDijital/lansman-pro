@@ -2882,7 +2882,7 @@ async function submitPasswordChange(userId) {
 }
 
 // Sipariş başlatma özel fonksiyonu
-async async function startOrderProcessing(orderId) {
+async function startOrderProcessing(orderId) {
     console.log('▶️ Sipariş başlatılıyor:', orderId);
 
     // Başlat butonunu bulup loading durumu göster
