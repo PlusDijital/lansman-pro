@@ -84,12 +84,12 @@ document.addEventListener('DOMContentLoaded', function() {
         if (adminOrderSettings && Object.keys(adminOrderSettings).length > 0) {
             const lastUpdate = adminOrderSettings.lastUpdated;
             const lastSyncTime = localStorage.getItem('dashboard-last-sync-time');
-            
+
             if (!lastSyncTime || new Date(lastUpdate) > new Date(lastSyncTime)) {
                 console.log('🔄 Admin ayarları değişmiş, yeniden senkronize ediliyor...');
                 syncAdminPricingSettings();
                 localStorage.setItem('dashboard-last-sync-time', new Date().toISOString());
-                
+
                 // Anında bildirim göster
                 showInfoToast('Admin panelden güncelleme alındı! Veriler senkronize ediliyor...', '🔄 Güncelleme');
             }
@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }, 2000);
 
     console.log('✅ Dashboard initialized successfully');
-    
+
     // Test bildirim sistemi
     setTimeout(() => {
         console.log('🧪 Testing notification system...');
@@ -129,14 +129,14 @@ function setupAdminPanelSync() {
     // Storage event listener (cross-tab communication)
     window.addEventListener('storage', function(e) {
         console.log('📡 Storage event received:', e.key);
-        
+
         if (e.key === 'admin-order-update' || e.key === 'admin-progress-update' || e.key === 'admin-comment-details-update') {
             console.log('📊 Admin panelden güncelleme sinyali alındı:', e.key, e.newValue);
 
             try {
                 const updateData = JSON.parse(e.newValue || '{}');
                 console.log('📊 Update data parsed:', updateData);
-                
+
                 if (updateData.action === 'progress-update' || updateData.action === 'order-progress') {
                     console.log(`📈 Sipariş ${updateData.orderId} progress güncelleniyor: ${updateData.progress}%`);
 
@@ -152,14 +152,14 @@ function setupAdminPanelSync() {
 
                     // Dashboard stats'ları anında güncelle
                     updateDashboardStats();
-                    
+
                     // Başarı sesi efekti (opsiyonel)
                     console.log('🔔 Progress güncelleme bildirimi gönderildi!');
                 }
-                
+
                 if (updateData.action === 'comment-details-updated') {
                     console.log(`📝 Sipariş ${updateData.orderId} yorum detayları güncellendi`);
-                    
+
                     // Anında dashboard bildirimi göster
                     const filledCount = updateData.filledCount || 0;
                     const totalCount = updateData.totalCount || 0;
@@ -168,12 +168,12 @@ function setupAdminPanelSync() {
                         'success',
                         '📝 Yorum Detayları Güncellendi'
                     );
-                    
+
                     // Ek başarı bildirimi
                     setTimeout(() => {
                         showSuccessToast(`${filledCount} yorum detayı başarıyla kaydedildi! 🎉`, '✅ Kayıt Tamamlandı');
                     }, 1000);
-                    
+
                     // Order details modalı açık mı kontrol et
                     const detailsModal = document.getElementById('orderDetailsModal');
                     if (detailsModal && updateData.orderId) {
@@ -190,14 +190,14 @@ function setupAdminPanelSync() {
                             loadOrdersData();
                         }, 200); // 500ms'den 200ms'ye düşürüldü
                     }
-                    
+
                     console.log('🔔 Yorum detayları güncelleme bildirimi gönderildi!');
                 }
 
                 if (updateData.action === 'order-started') {
                     console.log(`🚀 Sipariş ${updateData.orderId} başlatıldı`);
                     showAlert(`Sipariş #${updateData.orderId} başarıyla başlatıldı ve işleme alındı!`, 'success', '🚀 Sipariş Başlatıldı');
-                    
+
                     if (currentSection === 'orders') {
                         setTimeout(() => {
                             loadOrdersData();
@@ -209,7 +209,7 @@ function setupAdminPanelSync() {
                 if (updateData.action === 'order-completed') {
                     console.log(`✅ Sipariş ${updateData.orderId} tamamlandı`);
                     showAlert(`Sipariş #${updateData.orderId} başarıyla tamamlandı! 🎉`, 'success', '✅ Sipariş Tamamlandı');
-                    
+
                     if (currentSection === 'orders') {
                         setTimeout(() => {
                             loadOrdersData();
@@ -241,11 +241,11 @@ function setupAdminPanelSync() {
         // Admin order settings değişikliklerini dinle
         if (e.key === 'admin-order-settings') {
             console.log('💰 Admin fiyat ayarları değişikliği tespit edildi');
-            
+
             try {
                 const newSettings = JSON.parse(e.newValue || '{}');
                 console.log('🔄 Yeni admin ayarları alındı:', newSettings);
-                
+
                 // Hemen senkronize et
                 setTimeout(() => {
                     syncAdminPricingSettings();
@@ -258,7 +258,7 @@ function setupAdminPanelSync() {
         // Dashboard order settings değişikliklerini dinle
         if (e.key === 'dashboard-order-settings') {
             console.log('📊 Dashboard ayarları değişikliği tespit edildi');
-            
+
             try {
                 const newSettings = JSON.parse(e.newValue || '{}');
                 updateOrderFormSettings(newSettings);
@@ -270,28 +270,28 @@ function setupAdminPanelSync() {
         // Admin pricing sync sinyalini dinle
         if (e.key === 'admin-pricing-sync') {
             console.log('💰 Admin fiyat senkronizasyon sinyali alındı');
-            
+
             try {
                 const pricingData = JSON.parse(e.newValue || '{}');
                 if (pricingData.action === 'pricing-updated') {
                     console.log('🔄 Fiyat ayarları güncelleniyor...', pricingData);
-                    
+
                     // Global değişkenleri hemen güncelle
                     window.adminPerCommentPrice = pricingData.perCommentPrice;
                     window.adminDiscountRates = pricingData.discountRates;
-                    
+
                     // Form seçeneklerini güncelle
                     if (pricingData.commentOptions && pricingData.commentOptions.length > 0) {
                         updateCommentCountOptions(pricingData.commentOptions);
                     }
-                    
+
                     if (pricingData.deliveryOptions && pricingData.deliveryOptions.length > 0) {
                         updateDeliveryOptions(pricingData.deliveryOptions);
                     }
-                    
+
                     // Fiyat hesaplamasını hemen güncelle
                     updatePriceDisplay();
-                    
+
                     // Başarı mesajı göster
                     showSuccessToast(`Fiyat ayarları güncellendi! Yorum başına: $${pricingData.perCommentPrice}`, '💰 Fiyat Güncellendi');
                 }
@@ -303,17 +303,17 @@ function setupAdminPanelSync() {
         // Order sync signals
         if (e.key === 'admin-order-sync' || e.key === 'order-progress-sync' || e.key === 'admin-comment-sync') {
             console.log('🔄 Order sync signal received:', e.key);
-            
+
             try {
                 const syncData = JSON.parse(e.newValue || '{}');
-                
+
                 if (syncData.action === 'comment-details-updated' || syncData.action === 'order-progress') {
                     showInfoToast('Siparişinizde güncellemeler yapıldı. Veriler yenileniyor...', '🔄 Senkronizasyon');
                 }
             } catch (error) {
                 console.log('⚠️ Sync data parse error:', error);
             }
-            
+
             setTimeout(() => {
                 loadOrdersData();
                 updateDashboardStats();
@@ -339,7 +339,7 @@ function setupAdminPanelSync() {
     // Yorum detayları güncelleme eventi
     window.addEventListener('adminCommentDetailsUpdate', function(event) {
         console.log('📝 Admin comment details update event received:', event.detail);
-        
+
         if (event.detail.orderId && event.detail.filledCount !== undefined) {
             showSuccessToast(
                 `Sipariş #${event.detail.orderId} için ${event.detail.filledCount} yorum detayı güncellendi!`,
@@ -406,18 +406,18 @@ async function syncWithAdminPanel() {
 async function syncAdminPricingSettings() {
     try {
         console.log('💰 Admin fiyat ayarları senkronize ediliyor...');
-        
+
         // Admin ayarlarını localStorage'dan al
         const adminOrderSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
         const dashboardOrderSettings = JSON.parse(localStorage.getItem('dashboard-order-settings') || '{}');
-        
+
         console.log('📊 Admin ayarları:', adminOrderSettings);
         console.log('📊 Dashboard ayarları:', dashboardOrderSettings);
-        
+
         // Admin ayarları varsa ve geçerliyse kullan
         if (adminOrderSettings && Object.keys(adminOrderSettings).length > 0) {
             console.log('🔄 Admin ayarları aktarılıyor...');
-            
+
             // Global değişkenleri güncelle
             if (adminOrderSettings.perCommentPrice) {
                 window.adminPerCommentPrice = parseFloat(adminOrderSettings.perCommentPrice);
@@ -455,14 +455,14 @@ async function syncAdminPricingSettings() {
 
             // Dashboard ayarlarını senkronize et
             localStorage.setItem('dashboard-order-settings', JSON.stringify(adminOrderSettings));
-            
+
             console.log('✅ Admin ayarları başarıyla senkronize edildi');
-            
+
         } else {
             console.log('⚠️ Admin ayarları bulunamadı, varsayılan ayarlar yükleniyor');
             loadDefaultSettings();
         }
-        
+
         // Fiyat displayini güncelle (hata olsa bile)
         setTimeout(() => {
             try {
@@ -471,7 +471,7 @@ async function syncAdminPricingSettings() {
                 console.error('⚠️ Price display update error:', displayError);
             }
         }, 300);
-        
+
     } catch (error) {
         console.error('❌ Admin pricing sync error:', error);
         // Hata durumunda varsayılan ayarları yükle
@@ -481,10 +481,10 @@ async function syncAdminPricingSettings() {
 
 function loadDefaultSettings() {
     console.log('🔧 Varsayılan ayarlar yükleniyor...');
-    
+
     window.adminPerCommentPrice = 8.0;
     window.adminDiscountRates = { fifteen: 5, twentyFive: 10, thirty: 15 };
-    
+
     loadDefaultCommentOptions();
 }
 
@@ -497,7 +497,7 @@ function loadDefaultCommentOptions() {
         { count: 25, price: 206.25 }, // 25 * 8 + 25 * 1.25 = 231.25
         { count: 30, price: 247.5 }   // 30 * 8 + 30 * 1.25 = 277.5
     ];
-    
+
     try {
         updateCommentCountOptions(defaultOptions);
         console.log('📝 Varsayılan comment options yüklendi');
@@ -630,7 +630,7 @@ function handleSectionSpecificTasks(sectionName) {
         case "support":
             loadSupportData();
             break;
-        
+
     }
 }
 
@@ -754,7 +754,7 @@ function setupDeliverySelector() {
             if (this.checked) {
                 selectedDelivery = this.value;
                 console.log('Delivery selected:', selectedDelivery);
-                
+
                 // Fiyatı güncelle
                 updatePriceDisplay();
             }
@@ -813,7 +813,7 @@ function setupOrderForm() {
 async function submitOrder() {
     try {
         console.log('🚀 Sipariş gönderimi başlıyor...');
-        
+
         // Form validasyonu - detaylı kontrol
         if (!selectedPlatform) {
             showWarningToast('Lütfen önce bir platform seçin (Etsy, eBay veya Fiverr)', '⚠️ Platform Seçimi');
@@ -846,7 +846,7 @@ async function submitOrder() {
             showWarningToast('Lütfen teslimat seçeneği belirleyin', '🚚 Teslimat Seçimi');
             return;
         }
-        
+
         const finalDeliveryOption = deliveryRadio ? 
             (deliveryRadio.value === '24h' ? '24hours' : deliveryRadio.value) : 
             (selectedDelivery || '3days');
@@ -854,12 +854,12 @@ async function submitOrder() {
         // Ürün fiyatı kontrolü
         const productPriceInput = document.getElementById('productPriceInput');
         const productPrice = productPriceInput ? (parseFloat(productPriceInput.value) || 0) : 0;
-        
+
         if (productPrice > 15) {
             showErrorToast('Ürün fiyatı maksimum $15 olabilir', '🚫 Maksimum Fiyat Aşıldı');
             return;
         }
-        
+
         if (productPrice < 0.01) {
             showErrorToast('Ürün fiyatı minimum $0.01 olmalıdır', '⚠️ Minimum Fiyat');
             return;
@@ -868,7 +868,7 @@ async function submitOrder() {
         // Toplam fiyat hesapla
         const calculatedTotalPrice = calculateOrderPrice();
         const totalPrice = parseFloat(calculatedTotalPrice);
-        
+
         if (isNaN(totalPrice) || totalPrice <= 0) {
             showErrorToast('Fiyat hesaplanırken hata oluştu. Sayfayı yenileyin.', '💰 Fiyat Hatası');
             return;
@@ -888,7 +888,7 @@ async function submitOrder() {
         };
 
         console.log('📦 Sipariş verileri hazırlandı:', orderData);
-        
+
         // Loading toast göster
         const loadingToastId = showLoadingToast('Sipariş oluşturuluyor, lütfen bekleyin...', '🚀 İşleniyor');
 
@@ -915,7 +915,7 @@ async function submitOrder() {
 
         if (response.ok && result.order) {
             console.log('✅ Sipariş başarıyla oluşturuldu:', result.order);
-            
+
             // Success alert göster
             showAlert('Sipariş başarıyla oluşturuldu! Siparişlerim sayfasına yönlendiriliyorsunuz...', 'success', '🎉 Sipariş Oluşturuldu');
 
@@ -1001,11 +1001,11 @@ async function submitOrder() {
 
     } catch (error) {
         console.error('❌ Sipariş gönderimi sırasında hata:', error);
-        
+
         if (window.loadingToastId) {
             removeToast(window.loadingToastId);
         }
-        
+
         if (error.name === 'TypeError' && error.message.includes('fetch')) {
             showErrorToast('İnternet bağlantınızı kontrol edin ve tekrar deneyin.', '🔌 Bağlantı Hatası');
         } else {
@@ -1027,17 +1027,17 @@ function calculateOrderPrice() {
     try {
         const commentCountSelect = document.getElementById('commentCount');
         const commentCount = commentCountSelect ? parseInt(commentCountSelect.value) || 5 : 5;
-        
+
         console.log(`💰 TOPLAM FİYAT HESAPLAMA - ${commentCount} yorum için`);
-        
+
         // Admin ayarlarını al
         const currentAdminSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
         const currentDashboardSettings = JSON.parse(localStorage.getItem('dashboard-order-settings') || '{}');
-        
+
         let activeSettings = Object.keys(currentAdminSettings).length > 0 ? currentAdminSettings : currentDashboardSettings;
-        
+
         let basePrice = 0;
-        
+
         // Admin panel özel fiyatlarını kontrol et
         if (activeSettings.commentOptions && Array.isArray(activeSettings.commentOptions)) {
             const matchingOption = activeSettings.commentOptions.find(option => 
@@ -1048,23 +1048,23 @@ function calculateOrderPrice() {
                 console.log(`💰 Özel fiyat kullanıldı: ${commentCount} yorum = $${basePrice}`);
             }
         }
-        
+
         // Yoksa per comment price ile hesapla
         if (basePrice === 0) {
             const perCommentPrice = parseFloat(activeSettings.perCommentPrice) || 8.0;
             basePrice = commentCount * perCommentPrice;
             console.log(`💰 Per comment hesaplama: ${commentCount} × $${perCommentPrice} = $${basePrice}`);
         }
-        
+
         // Tax Free - her yorum için $1.25
         const taxFreeTotal = commentCount * 1.25;
         let totalPrice = basePrice + taxFreeTotal;
-        
+
         console.log(`🏷️ Tax Free eklendi: ${commentCount} × $1.25 = $${taxFreeTotal}`);
-        
+
         // İndirim hesaplama
         const discountRates = activeSettings.discountRates || { fifteen: 5, twentyFive: 10, thirty: 15 };
-        
+
         let discount = 0;
         if (commentCount >= 30) {
             discount = totalPrice * (discountRates.thirty / 100);
@@ -1073,20 +1073,20 @@ function calculateOrderPrice() {
         } else if (commentCount >= 15) {
             discount = totalPrice * (discountRates.fifteen / 100);
         }
-        
+
         if (discount > 0) {
             totalPrice -= discount;
             console.log(`🎯 İndirim uygulandı: -$${discount.toFixed(2)}`);
         }
-        
+
         // Ürün fiyatı
         const productPriceInput = document.getElementById('productPriceInput');
         const productPrice = productPriceInput ? (parseFloat(productPriceInput.value) || 0) : 0;
-        
+
         // Teslimat ücreti
         let deliveryPrice = 0;
         const currentDelivery = selectedDelivery || '3days';
-        
+
         // Admin teslimat seçeneklerini kontrol et
         if (activeSettings.deliveryOptions && Array.isArray(activeSettings.deliveryOptions)) {
             const selectedDeliveryOption = activeSettings.deliveryOptions.find(option => 
@@ -1099,9 +1099,9 @@ function calculateOrderPrice() {
             // Fallback teslimat fiyatları
             deliveryPrice = (currentDelivery === '24h' || currentDelivery === '24hours') ? 20 : 0;
         }
-        
+
         const finalPrice = totalPrice + productPrice + deliveryPrice;
-        
+
         console.log(`💵 FİNAL FİYAT HESAPLAMA:
             Base: $${basePrice}
             Tax Free: $${taxFreeTotal}
@@ -1109,9 +1109,9 @@ function calculateOrderPrice() {
             Ürün: $${productPrice}
             Teslimat: $${deliveryPrice}
             TOPLAM: $${finalPrice.toFixed(2)}`);
-        
+
         return finalPrice.toFixed(2);
-        
+
     } catch (error) {
         console.error('❌ Fiyat hesaplama hatası:', error);
         // Fallback - basit hesaplama
@@ -1129,23 +1129,23 @@ function updatePriceDisplay() {
             console.error('❌ Comment count select element bulunamadı');
             return;
         }
-        
+
         const commentCount = parseInt(commentCountSelect.value) || 5;
-        
+
         console.log(`🔄 FİYAT GÜNCELLEME - ${commentCount} yorum için hesaplama başlıyor...`);
-        
+
         // Admin ayarlarını al (senkronizasyon yapmadan)
         const currentAdminSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
         const currentDashboardSettings = JSON.parse(localStorage.getItem('dashboard-order-settings') || '{}');
-        
+
         // Aktif ayarları belirle
         let activeSettings = Object.keys(currentAdminSettings).length > 0 ? currentAdminSettings : currentDashboardSettings;
-        
+
         let basePrice = 0;
         let perCommentPrice = 8.0; // Default fallback
-        
+
         console.log(`📊 Kullanılan ayarlar:`, activeSettings);
-        
+
         // Admin panel'den özel yorum fiyatlarını kontrol et
         if (activeSettings.commentOptions && Array.isArray(activeSettings.commentOptions)) {
             const matchingOption = activeSettings.commentOptions.find(option => 
@@ -1156,7 +1156,7 @@ function updatePriceDisplay() {
                 console.log(`💰 Admin panel özel fiyat: ${commentCount} yorum = $${basePrice}`);
             }
         }
-        
+
         // Eğer özel fiyat bulunamazsa per comment price ile hesapla
         if (basePrice === 0) {
             perCommentPrice = parseFloat(activeSettings.perCommentPrice) || 
@@ -1164,16 +1164,16 @@ function updatePriceDisplay() {
             basePrice = commentCount * perCommentPrice;
             console.log(`💰 Per comment hesaplama: ${commentCount} × $${perCommentPrice} = $${basePrice}`);
         }
-        
+
         // Tax Free hesaplama - her yorum için $1.25
         const taxFreePrice = commentCount * 1.25;
         const basePriceWithTax = basePrice + taxFreePrice;
-        
+
         console.log(`🏷️ Tax Free: ${commentCount} × $1.25 = $${taxFreePrice}`);
-        
+
         // Display elementlerini güncelle
         updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, basePriceWithTax, perCommentPrice);
-        
+
     } catch (error) {
         console.error('❌ Fiyat güncelleme hatası:', error);
         // Fallback değerlerle devam et
@@ -1188,12 +1188,12 @@ function updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, baseP
     const productPriceInput = document.getElementById('productPriceInput');
     const productPrice = productPriceInput ? parseFloat(productPriceInput.value) || 0 : 0;
     const totalPrice = parseFloat(calculateOrderPrice());
-    
+
     // Teslimat fiyatını dinamik olarak al
     const currentAdminSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
     let deliveryPrice = 0;
     const currentDelivery = selectedDelivery || '3days';
-    
+
     if (currentAdminSettings.deliveryOptions && currentAdminSettings.deliveryOptions.length > 0) {
         const selectedDeliveryOption = currentAdminSettings.deliveryOptions.find(option => 
             option.value === currentDelivery
@@ -1204,9 +1204,9 @@ function updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, baseP
     } else {
         deliveryPrice = (currentDelivery === '24h' || currentDelivery === '24hours') ? 20 : 0;
     }
-    
+
     const discount = basePriceWithTax - (totalPrice - productPrice - deliveryPrice);
-    
+
     // Fiyat elemanlarını güncelle
     const basePriceElement = document.getElementById('basePrice');
     const basePriceLabelElement = document.getElementById('basePriceLabel');
@@ -1215,29 +1215,29 @@ function updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, baseP
     const productPriceElement = document.getElementById('productPrice');
     const deliveryPriceElement = document.getElementById('deliveryPrice');
     const totalPriceElement = document.getElementById('totalPrice');
-    
+
     // Base price etiketini güncel fiyat ile güncelle
     if (basePriceLabelElement) {
         const displayPrice = perCommentPrice || (basePrice / commentCount);
         basePriceLabelElement.textContent = `Yorum Ücreti (${commentCount} yorum × $${displayPrice.toFixed(2)})`;
     }
-    
+
     if (basePriceElement) {
         basePriceElement.textContent = `$${basePrice.toFixed(2)}`;
     }
-    
+
     // Tax Free etiket ve fiyatını güncelle
     const taxFreeLabelElement = document.getElementById('taxFreeLabel');
     const taxFreePriceElement = document.getElementById('taxFreePrice');
-    
+
     if (taxFreeLabelElement) {
         taxFreeLabelElement.textContent = `Tax Free (${commentCount} yorum × $1.25)`;
     }
-    
+
     if (taxFreePriceElement) {
         taxFreePriceElement.textContent = `$${taxFreePrice.toFixed(2)}`;
     }
-    
+
     // İndirim gösterimi
     if (discount > 0 && discountRow && discountPriceElement) {
         discountRow.style.display = 'flex';
@@ -1245,25 +1245,25 @@ function updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, baseP
     } else if (discountRow) {
         discountRow.style.display = 'none';
     }
-    
+
     if (productPriceElement) {
         productPriceElement.textContent = `$${productPrice.toFixed(2)}`;
     }
-    
+
     if (deliveryPriceElement) {
         deliveryPriceElement.textContent = deliveryPrice > 0 ? `+$${deliveryPrice}` : '$0';
     }
-    
+
     if (totalPriceElement) {
         totalPriceElement.textContent = `$${totalPrice}`;
     }
-    
+
     // Dashboard'daki toplam fiyat göstergesini de güncelle
     const totalPriceDisplay = document.getElementById('totalPriceDisplay');
     if (totalPriceDisplay) {
         totalPriceDisplay.textContent = `$${totalPrice}`;
     }
-    
+
     console.log(`🎨 FİYAT GÖRÜNÜMÜ GÜNCELLENDİ:
         Base: $${basePrice.toFixed(2)} (${commentCount} × $${(perCommentPrice || basePrice/commentCount).toFixed(2)})
         Tax Free: $${taxFreePrice.toFixed(2)}
@@ -1312,36 +1312,36 @@ function setupPriceCalculation() {
 function validateProductPrice(input) {
     const value = parseFloat(input.value);
     const maxPrice = 15;
-    
+
     // Remove any existing error styling
     input.parentElement.classList.remove('error');
-    
+
     // Remove any existing error message
     const existingError = input.parentElement.parentElement.querySelector('.price-error');
     if (existingError) {
         existingError.remove();
     }
-    
+
     if (isNaN(value) || value < 0.01) {
         input.value = 0.01;
         showWarningToast('Ürün fiyatı minimum $0.01 olmalıdır', '⚠️ Minimum Fiyat');
         return false;
     }
-    
+
     if (value > maxPrice) {
         input.value = maxPrice.toFixed(2);
         input.parentElement.classList.add('error');
-        
+
         // Add error message
         const errorMsg = document.createElement('div');
         errorMsg.className = 'price-error';
         errorMsg.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Maksimum $${maxPrice} girebilirsiniz`;
         input.parentElement.parentElement.appendChild(errorMsg);
-        
+
         showErrorToast(`Ürün fiyatı maksimum $${maxPrice} olabilir`, '🚫 Maksimum Fiyat Aşıldı');
         return false;
     }
-    
+
     return true;
 }
 
@@ -1354,7 +1354,7 @@ function loadOrderFormSettings() {
 
     // Hangi ayarları kullanacağını belirle (admin daha prioriteli)
     let settingsToUse = adminOrderSettings;
-    
+
     if (adminOrderSettings.lastUpdated && dashboardOrderSettings.lastUpdated) {
         // İkisi de varsa en yenisini kullan
         settingsToUse = new Date(adminOrderSettings.lastUpdated) > new Date(dashboardOrderSettings.lastUpdated) 
@@ -1365,12 +1365,12 @@ function loadOrderFormSettings() {
     }
 
     console.log('⚙️ Kullanılacak ayarlar:', settingsToUse.lastUpdated ? 'Admin/Dashboard' : 'Varsayılan');
-    
+
     if (settingsToUse.commentOptions && settingsToUse.commentOptions.length > 0) {
         updateCommentCountOptions(settingsToUse.commentOptions);
         console.log('📝 Yorum seçenekleri yüklendi:', settingsToUse.commentOptions.length);
     }
-    
+
     if (settingsToUse.deliveryOptions && settingsToUse.deliveryOptions.length > 0) {
         updateDeliveryOptions(settingsToUse.deliveryOptions);
         console.log('🚚 Teslimat seçenekleri yüklendi:', settingsToUse.deliveryOptions.length);
@@ -1400,11 +1400,11 @@ function loadOrderFormSettings() {
 
 function updateOrderFormSettings(settings) {
     console.log('🔄 Dashboard sipariş form ayarları güncelleniyor...', settings);
-    
+
     if (settings.commentOptions && settings.commentOptions.length > 0) {
         updateCommentCountOptions(settings.commentOptions);
     }
-    
+
     if (settings.deliveryOptions && settings.deliveryOptions.length > 0) {
         updateDeliveryOptions(settings.deliveryOptions);
     }
@@ -1420,7 +1420,7 @@ function updateOrderFormSettings(settings) {
 
     // Fiyatları yeniden hesapla
     updatePriceDisplay();
-    
+
     showSuccessToast('Sipariş ayarları güncellendi! ⚙️', '🔄 Ayarlar Senkronize');
 }
 
@@ -1438,17 +1438,17 @@ function updateCommentCountOptions(commentOptions) {
 
     // Seçenekleri temizle ve yenilerini ekle
     commentCountSelect.innerHTML = '';
-    
+
     commentOptions.forEach((option, index) => {
         const optionElement = document.createElement('option');
         optionElement.value = option.count;
-        
+
         // İndirim kontrolü - admin ayarlarından indirim oranlarını al
         const adminSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
         const discountRates = adminSettings.discountRates || { fifteen: 5, twentyFive: 10, thirty: 15 };
-        
+
         let displayText = `${option.count} Yorum - $${option.price}`;
-        
+
         // İndirim hesaplama ve gösterimi
         if (option.count >= 30 && discountRates.thirty > 0) {
             displayText += ` (%${discountRates.thirty} İndirim)`;
@@ -1457,10 +1457,10 @@ function updateCommentCountOptions(commentOptions) {
         } else if (option.count >= 15 && discountRates.fifteen > 0) {
             displayText += ` (%${discountRates.fifteen} İndirim)`;
         }
-        
+
         optionElement.textContent = displayText;
         commentCountSelect.appendChild(optionElement);
-        
+
         console.log(`📝 Seçenek ${index + 1}: ${displayText}`);
     });
 
@@ -1547,7 +1547,7 @@ function resetRatingForm() {
     const form = document.getElementById('orderForm');
     if (form) form.reset();
 
-    
+
 
     // Reset rating to 5 stars
     selectedRating = 5;
@@ -1725,19 +1725,19 @@ async function loadOrdersData() {
 
 function displayOrders(orders) {
     let ordersContainer = document.getElementById('orders-list');
-    
+
     // Eğer container yoksa oluştur
     if (!ordersContainer) {
         const ordersSection = document.getElementById('orders');
         const ordersContainerParent = ordersSection.querySelector('.orders-container');
-        
+
         if (ordersContainerParent) {
             // Mevcut empty-orders div'ini kaldır
             const emptyOrders = ordersContainerParent.querySelector('.empty-orders');
             if (emptyOrders) {
                 emptyOrders.remove();
             }
-            
+
             // Yeni orders-list container'ı oluştur
             ordersContainer = document.createElement('div');
             ordersContainer.id = 'orders-list';
@@ -1767,7 +1767,7 @@ function displayOrders(orders) {
     }
 
     console.log('📦 Displaying', orders.length, 'orders');
-    
+
     ordersContainer.innerHTML = orders.map(order => `
         <div class="order-card" data-order-id="${order.id}">
             <div class="order-header">
@@ -1794,7 +1794,7 @@ function displayOrders(orders) {
                 </div>
                 <div class="detail-item">
                     <span class="label">Tarih:</span>
-                    <span class="value">${new Date(order.created_at || order.timestamp).toLocaleDateString('tr-TR')}</span>
+                    <span class="value">${new Date(order.created_at).toLocaleDateString('tr-TR')}</span>
                 </div>
                 ${order.product_url ? `
                 <div class="detail-item">
@@ -1834,14 +1834,14 @@ function displayOrders(orders) {
 
 async function viewOrderDetails(orderId) {
     console.log('📋 Viewing order details for:', orderId);
-    
+
     try {
         // Backend'den güncel sipariş bilgilerini al
         let order = null;
-        
+
         try {
             const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-            
+
             // Backend'den tüm siparişleri al (comment_details ile birlikte)
             const response = await fetch(`/api/admin/orders`, {
                 headers: {
@@ -1853,7 +1853,7 @@ async function viewOrderDetails(orderId) {
                 const data = await response.json();
                 const orders = data.orders || [];
                 order = orders.find(o => o.id == orderId);
-                
+
                 if (order) {
                     console.log('📦 Order data from backend with comment_details:', {
                         id: order.id,
@@ -1873,7 +1873,7 @@ async function viewOrderDetails(orderId) {
             order = orders.find(o => o.id == orderId);
             console.log('📦 Order data from localStorage:', order);
         }
-        
+
         if (!order) {
             showErrorToast('Sipariş bulunamadı. Sayfa yenilenerek tekrar deneyin.', '🔍 Sipariş Bulunamadı');
             return;
@@ -1889,7 +1889,7 @@ async function viewOrderDetails(orderId) {
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
-                    
+
                     <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
                         <!-- Sipariş Bilgileri -->
                         <div class="order-info-section" style="margin-bottom: 1.5rem;">
@@ -1925,7 +1925,7 @@ async function viewOrderDetails(orderId) {
                                 </div>
                                 <div class="info-item">
                                     <span class="info-label">Sipariş Tarihi:</span>
-                                    <span class="info-value">${new Date(order.created_at || order.timestamp).toLocaleDateString('tr-TR')}</span>
+                                    <span class="info-value">${new Date(order.created_at).toLocaleDateString('tr-TR')}</span>
                                 </div>
                             </div>
                         </div>
@@ -1989,7 +1989,7 @@ async function viewOrderDetails(orderId) {
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="modal-footer">
                         <button class="btn btn-outline" onclick="closeOrderDetailsModal()">
                             <i class="fas fa-times"></i>
@@ -2017,7 +2017,7 @@ async function viewOrderDetails(orderId) {
 
 function closeOrderDetailsModal(event) {
     if (event && event.target !== event.currentTarget) return;
-    
+
     const modal = document.getElementById('orderDetailsModal');
     if (modal) {
         modal.remove();
@@ -2081,17 +2081,308 @@ function populateProfileForm(user) {
     });
 }
 
-function loadSupportData() {
-    console.log('Loading support data...');
-    // Implementation for loading support tickets, FAQ, etc.
+// Support related functions
+function openNewTicket() {
+    const modal = document.getElementById('supportModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        console.log('📝 Support modal açıldı');
+    } else {
+        console.error('❌ Support modal bulunamadı');
+        showErrorToast('Destek formu yüklenemedi. Sayfayı yenileyin.', '❌ Modal Hatası');
+    }
 }
 
+function closeSupportModal() {
+    const modal = document.getElementById('supportModal');
+    if (modal) {
+        modal.style.display = 'none';
+        console.log('📝 Support modal kapatıldı');
+    }
+}
 
+function submitSupportRequest() {
+    console.log('📝 Support request gönderiliyor...');
+
+    const subject = document.getElementById('supportSubject')?.value?.trim();
+    const category = document.getElementById('supportCategory')?.value;
+    const priority = document.getElementById('supportPriority')?.value;
+    const message = document.getElementById('supportMessage')?.value?.trim();
+
+    // Validation
+    if (!subject) {
+        showWarningToast('Lütfen konu başlığını girin', '⚠️ Eksik Bilgi');
+        return;
+    }
+
+    if (!category) {
+        showWarningToast('Lütfen kategori seçin', '⚠️ Eksik Bilgi');
+        return;
+    }
+
+    if (!message) {
+        showWarningToast('Lütfen mesajınızı yazın', '⚠️ Eksik Bilgi');
+        return;
+    }
+
+    if (message.length < 10) {
+        showWarningToast('Mesajınız en az 10 karakter olmalıdır', '⚠️ Kısa Mesaj');
+        return;
+    }
+
+    // Kullanıcı bilgilerini al
+    const userData = JSON.parse(localStorage.getItem(CONFIG.USER_KEY) || '{}');
+    const userName = userData.first_name && userData.last_name ? 
+        `${userData.first_name} ${userData.last_name}` : 
+        userData.fullName || 'Bilinmeyen Kullanıcı';
+
+    // Ticket oluştur
+    const ticket = {
+        id: 'ticket-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+        subject: subject,
+        category: category,
+        priority: priority,
+        message: message,
+        status: 'open',
+        user: userName,
+        userEmail: userData.email || 'email@bulunamadı.com',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        userId: userData.id || 'user-' + Date.now()
+    };
+
+    console.log('🎫 Ticket oluşturuluyor:', ticket);
+
+    try {
+        // LocalStorage'a kaydet
+        const tickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+        tickets.unshift(ticket);
+        localStorage.setItem('supportTickets', JSON.stringify(tickets));
+
+        // Admin panel senkronizasyonu için sinyal gönder
+        localStorage.setItem('admin-ticket-sync', JSON.stringify({
+            action: 'ticket-created',
+            ticket: ticket,
+            timestamp: Date.now()
+        }));
+
+        // Dashboard bildirim sistemi için de ekle
+        addDashboardNotification({
+            type: 'info',
+            title: '🎫 Destek Talebi Oluşturuldu',
+            message: `"${subject}" konulu destek talebiniz oluşturuldu. Ticket ID: ${ticket.id}`,
+            timestamp: new Date().toISOString(),
+            read: false
+        });
+
+        console.log('✅ Ticket başarıyla oluşturuldu:', ticket.id);
+
+        // Başarı mesajı
+        showSuccessToast(`Destek talebiniz oluşturuldu! Ticket ID: ${ticket.id}`, '🎫 Ticket Oluşturuldu');
+
+        // Detaylı bilgi toast'ı
+        setTimeout(() => {
+            showInfoToast('Destek ekibimiz en kısa sürede size dönüş yapacak', 'ℹ️ Bilgilendirme');
+        }, 2000);
+
+        // Modal'ı kapat ve formu temizle
+        closeSupportModal();
+        clearSupportForm();
+
+        // Support section'ı güncelle
+        loadSupportData();
+
+    } catch (error) {
+        console.error('❌ Ticket oluşturma hatası:', error);
+        showErrorToast('Destek talebi oluşturulurken hata oluştu. Lütfen tekrar deneyin.', '❌ Sistem Hatası');
+    }
+}
+
+function clearSupportForm() {
+    const supportSubject = document.getElementById('supportSubject');
+    const supportCategory = document.getElementById('supportCategory');
+    const supportPriority = document.getElementById('supportPriority');
+    const supportMessage = document.getElementById('supportMessage');
+
+    if (supportSubject) supportSubject.value = '';
+    if (supportCategory) supportCategory.value = '';
+    if (supportPriority) supportPriority.value = 'medium';
+    if (supportMessage) supportMessage.value = '';
+
+    console.log('🧹 Support form temizlendi');
+}
+
+// Support data loading function
+function loadSupportData() {
+    console.log('📋 Support verileri yükleniyor...');
+
+    try {
+        const tickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+        const ticketsContainer = document.querySelector('.tickets-container');
+
+        if (!ticketsContainer) {
+            console.log('⚠️ Tickets container bulunamadı');
+            return;
+        }
+
+        if (tickets.length === 0) {
+            ticketsContainer.innerHTML = `
+                <div class="empty-tickets">
+                    <div class="empty-icon">
+                        <i class="fas fa-ticket-alt"></i>
+                    </div>
+                    <h3>Henüz destek talebiniz yok</h3>
+                    <p>Bir sorunuz olduğunda buradan bizimle iletişime geçebilirsiniz.</p>
+                    <button class="btn btn-primary" onclick="openNewTicket()">
+                        <i class="fas fa-plus"></i>
+                        İlk Ticket'ınızı Oluşturun
+                    </button>
+                </div>
+            `;
+            return;
+        }
+
+        // Tickets listesini göster
+        const ticketsHTML = tickets.map(ticket => {
+            const createdDate = new Date(ticket.createdAt).toLocaleDateString('tr-TR', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const statusClass = {
+                'open': 'status-open',
+                'in-progress': 'status-processing',
+                'resolved': 'status-completed',
+                'closed': 'status-cancelled'
+            }[ticket.status] || 'status-open';
+
+            const statusText = {
+                'open': 'Açık',
+                'in-progress': 'İşlemde',
+                'resolved': 'Çözüldü',
+                'closed': 'Kapatıldı'
+            }[ticket.status] || 'Açık';
+
+            const priorityClass = {
+                'low': 'priority-low',
+                'medium': 'priority-medium',
+                'high': 'priority-high',
+                'urgent': 'priority-urgent'
+            }[ticket.priority] || 'priority-medium';
+
+            const priorityText = {
+                'low': 'Düşük',
+                'medium': 'Orta',
+                'high': 'Yüksek',
+                'urgent': 'Acil'
+            }[ticket.priority] || 'Orta';
+
+            const categoryText = {
+                'technical': 'Teknik Sorun',
+                'billing': 'Fatura/Ödeme',
+                'order': 'Sipariş Sorunu',
+                'account': 'Hesap Ayarları',
+                'general': 'Genel Sorular'
+            }[ticket.category] || ticket.category;
+
+            return `
+                <div class="ticket-card">
+                    <div class="ticket-header">
+                        <div class="ticket-info">
+                            <h4>🎫 ${ticket.subject}</h4>
+                            <div class="ticket-meta">
+                                <span class="ticket-id">ID: ${ticket.id}</span>
+                                <span class="ticket-category">${categoryText}</span>
+                                <span class="ticket-priority ${priorityClass}">${priorityText}</span>
+                            </div>
+                        </div>
+                        <div class="ticket-status">
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                    </div>
+                    <div class="ticket-content">
+                        <p class="ticket-message">${ticket.message.length > 150 ? ticket.message.substring(0, 150) + '...' : ticket.message}</p>
+                    </div>
+                    <div class="ticket-footer">
+                        <div class="ticket-date">
+                            <i class="fas fa-calendar"></i>
+                            ${createdDate}
+                        </div>
+                        <div class="ticket-actions">
+                            <button class="btn btn-outline btn-small" onclick="viewTicketDetails('${ticket.id}')">
+                                <i class="fas fa-eye"></i>
+                                Detaylar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        ticketsContainer.innerHTML = `
+            <div class="tickets-header">
+                <h3>Destek Biletleriniz (${tickets.length})</h3>
+                <div class="tickets-stats">
+                    <span class="stat-badge">
+                        <span class="stat-number">${tickets.filter(t => t.status === 'open').length}</span>
+                        <span class="stat-label">Açık</span>
+                    </span>
+                    <span class="stat-badge">
+                        <span class="stat-number">${tickets.filter(t => t.status === 'resolved').length}</span>
+                        <span class="stat-label">Çözüldü</span>
+                    </span>
+                </div>
+            </div>
+            <div class="tickets-list">
+                ${ticketsHTML}
+            </div>
+        `;
+
+        console.log('✅ Support verileri başarıyla yüklendi:', tickets.length, 'ticket');
+
+    } catch (error) {
+        console.error('❌ Support verileri yükleme hatası:', error);
+        const ticketsContainer = document.querySelector('.tickets-container');
+        if (ticketsContainer) {
+            ticketsContainer.innerHTML = `
+                <div class="error-tickets">
+                    <div class="error-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h3>Veriler yüklenemedi</h3>
+                    <p>Destek talepleri yüklenirken hata oluştu.</p>
+                    <button class="btn btn-primary" onclick="loadSupportData()">
+                        <i class="fas fa-refresh"></i>
+                        Tekrar Dene
+                    </button>
+                </div>
+            `;
+        }
+    }
+}
+
+function viewTicketDetails(ticketId) {
+    console.log('👁️ Ticket detayları görüntüleniyor:', ticketId);
+
+    const tickets = JSON.parse(localStorage.getItem('supportTickets') || '[]');
+    const ticket = tickets.find(t => t.id === ticketId);
+
+    if (!ticket) {
+        showErrorToast('Ticket bulunamadı', '❌ Hata');
+        return;
+    }
+
+    // Ticket detay modalı açılabilir veya başka bir sayfa navigasyonu yapılabilir
+    showInfoToast(`Ticket detayları: ${ticket.subject}`, '🎫 Ticket Detayları');
+}
 
 // Modern Toast Notification System
 function showAlert(message, type = 'info', title = null, duration = 5000) {
     console.log('🔔 Showing alert:', type, title, message);
-    
+
     let toastContainer = document.getElementById('toast-container');
     if (!toastContainer) {
         toastContainer = createToastContainer();
@@ -2143,12 +2434,12 @@ function showAlert(message, type = 'info', title = null, duration = 5000) {
         max-width: 400px;
         word-wrap: break-word;
     `;
-    
+
     // Special class for order creation
     if (message.includes('Sipariş başarıyla oluşturuldu')) {
         toast.classList.add('toast-order-created');
     }
-    
+
     // Special class for loading states
     if (type === 'loading' || message.includes('gönderiliyor') || message.includes('yükleniyor')) {
         toast.classList.add('toast-loading');
@@ -2229,20 +2520,20 @@ function createToastContainer() {
                 opacity: 1;
             }
         }
-        
+
         @keyframes progressBar {
             from { width: 100%; }
             to { width: 0%; }
         }
-        
+
         .toast {
             pointer-events: auto;
         }
-        
+
         .toast.removing {
             animation: slideOutRight 0.3s ease-out forwards;
         }
-        
+
         @keyframes slideOutRight {
             from {
                 transform: translateX(0);
@@ -2254,7 +2545,7 @@ function createToastContainer() {
             }
         }
     `;
-    
+
     if (!document.getElementById('toast-styles')) {
         style.id = 'toast-styles';
         document.head.appendChild(style);
@@ -2293,7 +2584,7 @@ function createAlertContainer() {
 
 function getCommentDetailsHTML(order) {
     const commentCount = order.comment_count || order.commentCount || 0;
-    
+
     if (commentCount === 0) {
         return `
             <div class="comment-details-section">
@@ -2309,7 +2600,7 @@ function getCommentDetailsHTML(order) {
 
     // Admin panel tarafından girilen yorum detayları - backend'den al
     let commentDetails = order.comment_details || [];
-    
+
     // Eğer commentDetails string ise parse et
     if (typeof commentDetails === 'string') {
         try {
@@ -2319,11 +2610,11 @@ function getCommentDetailsHTML(order) {
             commentDetails = [];
         }
     }
-    
+
     const filledComments = Array.isArray(commentDetails) ? commentDetails.length : 0;
-    
+
     console.log(`📝 Sipariş ${order.id} için comment details:`, commentDetails, 'Filled:', filledComments, 'Total:', commentCount);
-    
+
     if (filledComments === 0) {
         return `
             <div class="comment-details-section">
@@ -2349,26 +2640,26 @@ function getCommentDetailsHTML(order) {
                     <span style="color: #00d4aa; font-weight: 600;">${index + 1}. Yorum Detayları</span>
                     <span style="color: #28a745; background: rgba(40, 167, 69, 0.2); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; margin-left: auto;">✓ Tamamlandı</span>
                 </div>
-                
+
                 ${(detail.order_number || detail.orderNumber) ? `
                 <div class="detail-row" style="margin-bottom: 0.5rem;">
                     <span style="color: #a0a0a0; font-size: 0.9rem;">📋 Order Number:</span>
                     <span style="color: #ffffff; font-weight: 600; margin-left: 0.5rem; font-family: monospace; background: rgba(51, 51, 68, 0.4); padding: 0.25rem 0.5rem; border-radius: 4px;">${detail.order_number || detail.orderNumber}</span>
                 </div>
                 ` : ''}
-                
+
                 ${(detail.tracking_number || detail.trackingNumber) ? `
                 <div class="detail-row" style="margin-bottom: 0.5rem;">
                     <span style="color: #a0a0a0; font-size: 0.9rem;">📦 Takip Numarası:</span>
                     <span style="color: #ffffff; font-weight: 600; margin-left: 0.5rem; font-family: monospace; background: rgba(51, 51, 68, 0.4); padding: 0.25rem 0.5rem; border-radius: 4px;">${detail.tracking_number || detail.trackingNumber}</span>
                 </div>
                 ` : ''}
-                
+
                 <div class="detail-row" style="margin-bottom: 0.5rem;">
                     <span style="color: #a0a0a0; font-size: 0.9rem;">🚚 Kargo Durumu:</span>
                     <span style="color: #00d4aa; margin-left: 0.5rem; background: rgba(0, 212, 170, 0.2); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">${getShippingStatusText(detail.shipping_status || detail.shippingStatus || 'not_shipped')}</span>
                 </div>
-                
+
                 ${(detail.shipping_notes || detail.shippingNotes) ? `
                 <div class="detail-row" style="margin-top: 0.75rem;">
                     <span style="color: #a0a0a0; font-size: 0.9rem;">📝 Notlar:</span>
@@ -2457,7 +2748,7 @@ function showNotificationPanel() {
     // Create notification panel
     const panel = document.createElement('div');
     panel.className = 'notification-panel active';
-    
+
     const notificationsHTML = dashboardNotifications.length > 0 
         ? dashboardNotifications.map(notification => `
             <div class="notification-item ${notification.read ? 'read' : 'unread'}" data-notification-id="${notification.id}">
@@ -2526,44 +2817,44 @@ function showNotificationPanel() {
 
 function clearAllNotifications() {
     console.log('🗑️ Tüm bildirimler temizlendi');
-    
+
     // Bildirimleri temizle
     dashboardNotifications = [];
     localStorage.setItem('dashboard-notifications', JSON.stringify(dashboardNotifications));
-    
+
     // Panel'i kapat
     const panel = document.querySelector('.notification-panel');
     if (panel) {
         panel.remove();
     }
-    
+
     // Bildirim sayısını güncelle
     updateNotificationBadge();
-    
+
     showAlert('Tüm bildirimler temizlendi!', 'success');
 }
 
 // Dashboard bildirim ekleme fonksiyonu
 function addDashboardNotification(notification) {
     console.log('🔔 Dashboard bildirimi ekleniyor:', notification);
-    
+
     // Benzersiz ID oluştur
     notification.id = 'notif-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
-    
+
     // Bildirimi başa ekle
     dashboardNotifications.unshift(notification);
-    
+
     // Maksimum 50 bildirim tut
     if (dashboardNotifications.length > 50) {
         dashboardNotifications = dashboardNotifications.slice(0, 50);
     }
-    
+
     // LocalStorage'a kaydet
     localStorage.setItem('dashboard-notifications', JSON.stringify(dashboardNotifications));
-    
+
     // Bildirim sayısını güncelle
     updateNotificationBadge();
-    
+
     console.log('✅ Dashboard bildirimi eklendi ve kaydedildi');
 }
 
@@ -2585,14 +2876,14 @@ function loadDashboardNotifications() {
 function updateNotificationBadge() {
     const unreadCount = getUnreadNotificationCount();
     const notificationBtn = document.querySelector('.notification-btn');
-    
+
     if (notificationBtn) {
         // Mevcut badge'i kaldır
         const existingBadge = notificationBtn.querySelector('.notification-badge');
         if (existingBadge) {
             existingBadge.remove();
         }
-        
+
         // Yeni badge ekle (eğer okunmamış bildirim varsa)
         if (unreadCount > 0) {
             const badge = document.createElement('span');
@@ -2628,12 +2919,12 @@ function formatNotificationTime(timestamp) {
     const diffMins = Math.floor(diffMs / 60000);
     const diffHours = Math.floor(diffMins / 60);
     const diffDays = Math.floor(diffHours / 24);
-    
+
     if (diffMins < 1) return 'Az önce';
     if (diffMins < 60) return `${diffMins} dakika önce`;
     if (diffHours < 24) return `${diffHours} saat önce`;
     if (diffDays < 7) return `${diffDays} gün önce`;
-    
+
     return notifTime.toLocaleDateString('tr-TR');
 }
 
@@ -2644,20 +2935,20 @@ function markNotificationAsRead(notificationId) {
         notification.read = true;
         localStorage.setItem('dashboard-notifications', JSON.stringify(dashboardNotifications));
         updateNotificationBadge();
-        
+
         // UI'yi güncelle
         const notifElement = document.querySelector(`[data-notification-id="${notificationId}"]`);
         if (notifElement) {
             notifElement.classList.remove('unread');
             notifElement.classList.add('read');
-            
+
             // Mark read butonunu kaldır
             const markReadBtn = notifElement.querySelector('.mark-read-btn');
             if (markReadBtn) {
                 markReadBtn.remove();
             }
         }
-        
+
         // Panel başlığını güncelle
         const header = document.querySelector('.notification-header h3');
         if (header) {
@@ -2674,13 +2965,13 @@ function viewOrderFromNotification(orderId) {
     if (notification && !notification.read) {
         markNotificationAsRead(notification.id);
     }
-    
+
     // Bildirim panelini kapat
     const panel = document.querySelector('.notification-panel');
     if (panel) {
         panel.remove();
     }
-    
+
     // Siparişler sayfasına git
     showSection('orders');
     const ordersNavItem = document.querySelector('[data-section="orders"]');
@@ -2688,7 +2979,7 @@ function viewOrderFromNotification(orderId) {
         const allNavItems = document.querySelectorAll('.nav-item');
         updateActiveNavItem(ordersNavItem, allNavItems);
     }
-    
+
     // Sipariş detaylarını görüntüle
     setTimeout(() => {
         viewOrderDetails(orderId);
@@ -2699,13 +2990,13 @@ function viewOrderFromNotification(orderId) {
 function logout() {
     if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
         console.log('👋 Kullanıcı çıkış yapıyor...');
-        
+
         // Clear auth data
         localStorage.removeItem(CONFIG.TOKEN_KEY);
         localStorage.removeItem(CONFIG.USER_KEY);
-        
+
         showAlert('Başarıyla çıkış yaptınız!', 'success');
-        
+
         // Redirect to auth page
         setTimeout(() => {
             window.location.href = 'auth.html';
@@ -2718,93 +3009,15 @@ function toggleFAQ(element) {
     const faqItem = element.parentElement;
     const answer = faqItem.querySelector('.faq-answer');
     const icon = element.querySelector('i');
-    
+
     faqItem.classList.toggle('active');
-    
+
     if (faqItem.classList.contains('active')) {
         answer.style.display = 'block';
         icon.style.transform = 'rotate(180deg)';
     } else {
         answer.style.display = 'none';
         icon.style.transform = 'rotate(0deg)';
-    }
-}
-
-// Support fonksiyonları
-function openNewTicket() {
-    const modal = document.getElementById('supportModal');
-    if (modal) {
-        modal.style.display = 'flex';
-        console.log('🎫 Yeni ticket modal açıldı');
-    }
-}
-
-function closeSupportModal() {
-    const modal = document.getElementById('supportModal');
-    if (modal) {
-        modal.style.display = 'none';
-    }
-}
-
-function submitSupportRequest() {
-    const subject = document.getElementById('supportSubject').value;
-    const category = document.getElementById('supportCategory').value;
-    const message = document.getElementById('supportMessage').value;
-    
-    if (!subject || !category || !message) {
-        showAlert('Lütfen tüm alanları doldurun!', 'error');
-        return;
-    }
-    
-    showAlert('Destek talebiniz başarıyla gönderildi!', 'success');
-    closeSupportModal();
-    
-    // Reset form
-    document.getElementById('supportForm').reset();
-}
-
-// Chat fonksiyonları
-function toggleChat() {
-    const chatWindow = document.getElementById('chatWindow');
-    if (chatWindow) {
-        const isVisible = chatWindow.style.display === 'flex';
-        chatWindow.style.display = isVisible ? 'none' : 'flex';
-        console.log('💬 Chat window toggled:', !isVisible);
-    }
-}
-
-function sendChatMessage() {
-    const input = document.getElementById('chatInput');
-    const message = input.value.trim();
-    
-    if (!message) return;
-    
-    const messagesContainer = document.getElementById('chatMessages');
-    
-    // Add user message
-    const userMessage = document.createElement('div');
-    userMessage.className = 'chat-message user';
-    userMessage.textContent = message;
-    messagesContainer.appendChild(userMessage);
-    
-    // Clear input
-    input.value = '';
-    
-    // Auto response
-    setTimeout(() => {
-        const supportMessage = document.createElement('div');
-        supportMessage.className = 'chat-message support';
-        supportMessage.textContent = 'Mesajınız alındı! Kısa sürede size dönüş yapacağız.';
-        messagesContainer.appendChild(supportMessage);
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
-    }, 1000);
-    
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
-}
-
-function handleChatKeyPress(event) {
-    if (event.key === 'Enter') {
-        sendChatMessage();
     }
 }
 
@@ -2860,10 +3073,10 @@ window.showLoadingToast = showLoadingToast;
 // Test fonksiyonu - Admin panel senkronizasyonunu test etmek için
 function testAdminNotification() {
     console.log('🧪 Admin bildirim testi başlatılıyor...');
-    
+
     // Test bildirimi
     showSuccessToast('Test: Sipariş detayları güncellendi!', '📝 Test Bildirimi');
-    
+
     // Test storage event
     localStorage.setItem('admin-comment-details-update', JSON.stringify({
         action: 'comment-details-updated',
@@ -2872,7 +3085,7 @@ function testAdminNotification() {
         totalCount: 5,
         timestamp: Date.now()
     }));
-    
+
     setTimeout(() => {
         localStorage.removeItem('admin-comment-details-update');
     }, 1000);
