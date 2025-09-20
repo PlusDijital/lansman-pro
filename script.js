@@ -95,21 +95,25 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }, 500);
 
-    // Initialize charts with proper timing
-    if (document.readyState === 'complete') {
-        setTimeout(initializeCharts, 500);
-    } else {
-        window.addEventListener('load', () => {
-            setTimeout(initializeCharts, 1000);
-        });
-    }
-
-    // Fallback initialization
-    setTimeout(() => {
+    // Initialize charts with single timing approach
+    let chartsInitialized = false;
+    
+    function tryInitializeCharts() {
+        if (chartsInitialized) return;
+        
         if (typeof Chart !== 'undefined') {
+            chartsInitialized = true;
             initializeCharts();
         }
-    }, 3000);
+    }
+
+    if (document.readyState === 'complete') {
+        setTimeout(tryInitializeCharts, 500);
+    } else {
+        window.addEventListener('load', () => {
+            setTimeout(tryInitializeCharts, 1000);
+        });
+    }
 });
 
 // Chart initialization
