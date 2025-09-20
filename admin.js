@@ -3384,6 +3384,16 @@ async function saveCommentDetails(orderId, commentCount) {
 
             // Dashboard senkronizasyonu için özel sinyal gönder
             syncProgressToAllSystems(orderId, progressPercent, newStatus, commentDetails);
+            
+            // Dashboard'a özel comment details güncelleme sinyali gönder
+            localStorage.setItem('admin-comment-details-update', JSON.stringify({
+                action: 'comment-details-updated',
+                orderId: orderId,
+                commentDetails: commentDetails,
+                filledCount: filledCount,
+                totalCount: commentCount,
+                timestamp: Date.now()
+            }));
 
             showAlert(`✅ ${filledCount} yorum detayı başarıyla kaydedildi! İlerleme: %${progressPercent}`, 'success');
             

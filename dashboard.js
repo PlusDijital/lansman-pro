@@ -92,11 +92,12 @@ function setupAdminPanelSync() {
 
     // Storage event listener (cross-tab communication)
     window.addEventListener('storage', function(e) {
-        if (e.key === 'admin-order-update' || e.key === 'admin-progress-update') {
+        if (e.key === 'admin-order-update' || e.key === 'admin-progress-update' || e.key === 'admin-comment-details-update') {
             console.log('📊 Admin panelden güncelleme sinyali alındı:', e.key);
 
             try {
                 const updateData = JSON.parse(e.newValue || '{}');
+                
                 if (updateData.action === 'progress-update' || updateData.action === 'order-progress') {
                     console.log(`📈 Sipariş ${updateData.orderId} progress güncelleniyor: ${updateData.progress}%`);
 
@@ -108,14 +109,33 @@ function setupAdminPanelSync() {
                     // Dashboard stats'ları güncelle
                     updateDashboardStats();
                 }
+                
+                if (updateData.action === 'comment-details-updated') {
+                    console.log(`📝 Sipariş ${updateData.orderId} yorum detayları güncellendi`);
+                    
+                    // Order details modalı açık mı kontrol et
+                    const detailsModal = document.getElementById('orderDetailsModal');
+                    if (detailsModal && updateData.orderId) {
+                        // Modalı yeniden yükle
+                        setTimeout(() => {
+                            closeOrderDetailsModal();
+                            viewOrderDetails(updateData.orderId);
+                        }, 1000);
+                    }
+
+                    // Siparişleri yenile
+                    if (currentSection === 'orders') {
+                        loadOrdersData();
+                    }
+                }
             } catch (error) {
                 console.error('❌ Admin sync parse error:', error);
             }
         }
 
         // Order sync signals
-        if (e.key === 'admin-order-sync' || e.key === 'order-progress-sync') {
-            console.log('🔄 Order sync signal received');
+        if (e.key === 'admin-order-sync' || e.key === 'order-progress-sync' || e.key === 'admin-comment-sync') {
+            console.log('🔄 Order sync signal received:', e.key);
             setTimeout(() => {
                 loadOrdersData();
                 updateDashboardStats();
@@ -1086,21 +1106,32 @@ async function viewOrderDetails(orderId) {
     console.log('📋 Viewing order details for:', orderId);
     
     try {
-        // Önce backend'den güncel sipariş bilgilerini al
+        // Backend'den güncel sipariş bilgilerini al
         let order = null;
         
         try {
             const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-            const response = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
+            
+            // Backend'den tüm siparişleri al (comment_details ile birlikte)
+            const response = await fetch(`/api/admin/orders`, {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
             });
 
             if (response.ok) {
-                const orders = await response.json();
+                const data = await response.json();
+                const orders = data.orders || [];
                 order = orders.find(o => o.id == orderId);
-                console.log('📦 Order data from backend:', order);
+                
+                if (order) {
+                    console.log('📦 Order data from backend with comment_details:', {
+                        id: order.id,
+                        comment_count: order.comment_count,
+                        comment_details: order.comment_details,
+                        comment_details_length: order.comment_details?.length || 0
+                    });
+                }
             }
         } catch (apiError) {
             console.log('📦 Backend error, falling back to localStorage');
@@ -1110,6 +1141,7 @@ async function viewOrderDetails(orderId) {
         if (!order) {
             const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
             order = orders.find(o => o.id == orderId);
+            console.log('📦 Order data from localStorage:', order);
         }
         
         if (!order) {
@@ -1388,9 +1420,22 @@ function getCommentDetailsHTML(order) {
         `;
     }
 
-    // Admin panel tarafından girilen yorum detayları
-    const commentDetails = order.comment_details || [];
-    const filledComments = commentDetails.length;
+    // Admin panel tarafından girilen yorum detayları - backend'den al
+    let commentDetails = order.comment_details || [];
+    
+    // Eğer commentDetails string ise parse et
+    if (typeof commentDetails === 'string') {
+        try {
+            commentDetails = JSON.parse(commentDetails);
+        } catch (e) {
+            console.error('Comment details parse error:', e);
+            commentDetails = [];
+        }
+    }
+    
+    const filledComments = Array.isArray(commentDetails) ? commentDetails.length : 0;
+    
+    console.log(`📝 Sipariş ${order.id} için comment details:`, commentDetails, 'Filled:', filledComments, 'Total:', commentCount);
     
     if (filledComments === 0) {
         return `
@@ -1418,29 +1463,29 @@ function getCommentDetailsHTML(order) {
                     <span style="color: #28a745; background: rgba(40, 167, 69, 0.2); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; margin-left: auto;">✓ Tamamlandı</span>
                 </div>
                 
-                ${detail.order_number ? `
+                ${(detail.order_number || detail.orderNumber) ? `
                 <div class="detail-row" style="margin-bottom: 0.5rem;">
                     <span style="color: #a0a0a0; font-size: 0.9rem;">📋 Order Number:</span>
-                    <span style="color: #ffffff; font-weight: 600; margin-left: 0.5rem; font-family: monospace; background: rgba(51, 51, 68, 0.4); padding: 0.25rem 0.5rem; border-radius: 4px;">${detail.order_number}</span>
+                    <span style="color: #ffffff; font-weight: 600; margin-left: 0.5rem; font-family: monospace; background: rgba(51, 51, 68, 0.4); padding: 0.25rem 0.5rem; border-radius: 4px;">${detail.order_number || detail.orderNumber}</span>
                 </div>
                 ` : ''}
                 
-                ${detail.tracking_number ? `
+                ${(detail.tracking_number || detail.trackingNumber) ? `
                 <div class="detail-row" style="margin-bottom: 0.5rem;">
                     <span style="color: #a0a0a0; font-size: 0.9rem;">📦 Takip Numarası:</span>
-                    <span style="color: #ffffff; font-weight: 600; margin-left: 0.5rem; font-family: monospace; background: rgba(51, 51, 68, 0.4); padding: 0.25rem 0.5rem; border-radius: 4px;">${detail.tracking_number}</span>
+                    <span style="color: #ffffff; font-weight: 600; margin-left: 0.5rem; font-family: monospace; background: rgba(51, 51, 68, 0.4); padding: 0.25rem 0.5rem; border-radius: 4px;">${detail.tracking_number || detail.trackingNumber}</span>
                 </div>
                 ` : ''}
                 
                 <div class="detail-row" style="margin-bottom: 0.5rem;">
                     <span style="color: #a0a0a0; font-size: 0.9rem;">🚚 Kargo Durumu:</span>
-                    <span style="color: #00d4aa; margin-left: 0.5rem; background: rgba(0, 212, 170, 0.2); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">${getShippingStatusText(detail.shipping_status || 'not_shipped')}</span>
+                    <span style="color: #00d4aa; margin-left: 0.5rem; background: rgba(0, 212, 170, 0.2); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">${getShippingStatusText(detail.shipping_status || detail.shippingStatus || 'not_shipped')}</span>
                 </div>
                 
-                ${detail.shipping_notes ? `
+                ${(detail.shipping_notes || detail.shippingNotes) ? `
                 <div class="detail-row" style="margin-top: 0.75rem;">
                     <span style="color: #a0a0a0; font-size: 0.9rem;">📝 Notlar:</span>
-                    <div style="color: #ffffff; margin-top: 0.25rem; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 4px; line-height: 1.4; font-size: 0.9rem;">${detail.shipping_notes}</div>
+                    <div style="color: #ffffff; margin-top: 0.25rem; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 4px; line-height: 1.4; font-size: 0.9rem;">${detail.shipping_notes || detail.shippingNotes}</div>
                 </div>
                 ` : ''}
             </div>
