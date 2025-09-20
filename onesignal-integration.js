@@ -3,8 +3,8 @@
 class OneSignalService {
     constructor() {
         // Browser environment için environment variables
-        this.appId = window.ONESIGNAL_APP_ID || 'YOUR_ONESIGNAL_APP_ID'; // OneSignal App ID'nizi buraya ekleyin
-        this.restApiKey = window.ONESIGNAL_REST_API_KEY || 'YOUR_ONESIGNAL_REST_API_KEY'; // OneSignal REST API Key'inizi buraya ekleyin
+        this.appId = window.ONESIGNAL_APP_ID || 'GERÇEK_ONESIGNAL_APP_ID'; // OneSignal Dashboard'dan alın
+        this.restApiKey = window.ONESIGNAL_REST_API_KEY || 'GERÇEK_ONESIGNAL_REST_API_KEY'; // OneSignal Dashboard'dan alın
         this.baseUrl = 'https://onesignal.com/api/v1';
     }
 
@@ -192,8 +192,8 @@ window.oneSignalService = new OneSignalService();
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 OneSignalDeferred.push(function(OneSignal) {
     OneSignal.init({
-        appId: "YOUR_ONESIGNAL_APP_ID", // OneSignal App ID'nizi buraya ekleyin
-        safari_web_id: "web.onesignal.auto.YOUR_SAFARI_WEB_ID", // Safari Web ID (opsiyonel)
+        appId: "GERÇEK_ONESIGNAL_APP_ID", // OneSignal Dashboard'dan gerçek App ID'nizi buraya ekleyin
+        safari_web_id: "web.onesignal.auto.GERÇEK_SAFARI_WEB_ID", // Safari Web ID (opsiyonel)
         notifyButton: {
             enable: true,
             text: {
