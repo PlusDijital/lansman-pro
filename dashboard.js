@@ -673,6 +673,11 @@ function calculateOrderPrice() {
     const basePrice = window.adminPerCommentPrice || 8.0;
     let totalPrice = commentCount * basePrice;
     
+    // Tax Free - Her yorum için $1.25 ekle
+    const taxFreePerComment = 1.25;
+    const taxFreeTotal = commentCount * taxFreePerComment;
+    totalPrice += taxFreeTotal;
+    
     // Admin ayarlarından indirim oranlarını al
     const discountRates = window.adminDiscountRates || {
         fifteen: 5,
@@ -680,7 +685,7 @@ function calculateOrderPrice() {
         thirty: 15
     };
     
-    // İndirimler - Admin ayarlarına göre
+    // İndirimler - Admin ayarlarına göre (Tax Free dahil toplam üzerinden)
     let discount = 0;
     if (commentCount >= 30) {
         discount = totalPrice * (discountRates.thirty / 100);
@@ -722,11 +727,14 @@ function updatePriceDisplay() {
     const commentCount = commentCountSelect ? parseInt(commentCountSelect.value) || 5 : 5;
     
     const basePrice = commentCount * 8;
+    const taxFreePrice = commentCount * 1.25; // Tax Free - Her yorum için $1.25
+    const basePriceWithTax = basePrice + taxFreePrice;
+    
     const productPriceInput = document.getElementById('productPriceInput');
     const productPrice = productPriceInput ? parseFloat(productPriceInput.value) || 0 : 0;
     const totalPrice = parseFloat(calculateOrderPrice());
     const deliveryPrice = (selectedDelivery === '24h' || selectedDelivery === '24hours') ? 20 : 0;
-    const discount = basePrice - (totalPrice - productPrice - deliveryPrice);
+    const discount = basePriceWithTax - (totalPrice - productPrice - deliveryPrice);
     
     // Fiyat elemanlarını güncelle
     const basePriceElement = document.getElementById('basePrice');
@@ -737,7 +745,7 @@ function updatePriceDisplay() {
     const totalPriceElement = document.getElementById('totalPrice');
     
     if (basePriceElement) {
-        basePriceElement.textContent = `$${basePrice}`;
+        basePriceElement.textContent = `$${basePriceWithTax.toFixed(2)}`;
     }
     
     if (discount > 0 && discountRow && discountPriceElement) {
