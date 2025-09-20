@@ -1518,7 +1518,7 @@ function loadOrderSettings() {
     console.log('📝 Sipariş ayarları yükleniyor...');
 
     const orderSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
-    
+
     // Yorum başına fiyat
     if (orderSettings.perCommentPrice) {
         setValue('admin-per-comment-price', orderSettings.perCommentPrice);
@@ -1543,11 +1543,11 @@ function saveOrderSettings() {
 
     const commentOptions = [];
     const commentItems = document.querySelectorAll('.comment-option-item');
-    
+
     commentItems.forEach(item => {
         const count = parseInt(item.querySelector('.comment-count').value);
         const price = parseFloat(item.querySelector('.price-input').value);
-        
+
         if (count && price) {
             commentOptions.push({ count, price });
         }
@@ -1555,12 +1555,12 @@ function saveOrderSettings() {
 
     const deliveryOptions = [];
     const deliveryItems = document.querySelectorAll('.delivery-option-item');
-    
+
     deliveryItems.forEach(item => {
         const name = item.querySelector('.delivery-name').value;
         const value = item.querySelector('.delivery-value').value;
         const price = parseFloat(item.querySelector('.delivery-price-input').value);
-        
+
         if (name && value) {
             deliveryOptions.push({ name, value, price: price || 0 });
         }
@@ -1582,10 +1582,10 @@ function saveOrderSettings() {
     };
 
     localStorage.setItem('admin-order-settings', JSON.stringify(orderSettings));
-    
+
     // Dashboard'a güncelleme sinyali gönder
     updateDashboardSettings();
-    
+
     showAlert('Sipariş ayarları başarıyla kaydedildi! 📝', 'success');
 }
 
@@ -1593,10 +1593,10 @@ function updateDashboardSettings() {
     console.log('🔄 Dashboard ayarları güncelleniyor...');
 
     const orderSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
-    
+
     // Dashboard sync için özel storage key
     localStorage.setItem('dashboard-order-settings', JSON.stringify(orderSettings));
-    
+
     // Dashboard'a senkronizasyon sinyali gönder
     localStorage.setItem('admin-settings-sync', JSON.stringify({
         action: 'settings-updated',
@@ -1625,7 +1625,7 @@ function addCommentOption() {
     const container = document.getElementById('admin-comment-options');
     const newItem = document.createElement('div');
     newItem.className = 'comment-option-item';
-    
+
     newItem.innerHTML = `
         <input type="number" class="form-control comment-count" value="20" min="1" max="100">
         <span class="comment-separator">Yorum -</span>
@@ -1635,7 +1635,7 @@ function addCommentOption() {
             <i class="fas fa-trash"></i>
         </button>
     `;
-    
+
     container.appendChild(newItem);
     console.log('➕ Yeni yorum seçeneği eklendi');
 }
@@ -1654,7 +1654,7 @@ function addDeliveryOption() {
     const container = document.getElementById('admin-delivery-options');
     const newItem = document.createElement('div');
     newItem.className = 'delivery-option-item';
-    
+
     newItem.innerHTML = `
         <input type="text" class="form-control delivery-name" value="Yeni Teslimat" placeholder="Teslimat adı">
         <input type="text" class="form-control delivery-value" value="custom" placeholder="Değer">
@@ -1665,7 +1665,7 @@ function addDeliveryOption() {
             <i class="fas fa-trash"></i>
         </button>
     `;
-    
+
     container.appendChild(newItem);
     console.log('➕ Yeni teslimat seçeneği eklendi');
 }
@@ -1885,7 +1885,7 @@ function getTimeAgo(date) {
 function getOrderImagesHTML(order) {
     // Hem eski 'images' hem de yeni 'uploaded_images' field'ını kontrol et
     let images = order.images || [];
-    
+
     // uploaded_images field'ından resimleri al
     if (order.uploaded_images) {
         try {
@@ -1992,7 +1992,7 @@ function startOrderProgressSimulation(orderId) {
                 addAdminNotification('order', `📊 Sipariş #${orderId}: %${progressPercent} - ${milestoneMessages[progressPercent]}`, orderId);
             } else if (progressPercent >= 100) {
                 addAdminNotification('order', `🎉 Sipariş #${orderId}: Tamamlandı! Tüm yorumlar başarıyla gönderildi`, orderId);
-                showAlert(`🎉 Sipariş #${orderId} başarıyla tamamlandı!`, 'success');
+                showAlert(`🎉 Sipariş #${orderId} tamamlandı!`, 'success');
             }
 
             // UI güncellemesini kontrollü yap (yanıp sönmeyi önlemek için)
@@ -2390,6 +2390,71 @@ async function viewUserDetails(userId) {
     }
 }
 
+function showUserDetailsModal(user) {
+    console.log('📄 Kullanıcı detayları modalı gösteriliyor:', user.id);
+
+    const userName = `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Bilinmiyor';
+    const userEmail = user.email || 'Email bulunamadı';
+    const userPhone = user.phone || 'Telefon bulunamadı';
+    const userPlan = user.plan || 'Basic';
+    const userStatus = user.status || 'active';
+    const userDate = user.created_at ? new Date(user.created_at).toLocaleDateString('tr-TR') : 'Bilinmiyor';
+
+    const statusText = userStatus === 'active' ? 'Aktif' : 
+                        userStatus === 'pending' ? 'Onay Bekliyor' : 'Pasif';
+    const statusClass = userStatus === 'active' ? 'active' : 
+                        userStatus === 'pending' ? 'pending' : 'inactive';
+
+    const modalHTML = `
+        <div class="user-details-modal-overlay" id="userDetailsModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; z-index: 10000;">
+            <div class="user-details-modal" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 2px solid #00d4aa; border-radius: 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto;">
+                <div class="modal-header" style="padding: 2rem; border-bottom: 2px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between;">
+                    <h3 style="color: #ffffff; margin: 0;">👤 Kullanıcı Detayları</h3>
+                    <button onclick="closeUserDetailsModal()" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body" style="padding: 2rem;">
+                    <div style="text-align: center; margin-bottom: 2rem;">
+                        <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #00d4aa, #00b894); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #0a0b1e; font-size: 3rem; font-weight: 700; margin: 0 auto 1rem;">
+                            ${userName.charAt(0).toUpperCase()}
+                        </div>
+                        <h4 style="color: #ffffff; margin-bottom: 0.5rem;">${userName}</h4>
+                        <p style="color: #a0a0a0; font-size: 0.9rem;">${userEmail}</p>
+                    </div>
+                    <div style="background: rgba(51, 51, 68, 0.3); border-radius: 12px; padding: 1.5rem;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                            <div>
+                                <span style="color: #a0a0a0; font-size: 0.9rem;">Telefon:</span>
+                                <div style="color: #ffffff; font-weight: 600; margin-top: 0.25rem;">${userPhone}</div>
+                            </div>
+                            <div>
+                                <span style="color: #a0a0a0; font-size: 0.9rem;">Plan:</span>
+                                <div style="color: #ffffff; font-weight: 600; margin-top: 0.25rem;"><span class="plan ${userPlan.toLowerCase()}">${userPlan}</span></div>
+                            </div>
+                        </div>
+                        <div>
+                            <span style="color: #a0a0a0; font-size: 0.9rem;">Durum:</span>
+                            <div style="margin-top: 0.25rem;"><span class="status ${statusClass}">${statusText}</span></div>
+                        </div>
+                        <div style="margin-top: 1.5rem;">
+                            <span style="color: #a0a0a0; font-size: 0.9rem;">Kayıt Tarihi:</span>
+                            <div style="color: #ffffff; font-weight: 600; margin-top: 0.25rem;">${userDate}</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: center; margin-top: 2rem;">
+                        <button class="btn btn-primary btn-large" onclick="editUser('${user.id || user.email}')">
+                            <i class="fas fa-edit"></i> Kullanıcıyı Düzenle
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
 function closeUserDetailsModal() {
     const modal = document.getElementById('userDetailsModal');
     if (modal) {
@@ -2450,6 +2515,19 @@ function editUser(userId) {
     `;
 
     document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    // Fetch current user data and pre-fill form
+    fetch('/api/admin/users').then(res => res.json()).then(data => {
+        const user = data.users.find(u => String(u.id) === String(userId) || u.email === userId);
+        if (user) {
+            const fullName = `${user.first_name || ''} ${user.last_name || ''}`.trim();
+            document.getElementById('editUserName').value = fullName;
+            document.getElementById('editUserEmail').value = user.email || '';
+            document.getElementById('editUserPhone').value = user.phone || '';
+            document.getElementById('editUserPlan').value = user.plan || 'basic';
+            document.getElementById('editUserStatus').value = user.status || 'active';
+        }
+    });
 
     // Form submit handler
     document.getElementById('editUserForm').addEventListener('submit', function(e) {
@@ -3180,17 +3258,17 @@ async function viewOrderDetails(orderId) {
             const localOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
             const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
             const allLocalOrders = [...localOrders, ...adminOrders];
-            
+
             const localOrder = allLocalOrders.find(o => 
                 String(o.id) === String(orderId) || 
                 String(o.timestamp) === String(orderId)
             );
-            
+
             if (localOrder) {
                 showOrderDetailsModal(localOrder);
                 return;
             }
-            
+
             showAlert('Sipariş bulunamadı!', 'error');
             return;
         }
@@ -3213,10 +3291,10 @@ function showOrderDetailsModal(order) {
     const statusClass = getStatusClass(order.status);
     const userName = order.user || 'Bilinmeyen Kullanıcı';
     const userEmail = order.user_email || 'Email bulunamadı';
-    
+
     // Yorum sayısı kontrolü
     const commentCount = order.comment_count || order.commentCount || 0;
-    
+
     // Yorum detayları HTML'i oluştur
     let commentDetailsHTML = '';
     if (commentCount === 0) {
@@ -3275,7 +3353,7 @@ function showOrderDetailsModal(order) {
                 </div>
                 <form id="commentDetailsForm" style="margin-top: 1rem;">
             `;
-            
+
             for (let i = 0; i < commentCount; i++) {
                 commentDetailsHTML += `
                     <div class="comment-input-group" style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
@@ -3307,7 +3385,7 @@ function showOrderDetailsModal(order) {
                     </div>
                 `;
             }
-            
+
             commentDetailsHTML += `
                     <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem;">
                         <button type="button" id="saveManualInfo" class="btn btn-success" style="padding: 0.75rem 1.5rem; background: linear-gradient(135deg, #28a745, #20c997); color: white; border: none; border-radius: 8px; font-weight: 600;">
@@ -3468,7 +3546,7 @@ function showOrderDetailsModal(order) {
     `;
 
     document.body.insertAdjacentHTML('beforeend', modalHTML);
-    
+
     // Form submit handler ekle (eğer form varsa)
     const commentForm = document.getElementById('commentDetailsForm');
     if (commentForm) {
@@ -3555,9 +3633,6 @@ async function saveCommentDetails(orderId, commentCount) {
             // Local storage'ı da güncelle
             updateOrderStatusLocal(orderId, newStatus, progressPercent);
 
-            // Dashboard senkronizasyonu için özel sinyal gönder
-            syncProgressToAllSystems(orderId, progressPercent, newStatus, commentDetails);
-            
             // Dashboard'a özel comment details güncelleme sinyali gönder
             localStorage.setItem('admin-comment-details-update', JSON.stringify({
                 action: 'comment-details-updated',
@@ -3568,8 +3643,35 @@ async function saveCommentDetails(orderId, commentCount) {
                 timestamp: Date.now()
             }));
 
+            // Dashboard'a bildirim gönder
+            localStorage.setItem('admin-comment-details-update', JSON.stringify({
+                action: 'comment-details-updated',
+                orderId: orderId,
+                commentDetails: commentDetails,
+                filledCount: filledCount,
+                totalCount: commentCount,
+                timestamp: Date.now()
+            }));
+
+            // Ek senkronizasyon sinyalleri
+            localStorage.setItem('admin-order-update', JSON.stringify({
+                action: 'comment-details-updated',
+                orderId: orderId,
+                filledCount: filledCount,
+                totalCount: commentCount,
+                timestamp: Date.now()
+            }));
+
+            localStorage.setItem('order-progress-sync', JSON.stringify({
+                action: 'comment-details-updated',
+                orderId: orderId,
+                filledCount: filledCount,
+                totalCount: commentCount,
+                timestamp: Date.now()
+            }));
+
             showAlert(`✅ ${filledCount} yorum detayı başarıyla kaydedildi! İlerleme: %${progressPercent}`, 'success');
-            
+
             // Bildiri ekle
             addAdminNotification('order', `📝 Sipariş #${orderId}: ${filledCount}/${commentCount} yorum detayı girildi (%${progressPercent})`, orderId);
 

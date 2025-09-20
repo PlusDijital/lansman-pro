@@ -121,6 +121,9 @@ function setupAdminPanelSync() {
                 if (updateData.action === 'progress-update' || updateData.action === 'order-progress') {
                     console.log(`📈 Sipariş ${updateData.orderId} progress güncelleniyor: ${updateData.progress}%`);
 
+                    // Dashboard bildirimi göster
+                    showSuccessToast(`Sipariş #${updateData.orderId} ilerlemesi güncellendi: %${updateData.progress}`, '📈 Sipariş Güncellendi');
+
                     // Hemen siparişleri yenile
                     if (currentSection === 'orders') {
                         loadOrdersData();
@@ -132,6 +135,14 @@ function setupAdminPanelSync() {
                 
                 if (updateData.action === 'comment-details-updated') {
                     console.log(`📝 Sipariş ${updateData.orderId} yorum detayları güncellendi`);
+                    
+                    // Dashboard bildirimi göster
+                    const filledCount = updateData.filledCount || 0;
+                    const totalCount = updateData.totalCount || 0;
+                    showSuccessToast(
+                        `Sipariş #${updateData.orderId} için ${filledCount}/${totalCount} yorum detayı girildi!`, 
+                        '📝 Yorum Detayları Güncellendi'
+                    );
                     
                     // Order details modalı açık mı kontrol et
                     const detailsModal = document.getElementById('orderDetailsModal');
@@ -233,6 +244,17 @@ function setupAdminPanelSync() {
         // Order sync signals
         if (e.key === 'admin-order-sync' || e.key === 'order-progress-sync' || e.key === 'admin-comment-sync') {
             console.log('🔄 Order sync signal received:', e.key);
+            
+            try {
+                const syncData = JSON.parse(e.newValue || '{}');
+                
+                if (syncData.action === 'comment-details-updated' || syncData.action === 'order-progress') {
+                    showInfoToast('Siparişinizde güncellemeler yapıldı. Veriler yenileniyor...', '🔄 Senkronizasyon');
+                }
+            } catch (error) {
+                console.log('⚠️ Sync data parse error:', error);
+            }
+            
             setTimeout(() => {
                 loadOrdersData();
                 updateDashboardStats();
@@ -243,6 +265,28 @@ function setupAdminPanelSync() {
     // Custom event listeners for same-tab updates
     window.addEventListener('adminProgressUpdate', function(event) {
         console.log('📊 Admin progress update event received:', event.detail);
+
+        // Dashboard bildirimi göster
+        if (event.detail.orderId && event.detail.progress !== undefined) {
+            showSuccessToast(`Sipariş #${event.detail.orderId} ilerlemesi: %${event.detail.progress}`, '📊 Progress Güncellendi');
+        }
+
+        if (currentSection === 'orders') {
+            loadOrdersData();
+        }
+        updateDashboardStats();
+    });
+
+    // Yorum detayları güncelleme eventi
+    window.addEventListener('adminCommentDetailsUpdate', function(event) {
+        console.log('📝 Admin comment details update event received:', event.detail);
+        
+        if (event.detail.orderId && event.detail.filledCount !== undefined) {
+            showSuccessToast(
+                `Sipariş #${event.detail.orderId} için ${event.detail.filledCount} yorum detayı güncellendi!`,
+                '📝 Yorum Detayları'
+            );
+        }
 
         if (currentSection === 'orders') {
             loadOrdersData();
@@ -2480,5 +2524,29 @@ window.showErrorToast = showErrorToast;
 window.showWarningToast = showWarningToast;
 window.showInfoToast = showInfoToast;
 window.showLoadingToast = showLoadingToast;
+
+// Test fonksiyonu - Admin panel senkronizasyonunu test etmek için
+function testAdminNotification() {
+    console.log('🧪 Admin bildirim testi başlatılıyor...');
+    
+    // Test bildirimi
+    showSuccessToast('Test: Sipariş detayları güncellendi!', '📝 Test Bildirimi');
+    
+    // Test storage event
+    localStorage.setItem('admin-comment-details-update', JSON.stringify({
+        action: 'comment-details-updated',
+        orderId: 'TEST123',
+        filledCount: 2,
+        totalCount: 5,
+        timestamp: Date.now()
+    }));
+    
+    setTimeout(() => {
+        localStorage.removeItem('admin-comment-details-update');
+    }, 1000);
+}
+
+// Global erişim için test fonksiyonunu export et
+window.testAdminNotification = testAdminNotification;
 
 console.log('✅ Dashboard.js loaded with admin panel sync and all button functions');
