@@ -1610,6 +1610,64 @@ select:focus {
     box-shadow: none;
 }
 
+.btn-warning {
+    background: linear-gradient(135deg, #ffc107, #e0a800);
+    border: none;
+    color: #212529;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-warning:hover {
+    background: linear-gradient(135deg, #e0a800, #d39e00);
+    box-shadow: 0 0 20px rgba(255, 193, 7, 0.3);
+    transform: translateY(-1px);
+}
+
+/* Password Change Modal Styles */
+.password-change-modal .input-wrapper {
+    position: relative;
+}
+
+.password-change-modal .password-toggle:hover {
+    color: #00d4aa;
+}
+
+/* Pending user indicator */
+.status.pending {
+    background: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.status.pending::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: #ffc107;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.5;
+        transform: scale(0.8);
+    }
+}
+
 /* Alert Messages */
 .alert {
     padding: 16px;

@@ -415,6 +415,75 @@ router.post('/users/update', async (req, res) => {
   }
 });
 
+// Change user password
+router.post('/users/change-password', async (req, res) => {
+  try {
+    const { userId, newPassword } = req.body;
+    console.log(`🔑 Şifre değiştirme isteği: ${userId}`);
+
+    // Validation
+    if (!userId || !newPassword) {
+      return res.status(400).json({ 
+        success: false,
+        error: 'Kullanıcı ID ve yeni şifre gerekli' 
+      });
+    }
+
+    if (newPassword.length < 6) {
+      return res.status(400).json({ 
+        success: false,
+        error: 'Şifre en az 6 karakter olmalıdır' 
+      });
+    }
+
+    const db = await getDatabase();
+
+    // Check if user exists
+    const existingUser = await db.get(
+      'SELECT id, first_name, last_name, email FROM users WHERE id = ?',
+      [userId]
+    );
+
+    if (!existingUser) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'Kullanıcı bulunamadı' 
+      });
+    }
+
+    // Hash new password
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    // Update password
+    const result = await db.run(
+      'UPDATE users SET password = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      [hashedPassword, userId]
+    );
+
+    if (result.changes === 0) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'Şifre güncellenemedi' 
+      });
+    }
+
+    console.log(`✅ Kullanıcı ${existingUser.first_name} ${existingUser.last_name} (ID: ${userId}) şifresi güncellendi`);
+
+    res.json({
+      success: true,
+      message: `${existingUser.first_name} ${existingUser.last_name} kullanıcısının şifresi başarıyla değiştirildi! 🔑`
+    });
+
+  } catch (error) {
+    console.error('❌ Change password error:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Şifre değiştirilirken hata oluştu',
+      details: error.message 
+    });
+  }
+});
+
 // Delete user
 router.post('/users/delete', async (req, res) => {
   try {

@@ -2545,9 +2545,179 @@ function closeEditUserModal() {
 
 function saveUserChanges(userId) {
     console.log('💾 Kullanıcı değişiklikleri kaydediliyor:', userId);
-    showAlert('Kullanıcı bilgileri güncellendi!', 'success');
+    
+    const formData = {
+        userId: userId,
+        firstName: document.getElementById('editUserName').value.split(' ')[0] || '',
+        lastName: document.getElementById('editUserName').value.split(' ').slice(1).join(' ') || '',
+        email: document.getElementById('editUserEmail').value,
+        phone: document.getElementById('editUserPhone').value,
+        plan: document.getElementById('editUserPlan').value,
+        status: document.getElementById('editUserStatus').value
+    };
+
+    // Backend API'ye güncelleme gönder
+    fetch('/api/admin/users/update', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert(data.message || 'Kullanıcı bilgileri güncellendi!', 'success');
+            loadUsersData();
+            loadDashboardData();
+        } else {
+            showAlert(data.error || 'Güncelleme başarısız!', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('❌ Kullanıcı güncelleme hatası:', error);
+        showAlert('Güncelleme sırasında hata oluştu!', 'error');
+    });
+
     closeEditUserModal();
-    loadUsersData();
+}
+
+// Şifre değiştirme fonksiyonu
+function changeUserPassword(userId) {
+    console.log('🔑 Kullanıcı şifresi değiştiriliyor:', userId);
+
+    const modalHTML = `
+        <div class="password-change-modal-overlay" id="passwordChangeModal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10000;">
+            <div class="password-change-modal" style="background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%); border: 2px solid #00d4aa; border-radius: 16px; width: 90%; max-width: 450px; max-height: 90vh; overflow-y: auto;">
+                <div class="modal-header" style="padding: 2rem; border-bottom: 1px solid rgba(51, 51, 68, 0.4); display: flex; align-items: center; justify-content: space-between;">
+                    <h3 style="color: #ffffff; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-key"></i> Şifre Değiştir
+                    </h3>
+                    <button onclick="closePasswordChangeModal()" style="background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body" style="padding: 2rem;">
+                    <form id="passwordChangeForm">
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label style="color: #ffffff; margin-bottom: 0.5rem; display: block;">Yeni Şifre</label>
+                            <div class="input-wrapper" style="position: relative;">
+                                <i class="fas fa-lock" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #a0a0a0;"></i>
+                                <input type="password" id="newPassword" class="form-control" placeholder="Yeni şifre girin" style="width: 100%; background: rgba(51, 51, 68, 0.4); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 8px; padding: 12px 40px; color: #ffffff; padding-right: 50px;">
+                                <button type="button" class="password-toggle" onclick="togglePasswordVisibility('newPassword')" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #a0a0a0; cursor: pointer;">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label style="color: #ffffff; margin-bottom: 0.5rem; display: block;">Şifre Tekrar</label>
+                            <div class="input-wrapper" style="position: relative;">
+                                <i class="fas fa-lock" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #a0a0a0;"></i>
+                                <input type="password" id="confirmPassword" class="form-control" placeholder="Şifreyi tekrar girin" style="width: 100%; background: rgba(51, 51, 68, 0.4); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 8px; padding: 12px 40px; color: #ffffff; padding-right: 50px;">
+                                <button type="button" class="password-toggle" onclick="togglePasswordVisibility('confirmPassword')" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #a0a0a0; cursor: pointer;">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div style="background: rgba(0, 212, 170, 0.1); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
+                            <small style="color: #00d4aa; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fas fa-info-circle"></i>
+                                Şifre en az 6 karakter olmalıdır
+                            </small>
+                        </div>
+                        <div style="display: flex; gap: 12px; margin-top: 2rem;">
+                            <button type="button" class="btn btn-outline" onclick="closePasswordChangeModal()">İptal</button>
+                            <button type="submit" class="btn btn-success" style="flex: 1;">Şifreyi Değiştir</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    // Form submit handler
+    document.getElementById('passwordChangeForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        submitPasswordChange(userId);
+    });
+}
+
+function closePasswordChangeModal() {
+    const modal = document.getElementById('passwordChangeModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function togglePasswordVisibility(inputId) {
+    const input = document.getElementById(inputId);
+    const button = input.parentElement.querySelector('.password-toggle');
+    const icon = button.querySelector('i');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+async function submitPasswordChange(userId) {
+    const newPassword = document.getElementById('newPassword').value.trim();
+    const confirmPassword = document.getElementById('confirmPassword').value.trim();
+
+    // Validation
+    if (!newPassword || !confirmPassword) {
+        showAlert('Lütfen tüm alanları doldurun!', 'error');
+        return;
+    }
+
+    if (newPassword.length < 6) {
+        showAlert('Şifre en az 6 karakter olmalıdır!', 'error');
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        showAlert('Şifreler eşleşmiyor!', 'error');
+        return;
+    }
+
+    const submitBtn = document.querySelector('#passwordChangeForm button[type="submit"]');
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Değiştiriliyor...';
+    submitBtn.disabled = true;
+
+    try {
+        const response = await fetch('/api/admin/users/change-password', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                userId: userId,
+                newPassword: newPassword
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            showAlert(data.message || 'Şifre başarıyla değiştirildi!', 'success');
+            closePasswordChangeModal();
+        } else {
+            showAlert(data.error || 'Şifre değiştirme başarısız!', 'error');
+        }
+    } catch (error) {
+        console.error('❌ Şifre değiştirme hatası:', error);
+        showAlert('Şifre değiştirme sırasında hata oluştu!', 'error');
+    } finally {
+        submitBtn.innerHTML = 'Şifreyi Değiştir';
+        submitBtn.disabled = false;
+    }
 }
 
 // Sipariş başlatma özel fonksiyonu

@@ -1,4 +1,3 @@
-
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -65,16 +64,27 @@ router.post('/login', async (req, res) => {
 
     const db = await getDatabase();
 
-    // Find user
-    const user = await db.get('SELECT * FROM users WHERE email = ?', [email]);
-    if (!user) {
-      return res.status(400).json({ error: 'Geçersiz email veya şifre' });
+    // Check if user exists and password is correct
+    const user = await db.get(
+      'SELECT id, first_name, last_name, email, password_hash, phone, plan, status FROM users WHERE email = ?',
+      [email]
+    );
+
+    if (!user || !await bcrypt.compare(password, user.password_hash)) {
+      return res.status(401).json({ error: 'Geçersiz email veya şifre' });
     }
 
-    // Check password
-    const validPassword = await bcrypt.compare(password, user.password_hash);
-    if (!validPassword) {
-      return res.status(400).json({ error: 'Geçersiz email veya şifre' });
+    // Check if user is approved
+    if (user.status === 'pending') {
+      return res.status(403).json({
+        error: 'Hesabınız henüz onaylanmamış. Lütfen admin onayını bekleyin veya iletişime geçin.'
+      });
+    }
+
+    if (user.status === 'inactive') {
+      return res.status(403).json({
+        error: 'Hesabınız deaktif edilmiş. Lütfen destek ekibiyle iletişime geçin.'
+      });
     }
 
     // Generate JWT token
