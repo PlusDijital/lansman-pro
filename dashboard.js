@@ -1082,9 +1082,166 @@ function displayOrders(orders) {
     `).join('');
 }
 
-function viewOrderDetails(orderId) {
+async function viewOrderDetails(orderId) {
     console.log('📋 Viewing order details for:', orderId);
-    showAlert(`Sipariş #${orderId} detayları gösteriliyor...`, 'info');
+    
+    try {
+        // Sipariş bilgilerini localStorage'dan al
+        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const order = orders.find(o => o.id == orderId);
+        
+        if (!order) {
+            showAlert('Sipariş bulunamadı!', 'error');
+            return;
+        }
+
+        // Modal HTML'i oluştur
+        const modalHTML = `
+            <div class="order-details-modal-overlay" id="orderDetailsModal" onclick="closeOrderDetailsModal(event)">
+                <div class="order-details-modal" onclick="event.stopPropagation()">
+                    <div class="modal-header">
+                        <h3>📦 Sipariş Detayları - #${order.id}</h3>
+                        <button class="modal-close" onclick="closeOrderDetailsModal()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="modal-body">
+                        <!-- Sipariş Bilgileri -->
+                        <div class="order-info-section">
+                            <h4><i class="fas fa-info-circle"></i> Sipariş Bilgileri</h4>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <span class="info-label">Sipariş ID:</span>
+                                    <span class="info-value">#${order.id}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Platform:</span>
+                                    <span class="info-value platform-${order.platform}">${order.platform?.toUpperCase()}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Durum:</span>
+                                    <span class="info-value status-${order.status}">${getStatusText(order.status)}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">İlerleme:</span>
+                                    <span class="info-value">${order.progress || 0}% Tamamlandı</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Yorum Sayısı:</span>
+                                    <span class="info-value">${order.comment_count}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Rating:</span>
+                                    <span class="info-value">${'★'.repeat(order.rating || 0)}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Toplam Tutar:</span>
+                                    <span class="info-value amount">$${order.total_price}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Sipariş Tarihi:</span>
+                                    <span class="info-value">${new Date(order.created_at || order.timestamp).toLocaleDateString('tr-TR')}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ürün Bilgileri -->
+                        ${order.product_url ? `
+                        <div class="product-info-section">
+                            <h4><i class="fas fa-box"></i> Ürün Bilgileri</h4>
+                            <div class="product-url">
+                                <span class="info-label">Ürün URL:</span>
+                                <a href="${order.product_url}" target="_blank" class="product-link">
+                                    ${order.product_url}
+                                    <i class="fas fa-external-link-alt"></i>
+                                </a>
+                            </div>
+                        </div>
+                        ` : ''}
+
+                        <!-- Yorum Bilgileri -->
+                        ${order.custom_comment ? `
+                        <div class="comment-info-section">
+                            <h4><i class="fas fa-comment"></i> Özel Yorum</h4>
+                            <div class="comment-text">
+                                ${order.custom_comment}
+                            </div>
+                        </div>
+                        ` : ''}
+
+                        <!-- Anahtar Kelimeler -->
+                        ${order.keywords ? `
+                        <div class="keywords-info-section">
+                            <h4><i class="fas fa-tags"></i> Anahtar Kelimeler</h4>
+                            <div class="keywords-list">
+                                ${order.keywords.split(',').map(keyword => 
+                                    `<span class="keyword-tag">${keyword.trim()}</span>`
+                                ).join('')}
+                            </div>
+                        </div>
+                        ` : ''}
+
+                        <!-- Teslimat Bilgileri -->
+                        <div class="delivery-info-section">
+                            <h4><i class="fas fa-truck"></i> Teslimat Bilgileri</h4>
+                            <div class="delivery-option">
+                                <span class="info-label">Teslimat Seçeneği:</span>
+                                <span class="info-value">${order.delivery_option === '24hours' || order.delivery_option === '24h' ? 'Express (24 Saat)' : 'Standart (1-7 Gün)'}</span>
+                            </div>
+                        </div>
+
+                        <!-- İlerleme Çubuğu -->
+                        <div class="progress-section">
+                            <h4><i class="fas fa-chart-line"></i> İlerleme Durumu</h4>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${order.progress || 0}%"></div>
+                                </div>
+                                <span class="progress-text">${order.progress || 0}% Tamamlandı</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button class="btn btn-outline" onclick="closeOrderDetailsModal()">
+                            <i class="fas fa-times"></i>
+                            Kapat
+                        </button>
+                        ${order.status === 'pending' ? `
+                        <button class="btn btn-danger" onclick="cancelOrderFromModal('${order.id}')">
+                            <i class="fas fa-times-circle"></i>
+                            Siparişi İptal Et
+                        </button>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Modal'ı sayfaya ekle
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    } catch (error) {
+        console.error('❌ Error viewing order details:', error);
+        showAlert('Sipariş detayları yüklenirken hata oluştu!', 'error');
+    }
+}
+
+function closeOrderDetailsModal(event) {
+    if (event && event.target !== event.currentTarget) return;
+    
+    const modal = document.getElementById('orderDetailsModal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+function cancelOrderFromModal(orderId) {
+    if (confirm('Bu siparişi iptal etmek istediğinizden emin misiniz?')) {
+        cancelOrder(orderId);
+        closeOrderDetailsModal();
+    }
 }
 
 function cancelOrder(orderId) {
