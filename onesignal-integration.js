@@ -221,6 +221,39 @@ class OneSignalService {
 
         return this.sendNotification(notificationData);
     }
+
+    // Dashboard hoş geldin bildirimi (abone olduktan sonra)
+    async sendDashboardWelcomeNotification(userEmail) {
+        const notificationData = {
+            app_id: this.appId,
+            filters: [
+                {"field": "email", "value": userEmail}
+            ],
+            headings: {
+                "tr": "🔔 Bildirimler Aktif!",
+                "en": "🔔 Notifications Active!"
+            },
+            contents: {
+                "tr": "Mükemmel! Artık sipariş güncellemelerinizi anında alacaksınız. İlk siparişinizi vererek başlayın!",
+                "en": "Perfect! You'll now receive instant order updates. Start by placing your first order!"
+            },
+            data: {
+                type: 'dashboard_welcome',
+                dashboard: true
+            },
+            web_buttons: [
+                {
+                    "id": "create-order",
+                    "text": "Sipariş Ver",
+                    "icon": "https://via.placeholder.com/16x16/00d4aa/ffffff?text=📝",
+                    "url": `${window.location.origin}/dashboard.html#rating-maker`
+                }
+            ],
+            url: `${window.location.origin}/dashboard.html#rating-maker`
+        };
+
+        return this.sendNotification(notificationData);
+    }
 }
 
 // Global instance oluştur
@@ -257,6 +290,11 @@ function initializeOneSignal() {
         console.log('🔧 Development ortamında OneSignal başlatılıyor...');
     }
 
+    // Dashboard sayfasında mı kontrol et
+    const isDashboardPage = window.location.pathname.includes('dashboard.html') || 
+                           window.location.pathname.includes('dashboard') ||
+                           window.location.hash.includes('dashboard');
+
     // OneSignal SDK'nın yüklendiğinden emin ol
     if (typeof OneSignal === 'undefined') {
         console.log('⚠️ OneSignal SDK henüz yüklenmedi, tekrar denenecek...');
@@ -279,13 +317,15 @@ function initializeOneSignal() {
                                 type: "push",
                                 autoPrompt: true,
                                 text: {
-                                    actionMessage: "Sipariş güncellemelerini almak için bildirimlere abone olun",
+                                    actionMessage: isDashboardPage ? 
+                                        "Sipariş durumu güncellemelerini anında almak için bildirim izni verin" :
+                                        "Sipariş güncellemelerini almak için bildirimlere abone olun",
                                     acceptButton: "İzin Ver", 
                                     cancelButton: "Şimdi Değil"
                                 },
                                 delay: {
                                     pageViews: 1,
-                                    timeDelay: 3
+                                    timeDelay: isDashboardPage ? 5 : 3  // Dashboard'da biraz daha geç göster
                                 }
                             }
                         ]
@@ -294,18 +334,26 @@ function initializeOneSignal() {
                 notifyButton: {
                     enable: true, // Hem localhost hem production'da göster
                     text: {
-                        'tip.state.unsubscribed': 'Bildirimlere abone ol',
-                        'tip.state.subscribed': "Bildirimler açık",
+                        'tip.state.unsubscribed': isDashboardPage ? 
+                            'Sipariş güncellemelerini açın' : 'Bildirimlere abone ol',
+                        'tip.state.subscribed': "Bildirimler açık ✓",
                         'tip.state.blocked': "Bildirimler engellenmiş",
-                        'message.prenotify': 'Sipariş güncellemelerini almak için bildirimlere izin verin',
-                        'message.action.subscribed': "Teşekkürler! Sipariş güncellemelerinizi alacaksınız",
+                        'message.prenotify': isDashboardPage ?
+                            'Sipariş durumu değişikliklerini anında öğrenmek için bildirimleri açın' :
+                            'Sipariş güncellemelerini almak için bildirimlere izin verin',
+                        'message.action.subscribed': isDashboardPage ?
+                            "Mükemmel! Sipariş güncellemelerini anında alacaksınız 🎉" :
+                            "Teşekkürler! Sipariş güncellemelerinizi alacaksınız",
                         'message.action.resubscribed': "Tekrar bildirimler açık!",
                         'message.action.unsubscribed': "Bildirimler kapatıldı",
-                        'dialog.main.title': 'Sipariş Bildirimleri',
+                        'dialog.main.title': isDashboardPage ? 
+                            'Dashboard Bildirimleri' : 'Sipariş Bildirimleri',
                         'dialog.main.button.subscribe': 'İzin Ver',
                         'dialog.main.button.unsubscribe': 'Hayır Teşekkürler',
                         'dialog.blocked.title': 'Bildirimler Engellendi',
-                        'dialog.blocked.message': "Sipariş güncellemelerini almak için tarayıcı ayarlarından bildirimleri açın"
+                        'dialog.blocked.message': isDashboardPage ?
+                            "Dashboard'da sipariş güncellemelerini almak için tarayıcı ayarlarından bildirimleri açın" :
+                            "Sipariş güncellemelerini almak için tarayıcı ayarlarından bildirimleri açın"
                     },
                     // Prompt mesajlarını Türkçeleştir
                     promptOptions: {
@@ -356,6 +404,13 @@ function initializeOneSignal() {
                                     if (playerId && window.oneSignalService) {
                                         const userName = `${userData.first_name || userData.firstName || ''} ${userData.last_name || userData.lastName || ''}`.trim();
                                         window.oneSignalService.tagUserWithEmail(playerId, userData.email, userName);
+                                        
+                                        // Dashboard'da abone olursa özel hoş geldin mesajı
+                                        if (isDashboardPage) {
+                                            setTimeout(() => {
+                                                window.oneSignalService.sendDashboardWelcomeNotification(userData.email);
+                                            }, 2000);
+                                        }
                                     }
                                 });
                             }
