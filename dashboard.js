@@ -509,19 +509,19 @@ async function submitOrder() {
     try {
         // Validate form
         if (!selectedPlatform) {
-            showAlert('Lütfen bir platform seçin!', 'error');
+            showWarningToast('Lütfen önce bir platform seçin (Etsy, eBay veya Fiverr)', '⚠️ Platform Seçimi');
             return;
         }
 
         const productUrl = document.getElementById('productUrl').value;
         if (!productUrl) {
-            showAlert('Lütfen ürün URL\'sini girin!', 'error');
+            showWarningToast('Lütfen ürün veya hizmet URL\'sini girin', '📎 URL Gerekli');
             return;
         }
 
         // URL formatını kontrol et
         if (!isValidUrl(productUrl)) {
-            showAlert('Lütfen geçerli bir URL girin!', 'error');
+            showErrorToast('Girdiğiniz URL geçerli değil. Lütfen doğru bir URL formatı kullanın.', '🔗 Geçersiz URL');
             return;
         }
 
@@ -544,7 +544,7 @@ async function submitOrder() {
         };
 
         console.log('📦 Submitting order:', orderData);
-        showAlert('Sipariş gönderiliyor...', 'info');
+        const loadingToastId = showLoadingToast('Sipariş oluşturuluyor, lütfen bekleyin...', '🚀 İşleniyor');
 
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
         const response = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
@@ -560,7 +560,10 @@ async function submitOrder() {
 
         if (response.ok) {
             console.log('✅ Order created successfully:', result.order);
-            showAlert('Sipariş başarıyla oluşturuldu!', 'success');
+            // Remove loading toast
+            removeToast(loadingToastId);
+            // Show success toast
+            showSuccessToast('Sipariş başarıyla oluşturuldu! Siparişlerim sayfasına yönlendiriliyorsunuz...', '🎉 Tamamlandı');
 
             // LocalStorage'a da ekle (admin panel sync için)
             const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
@@ -611,12 +614,14 @@ async function submitOrder() {
 
         } else {
             console.error('❌ Order submission failed:', result);
-            showAlert(result.error || 'Sipariş oluşturulamadı!', 'error');
+            removeToast(loadingToastId);
+            showErrorToast(result.error || 'Sipariş oluşturulamadı. Lütfen tekrar deneyin.', '❌ Sipariş Hatası');
         }
 
     } catch (error) {
         console.error('❌ Order submission error:', error);
-        showAlert('Sipariş gönderilirken hata oluştu!', 'error');
+        removeToast(loadingToastId);
+        showErrorToast('Sipariş gönderilirken hata oluştu. İnternet bağlantınızı kontrol edin.', '🔌 Bağlantı Hatası');
     }
 }
 
@@ -1053,7 +1058,7 @@ async function viewOrderDetails(orderId) {
         }
         
         if (!order) {
-            showAlert('Sipariş bulunamadı!', 'error');
+            showErrorToast('Sipariş bulunamadı. Sayfa yenilenerek tekrar deneyin.', '🔍 Sipariş Bulunamadı');
             return;
         }
 
@@ -1269,47 +1274,124 @@ function loadAnalyticsData() {
     // Implementation for analytics charts and data
 }
 
-// Utility functions
-function showAlert(message, type = 'info') {
-    const alertContainer = document.getElementById('alert-container') || createAlertContainer();
+// Modern Toast Notification System
+function showAlert(message, type = 'info', title = null, duration = 5000) {
+    const toastContainer = document.getElementById('toast-container') || createToastContainer();
 
-    const alertElement = document.createElement('div');
-    alertElement.className = `alert alert-${type}`;
-    alertElement.innerHTML = `
-        <div class="alert-content">
-            <i class="fas fa-${getAlertIcon(type)}"></i>
-            <span>${message}</span>
+    // Determine title and icon based on type
+    const toastConfig = {
+        success: {
+            title: title || '✅ Başarılı',
+            icon: 'fas fa-check-circle'
+        },
+        error: {
+            title: title || '❌ Hata',
+            icon: 'fas fa-exclamation-triangle'
+        },
+        warning: {
+            title: title || '⚠️ Uyarı',
+            icon: 'fas fa-exclamation-circle'
+        },
+        info: {
+            title: title || 'ℹ️ Bilgi',
+            icon: 'fas fa-info-circle'
+        },
+        loading: {
+            title: title || '🔄 Yükleniyor',
+            icon: 'fas fa-spinner'
+        }
+    };
+
+    const config = toastConfig[type] || toastConfig.info;
+    const toastId = 'toast-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+
+    const toast = document.createElement('div');
+    toast.id = toastId;
+    toast.className = `toast toast-${type}`;
+    
+    // Special class for order creation
+    if (message.includes('Sipariş başarıyla oluşturuldu')) {
+        toast.classList.add('toast-order-created');
+    }
+    
+    // Special class for loading states
+    if (type === 'loading' || message.includes('gönderiliyor') || message.includes('yükleniyor')) {
+        toast.classList.add('toast-loading');
+        duration = 0; // Don't auto-dismiss loading toasts
+    }
+
+    toast.innerHTML = `
+        <div class="toast-icon">
+            <i class="${config.icon}"></i>
         </div>
-        <button class="alert-close" onclick="this.parentElement.remove()">
+        <div class="toast-content">
+            <div class="toast-title">${config.title}</div>
+            <div class="toast-message">${message}</div>
+        </div>
+        <button class="toast-close" onclick="removeToast('${toastId}')">
             <i class="fas fa-times"></i>
         </button>
+        ${duration > 0 ? '<div class="toast-progress"></div>' : ''}
     `;
 
-    alertContainer.appendChild(alertElement);
+    toastContainer.appendChild(toast);
 
-    // Auto remove after 5 seconds
-    setTimeout(() => {
-        if (alertElement.parentNode) {
-            alertElement.remove();
-        }
-    }, 5000);
+    // Auto remove after specified duration
+    if (duration > 0) {
+        setTimeout(() => {
+            removeToast(toastId);
+        }, duration);
+    }
+
+    // Return toast ID for manual removal
+    return toastId;
 }
 
-function createAlertContainer() {
+function removeToast(toastId) {
+    const toast = document.getElementById(toastId);
+    if (toast) {
+        toast.classList.add('removing');
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.remove();
+            }
+        }, 300);
+    }
+}
+
+function createToastContainer() {
     const container = document.createElement('div');
-    container.id = 'alert-container';
-    container.style.cssText = `
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        z-index: 10000;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    `;
+    container.id = 'toast-container';
+    container.className = 'toast-container';
 
     document.body.appendChild(container);
     return container;
+}
+
+// Enhanced alert variants
+function showSuccessToast(message, title = null) {
+    return showAlert(message, 'success', title);
+}
+
+function showErrorToast(message, title = null) {
+    return showAlert(message, 'error', title);
+}
+
+function showWarningToast(message, title = null) {
+    return showAlert(message, 'warning', title);
+}
+
+function showInfoToast(message, title = null) {
+    return showAlert(message, 'info', title);
+}
+
+function showLoadingToast(message, title = null) {
+    return showAlert(message, 'loading', title, 0);
+}
+
+function createAlertContainer() {
+    // Fallback for backward compatibility
+    return createToastContainer();
 }
 
 function getCommentDetailsHTML(order) {
@@ -1686,5 +1768,11 @@ window.startLiveChat = startLiveChat;
 window.openFAQ = openFAQ;
 window.openVideoGuides = openVideoGuides;
 window.openWhatsApp = openWhatsApp;
+window.removeToast = removeToast;
+window.showSuccessToast = showSuccessToast;
+window.showErrorToast = showErrorToast;
+window.showWarningToast = showWarningToast;
+window.showInfoToast = showInfoToast;
+window.showLoadingToast = showLoadingToast;
 
 console.log('✅ Dashboard.js loaded with admin panel sync and all button functions');
