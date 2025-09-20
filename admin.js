@@ -3292,8 +3292,18 @@ function showOrderDetailsModal(order) {
     const userName = order.user || 'Bilinmeyen Kullanıcı';
     const userEmail = order.user_email || 'Email bulunamadı';
 
-    // Yorum sayısı kontrolü
-    const commentCount = order.comment_count || order.commentCount || 0;
+    // Yorum sayısı kontrolü - tüm olası field'ları kontrol et
+    const commentCount = parseInt(order.comment_count) || 
+                        parseInt(order.commentCount) || 
+                        parseInt(order.comments) || 
+                        parseInt(order.total_comments) || 0;
+    
+    console.log(`📝 Sipariş ${order.id} için yorum sayısı belirlendi: ${commentCount}`, {
+        comment_count: order.comment_count,
+        commentCount: order.commentCount,
+        comments: order.comments,
+        total_comments: order.total_comments
+    });
 
     // Yorum detayları HTML'i oluştur
     let commentDetailsHTML = '';
@@ -3354,37 +3364,59 @@ function showOrderDetailsModal(order) {
                 <form id="commentDetailsForm" style="margin-top: 1rem;">
             `;
 
+            // Yorum sayısı kadar input kartı oluştur
+            console.log(`📝 ${commentCount} adet yorum için input kartları oluşturuluyor...`);
+            
             for (let i = 0; i < commentCount; i++) {
+                console.log(`📝 ${i + 1}. yorum kartı oluşturuluyor...`);
+                
                 commentDetailsHTML += `
-                    <div class="comment-input-group" style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
-                        <h5 style="color: #00d4aa; margin-bottom: 1rem;">${i + 1}. Yorum Detayları</h5>
+                    <div class="comment-input-group" style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; border-left: 3px solid #00d4aa;">
+                        <h5 style="color: #00d4aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-comment-dots"></i>
+                            ${i + 1}. Yorum Detayları
+                        </h5>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                             <div>
-                                <label style="color: #a0a0a0; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Order Number:</label>
+                                <label style="color: #a0a0a0; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">
+                                    <i class="fas fa-receipt" style="margin-right: 0.25rem;"></i>
+                                    Order Number:
+                                </label>
                                 <input type="text" class="order-number-input" data-index="${i}" placeholder="Örn: #12345" style="width: 100%; background: rgba(51, 51, 68, 0.4); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 6px; padding: 0.75rem; color: #ffffff; font-family: monospace;">
                             </div>
                             <div>
-                                <label style="color: #a0a0a0; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Tracking Number:</label>
+                                <label style="color: #a0a0a0; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">
+                                    <i class="fas fa-barcode" style="margin-right: 0.25rem;"></i>
+                                    Tracking Number:
+                                </label>
                                 <input type="text" class="tracking-number-input" data-index="${i}" placeholder="Örn: 1234567890" style="width: 100%; background: rgba(51, 51, 68, 0.4); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 6px; padding: 0.75rem; color: #ffffff; font-family: monospace;">
                             </div>
                         </div>
                         <div style="margin-bottom: 1rem;">
-                            <label style="color: #a0a0a0; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Kargo Durumu:</label>
+                            <label style="color: #a0a0a0; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">
+                                <i class="fas fa-truck" style="margin-right: 0.25rem;"></i>
+                                Kargo Durumu:
+                            </label>
                             <select class="shipping-status-input" data-index="${i}" style="width: 100%; background: rgba(51, 51, 68, 0.4); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 6px; padding: 0.75rem; color: #ffffff;">
-                                <option value="not_shipped">Henüz Kargoya Verilmedi</option>
-                                <option value="preparing">Hazırlanıyor</option>
-                                <option value="shipped">Kargoya Verildi</option>
-                                <option value="in_transit">Dağıtımda</option>
-                                <option value="delivered">Teslim Edildi</option>
+                                <option value="not_shipped">🔸 Henüz Kargoya Verilmedi</option>
+                                <option value="preparing">📦 Hazırlanıyor</option>
+                                <option value="shipped">🚚 Kargoya Verildi</option>
+                                <option value="in_transit">🛣️ Dağıtımda</option>
+                                <option value="delivered">✅ Teslim Edildi</option>
                             </select>
                         </div>
                         <div>
-                            <label style="color: #a0a0a0; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Notlar (Opsiyonel):</label>
+                            <label style="color: #a0a0a0; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">
+                                <i class="fas fa-sticky-note" style="margin-right: 0.25rem;"></i>
+                                Notlar (Opsiyonel):
+                            </label>
                             <textarea class="shipping-notes-input" data-index="${i}" rows="2" placeholder="Kargo ile ilgili notlar..." style="width: 100%; background: rgba(51, 51, 68, 0.4); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 6px; padding: 0.75rem; color: #ffffff; resize: vertical;"></textarea>
                         </div>
                     </div>
                 `;
             }
+            
+            console.log(`✅ ${commentCount} adet yorum kartı başarıyla oluşturuldu!`);
 
             commentDetailsHTML += `
                     <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem;">
