@@ -26,6 +26,9 @@ let dashboardInitialized = false;
 // Dashboard bildirim sistemi
 let dashboardNotifications = JSON.parse(localStorage.getItem('dashboard-notifications') || '[]');
 
+// Real-time data update flags
+let dataUpdateInterval = null;
+
 // Font loading helper
 function ensureFontsLoaded() {
     if (document.fonts && document.fonts.ready) {
@@ -139,6 +142,15 @@ document.addEventListener('DOMContentLoaded', function() {
     // Load initial data - force reload from backend/localStorage
     loadDashboardData();
     loadOrdersData();
+    
+    // Real-time data update her 30 saniyede bir
+    if (dataUpdateInterval) {
+        clearInterval(dataUpdateInterval);
+    }
+    dataUpdateInterval = setInterval(() => {
+        console.log('🔄 Periyodik veri güncelleme...');
+        updateDashboardStats();
+    }, 30000); // 30 saniye
 
     // Setup real-time sync with admin panel
     setupAdminPanelSync();
@@ -1676,45 +1688,65 @@ async function updateDashboardStats() {
         console.log('📊 Dashboard stats güncelleniyor...');
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
 
-        // Load orders for stats - Backend'den önce localStorage'dan al
-        let orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        console.log('📦 LocalStorage orders:', orders.length);
-
-        // Backend'den de al ve karşılaştır
-        if (token) {
-            try {
-                const ordersResponse = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                });
-
-                if (ordersResponse.ok) {
-                    const backendOrders = await ordersResponse.json();
-                    console.log('📦 Backend orders:', backendOrders.length);
-
-                    // Backend verilerini prioritize et ama localStorage'ı da güncelle
-                    if (backendOrders.length >= 0) {
-                        orders = backendOrders;
-                        localStorage.setItem('userOrders', JSON.stringify(orders));
-                        console.log('📊 Dashboard stats güncellendi - Backend verileri kullanıldı');
-                    }
-                } else {
-                    console.log('📊 Dashboard stats - API error, localStorage verileri kullanıldı');
-                }
-            } catch (apiError) {
-                console.log('📊 Dashboard stats - API connection error, localStorage fallback:', apiError);
-            }
+        if (!token) {
+            console.log('❌ Token bulunamadı, auth sayfasına yönlendiriliyor');
+            window.location.href = 'auth.html';
+            return;
         }
 
-        // Stats'ları güncelle
-        updateStatsDisplay(orders);
+        // Backend'den güncel verileri çek
+        let orders = [];
+        let totalRevenue = 0;
+        let totalComments = 0;
+
+        try {
+            // Orders API'den gerçek verileri al
+            const ordersResponse = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (ordersResponse.ok) {
+                orders = await ordersResponse.json();
+                console.log('✅ Backend\'den', orders.length, 'sipariş yüklendi');
+                
+                // LocalStorage'ı güncelle
+                localStorage.setItem('userOrders', JSON.stringify(orders));
+                
+                // Total values hesapla
+                totalRevenue = orders.reduce((sum, order) => {
+                    return sum + (parseFloat(order.total_price) || 0);
+                }, 0);
+                
+                totalComments = orders.reduce((sum, order) => {
+                    return sum + (parseInt(order.comment_count) || 0);
+                }, 0);
+                
+            } else {
+                console.log('📊 Backend error, localStorage fallback kullanılıyor');
+                orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+            }
+        } catch (apiError) {
+            console.log('📊 API connection error, localStorage fallback:', apiError);
+            orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        }
+
+        // Stats'ları gerçek verilerle güncelle
+        updateStatsDisplay(orders, totalRevenue, totalComments);
 
         // Order stats'ları da güncelle
         updateOrderStats(orders);
 
         // Advanced analytics charts'ları güncelle
         updateAnalyticsCharts(orders);
+
+        console.log('✅ Dashboard stats başarıyla güncellendi:', {
+            orders: orders.length,
+            revenue: totalRevenue,
+            comments: totalComments
+        });
 
     } catch (error) {
         console.error('❌ Error loading dashboard stats:', error);
@@ -1725,14 +1757,14 @@ async function updateDashboardStats() {
     }
 }
 
-function updateStatsDisplay(orders) {
+function updateStatsDisplay(orders, totalRevenue = null, totalComments = null) {
     console.log('📊 Updating stats display with', orders.length, 'orders');
 
     const totalOrders = orders.length;
-    const totalComments = orders.reduce((sum, order) => sum + (order.comment_count || 0), 0);
+    const calculatedComments = totalComments || orders.reduce((sum, order) => sum + (parseInt(order.comment_count) || 0), 0);
     const avgRating = orders.length > 0 ?
-        (orders.reduce((sum, order) => sum + (order.rating || 5), 0) / orders.length).toFixed(1) : '0.0';
-    const totalSpent = orders.reduce((sum, order) => sum + parseFloat(order.total_price || 0), 0);
+        (orders.reduce((sum, order) => sum + (parseFloat(order.rating) || 5), 0) / orders.length).toFixed(1) : '0.0';
+    const totalSpent = totalRevenue || orders.reduce((sum, order) => sum + parseFloat(order.total_price || 0), 0);
     const completedOrders = orders.filter(order => order.status === 'completed').length;
     const processingOrders = orders.filter(order => order.status === 'processing').length;
 
@@ -1757,8 +1789,8 @@ function updateStatsDisplay(orders) {
     }
 
     if (totalCommentsElement) {
-        totalCommentsElement.textContent = totalComments.toString();
-        console.log('📊 Updated total comments:', totalComments);
+        totalCommentsElement.textContent = calculatedComments.toString();
+        console.log('📊 Updated total comments:', calculatedComments);
     }
 
     if (avgRatingElement) {
@@ -1796,7 +1828,7 @@ function updateStatsDisplay(orders) {
     }
 
     if (commentsChangeElement) {
-        const commentGrowth = Math.round(totalComments / Math.max(totalOrders, 1) * 10);
+        const commentGrowth = Math.round(calculatedComments / Math.max(totalOrders, 1) * 10);
         commentsChangeElement.textContent = `+${commentGrowth}% bu ay`;
         commentsChangeElement.className = commentGrowth > 0 ? 'stat-change positive' : 'stat-change neutral';
     }
