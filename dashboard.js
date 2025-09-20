@@ -1535,9 +1535,248 @@ function getAlertIcon(type) {
     return icons[type] || 'info-circle';
 }
 
+// User menu fonksiyonları
+function toggleUserMenu() {
+    const dropdown = document.getElementById('userMenuDropdown');
+    if (dropdown) {
+        dropdown.classList.toggle('active');
+        console.log('👤 User menu toggled');
+    }
+}
+
+// Notification panel fonksiyonları
+function toggleNotificationPanel() {
+    console.log('🔔 Notification panel toggle');
+    // Notification panel varsa toggle et
+    const panel = document.querySelector('.notification-panel');
+    if (panel) {
+        panel.classList.toggle('active');
+    } else {
+        // Notification panel yoksa oluştur
+        showNotificationPanel();
+    }
+}
+
+function showNotificationPanel() {
+    // Remove existing panel
+    const existingPanel = document.querySelector('.notification-panel');
+    if (existingPanel) {
+        existingPanel.remove();
+    }
+
+    // Create notification panel
+    const panel = document.createElement('div');
+    panel.className = 'notification-panel active';
+    panel.innerHTML = `
+        <div class="notification-header">
+            <h3>Bildirimler</h3>
+            <button class="clear-all-btn" onclick="clearAllNotifications()">
+                <i class="fas fa-trash"></i>
+                Tümünü Temizle
+            </button>
+        </div>
+        <div class="notification-list">
+            <div class="notification-item">
+                <div class="notification-icon success">
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="notification-content">
+                    <h4>Hoş geldiniz!</h4>
+                    <p>Dashboard'a başarıyla giriş yaptınız</p>
+                    <span class="notification-time">Az önce</span>
+                </div>
+            </div>
+            <div class="notification-item">
+                <div class="notification-icon info">
+                    <i class="fas fa-info"></i>
+                </div>
+                <div class="notification-content">
+                    <h4>İlk siparişinizi verin</h4>
+                    <p>Yorum & Rating bölümünden hemen başlayabilirsiniz</p>
+                    <span class="notification-time">5 dakika önce</span>
+                </div>
+            </div>
+        </div>
+    `;
+
+    // Add to header
+    const headerRight = document.querySelector('.header-right');
+    if (headerRight) {
+        headerRight.appendChild(panel);
+    }
+
+    // Close when clicking outside
+    setTimeout(() => {
+        document.addEventListener('click', function closePanel(e) {
+            if (!panel.contains(e.target) && !e.target.closest('.notification-btn')) {
+                panel.remove();
+                document.removeEventListener('click', closePanel);
+            }
+        });
+    }, 100);
+}
+
+function clearAllNotifications() {
+    console.log('🗑️ Tüm bildirimler temizlendi');
+    const panel = document.querySelector('.notification-panel');
+    if (panel) {
+        panel.remove();
+    }
+    showAlert('Tüm bildirimler temizlendi!', 'success');
+}
+
+// Logout fonksiyonu
+function logout() {
+    if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+        console.log('👋 Kullanıcı çıkış yapıyor...');
+        
+        // Clear auth data
+        localStorage.removeItem(CONFIG.TOKEN_KEY);
+        localStorage.removeItem(CONFIG.USER_KEY);
+        
+        showAlert('Başarıyla çıkış yaptınız!', 'success');
+        
+        // Redirect to auth page
+        setTimeout(() => {
+            window.location.href = 'auth.html';
+        }, 1000);
+    }
+}
+
+// FAQ fonksiyonları
+function toggleFAQ(element) {
+    const faqItem = element.parentElement;
+    const answer = faqItem.querySelector('.faq-answer');
+    const icon = element.querySelector('i');
+    
+    faqItem.classList.toggle('active');
+    
+    if (faqItem.classList.contains('active')) {
+        answer.style.display = 'block';
+        icon.style.transform = 'rotate(180deg)';
+    } else {
+        answer.style.display = 'none';
+        icon.style.transform = 'rotate(0deg)';
+    }
+}
+
+// Support fonksiyonları
+function openNewTicket() {
+    const modal = document.getElementById('supportModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        console.log('🎫 Yeni ticket modal açıldı');
+    }
+}
+
+function closeSupportModal() {
+    const modal = document.getElementById('supportModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
+function submitSupportRequest() {
+    const subject = document.getElementById('supportSubject').value;
+    const category = document.getElementById('supportCategory').value;
+    const message = document.getElementById('supportMessage').value;
+    
+    if (!subject || !category || !message) {
+        showAlert('Lütfen tüm alanları doldurun!', 'error');
+        return;
+    }
+    
+    showAlert('Destek talebiniz başarıyla gönderildi!', 'success');
+    closeSupportModal();
+    
+    // Reset form
+    document.getElementById('supportForm').reset();
+}
+
+// Chat fonksiyonları
+function toggleChat() {
+    const chatWindow = document.getElementById('chatWindow');
+    if (chatWindow) {
+        const isVisible = chatWindow.style.display === 'flex';
+        chatWindow.style.display = isVisible ? 'none' : 'flex';
+        console.log('💬 Chat window toggled:', !isVisible);
+    }
+}
+
+function sendChatMessage() {
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    const messagesContainer = document.getElementById('chatMessages');
+    
+    // Add user message
+    const userMessage = document.createElement('div');
+    userMessage.className = 'chat-message user';
+    userMessage.textContent = message;
+    messagesContainer.appendChild(userMessage);
+    
+    // Clear input
+    input.value = '';
+    
+    // Auto response
+    setTimeout(() => {
+        const supportMessage = document.createElement('div');
+        supportMessage.className = 'chat-message support';
+        supportMessage.textContent = 'Mesajınız alındı! Kısa sürede size dönüş yapacağız.';
+        messagesContainer.appendChild(supportMessage);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }, 1000);
+    
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function handleChatKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendChatMessage();
+    }
+}
+
+// Support quick actions
+function startLiveChat() {
+    toggleChat();
+    showAlert('Canlı destek başlatıldı!', 'info');
+}
+
+function openFAQ() {
+    showSection('support');
+    setTimeout(() => {
+        document.getElementById('faqSection').style.display = 'block';
+    }, 100);
+}
+
+function openVideoGuides() {
+    showAlert('Video rehberler yakında eklenecek!', 'info');
+}
+
+function openWhatsApp() {
+    window.open('https://wa.me/905xxxxxxxxx', '_blank');
+}
+
 // Export functions for global access
 window.showSection = showSection;
 window.removePhoto = removePhoto;
 window.submitOrder = submitOrder;
+window.toggleUserMenu = toggleUserMenu;
+window.toggleNotificationPanel = toggleNotificationPanel;
+window.clearAllNotifications = clearAllNotifications;
+window.logout = logout;
+window.toggleFAQ = toggleFAQ;
+window.openNewTicket = openNewTicket;
+window.closeSupportModal = closeSupportModal;
+window.submitSupportRequest = submitSupportRequest;
+window.toggleChat = toggleChat;
+window.sendChatMessage = sendChatMessage;
+window.handleChatKeyPress = handleChatKeyPress;
+window.startLiveChat = startLiveChat;
+window.openFAQ = openFAQ;
+window.openVideoGuides = openVideoGuides;
+window.openWhatsApp = openWhatsApp;
 
-console.log('✅ Dashboard.js loaded with admin panel sync');
+console.log('✅ Dashboard.js loaded with admin panel sync and all button functions');
