@@ -24,7 +24,8 @@
     <!-- Header -->
     <header class="header">
         <div class="container">
-            <div class="nav-wrapper">
+            <div class="header-content">
+                <!-- Logo -->
                 <div class="logo">
                     <div class="logo-icon">
                         <i class="fas fa-chart-line"></i>
@@ -32,84 +33,101 @@
                     <span class="logo-text">Revumesh</span>
                 </div>
 
-                <!-- Desktop Navigation -->
-                <nav class="nav-desktop">
-                <div class="nav-item">
-                    <a href="#home" class="nav-link" data-lang="home">Anasayfa</a>
-                </div>
-                <div class="nav-item">
-                    <a href="#services" class="nav-link has-dropdown" data-lang="services">Hizmetler</a>
-                    <div class="dropdown-menu">
-                        <a href="#review-services" class="dropdown-item">
-                            <i class="fas fa-star"></i>
-                            Yorum Hizmetleri
-                        </a>
-                        <a href="#rating-boost" class="dropdown-item">
-                            <i class="fas fa-chart-line"></i>
-                            Rating Artırma
-                        </a>
-                        <a href="#ai-reviews" class="dropdown-item">
-                            <i class="fas fa-robot"></i>
-                            AI Yorumlar
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="#etsy-services" class="dropdown-item">
-                            <i class="fab fa-etsy"></i>
-                            Etsy Hizmetleri
-                        </a>
-                        <a href="#ebay-services" class="dropdown-item">
-                            <i class="fas fa-shopping-cart"></i>
-                            eBay Hizmetleri
-                        </a>
-                        <a href="#fiverr-services" class="dropdown-item">
-                            <i class="fas fa-handshake"></i>
-                            Fiverr Hizmetleri
-                        </a>
+                <!-- Navigation -->
+                <nav class="navigation">
+                    <div class="nav-links">
+                        <a href="#anasayfa" class="nav-link" data-lang="home">Anasayfa</a>
+                        
+                        <div class="nav-dropdown">
+                            <a href="#hizmetler" class="nav-link dropdown-trigger" data-lang="services">
+                                Hizmetler
+                                <i class="fas fa-chevron-down"></i>
+                            </a>
+                            <div class="dropdown-content">
+                                <a href="#review-services" class="dropdown-link">
+                                    <i class="fas fa-star"></i>
+                                    <span>Yorum Hizmetleri</span>
+                                </a>
+                                <a href="#rating-boost" class="dropdown-link">
+                                    <i class="fas fa-chart-line"></i>
+                                    <span>Rating Artırma</span>
+                                </a>
+                                <a href="#ai-reviews" class="dropdown-link">
+                                    <i class="fas fa-robot"></i>
+                                    <span>AI Yorumlar</span>
+                                </a>
+                                <div class="dropdown-separator"></div>
+                                <a href="#etsy-services" class="dropdown-link">
+                                    <i class="fab fa-etsy"></i>
+                                    <span>Etsy Hizmetleri</span>
+                                </a>
+                                <a href="#ebay-services" class="dropdown-link">
+                                    <i class="fas fa-shopping-cart"></i>
+                                    <span>eBay Hizmetleri</span>
+                                </a>
+                                <a href="#fiverr-services" class="dropdown-link">
+                                    <i class="fas fa-handshake"></i>
+                                    <span>Fiverr Hizmetleri</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="nav-dropdown">
+                            <a href="#iletisim" class="nav-link dropdown-trigger" data-lang="contact">
+                                İletişim
+                                <i class="fas fa-chevron-down"></i>
+                            </a>
+                            <div class="dropdown-content">
+                                <a href="#contact-form" class="dropdown-link">
+                                    <i class="fas fa-envelope"></i>
+                                    <span>İletişim Formu</span>
+                                </a>
+                                <a href="#live-support" class="dropdown-link">
+                                    <i class="fas fa-comments"></i>
+                                    <span>Canlı Destek</span>
+                                </a>
+                                <a href="#faq" class="dropdown-link">
+                                    <i class="fas fa-question-circle"></i>
+                                    <span>Sık Sorulan Sorular</span>
+                                </a>
+                                <div class="dropdown-separator"></div>
+                                <a href="#whatsapp" class="dropdown-link">
+                                    <i class="fab fa-whatsapp"></i>
+                                    <span>WhatsApp</span>
+                                </a>
+                                <a href="#telegram" class="dropdown-link">
+                                    <i class="fab fa-telegram"></i>
+                                    <span>Telegram</span>
+                                </a>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                
-                <div class="nav-item">
-                    <a href="#contact" class="nav-link has-dropdown" data-lang="contact">İletişim</a>
-                    <div class="dropdown-menu">
-                        <a href="#contact-form" class="dropdown-item">
-                            <i class="fas fa-envelope"></i>
-                            İletişim Formu
-                        </a>
-                        <a href="#live-support" class="dropdown-item">
-                            <i class="fas fa-comments"></i>
-                            Canlı Destek
-                        </a>
-                        <a href="#faq" class="dropdown-item">
-                            <i class="fas fa-question-circle"></i>
-                            Sık Sorulan Sorular
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="#whatsapp" class="dropdown-item">
-                            <i class="fab fa-whatsapp"></i>
-                            WhatsApp
-                        </a>
-                        <a href="#telegram" class="dropdown-item">
-                            <i class="fab fa-telegram"></i>
-                            Telegram
-                        </a>
-                    </div>
-                </div>
-            </nav>
+                </nav>
 
-
-
-                <!-- Desktop Header Buttons -->
-                <div class="header-buttons desktop-only">
-                    <div class="header-right" id="headerAuth">
+                <!-- Auth Buttons -->
+                <div class="auth-buttons">
                     <a href="auth.html" class="btn btn-outline" id="loginBtn" data-lang="login">Giriş Yap</a>
                     <a href="auth.html" class="btn btn-primary" id="registerBtn" data-lang="register">Kayıt Ol</a>
                     <a href="dashboard.html" class="btn btn-primary" id="dashboardBtn" style="display: none;" data-lang="dashboard">Dashboard</a>
                     <button onclick="logoutFromHome()" class="btn btn-outline" id="logoutBtn" style="display: none;" data-lang="logout">Çıkış Yap</button>
                 </div>
-                </div>
 
-                <!-- Mobile Header Buttons -->
-                <div class="header-buttons mobile-only">
+                <!-- Mobile Menu Button -->
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+
+            <!-- Mobile Navigation -->
+            <div class="mobile-nav" id="mobileNav">
+                <div class="mobile-nav-links">
+                    <a href="#anasayfa" class="mobile-nav-link" data-lang="home">Anasayfa</a>
+                    <a href="#hizmetler" class="mobile-nav-link" data-lang="services">Hizmetler</a>
+                    <a href="#iletisim" class="mobile-nav-link" data-lang="contact">İletişim</a>
+                </div>
+                <div class="mobile-auth-buttons">
                     <a href="auth.html" class="btn btn-outline mobile-btn" data-lang="login">Giriş Yap</a>
                     <a href="auth.html" class="btn btn-primary mobile-btn" data-lang="register">Kayıt Ol</a>
                 </div>
