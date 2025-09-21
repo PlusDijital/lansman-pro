@@ -797,6 +797,13 @@ function setupNavigation() {
 }
 
 function showSection(sectionName) {
+    // Modal açık mı kontrol et
+    const orderModal = document.getElementById('orderDetailsModal');
+    if (orderModal) {
+        console.log('⚠️ Modal açık, section değişimi engellendi:', sectionName);
+        return;
+    }
+
     // Hide all sections
     const sections = document.querySelectorAll('.content-section');
     sections.forEach(section => section.classList.remove('active'));
@@ -2138,26 +2145,26 @@ async function loadOrdersData() {
                 custom_comment: 'Test özel yorumu - Bu ürün çok kaliteli',
                 keywords: 'kalite, hızlı, güvenilir',
                 comment_details: [
-                    { 
-                        id: 1, 
-                        comment: 'Harika bir ürün! Kalitesi gerçekten çok iyi, herkese tavsiye ederim.', 
-                        rating: 5, 
+                    {
+                        id: 1,
+                        comment: 'Harika bir ürün! Kalitesi gerçekten çok iyi, herkese tavsiye ederim.',
+                        rating: 5,
                         status: 'completed',
                         author: 'Mehmet K.',
                         created_at: new Date().toISOString()
                     },
-                    { 
-                        id: 2, 
-                        comment: 'Çok memnun kaldım. Teslimat da çok hızlıydı, paketleme özenli.', 
-                        rating: 5, 
+                    {
+                        id: 2,
+                        comment: 'Çok memnun kaldım. Teslimat da çok hızlıydı, paketleme özenli.',
+                        rating: 5,
                         status: 'completed',
                         author: 'Ayşe Y.',
                         created_at: new Date().toISOString()
                     },
-                    { 
-                        id: 3, 
-                        comment: 'Fiyat performans açısından mükemmel. Kesinlikle tekrar alırım.', 
-                        rating: 5, 
+                    {
+                        id: 3,
+                        comment: 'Fiyat performans açısından mükemmel. Kesinlikle tekrar alırım.',
+                        rating: 5,
                         status: 'pending',
                         author: 'Ali S.',
                         created_at: new Date().toISOString()
@@ -2284,18 +2291,18 @@ function displayOrders(orders) {
 
     // Mobile ve desktop event listener'ları ekle
     console.log('📋 Calling setupOrderActionListeners after displaying orders');
-    
+
     try {
         // DOM'un tamamen yüklenmesini bekle
         setTimeout(() => {
             try {
                 setupOrderActionListeners();
                 console.log('📋 setupOrderActionListeners completed');
-                
+
                 // Debug: Butonları kontrol et
                 const detailsButtons = document.querySelectorAll('.order-details-btn');
                 console.log('🔍 Final check - Details buttons found:', detailsButtons.length);
-                
+
                 detailsButtons.forEach((btn, index) => {
                     const orderId = btn.getAttribute('data-order-id');
                     console.log(`🔍 Button ${index + 1}: Order ID=${orderId}, Clickable=${btn.style.pointerEvents !== 'none'}`);
@@ -2307,7 +2314,7 @@ function displayOrders(orders) {
     } catch (timeoutError) {
         console.error('❌ Error setting timeout for setupOrderActionListeners:', timeoutError);
     }
-    
+
     console.log('📋 displayOrders completed');
 }
 
@@ -2350,7 +2357,7 @@ function setupOrderActionListeners() {
                         console.log('🔍 Details button clicked for order:', orderId);
                         console.log('🔍 Event type:', e.type);
                         console.log('🔍 Button element:', e.target);
-                        
+
                         // Validate orderId again before calling
                         if (!orderId || orderId === 'undefined' || orderId === 'null') {
                             console.error('❌ Invalid orderId at click time:', orderId);
@@ -2608,7 +2615,7 @@ async function viewOrderDetails(orderId) {
         }
 
         const normalizedOrder = normalizeOrderData(order);
-        
+
         console.log('📋 Raw order data:', order);
         console.log('📋 Normalized order data:', normalizedOrder);
         console.log('📋 Comment details count:', normalizedOrder.comment_details.length);
@@ -2709,7 +2716,7 @@ async function viewOrderDetails(orderId) {
                             </div>
 
                             <div class="comment-details-list" style="max-height: 300px; overflow-y: auto;">
-                                ${(normalizedOrder.comment_details && normalizedOrder.comment_details.length > 0) ? 
+                                ${(normalizedOrder.comment_details && normalizedOrder.comment_details.length > 0) ?
                                     normalizedOrder.comment_details.map((detail, index) => {
                                         let parsedDetail = detail;
                                         // Eğer detail string ise JSON parse et
@@ -2775,7 +2782,7 @@ async function viewOrderDetails(orderId) {
 
         // Modal'ı sayfaya ekle
         document.body.insertAdjacentHTML('beforeend', modalHTML);
-        
+
         // Modal konumunu düzelt
         setTimeout(() => {
             positionOrderDetailsModal();
@@ -2794,12 +2801,22 @@ function closeOrderDetailsModal(event) {
     if (modal) {
         modal.remove();
     }
+
+    // Modal kapatılırken sayfa değişmesin - sadece modalı kapat
+    console.log('🔍 Modal kapatıldı, mevcut section:', currentSection);
 }
 
 function cancelOrderFromModal(orderId) {
     if (confirm('Bu siparişi iptal etmek istediğinizden emin misiniz?')) {
         cancelOrder(orderId);
         closeOrderDetailsModal();
+
+        // Refresh orders list but stay on current page
+        setTimeout(() => {
+            if (currentSection === 'orders') {
+                loadOrdersData();
+            }
+        }, 500);
     }
 }
 
@@ -3477,7 +3494,7 @@ function positionOrderDetailsModal() {
         modal.style.justifyContent = 'center';
         modal.style.padding = '1rem';
         modal.style.boxSizing = 'border-box';
-        
+
         const modalContent = modal.querySelector('.order-details-modal');
         if (modalContent) {
             modalContent.style.margin = 'auto';
@@ -4042,7 +4059,7 @@ window.debugOrderDetails = function(orderId) {
     console.log('🔧 DEBUG: Testing order details for:', orderId);
     console.log('🔧 Available orders:', JSON.parse(localStorage.getItem('userOrders') || '[]').map(o => o.id));
     console.log('🔧 viewOrderDetails function:', typeof window.viewOrderDetails);
-    
+
     if (typeof window.viewOrderDetails === 'function') {
         window.viewOrderDetails(orderId);
     } else {
