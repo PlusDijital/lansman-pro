@@ -2261,20 +2261,28 @@ function displayOrders(orders) {
     // Mobile ve desktop event listener'ları ekle
     console.log('📋 Calling setupOrderActionListeners after displaying orders');
     
-    // DOM'un tamamen yüklenmesini bekle
-    setTimeout(() => {
-        setupOrderActionListeners();
-        console.log('📋 setupOrderActionListeners completed');
-        
-        // Debug: Butonları kontrol et
-        const detailsButtons = document.querySelectorAll('.order-details-btn');
-        console.log('🔍 Final check - Details buttons found:', detailsButtons.length);
-        
-        detailsButtons.forEach((btn, index) => {
-            const orderId = btn.getAttribute('data-order-id');
-            console.log(`🔍 Button ${index + 1}: Order ID=${orderId}, Clickable=${btn.style.pointerEvents !== 'none'}`);
-        });
-    }, 100);
+    try {
+        // DOM'un tamamen yüklenmesini bekle
+        setTimeout(() => {
+            try {
+                setupOrderActionListeners();
+                console.log('📋 setupOrderActionListeners completed');
+                
+                // Debug: Butonları kontrol et
+                const detailsButtons = document.querySelectorAll('.order-details-btn');
+                console.log('🔍 Final check - Details buttons found:', detailsButtons.length);
+                
+                detailsButtons.forEach((btn, index) => {
+                    const orderId = btn.getAttribute('data-order-id');
+                    console.log(`🔍 Button ${index + 1}: Order ID=${orderId}, Clickable=${btn.style.pointerEvents !== 'none'}`);
+                });
+            } catch (setupError) {
+                console.error('❌ Error setting up order action listeners:', setupError);
+            }
+        }, 100);
+    } catch (timeoutError) {
+        console.error('❌ Error setting timeout for setupOrderActionListeners:', timeoutError);
+    }
     
     console.log('📋 displayOrders completed');
 }
@@ -2282,45 +2290,59 @@ function displayOrders(orders) {
 function setupOrderActionListeners() {
     console.log('📱 Setting up order action listeners...');
 
-    // Detaylar butonları için event listener'lar
-    const detailsButtons = document.querySelectorAll('.order-details-btn');
-    console.log('📱 Found details buttons:', detailsButtons.length);
+    // Wait for DOM to be ready
+    setTimeout(() => {
+        // Detaylar butonları için event listener'lar
+        const detailsButtons = document.querySelectorAll('.order-details-btn');
+        console.log('📱 Found details buttons:', detailsButtons.length);
 
-    detailsButtons.forEach((btn, index) => {
-        const orderId = btn.getAttribute('data-order-id');
-        console.log(`📱 Setting up button ${index + 1} for order:`, orderId);
-
-        if (!orderId) {
-            console.error('❌ Order ID not found on button');
-            return;
-        }
-
-        // Remove all existing listeners to prevent duplicates
-        const newBtn = btn.cloneNode(true);
-        btn.parentNode.replaceChild(newBtn, btn);
-
-        // Create a robust click handler
-        const clickHandler = function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            console.log('🔍 Details button clicked for order:', orderId);
-            console.log('🔍 Event type:', e.type);
-            
+        detailsButtons.forEach((btn, index) => {
             try {
-                // Add visual feedback
-                newBtn.style.transform = 'scale(0.95)';
-                setTimeout(() => {
-                    newBtn.style.transform = 'scale(1)';
-                }, 150);
+                const orderId = btn.getAttribute('data-order-id');
+                console.log(`📱 Setting up button ${index + 1} for order:`, orderId);
 
-                // Call the function
-                viewOrderDetails(orderId);
-                console.log('✅ viewOrderDetails called successfully for:', orderId);
-            } catch (error) {
-                console.error('❌ Error calling viewOrderDetails:', error);
-                showErrorToast('Sipariş detayları yüklenirken hata oluştu', '❌ Hata');
-            }
-        };
+                if (!orderId || orderId === 'undefined' || orderId === 'null') {
+                    console.error('❌ Invalid Order ID on button:', orderId);
+                    return;
+                }
+
+                // Remove all existing listeners to prevent duplicates
+                const newBtn = btn.cloneNode(true);
+                if (btn.parentNode) {
+                    btn.parentNode.replaceChild(newBtn, btn);
+                } else {
+                    console.error('❌ Button has no parent node');
+                    return;
+                }
+
+                // Create a robust click handler with error handling
+                const clickHandler = function(e) {
+                    try {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        console.log('🔍 Details button clicked for order:', orderId);
+                        
+                        // Validate orderId again before calling
+                        if (!orderId || orderId === 'undefined' || orderId === 'null') {
+                            console.error('❌ Invalid orderId at click time:', orderId);
+                            showErrorToast('Geçersiz sipariş ID', '❌ Hata');
+                            return;
+                        }
+
+                        // Add visual feedback
+                        newBtn.style.transform = 'scale(0.95)';
+                        setTimeout(() => {
+                            newBtn.style.transform = 'scale(1)';
+                        }, 150);
+
+                        // Call the function with additional error handling
+                        viewOrderDetails(orderId);
+                        console.log('✅ viewOrderDetails called successfully for:', orderId);
+                    } catch (error) {
+                        console.error('❌ Error in click handler:', error);
+                        showErrorToast('Sipariş detayları yüklenirken hata oluştu: ' + error.message, '❌ Hata');
+                    }
+                };
 
         // Add multiple event listeners for maximum compatibility
         newBtn.addEventListener('click', clickHandler, { passive: false });
@@ -2474,12 +2496,19 @@ async function viewOrderDetails(orderId) {
     console.log('🔍 ===== VIEW ORDER DETAILS CALLED =====');
     console.log('📋 Viewing order details for:', orderId);
     console.log('📋 Function called at:', new Date().toISOString());
-    console.log('📋 Stack trace:', new Error().stack);
 
-    if (!orderId) {
-        console.error('❌ Order ID is required');
-        showErrorToast('Sipariş ID bulunamadı', '❌ Hata');
+    // Validate orderId
+    if (!orderId || orderId === 'undefined' || orderId === 'null') {
+        console.error('❌ Invalid Order ID:', orderId);
+        showErrorToast('Geçersiz sipariş ID', '❌ Hata');
         return;
+    }
+
+    // Prevent multiple modal instances
+    const existingModal = document.getElementById('orderDetailsModal');
+    if (existingModal) {
+        console.log('🔄 Closing existing modal before opening new one');
+        existingModal.remove();
     }
 
     try {
