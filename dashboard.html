@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com https://cdn.jsdelivr.net data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://cdn.onesignal.com; img-src 'self' data: blob: https:; connect-src 'self' https: https://api.onesignal.com; frame-src 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com https://cdn.jsdelivr.net data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src 'self';">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -59,7 +59,7 @@
                     <i class="fas fa-user"></i>
                     <span>Profil</span>
                 </a>
-                
+
                 <a href="#support" class="nav-item" data-section="support">
                     <i class="fas fa-headset"></i>
                     <span>Destek</span>
@@ -682,7 +682,7 @@
                 </div>
             </section>
 
-            
+
 
             <!-- Support Section -->
             <section id="support" class="content-section">
@@ -873,7 +873,7 @@
                 <i class="fas fa-shopping-bag"></i>
                 <span>Siparişler</span>
             </a>
-            
+
             <a href="#support" class="mobile-nav-item" data-section="support">
                 <i class="fas fa-headset"></i>
                 <span>Destek</span>
@@ -953,11 +953,7 @@
             }
         });
     </script>
-    <!-- OneSignal SDK -->
-    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-
-    <!-- Scripts -->
-    <script src="onesignal-integration.js"></script>
+    <!-- Custom Scripts -->
     <script src="dashboard.js"></script>
 </body>
 

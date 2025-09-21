@@ -21,13 +21,13 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "'unsafe-hashes'", "https:", "data:", "blob:", "https://cdn.onesignal.com", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "'unsafe-hashes'", "https:", "data:", "blob:", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
       scriptSrcAttr: ["'self'", "'unsafe-inline'", "'unsafe-hashes'"],
       styleSrc: ["'self'", "'unsafe-inline'", "https:", "data:"],
       styleSrcAttr: ["'self'", "'unsafe-inline'"],
       imgSrc: ["'self'", "data:", "https:", "blob:", "*.qrserver.com", "*.ipify.org"],
       fontSrc: ["'self'", "https:", "data:", "*.googleapis.com", "*.gstatic.com"],
-      connectSrc: ["'self'", "https:", "wss:", "ws:", "*.ipify.org", "api.qrserver.com", "https://onesignal.com", "https://api.onesignal.com", "*.onesignal.com"],
+      connectSrc: ["'self'", "https:", "wss:", "ws:", "*.ipify.org", "api.qrserver.com"],
       mediaSrc: ["'self'", "https:", "data:"],
       objectSrc: ["'none'"],
       childSrc: ["'self'", "https:"],
@@ -101,13 +101,7 @@ app.use(express.static('.', {
   }
 }));
 
-// OneSignal configuration endpoint
-app.get('/api/config/onesignal', (req, res) => {
-  res.json({
-    appId: process.env.ONESIGNAL_APP_ID,
-    restApiKey: process.env.ONESIGNAL_REST_API_KEY
-  });
-});
+// OneSignal configuration removed
 
 // Routes
 app.use('/api/auth', authRoutes);

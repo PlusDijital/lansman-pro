@@ -953,7 +953,7 @@ function updateLiveStatsData(liveStats) {
                 testButton.className = 'btn btn-outline';
                 testButton.style.marginLeft = '10px';
                 testButton.innerHTML = '<i class="fas fa-bell"></i> Push Test';
-                
+
                 // Event listener ekle
                 testButton.addEventListener('click', testPushNotification);
                 heroButtons.appendChild(testButton);
@@ -978,11 +978,11 @@ function updateLiveStatsData(liveStats) {
             // Domain kontrolü
             const isRevumesh = window.location.hostname === 'revumesh.com' || 
                               window.location.hostname === 'www.revumesh.com';
-            
+
             if (!isRevumesh) {
                 // Geliştirme ortamında browser notification kullan
                 console.log('🔔 Geliştirme ortamında browser notification kullanılıyor...');
-                
+
                 if ('Notification' in window) {
                     if (Notification.permission === 'granted') {
                         new Notification('🎉 Revumesh Push Test!', {
@@ -1009,7 +1009,7 @@ function updateLiveStatsData(liveStats) {
                         }
                     }
                 }
-                
+
                 // Fallback - alert göster
                 alert('🎉 Push Test Başarılı!\n\nProduction\'da (revumesh.com) gerçek OneSignal bildirimleri çalışacak.');
                 button.innerHTML = '✅ Test Başarılı!';
@@ -1036,7 +1036,7 @@ function updateLiveStatsData(liveStats) {
             if (permission !== 'granted') {
                 console.log('🔔 Requesting notification permission...');
                 await OneSignal.showSlidedownPrompt();
-                
+
                 const newPermission = await OneSignal.getNotificationPermission();
                 if (newPermission !== 'granted') {
                     throw new Error('Bildirim izni verilmedi');
@@ -1051,7 +1051,7 @@ function updateLiveStatsData(liveStats) {
                 testBtn.innerHTML = '<i class="fas fa-check"></i> Gönderildi!';
                 testBtn.style.backgroundColor = '#00d4aa';
                 testBtn.style.color = 'white';
-                
+
                 setTimeout(() => {
                     testBtn.innerHTML = '<i class="fas fa-bell"></i> Push Test';
                     testBtn.style.backgroundColor = '';
@@ -1067,10 +1067,10 @@ function updateLiveStatsData(liveStats) {
             testBtn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Hata!';
             testBtn.style.backgroundColor = '#e74c3c';
             testBtn.style.color = 'white';
-            
+
             // Hata mesajını kullanıcıya göster
             alert('Push test hatası: ' + error.message);
-            
+
             setTimeout(() => {
                 testBtn.innerHTML = '<i class="fas fa-bell"></i> Push Test';
                 testBtn.style.backgroundColor = '';
