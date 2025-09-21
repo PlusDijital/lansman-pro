@@ -235,23 +235,44 @@ document.addEventListener('DOMContentLoaded', function() {
         updateDashboardStats();
     }, 1000);
 
-    // Her 2 saniyede bir admin ayarlarını kontrol et (daha hızlı bildirim)
+    // Rate limiting için debounce ve throttle mekanizması
+    let lastSyncTime = 0;
+    let syncTimeout = null;
+    const SYNC_COOLDOWN = 10000; // 10 saniye minimum bekleme
+
+    // Admin ayarları kontrol et (rate limiting ile)
     setInterval(() => {
+        const now = Date.now();
+        
+        // Rate limiting kontrolü
+        if (now - lastSyncTime < SYNC_COOLDOWN) {
+            return;
+        }
+
         const adminOrderSettings = JSON.parse(localStorage.getItem('admin-order-settings') || '{}');
         if (adminOrderSettings && Object.keys(adminOrderSettings).length > 0) {
             const lastUpdate = adminOrderSettings.lastUpdated;
-            const lastSyncTime = localStorage.getItem('dashboard-last-sync-time');
+            const lastStoredSyncTime = localStorage.getItem('dashboard-last-sync-time');
 
-            if (!lastSyncTime || new Date(lastUpdate) > new Date(lastSyncTime)) {
+            if (!lastStoredSyncTime || new Date(lastUpdate) > new Date(lastStoredSyncTime)) {
                 console.log('🔄 Admin ayarları değişmiş, yeniden senkronize ediliyor...');
-                syncAdminPricingSettings();
-                localStorage.setItem('dashboard-last-sync-time', new Date().toISOString());
-
-                // Anında bildirim göster
-                showInfoToast('Admin panelden güncelleme alındı! Veriler senkronize ediliyor...', '🔄 Güncelleme');
+                
+                // Debounce mekanizması
+                if (syncTimeout) {
+                    clearTimeout(syncTimeout);
+                }
+                
+                syncTimeout = setTimeout(() => {
+                    syncAdminPricingSettings();
+                    localStorage.setItem('dashboard-last-sync-time', new Date().toISOString());
+                    lastSyncTime = Date.now();
+                    
+                    // Anında bildirim göster
+                    showInfoToast('Admin panelden güncelleme alındı! Veriler senkronize ediliyor...', '🔄 Güncelleme');
+                }, 1000); // 1 saniye debounce
             }
         }
-    }, 2000);
+    }, 30000); // 30 saniyede bir kontrol et (2 saniye yerine)
 
     console.log('✅ Dashboard initialized successfully');
 
@@ -510,17 +531,35 @@ function setupAdminPanelSync() {
         updateDashboardStats();
     });
 
-    // Periodic sync check - daha sık kontrol
+    // Periodic sync check - rate limiting ile
+    let lastApiSyncTime = 0;
+    const API_SYNC_COOLDOWN = 30000; // 30 saniye API cooldown
+    
     setInterval(() => {
-        syncWithAdminPanel();
-    }, 3000); // Her 3 saniyede bir sync kontrolü (daha hızlı bildirim)
+        const now = Date.now();
+        if (now - lastApiSyncTime >= API_SYNC_COOLDOWN) {
+            syncWithAdminPanel();
+            lastApiSyncTime = now;
+        }
+    }, 30000); // Her 30 saniyede bir sync kontrolü
 
     console.log('✅ Admin panel senkronizasyonu kuruldu');
 }
 
-// Admin panel ile senkronizasyon fonksiyonu
+// Admin panel ile senkronizasyon fonksiyonu (rate limiting ile)
 async function syncWithAdminPanel() {
     try {
+        // Rate limiting kontrolü
+        const lastSyncCheck = localStorage.getItem('last-api-sync-check');
+        const now = Date.now();
+        
+        if (lastSyncCheck && (now - parseInt(lastSyncCheck)) < 30000) {
+            console.log('⏰ API sync rate limited, skipping...');
+            return;
+        }
+        
+        localStorage.setItem('last-api-sync-check', now.toString());
+
         // Backend'den güncel verileri al
         const token = localStorage.getItem(CONFIG.TOKEN_KEY);
         if (!token) return;
@@ -530,6 +569,11 @@ async function syncWithAdminPanel() {
                 'Authorization': `Bearer ${token}`
             }
         });
+
+        if (response.status === 429) {
+            console.log('⚠️ Rate limited by server, will retry later');
+            return;
+        }
 
         if (response.ok) {
             const orders = await response.json();
@@ -552,10 +596,18 @@ async function syncWithAdminPanel() {
             }
         }
 
-        // Admin ayarlarını da sync et
-        syncAdminPricingSettings();
+        // Admin ayarlarını da sync et (ancak rate limiting ile)
+        const lastPricingSync = localStorage.getItem('last-pricing-sync');
+        if (!lastPricingSync || (now - parseInt(lastPricingSync)) >= 60000) { // 1 dakika
+            syncAdminPricingSettings();
+            localStorage.setItem('last-pricing-sync', now.toString());
+        }
     } catch (error) {
-        console.log('⚠️ Admin sync error (normal during development):', error);
+        if (error.message?.includes('429')) {
+            console.log('⚠️ Rate limited, backing off...');
+        } else {
+            console.log('⚠️ Admin sync error (normal during development):', error);
+        }
     }
 }
 
@@ -2025,27 +2077,39 @@ async function loadOrdersData() {
         // Önce localStorage'dan al
         let orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
 
-        // Backend'den güncel verileri al
-        try {
-            const response = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
-                headers: {
-                    'Authorization': `Bearer ${token}`
+        // Rate limiting kontrolü
+        const lastOrderLoad = localStorage.getItem('last-order-load');
+        const now = Date.now();
+        
+        if (!lastOrderLoad || (now - parseInt(lastOrderLoad)) >= 15000) { // 15 saniye
+            localStorage.setItem('last-order-load', now.toString());
+            
+            // Backend'den güncel verileri al
+            try {
+                const response = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.status === 429) {
+                    console.log('⚠️ Orders API rate limited, using cached data');
+                } else if (response.ok) {
+                    const backendOrders = await response.json();
+                    orders = backendOrders.orders || backendOrders; // Handle cases where response is directly an array
+
+                    // localStorage'ı güncel verilerle güncelle
+                    localStorage.setItem('userOrders', JSON.stringify(orders));
+
+                    console.log('📦 Siparişler backend\'den yüklendi ve localStorage güncellendi');
+                } else {
+                    console.log('📦 Siparişler localStorage\'dan yüklendi (backend error)');
                 }
-            });
-
-            if (response.ok) {
-                const backendOrders = await response.json();
-                orders = backendOrders.orders || backendOrders; // Handle cases where response is directly an array
-
-                // localStorage'ı güncel verilerle güncelle
-                localStorage.setItem('userOrders', JSON.stringify(orders));
-
-                console.log('📦 Siparişler backend\'den yüklendi ve localStorage güncellendi');
-            } else {
-                console.log('📦 Siparişler localStorage\'dan yüklendi (backend error)');
+            } catch (apiError) {
+                console.log('📦 API error, localStorage fallback kullanıldı:', apiError);
             }
-        } catch (apiError) {
-            console.log('📦 API error, localStorage fallback kullanıldı:', apiError);
+        } else {
+            console.log('📦 Rate limited, using cached orders');
         }
 
         displayOrders(orders);
