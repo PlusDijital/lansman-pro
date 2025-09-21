@@ -1,3 +1,4 @@
+
 const express = require('express');
 const { getDatabase } = require('../config/database');
 const { authenticateToken } = require('../middleware/auth');
@@ -12,16 +13,25 @@ router.get('/', authenticateToken, async (req, res) => {
       [req.user.userId]
     );
 
-    res.json(orders);
+    res.json({
+      success: true,
+      orders: orders
+    });
   } catch (error) {
     console.error('Get orders error:', error);
-    res.status(500).json({ error: 'Siparişler getirilemedi' });
+    res.status(500).json({ 
+      success: false,
+      error: 'Siparişler getirilemedi',
+      details: error.message 
+    });
   }
 });
 
 // Create order
 router.post('/', authenticateToken, async (req, res) => {
   try {
+    console.log('📦 Yeni sipariş oluşturma isteği:', req.body);
+    
     const {
       platform,
       productUrl,
@@ -31,21 +41,97 @@ router.post('/', authenticateToken, async (req, res) => {
       keywords,
       deliveryOption,
       totalPrice,
+      productPrice,
       uploadedImages
     } = req.body;
 
+    // Validation
+    if (!platform) {
+      return res.status(400).json({
+        success: false,
+        error: 'Platform seçimi gerekli'
+      });
+    }
+
+    if (!productUrl) {
+      return res.status(400).json({
+        success: false,
+        error: 'Ürün URL\'si gerekli'
+      });
+    }
+
+    if (!commentCount || commentCount < 1) {
+      return res.status(400).json({
+        success: false,
+        error: 'Geçerli yorum sayısı gerekli'
+      });
+    }
+
+    if (!totalPrice || totalPrice <= 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Geçerli toplam fiyat gerekli'
+      });
+    }
+
     const db = await getDatabase();
+    
+    // Ensure database connection
+    if (!db) {
+      throw new Error('Database connection failed');
+    }
     
     // Resim verilerini JSON olarak sakla
     const imagesData = uploadedImages ? JSON.stringify(uploadedImages) : null;
     
+    // Insert order with all required fields
     const result = await db.run(
-      `INSERT INTO orders (user_id, platform, product_url, comment_count, rating, custom_comment, keywords, delivery_option, total_price, status, progress, uploaded_images)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, ?)`,
-      [req.user.userId, platform, productUrl, commentCount, rating, customComment, keywords, deliveryOption, totalPrice, imagesData]
+      `INSERT INTO orders (
+        user_id, 
+        platform, 
+        product_url, 
+        comment_count, 
+        rating, 
+        custom_comment, 
+        keywords, 
+        delivery_option, 
+        total_price, 
+        product_price,
+        status, 
+        progress, 
+        uploaded_images,
+        created_at,
+        updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        req.user.userId, 
+        platform, 
+        productUrl, 
+        parseInt(commentCount), 
+        parseInt(rating) || 5, 
+        customComment || '', 
+        keywords || '', 
+        deliveryOption || '3days', 
+        parseFloat(totalPrice),
+        parseFloat(productPrice) || 0,
+        'pending', 
+        0, 
+        imagesData,
+        new Date().toISOString(),
+        new Date().toISOString()
+      ]
     );
 
+    if (!result.lastID) {
+      throw new Error('Failed to create order - no ID returned');
+    }
+
+    // Get the newly created order
     const newOrder = await db.get('SELECT * FROM orders WHERE id = ?', [result.lastID]);
+    
+    if (!newOrder) {
+      throw new Error('Failed to retrieve created order');
+    }
     
     // Kullanıcı bilgilerini de ekle
     const user = await db.get('SELECT first_name, last_name, email FROM users WHERE id = ?', [req.user.userId]);
@@ -61,16 +147,31 @@ router.post('/', authenticateToken, async (req, res) => {
       uploadedImages: uploadedImages || []
     };
 
-    console.log('✅ Sipariş oluşturuldu ve kullanıcı bilgileri eklendi:', orderWithUser);
+    console.log('✅ Sipariş başarıyla oluşturuldu:', orderWithUser.id);
 
     res.status(201).json({
+      success: true,
       message: 'Sipariş başarıyla oluşturuldu',
       order: orderWithUser
     });
 
   } catch (error) {
-    console.error('Create order error:', error);
-    res.status(500).json({ error: 'Sipariş oluşturulamadı' });
+    console.error('❌ Create order error:', error);
+    
+    // Detailed error logging
+    console.error('Error details:', {
+      message: error.message,
+      code: error.code,
+      errno: error.errno,
+      stack: error.stack
+    });
+    
+    res.status(500).json({ 
+      success: false,
+      error: 'Sipariş oluşturulamadı',
+      details: error.message,
+      timestamp: new Date().toISOString()
+    });
   }
 });
 
@@ -88,19 +189,27 @@ router.patch('/:id/status', authenticateToken, async (req, res) => {
     );
 
     if (updatedOrder.changes === 0) {
-      return res.status(404).json({ error: 'Sipariş bulunamadı' });
+      return res.status(404).json({ 
+        success: false,
+        error: 'Sipariş bulunamadı' 
+      });
     }
 
     const order = await db.get('SELECT * FROM orders WHERE id = ?', [orderId]);
 
     res.json({
+      success: true,
       message: 'Sipariş durumu güncellendi',
       order: order
     });
 
   } catch (error) {
     console.error('Update order error:', error);
-    res.status(500).json({ error: 'Sipariş güncellenemedi' });
+    res.status(500).json({ 
+      success: false,
+      error: 'Sipariş güncellenemedi',
+      details: error.message 
+    });
   }
 });
 
@@ -172,6 +281,7 @@ router.post('/migrate-existing', async (req, res) => {
     }
 
     res.json({
+      success: true,
       message: `${migratedCount} sipariş başarıyla migrate edildi`,
       migratedCount,
       totalOrders: orders.length,
@@ -180,7 +290,10 @@ router.post('/migrate-existing', async (req, res) => {
 
   } catch (error) {
     console.error('Migrate orders error:', error);
-    res.status(500).json({ error: 'Siparişler migrate edilemedi: ' + error.message });
+    res.status(500).json({ 
+      success: false,
+      error: 'Siparişler migrate edilemedi: ' + error.message 
+    });
   }
 });
 

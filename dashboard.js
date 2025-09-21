@@ -1149,7 +1149,9 @@ async function submitOrder() {
         const result = await response.json();
         removeToast(loadingToastId);
 
-        if (response.ok && result.order) {
+        console.log('📦 API Response:', response.status, result);
+
+        if (response.ok && (result.success && result.order)) {
             console.log('✅ Sipariş başarıyla oluşturuldu:', result.order);
 
             // Success alert göster
@@ -1233,8 +1235,13 @@ async function submitOrder() {
 
         } else {
             console.error('❌ Sipariş oluşturma başarısız:', result);
-            const errorMessage = result.error || result.message || 'Sipariş oluşturulamadı. Lütfen tekrar deneyin.';
+            const errorMessage = result.error || result.message || result.details || 'Sipariş oluşturulamadı. Lütfen tekrar deneyin.';
             showErrorToast(errorMessage, '❌ Sipariş Hatası');
+            
+            // Log detailed error info
+            if (result.details) {
+                console.error('📋 Hata detayları:', result.details);
+            }
         }
 
     } catch (error) {
