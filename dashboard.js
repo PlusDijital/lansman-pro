@@ -2188,11 +2188,11 @@ function setupOrderActionListeners() {
     // Detaylar butonları için event listener'lar
     const detailsButtons = document.querySelectorAll('.order-details-btn');
     console.log('📱 Found details buttons:', detailsButtons.length);
-    
+
     detailsButtons.forEach(btn => {
         const orderId = btn.getAttribute('data-order-id');
         console.log('📱 Setting up button for order:', orderId);
-        
+
         // Remove all existing listeners
         btn.removeEventListener('click', handleOrderDetailsClick);
         btn.removeEventListener('touchstart', handleOrderDetailsTouch);
@@ -2208,7 +2208,7 @@ function setupOrderActionListeners() {
 
         // Add click event listener
         btn.addEventListener('click', clickHandler, { passive: false });
-        
+
         // Add touch events for better mobile support
         btn.addEventListener('touchend', function(e) {
             e.preventDefault();
@@ -2216,7 +2216,7 @@ function setupOrderActionListeners() {
             console.log('📱 Details button touched for order:', orderId);
             clickHandler(e);
         }, { passive: false });
-        
+
         // Mobil için CSS stilleri
         btn.style.cursor = 'pointer';
         btn.style.touchAction = 'manipulation';
@@ -2224,20 +2224,20 @@ function setupOrderActionListeners() {
         btn.style.webkitTapHighlightColor = 'transparent';
         btn.style.pointerEvents = 'auto';
         btn.style.zIndex = '10';
-        
+
         // Backup onclick attribute
         btn.setAttribute('onclick', `viewOrderDetails('${orderId}')`);
-        
+
         console.log('✅ Details button listener added for order:', orderId);
     });
 
     // İptal butonları için event listener'lar
     const cancelButtons = document.querySelectorAll('.order-cancel-btn');
     console.log('📱 Found cancel buttons:', cancelButtons.length);
-    
+
     cancelButtons.forEach(btn => {
         const orderId = btn.getAttribute('data-order-id');
-        
+
         // Remove existing listeners
         btn.removeEventListener('click', handleOrderCancelClick);
         btn.removeEventListener('touchstart', handleOrderCancelTouch);
@@ -2254,7 +2254,7 @@ function setupOrderActionListeners() {
         // Add event listeners
         btn.addEventListener('click', clickHandler, { passive: false });
         btn.addEventListener('touchend', clickHandler, { passive: false });
-        
+
         // Mobil için CSS
         btn.style.cursor = 'pointer';
         btn.style.touchAction = 'manipulation';
@@ -2262,10 +2262,10 @@ function setupOrderActionListeners() {
         btn.style.webkitTapHighlightColor = 'transparent';
         btn.style.pointerEvents = 'auto';
         btn.style.zIndex = '10';
-        
+
         // Backup onclick
         btn.setAttribute('onclick', `cancelOrder('${orderId}')`);
-        
+
         console.log('✅ Cancel button listener added for order:', orderId);
     });
 }
@@ -2273,18 +2273,36 @@ function setupOrderActionListeners() {
 // Basitleştirilmiş event handler'lar (artık kullanılmıyor, setupOrderActionListeners'ta inline tanımlandı)
 function handleOrderDetailsClick(e) {
     e.preventDefault();
-    e.stopPropagation();
     const orderId = this.getAttribute('data-order-id');
     console.log('📱 Details button clicked for order:', orderId);
-    viewOrderDetails(orderId);
+
+    if (orderId) {
+        viewOrderDetails(orderId);
+    }
 }
 
-function handleOrderCancelClick(e) {
+function handleOrderDetailsTouch(e) {
     e.preventDefault();
-    e.stopPropagation();
     const orderId = this.getAttribute('data-order-id');
-    console.log('📱 Cancel button clicked for order:', orderId);
-    cancelOrder(orderId);
+    console.log('📱 Details button touched for order:', orderId);
+
+    if (orderId) {
+        viewOrderDetails(orderId);
+    }
+}
+
+function removePhoto(photoId) {
+    console.log('📷 Removing photo:', photoId);
+
+    const photoElement = document.querySelector(`[data-photo-id="${photoId}"]`);
+    if (photoElement) {
+        photoElement.remove();
+    }
+
+    // Update uploaded photos array if it exists
+    if (window.uploadedPhotos) {
+        window.uploadedPhotos = window.uploadedPhotos.filter(photo => photo.id !== photoId);
+    }
 }
 
 async function viewOrderDetails(orderId) {

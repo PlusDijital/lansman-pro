@@ -27,7 +27,7 @@ app.use(helmet({
       styleSrcAttr: ["'self'", "'unsafe-inline'"],
       imgSrc: ["'self'", "data:", "https:", "blob:", "*.qrserver.com", "*.ipify.org"],
       fontSrc: ["'self'", "https:", "data:", "*.googleapis.com", "*.gstatic.com"],
-      connectSrc: ["'self'", "https:", "wss:", "ws:", "*.ipify.org", "api.qrserver.com", "https://onesignal.com", "https://api.onesignal.com"],
+      connectSrc: ["'self'", "https:", "wss:", "ws:", "*.ipify.org", "api.qrserver.com", "https://onesignal.com", "https://api.onesignal.com", "*.onesignal.com"],
       mediaSrc: ["'self'", "https:", "data:"],
       objectSrc: ["'none'"],
       childSrc: ["'self'", "https:"],

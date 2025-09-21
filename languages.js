@@ -385,6 +385,40 @@ function showLanguageChangeMessage(message) {
     }, 3000);
 }
 
+// Language redirect function
+function redirectToLanguage(langCode) {
+    const currentPath = window.location.pathname;
+    const currentSearch = window.location.search;
+    const currentHash = window.location.hash;
+
+    let newPath;
+
+    if (langCode === 'en') {
+        // For English, use root path
+        if (currentPath.startsWith('/tr/') || currentPath.startsWith('/de/') || currentPath.startsWith('/es/')) {
+            newPath = currentPath.substring(3) || '/';
+        } else if (currentPath === '/tr' || currentPath === '/de' || currentPath === '/es') {
+            newPath = '/';
+        } else {
+            newPath = currentPath;
+        }
+    } else {
+        // For other languages, add language prefix
+        if (currentPath.startsWith('/tr/') || currentPath.startsWith('/de/') || currentPath.startsWith('/es/')) {
+            newPath = `/${langCode}${currentPath.substring(3)}`;
+        } else if (currentPath === '/tr' || currentPath === '/de' || currentPath === '/es') {
+            newPath = `/${langCode}`;
+        } else if (currentPath === '/') {
+            newPath = `/${langCode}`;
+        } else {
+            newPath = `/${langCode}${currentPath}`;
+        }
+    }
+
+    const newURL = newPath + currentSearch + currentHash;
+    window.location.href = newURL;
+}
+
 // Get language from URL path
 function getLanguageFromURL() {
     const path = window.location.pathname;
@@ -482,40 +516,6 @@ function updateActiveLangLink() {
             link.classList.add('active');
         }
     });
-}
-
-// Language redirect function
-function redirectToLanguage(langCode) {
-    const currentPath = window.location.pathname;
-    const currentSearch = window.location.search;
-    const currentHash = window.location.hash;
-
-    let newPath;
-
-    if (langCode === 'en') {
-        // For English, use root path
-        if (currentPath.startsWith('/tr/') || currentPath.startsWith('/de/') || currentPath.startsWith('/es/')) {
-            newPath = currentPath.substring(3) || '/';
-        } else if (currentPath === '/tr' || currentPath === '/de' || currentPath === '/es') {
-            newPath = '/';
-        } else {
-            newPath = currentPath;
-        }
-    } else {
-        // For other languages, add language prefix
-        if (currentPath.startsWith('/tr/') || currentPath.startsWith('/de/') || currentPath.startsWith('/es/')) {
-            newPath = `/${langCode}${currentPath.substring(3)}`;
-        } else if (currentPath === '/tr' || currentPath === '/de' || currentPath === '/es') {
-            newPath = `/${langCode}`;
-        } else if (currentPath === '/') {
-            newPath = `/${langCode}`;
-        } else {
-            newPath = `/${langCode}${currentPath}`;
-        }
-    }
-
-    const newURL = newPath + currentSearch + currentHash;
-    window.location.href = newURL;
 }
 
 }; // End of LANGUAGES object
