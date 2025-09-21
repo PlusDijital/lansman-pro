@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Load initial data - force reload from backend/localStorage
     loadDashboardData();
     loadOrdersData();
-    
+
     // Real-time data update her 30 saniyede bir
     if (dataUpdateInterval) {
         clearInterval(dataUpdateInterval);
@@ -256,7 +256,7 @@ function setupAdminPanelSync() {
                     const filledCount = updateData.filledCount || 0;
                     const totalCount = updateData.totalCount || 0;
                     showAlert(
-                        `Sipariş #${updateData.orderId} için ${filledCount}/${totalCount} yorum detayı girildi!`, 
+                        `Sipariş #${updateData.orderId} için ${filledCount}/${totalCount} yorum detayı girildi!`,
                         'success',
                         '📝 Yorum Detayları Güncellendi'
                     );
@@ -952,8 +952,8 @@ async function submitOrder() {
             return;
         }
 
-        const finalDeliveryOption = deliveryRadio ? 
-            (deliveryRadio.value === '24h' ? '24hours' : deliveryRadio.value) : 
+        const finalDeliveryOption = deliveryRadio ?
+            (deliveryRadio.value === '24h' ? '24hours' : deliveryRadio.value) :
             (selectedDelivery || '3days');
 
         // Ürün fiyatı kontrolü
@@ -1158,7 +1158,7 @@ function calculateOrderPrice() {
 
         // Admin panel özel fiyatlarını kontrol et
         if (activeSettings.commentOptions && Array.isArray(activeSettings.commentOptions)) {
-            const matchingOption = activeSettings.commentOptions.find(option => 
+            const matchingOption = activeSettings.commentOptions.find(option =>
                 parseInt(option.count) === commentCount
             );
             if (matchingOption && matchingOption.price) {
@@ -1207,7 +1207,7 @@ function calculateOrderPrice() {
 
         // Admin teslimat seçeneklerini kontrol et
         if (activeSettings.deliveryOptions && Array.isArray(activeSettings.deliveryOptions)) {
-            const selectedDeliveryOption = activeSettings.deliveryOptions.find(option => 
+            const selectedDeliveryOption = activeSettings.deliveryOptions.find(option =>
                 option.value === currentDelivery
             );
             if (selectedDeliveryOption) {
@@ -1266,7 +1266,7 @@ function updatePriceDisplay() {
 
         // Admin panel'den özel yorum fiyatlarını kontrol et
         if (activeSettings.commentOptions && Array.isArray(activeSettings.commentOptions)) {
-            const matchingOption = activeSettings.commentOptions.find(option => 
+            const matchingOption = activeSettings.commentOptions.find(option =>
                 parseInt(option.count) === commentCount
             );
             if (matchingOption && matchingOption.price) {
@@ -1277,7 +1277,7 @@ function updatePriceDisplay() {
 
         // Eğer özel fiyat bulunamazsa per comment price ile hesapla
         if (basePrice === 0) {
-            perCommentPrice = parseFloat(activeSettings.perCommentPrice) || 
+            perCommentPrice = parseFloat(activeSettings.perCommentPrice) ||
                              parseFloat(window.adminPerCommentPrice) || 8.0;
             basePrice = commentCount * perCommentPrice;
             console.log(`💰 Per comment hesaplama: ${commentCount} × $${perCommentPrice} = $${basePrice}`);
@@ -1313,7 +1313,7 @@ function updatePriceDisplayElements(commentCount, basePrice, taxFreePrice, baseP
     const currentDelivery = selectedDelivery || '3days';
 
     if (currentAdminSettings.deliveryOptions && currentAdminSettings.deliveryOptions.length > 0) {
-        const selectedDeliveryOption = currentAdminSettings.deliveryOptions.find(option => 
+        const selectedDeliveryOption = currentAdminSettings.deliveryOptions.find(option =>
             option.value === currentDelivery
         );
         if (selectedDeliveryOption) {
@@ -1475,7 +1475,7 @@ function loadOrderFormSettings() {
 
     if (adminOrderSettings.lastUpdated && dashboardOrderSettings.lastUpdated) {
         // İkisi de varsa en yenisini kullan
-        settingsToUse = new Date(adminOrderSettings.lastUpdated) > new Date(dashboardOrderSettings.lastUpdated) 
+        settingsToUse = new Date(adminOrderSettings.lastUpdated) > new Date(dashboardOrderSettings.lastUpdated)
             ? adminOrderSettings : dashboardOrderSettings;
     } else if (!adminOrderSettings.lastUpdated && dashboardOrderSettings.lastUpdated) {
         // Sadece dashboard ayarları varsa onu kullan
@@ -1724,19 +1724,19 @@ async function updateDashboardStats() {
             if (ordersResponse.ok) {
                 orders = await ordersResponse.json();
                 console.log('✅ Backend\'den', orders.length, 'sipariş yüklendi');
-                
+
                 // LocalStorage'ı güncelle
                 localStorage.setItem('userOrders', JSON.stringify(orders));
-                
+
                 // Total values hesapla
                 totalRevenue = orders.reduce((sum, order) => {
                     return sum + (parseFloat(order.total_price) || 0);
                 }, 0);
-                
+
                 totalComments = orders.reduce((sum, order) => {
                     return sum + (parseInt(order.comment_count) || 0);
                 }, 0);
-                
+
             } else {
                 console.log('📊 Backend error, localStorage fallback kullanılıyor');
                 orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
@@ -1752,7 +1752,7 @@ async function updateDashboardStats() {
         // Order stats'ları da güncelle
         updateOrderStats(orders);
 
-        
+
 
         console.log('✅ Dashboard stats başarıyla güncellendi:', {
             orders: orders.length,
@@ -1860,7 +1860,7 @@ function updateStatsDisplay(orders, totalRevenue = null, totalComments = null) {
                 return false;
             }
         }).reduce((sum, order) => sum + parseFloat(order.total_price || 0), 0);
-        
+
         spentChangeElement.textContent = `$${monthlySpent.toFixed(2)} bu ay`;
     }
 
@@ -2230,7 +2230,7 @@ async function viewOrderDetails(orderId) {
                         <div class="keywords-info-section">
                             <h4><i class="fas fa-tags"></i> Anahtar Kelimeler</h4>
                             <div class="keywords-list">
-                                ${order.keywords.split(',').map(keyword => 
+                                ${order.keywords.split(',').map(keyword =>
                                     `<span class="keyword-tag">${keyword.trim()}</span>`
                                 ).join('')}
                             </div>
@@ -2403,8 +2403,8 @@ function submitSupportRequest() {
 
     // Kullanıcı bilgilerini al
     const userData = JSON.parse(localStorage.getItem(CONFIG.USER_KEY) || '{}');
-    const userName = userData.first_name && userData.last_name ? 
-        `${userData.first_name} ${userData.last_name}` : 
+    const userName = userData.first_name && userData.last_name ?
+        `${userData.first_name} ${userData.last_name}` :
         userData.fullName || 'Bilinmeyen Kullanıcı';
 
     // Ticket oluştur
@@ -2654,6 +2654,7 @@ function viewTicketDetails(ticketId) {
 function showAlert(message, type = 'info', title = null, duration = 5000) {
     console.log('🔔 Showing alert:', type, title, message);
 
+    // Create toast container if it doesn't exist
     let toastContainer = document.getElementById('toast-container');
     if (!toastContainer) {
         toastContainer = createToastContainer();
@@ -3020,7 +3021,7 @@ function showNotificationPanel() {
     const panel = document.createElement('div');
     panel.className = 'notification-panel active';
 
-    const notificationsHTML = dashboardNotifications.length > 0 
+    const notificationsHTML = dashboardNotifications.length > 0
         ? dashboardNotifications.map(notification => `
             <div class="notification-item ${notification.read ? 'read' : 'unread'}" data-notification-id="${notification.id}">
                 <div class="notification-icon ${notification.type}">
@@ -3145,23 +3146,30 @@ function loadDashboardNotifications() {
 
 // Bildirim badge güncelleme
 function updateNotificationBadge() {
-    const unreadCount = getUnreadNotificationCount();
-    const notificationBtn = document.querySelector('.notification-btn');
+    const badge = document.querySelector('.notification-badge');
+    if (!badge) return;
 
-    if (notificationBtn) {
-        // Mevcut badge'i kaldır
-        const existingBadge = notificationBtn.querySelector('.notification-badge');
-        if (existingBadge) {
-            existingBadge.remove();
-        }
+    const notifications = JSON.parse(localStorage.getItem('dashboard-notifications') || '[]');
+    const unreadCount = notifications.filter(n => !n.read).length;
 
-        // Yeni badge ekle (eğer okunmamış bildirim varsa)
-        if (unreadCount > 0) {
-            const badge = document.createElement('span');
-            badge.className = 'notification-badge';
-            badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
-            notificationBtn.appendChild(badge);
-        }
+    if (unreadCount > 0) {
+        badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+        badge.style.display = 'flex';
+        badge.style.position = 'absolute';
+        badge.style.top = '-5px';
+        badge.style.right = '-5px';
+        badge.style.background = '#ff4757';
+        badge.style.color = '#ffffff';
+        badge.style.borderRadius = '50%';
+        badge.style.width = '18px';
+        badge.style.height = '18px';
+        badge.style.fontSize = '10px';
+        badge.style.fontWeight = '600';
+        badge.style.alignItems = 'center';
+        badge.style.justifyContent = 'center';
+        badge.style.zIndex = '1000';
+    } else {
+        badge.style.display = 'none';
     }
 }
 
