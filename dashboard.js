@@ -2260,7 +2260,22 @@ function displayOrders(orders) {
 
     // Mobile ve desktop event listener'ları ekle
     console.log('📋 Calling setupOrderActionListeners after displaying orders');
-    setupOrderActionListeners();
+    
+    // DOM'un tamamen yüklenmesini bekle
+    setTimeout(() => {
+        setupOrderActionListeners();
+        console.log('📋 setupOrderActionListeners completed');
+        
+        // Debug: Butonları kontrol et
+        const detailsButtons = document.querySelectorAll('.order-details-btn');
+        console.log('🔍 Final check - Details buttons found:', detailsButtons.length);
+        
+        detailsButtons.forEach((btn, index) => {
+            const orderId = btn.getAttribute('data-order-id');
+            console.log(`🔍 Button ${index + 1}: Order ID=${orderId}, Clickable=${btn.style.pointerEvents !== 'none'}`);
+        });
+    }, 100);
+    
     console.log('📋 displayOrders completed');
 }
 
@@ -2271,56 +2286,71 @@ function setupOrderActionListeners() {
     const detailsButtons = document.querySelectorAll('.order-details-btn');
     console.log('📱 Found details buttons:', detailsButtons.length);
 
-    detailsButtons.forEach(btn => {
+    detailsButtons.forEach((btn, index) => {
         const orderId = btn.getAttribute('data-order-id');
-        console.log('📱 Setting up button for order:', orderId);
+        console.log(`📱 Setting up button ${index + 1} for order:`, orderId);
 
         if (!orderId) {
             console.error('❌ Order ID not found on button');
             return;
         }
 
-        // Remove all existing listeners
-        btn.removeEventListener('click', handleOrderDetailsClick);
-        btn.removeEventListener('touchstart', handleOrderDetailsTouch);
-        btn.removeEventListener('touchend', handleOrderDetailsTouch);
+        // Remove all existing listeners to prevent duplicates
+        const newBtn = btn.cloneNode(true);
+        btn.parentNode.replaceChild(newBtn, btn);
 
-        // Simple click handler that works on both desktop and mobile
+        // Create a robust click handler
         const clickHandler = function(e) {
             e.preventDefault();
             e.stopPropagation();
-            console.log('📱 Details button clicked for order:', orderId);
-            console.log('📱 Calling viewOrderDetails with orderId:', orderId);
+            console.log('🔍 Details button clicked for order:', orderId);
+            console.log('🔍 Event type:', e.type);
+            
             try {
+                // Add visual feedback
+                newBtn.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    newBtn.style.transform = 'scale(1)';
+                }, 150);
+
+                // Call the function
                 viewOrderDetails(orderId);
+                console.log('✅ viewOrderDetails called successfully for:', orderId);
             } catch (error) {
                 console.error('❌ Error calling viewOrderDetails:', error);
+                showErrorToast('Sipariş detayları yüklenirken hata oluştu', '❌ Hata');
             }
         };
 
-        // Add click event listener
-        btn.addEventListener('click', clickHandler, { passive: false });
+        // Add multiple event listeners for maximum compatibility
+        newBtn.addEventListener('click', clickHandler, { passive: false });
+        newBtn.addEventListener('touchend', clickHandler, { passive: false });
+        newBtn.addEventListener('mouseup', clickHandler, { passive: false });
 
-        // Add touch events for better mobile support
-        btn.addEventListener('touchend', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            console.log('📱 Details button touched for order:', orderId);
-            clickHandler(e);
-        }, { passive: false });
+        // Ensure button is interactive
+        newBtn.style.cursor = 'pointer';
+        newBtn.style.touchAction = 'manipulation';
+        newBtn.style.userSelect = 'none';
+        newBtn.style.webkitTapHighlightColor = 'transparent';
+        newBtn.style.pointerEvents = 'auto';
+        newBtn.style.zIndex = '10';
+        newBtn.style.transition = 'transform 0.15s ease';
 
-        // Mobil için CSS stilleri
-        btn.style.cursor = 'pointer';
-        btn.style.touchAction = 'manipulation';
-        btn.style.userSelect = 'none';
-        btn.style.webkitTapHighlightColor = 'transparent';
-        btn.style.pointerEvents = 'auto';
-        btn.style.zIndex = '10';
+        // Add data attributes for debugging
+        newBtn.setAttribute('data-order-id', orderId);
+        newBtn.setAttribute('data-action', 'view-details');
 
-        // Backup onclick attribute
-        btn.setAttribute('onclick', `viewOrderDetails('${orderId}')`);
+        // Backup onclick as a last resort
+        newBtn.setAttribute('onclick', `
+            console.log('🔄 Fallback onclick for order:', '${orderId}');
+            try {
+                viewOrderDetails('${orderId}');
+            } catch(e) {
+                console.error('❌ Fallback onclick error:', e);
+            }
+        `);
 
-        console.log('✅ Details button listener added for order:', orderId);
+        console.log('✅ Enhanced details button listener added for order:', orderId);
     });
 
     // İptal butonları için event listener'lar
@@ -2441,7 +2471,10 @@ function normalizeOrderData(order) {
 }
 
 async function viewOrderDetails(orderId) {
+    console.log('🔍 ===== VIEW ORDER DETAILS CALLED =====');
     console.log('📋 Viewing order details for:', orderId);
+    console.log('📋 Function called at:', new Date().toISOString());
+    console.log('📋 Stack trace:', new Error().stack);
 
     if (!orderId) {
         console.error('❌ Order ID is required');
@@ -3904,15 +3937,26 @@ window.closeOrderDetailsModal = closeOrderDetailsModal;
 window.cancelOrder = cancelOrder;
 window.cancelOrderFromModal = cancelOrderFromModal;
 
-// Ensure critical functions are globally accessible
-if (typeof window.viewOrderDetails === 'undefined') {
-    window.viewOrderDetails = viewOrderDetails;
-    console.log('✅ viewOrderDetails function exported to window');
-}
+// Ensure critical functions are globally accessible with force override
+window.viewOrderDetails = viewOrderDetails;
+window.cancelOrder = cancelOrder;
+window.closeOrderDetailsModal = closeOrderDetailsModal;
+window.cancelOrderFromModal = cancelOrderFromModal;
 
-if (typeof window.cancelOrder === 'undefined') {
-    window.cancelOrder = cancelOrder;
-    console.log('✅ cancelOrder function exported to window');
-}
+// Debug function for troubleshooting
+window.debugOrderDetails = function(orderId) {
+    console.log('🔧 DEBUG: Testing order details for:', orderId);
+    console.log('🔧 Available orders:', JSON.parse(localStorage.getItem('userOrders') || '[]').map(o => o.id));
+    console.log('🔧 viewOrderDetails function:', typeof window.viewOrderDetails);
+    
+    if (typeof window.viewOrderDetails === 'function') {
+        window.viewOrderDetails(orderId);
+    } else {
+        console.error('❌ viewOrderDetails is not a function');
+    }
+};
+
+console.log('✅ All order functions exported to window');
+console.log('🔧 Debug function available: window.debugOrderDetails(orderId)');
 
 console.log('✅ Dashboard.js loaded with admin panel sync and commission calculator');
