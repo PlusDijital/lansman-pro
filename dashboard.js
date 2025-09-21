@@ -2564,7 +2564,6 @@ async function viewOrderDetails(orderId) {
             console.log('📦 API error, falling back to localStorage:', apiError.message);
         }
 
-
         // Eğer backend'den alınamazsa localStorage'dan al
         if (!order) {
             const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
