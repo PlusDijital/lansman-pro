@@ -229,6 +229,8 @@ if (typeof window !== 'undefined') {
         language_changed: 'Idioma cambiado a Español'
     }
 };
+    }
+}
 
 // Language management functions
 let currentLanguage = 'tr';
