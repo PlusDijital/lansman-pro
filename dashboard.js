@@ -2359,7 +2359,7 @@ function populateProfileForm(user) {
 function toggleChat() {
     const chatWidget = document.querySelector('.live-chat-widget');
     const chatWindow = chatWidget ? chatWidget.querySelector('.chat-window') : null;
-    
+
     if (chatWindow) {
         const isVisible = chatWindow.style.display === 'flex';
         chatWindow.style.display = isVisible ? 'none' : 'flex';
@@ -2389,7 +2389,7 @@ function createChatWidget() {
                     </div>
                 </div>
                 <div class="chat-input-area">
-                    <input type="text" class="chat-input" placeholder="Mesajınızı yazın..." 
+                    <input type="text" class="chat-input" placeholder="Mesajınızı yazın..."
                            onkeypress="handleChatKeyPress(event)" id="chatInput">
                     <button class="chat-send" onclick="sendChatMessage()">
                         <i class="fas fa-paper-plane"></i>
@@ -2401,14 +2401,14 @@ function createChatWidget() {
             </button>
         </div>
     `;
-    
+
     document.body.insertAdjacentHTML('beforeend', chatHTML);
 }
 
 function sendChatMessage() {
     const input = document.getElementById('chatInput');
     const messages = document.getElementById('chatMessages');
-    
+
     if (input && messages && input.value.trim()) {
         const messageHTML = `
             <div class="chat-message user">
@@ -2418,7 +2418,7 @@ function sendChatMessage() {
                 Mesajınız alındı. En kısa sürede dönüş yapılacak.
             </div>
         `;
-        
+
         messages.insertAdjacentHTML('beforeend', messageHTML);
         input.value = '';
         messages.scrollTop = messages.scrollHeight;
@@ -2434,12 +2434,12 @@ function handleChatKeyPress(event) {
 // Support related functions
 function openNewTicket() {
     console.log('🎫 Yeni ticket oluşturma modalı açılıyor...');
-    
+
     const modal = document.getElementById('supportModal');
     if (modal) {
         modal.style.display = 'flex';
         console.log('📝 Support modal açıldı');
-        
+
         // Form'u temizle
         clearSupportForm();
     } else {
@@ -3486,11 +3486,32 @@ function initializeCommissionCalculator() {
 
 function calculateCommission() {
     try {
-        // Input değerlerini al
-        const productPrice = parseFloat(document.getElementById('productPrice')?.value || 0);
-        const shippingPrice = parseFloat(document.getElementById('shippingPrice')?.value || 0);
-        const productCost = parseFloat(document.getElementById('productCost')?.value || 0);
-        const adsSpend = parseFloat(document.getElementById('adsSpend')?.value || 0);
+        console.log('💰 Komisyon hesaplama başlıyor...');
+
+        // Input değerlerini al ve validate et
+        const productPriceInput = document.getElementById('productPrice');
+        const shippingPriceInput = document.getElementById('shippingPrice');
+        const productCostInput = document.getElementById('productCost');
+        const adsSpendInput = document.getElementById('adsSpend');
+
+        if (!productPriceInput || !shippingPriceInput || !productCostInput || !adsSpendInput) {
+            console.error('❌ Input elementleri bulunamadı');
+            showErrorToast('Hesaplama formu yüklenemedi. Sayfayı yenileyin.', '❌ Form Hatası');
+            return;
+        }
+
+        const productPrice = parseFloat(productPriceInput.value || 0);
+        const shippingPrice = parseFloat(shippingPriceInput.value || 0);
+        const productCost = parseFloat(productCostInput.value || 0);
+        const adsSpend = parseFloat(adsSpendInput.value || 0);
+
+        console.log('📊 Input değerleri:', { productPrice, shippingPrice, productCost, adsSpend });
+
+        // Negatif değer kontrolü
+        if (productPrice < 0 || shippingPrice < 0 || productCost < 0 || adsSpend < 0) {
+            showWarningToast('Lütfen pozitif değerler girin', '⚠️ Geçersiz Değer');
+            return;
+        }
 
         // Toplam gelir
         const totalRevenue = productPrice + shippingPrice;
@@ -3509,6 +3530,13 @@ function calculateCommission() {
         // Kar marjı
         const profitMargin = totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0;
 
+        console.log('💰 Hesaplama sonuçları:', {
+            totalRevenue: totalRevenue.toFixed(2),
+            totalEtsyFees: totalEtsyFees.toFixed(2),
+            netProfit: netProfit.toFixed(2),
+            profitMargin: profitMargin.toFixed(1)
+        });
+
         // Sonuçları güncelle
         updateCalculationResults({
             totalRevenue,
@@ -3523,17 +3551,25 @@ function calculateCommission() {
         });
 
         // Chart'ı güncelle
-        updateProfitChart({
-            netProfit,
-            transactionFee,
-            paymentFee,
-            listingFee,
-            productCost,
-            adsSpend
-        });
+        try {
+            updateProfitChart({
+                netProfit,
+                transactionFee,
+                paymentFee,
+                listingFee,
+                productCost,
+                adsSpend
+            });
+        } catch (chartError) {
+            console.error('⚠️ Chart güncelleme hatası:', chartError);
+            // Chart hatası hesaplamayı durdurmasın
+        }
+
+        console.log('✅ Komisyon hesaplama tamamlandı');
 
     } catch (error) {
         console.error('❌ Komisyon hesaplama hatası:', error);
+        showErrorToast('Hesaplama sırasında hata oluştu! Lütfen değerleri kontrol edin.', '❌ Hesaplama Hatası');
     }
 }
 
@@ -3679,7 +3715,7 @@ function updateProfitChart(data) {
     // Chart oluştur
     try {
         canvas.style.display = 'block';
-        
+
         profitChart = new Chart(ctx, {
             type: 'doughnut',
             data: {
@@ -3731,16 +3767,16 @@ function updateProfitChart(data) {
                 cutout: '60%'
             }
         });
-        
+
         console.log('✅ Profit chart created successfully');
-        
+
         // Eğer text display varsa kaldır
         const container = canvas.parentElement;
         const textDisplay = container.querySelector('.profit-text-display');
         if (textDisplay) {
             textDisplay.remove();
         }
-        
+
     } catch (error) {
         console.error('❌ Chart oluşturma hatası:', error);
         // Hata durumunda text display göster
@@ -3760,7 +3796,7 @@ function updateProfitChart(data) {
             `;
             container.appendChild(textDisplay);
         }
-        
+
         textDisplay.innerHTML = `
             <div style="color: #dc3545; margin-bottom: 1rem;">
                 <i class="fas fa-exclamation-triangle"></i>
