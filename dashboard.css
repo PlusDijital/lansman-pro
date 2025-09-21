@@ -2804,6 +2804,41 @@ td {
     gap: 0.5rem;
 }
 
+/* Mobile support button fixes */
+@media (max-width: 768px) {
+    .ticket-create-btn,
+    .header-ticket-btn {
+        padding: 1rem 1.5rem !important;
+        font-size: 1rem !important;
+        font-weight: 600 !important;
+        min-height: 48px !important;
+        touch-action: manipulation !important;
+        user-select: none !important;
+        -webkit-tap-highlight-color: transparent !important;
+        cursor: pointer !important;
+        border: none !important;
+        outline: none !important;
+    }
+    
+    .ticket-create-btn:active,
+    .header-ticket-btn:active {
+        transform: scale(0.98) !important;
+        background-color: var(--primary-hover) !important;
+    }
+    
+    .empty-tickets {
+        padding: 2rem 1rem !important;
+        text-align: center !important;
+    }
+    
+    .empty-tickets .btn {
+        width: 100% !important;
+        max-width: 300px !important;
+        margin: 0 auto !important;
+        display: block !important;
+    }
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
     width: 8px;

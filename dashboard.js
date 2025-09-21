@@ -125,16 +125,16 @@ function setupMobileBottomNavigation() {
     mobileNavItems.forEach(item => {
         // Remove existing listeners
         item.removeEventListener('click', handleMobileNavClick);
-        
+
         // Add click event listener
         item.addEventListener('click', handleMobileNavClick);
-        
+
         // Add touch event for better mobile responsiveness
         item.addEventListener('touchend', function(e) {
             e.preventDefault();
             handleMobileNavClick.call(this, e);
         });
-        
+
         console.log('📱 Mobile nav item listener added:', item.getAttribute('data-section'));
     });
 
@@ -145,11 +145,11 @@ function handleMobileNavClick(e) {
     e.preventDefault();
     const section = this.getAttribute('data-section');
     console.log('📱 Mobile nav clicked:', section);
-    
+
     if (section) {
         showSection(section);
         updateMobileNavActiveState();
-        
+
         // Update desktop nav as well
         const desktopNavItem = document.querySelector(`.nav-item[data-section="${section}"]`);
         if (desktopNavItem) {
@@ -165,7 +165,7 @@ function updateMobileNavActiveState() {
 
     // Remove active from all mobile nav items
     mobileNavItems.forEach(item => item.classList.remove('active'));
-    
+
     // Add active to current section
     if (currentSectionMobileNav) {
         currentSectionMobileNav.classList.add('active');
@@ -202,7 +202,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize forms
     initializeRatingForm();
 
-    
+
 
     // Load initial data - force reload from backend/localStorage
     loadDashboardData();
@@ -1800,11 +1800,9 @@ async function updateDashboardStats() {
             });
 
             if (ordersResponse.ok) {
-                orders = await ordersResponse.json();
+                const orderData = await ordersResponse.json();
+                orders = orderData.orders || []; // Assuming the response has an 'orders' array
                 console.log('✅ Backend\'den', orders.length, 'sipariş yüklendi');
-
-                // LocalStorage'ı güncelle
-                localStorage.setItem('userOrders', JSON.stringify(orders));
 
                 // Total values hesapla
                 totalRevenue = orders.reduce((sum, order) => {
@@ -2048,7 +2046,7 @@ async function loadOrdersData() {
 
             if (response.ok) {
                 const backendOrders = await response.json();
-                orders = backendOrders;
+                orders = backendOrders.orders || backendOrders; // Handle cases where response is directly an array
 
                 // localStorage'ı güncel verilerle güncelle
                 localStorage.setItem('userOrders', JSON.stringify(orders));
@@ -2753,6 +2751,16 @@ function loadSupportData() {
         }).join('');
 
         ticketsContainer.innerHTML = `
+            <div class="section-header">
+                    <div>
+                        <h2>Destek Merkezi</h2>
+                        <p class="section-subtitle">Size yardımcı olmak için buradayız</p>
+                    </div>
+                    <button class="btn btn-primary header-ticket-btn" onclick="openNewTicket()">
+                        <i class="fas fa-plus"></i>
+                        Yeni Ticket Oluştur
+                    </button>
+                </div>
             <div class="tickets-header">
                 <h3>Destek Biletleriniz (${tickets.length})</h3>
                 <div class="tickets-stats">
@@ -3478,15 +3486,6 @@ function openVideoGuides() {
 
 function openWhatsApp() {
     window.open('https://wa.me/905xxxxxxxxx', '_blank');
-}
-
-// Photo removal function
-function removePhoto(photoElement) {
-    console.log('🗑️ Removing photo:', photoElement);
-    if (photoElement && photoElement.parentElement) {
-        photoElement.parentElement.remove();
-        console.log('✅ Photo removed successfully');
-    }
 }
 
 // Export functions for global access
