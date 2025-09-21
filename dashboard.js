@@ -2563,11 +2563,11 @@ async function viewOrderDetails(orderId) {
 
         // Modal HTML'i oluştur
         const modalHTML = `
-            <div class="order-details-modal-overlay" id="orderDetailsModal" onclick="closeOrderDetailsModal(event)">
+            <div class="order-details-modal-overlay" id="orderDetailsModal">
                 <div class="order-details-modal" onclick="event.stopPropagation()">
                     <div class="modal-header">
                         <h3>📦 Sipariş Detayları - #${normalizedOrder.id}</h3>
-                        <button class="modal-close" onclick="closeOrderDetailsModal()">
+                        <button class="modal-close" type="button">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
@@ -2706,12 +2706,12 @@ async function viewOrderDetails(orderId) {
                     </div>
 
                     <div class="modal-footer">
-                        <button class="btn btn-outline" onclick="closeOrderDetailsModal()" style="touch-action: manipulation; -webkit-tap-highlight-color: transparent;">
+                        <button class="btn btn-outline modal-close-btn" type="button" style="touch-action: manipulation; -webkit-tap-highlight-color: transparent;">
                             <i class="fas fa-times"></i>
                             Kapat
                         </button>
                         ${normalizedOrder.status === 'pending' ? `
-                        <button class="btn btn-danger" onclick="cancelOrderFromModal('${normalizedOrder.id}')">
+                        <button class="btn btn-danger modal-cancel-btn" type="button" data-order-id="${normalizedOrder.id}">
                             <i class="fas fa-times-circle"></i>
                             Siparişi İptal Et
                         </button>
@@ -2724,9 +2724,10 @@ async function viewOrderDetails(orderId) {
         // Modal'ı sayfaya ekle
         document.body.insertAdjacentHTML('beforeend', modalHTML);
 
-        // Modal konumunu düzelt
+        // Modal event listener'larını ekle ve konumu düzelt
         setTimeout(() => {
             positionOrderDetailsModal();
+            setupModalEventListeners();
         }, 100);
 
     } catch (error) {
@@ -2736,15 +2737,119 @@ async function viewOrderDetails(orderId) {
 }
 
 function closeOrderDetailsModal(event) {
-    if (event && event.target !== event.currentTarget) return;
-
-    const modal = document.getElementById('orderDetailsModal');
-    if (modal) {
-        modal.remove();
+    // Event varsa ve overlay dışında bir yere tıklanmışsa return et
+    if (event && event.type === 'click' && event.target !== event.currentTarget) {
+        return;
     }
 
-    // Modal kapatılırken sayfa değişmesin - sadece modalı kapat
-    console.log('🔍 Modal kapatıldı, mevcut section:', currentSection);
+    console.log('🔍 Modal kapatılıyor...');
+    
+    const modal = document.getElementById('orderDetailsModal');
+    if (modal) {
+        // Animasyon ile kapat
+        modal.style.opacity = '0';
+        modal.style.transform = 'scale(0.95)';
+        
+        setTimeout(() => {
+            if (modal && modal.parentNode) {
+                modal.remove();
+                console.log('🔍 Modal başarıyla kapatıldı');
+            }
+        }, 200);
+    }
+
+    // Event listener'ları temizle
+    document.removeEventListener('keydown', handleModalEscapeKey);
+}
+
+function setupModalEventListeners() {
+    console.log('🔧 Modal event listener\'ları kuruluyor...');
+    
+    const modal = document.getElementById('orderDetailsModal');
+    if (!modal) {
+        console.error('❌ Modal bulunamadı');
+        return;
+    }
+
+    // Overlay tıklama ile kapatma
+    const overlay = modal;
+    overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) {
+            console.log('🔍 Overlay tıklandı, modal kapatılıyor');
+            closeOrderDetailsModal();
+        }
+    });
+
+    // X butonu ile kapatma
+    const closeButton = modal.querySelector('.modal-close');
+    if (closeButton) {
+        closeButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('🔍 X butonu tıklandı, modal kapatılıyor');
+            closeOrderDetailsModal();
+        });
+        
+        // Mobile için touch event
+        closeButton.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('🔍 X butonu touch edildi, modal kapatılıyor');
+            closeOrderDetailsModal();
+        });
+        
+        console.log('✅ X butonu event listener\'ı eklendi');
+    }
+
+    // Kapat butonu ile kapatma
+    const closeFooterBtn = modal.querySelector('.modal-close-btn');
+    if (closeFooterBtn) {
+        closeFooterBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('🔍 Kapat butonu tıklandı, modal kapatılıyor');
+            closeOrderDetailsModal();
+        });
+        
+        // Mobile için touch event
+        closeFooterBtn.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('🔍 Kapat butonu touch edildi, modal kapatılıyor');
+            closeOrderDetailsModal();
+        });
+        
+        console.log('✅ Kapat butonu event listener\'ı eklendi');
+    }
+
+    // İptal butonu
+    const cancelBtn = modal.querySelector('.modal-cancel-btn');
+    if (cancelBtn) {
+        const orderId = cancelBtn.getAttribute('data-order-id');
+        cancelBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('🔍 İptal butonu tıklandı, sipariş:', orderId);
+            cancelOrderFromModal(orderId);
+        });
+        
+        console.log('✅ İptal butonu event listener\'ı eklendi');
+    }
+
+    // ESC tuşu ile kapatma
+    const handleEscapeKey = function(e) {
+        if (e.key === 'Escape') {
+            console.log('🔍 ESC tuşuna basıldı, modal kapatılıyor');
+            closeOrderDetailsModal();
+        }
+    };
+    
+    document.addEventListener('keydown', handleEscapeKey);
+    
+    // Global olarak sakla ki temizleyebilelim
+    window.handleModalEscapeKey = handleEscapeKey;
+
+    console.log('✅ Tüm modal event listener\'ları başarıyla kuruldu');
 }
 
 function cancelOrderFromModal(orderId) {
