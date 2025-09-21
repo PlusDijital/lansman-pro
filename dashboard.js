@@ -111,6 +111,66 @@ function updateActiveNavItem() {
     if (currentSectionNav) {
         currentSectionNav.classList.add('active');
     }
+
+    // Update mobile navigation active state
+    updateMobileNavActiveState();
+}
+
+function setupMobileBottomNavigation() {
+    console.log('📱 Setting up mobile bottom navigation...');
+
+    const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
+    console.log('📱 Found mobile nav items:', mobileNavItems.length);
+
+    mobileNavItems.forEach(item => {
+        // Remove existing listeners
+        item.removeEventListener('click', handleMobileNavClick);
+        
+        // Add click event listener
+        item.addEventListener('click', handleMobileNavClick);
+        
+        // Add touch event for better mobile responsiveness
+        item.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            handleMobileNavClick.call(this, e);
+        });
+        
+        console.log('📱 Mobile nav item listener added:', item.getAttribute('data-section'));
+    });
+
+    console.log('✅ Mobile bottom navigation setup complete');
+}
+
+function handleMobileNavClick(e) {
+    e.preventDefault();
+    const section = this.getAttribute('data-section');
+    console.log('📱 Mobile nav clicked:', section);
+    
+    if (section) {
+        showSection(section);
+        updateMobileNavActiveState();
+        
+        // Update desktop nav as well
+        const desktopNavItem = document.querySelector(`.nav-item[data-section="${section}"]`);
+        if (desktopNavItem) {
+            const allNavItems = document.querySelectorAll('.nav-item');
+            updateActiveNavItem(desktopNavItem, allNavItems);
+        }
+    }
+}
+
+function updateMobileNavActiveState() {
+    const mobileNavItems = document.querySelectorAll('.mobile-nav-item');
+    const currentSectionMobileNav = document.querySelector(`.mobile-nav-item[data-section="${currentSection}"]`);
+
+    // Remove active from all mobile nav items
+    mobileNavItems.forEach(item => item.classList.remove('active'));
+    
+    // Add active to current section
+    if (currentSectionMobileNav) {
+        currentSectionMobileNav.classList.add('active');
+        console.log('📱 Mobile nav active state updated:', currentSection);
+    }
 }
 
 // DOM yüklendiğinde çalış
@@ -135,6 +195,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Setup quick action buttons
     setupQuickActionButtons();
+
+    // Setup mobile bottom navigation
+    setupMobileBottomNavigation();
 
     // Initialize forms
     initializeRatingForm();
@@ -674,6 +737,9 @@ function setupNavigation() {
             });
         }
     });
+
+    // Setup mobile bottom navigation
+    setupMobileBottomNavigation();
 
     console.log('✅ Navigation setup complete');
 }
