@@ -2501,12 +2501,6 @@ async function viewOrderDetails(orderId) {
         } catch (apiError) {
             console.log('📦 API error, falling back to localStorage:', apiError.message);
         }
-        // The following block was added to handle rate limiting specifically for the API call.
-        // If the API call fails due to rate limiting (status 429 is implied here),
-        // it falls back to using localStorage data.
-        else {
-            console.log('⏰ Order details API call rate limited, using localStorage');
-        }
 
 
         // Eğer backend'den alınamazsa localStorage'dan al
