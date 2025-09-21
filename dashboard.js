@@ -963,13 +963,17 @@ async function submitOrder() {
         const productPriceInput = document.getElementById('productPriceInput');
         const productPrice = productPriceInput ? (parseFloat(productPriceInput.value) || 0) : 0;
 
+        console.log('💰 Ürün fiyatı kontrol:', productPrice, 'Input value:', productPriceInput?.value);
+
+        // Ürün fiyatı 0 ise varsayılan değer olarak kabul et (zorunlu değil)
         if (productPrice > 15) {
             showErrorToast('Ürün fiyatı maksimum $15 olabilir', '🚫 Maksimum Fiyat Aşıldı');
             return;
         }
 
-        if (productPrice < 0.01) {
-            showErrorToast('Ürün fiyatı minimum $0.01 olmalıdır', '⚠️ Minimum Fiyat');
+        // Minimum fiyat kontrolünü kaldır - 0 değeri kabul edilebilir
+        if (productPrice < 0) {
+            showErrorToast('Ürün fiyatı negatif olamaz', '⚠️ Geçersiz Fiyat');
             return;
         }
 
@@ -1443,9 +1447,15 @@ function validateProductPrice(input) {
         existingError.remove();
     }
 
-    if (isNaN(value) || value < 0.01) {
-        input.value = 0.01;
-        showWarningToast('Ürün fiyatı minimum $0.01 olmalıdır', '⚠️ Minimum Fiyat');
+    // Allow empty or 0 values
+    if (isNaN(value) || input.value === '') {
+        input.value = '0';
+        return true;
+    }
+
+    if (value < 0) {
+        input.value = '0';
+        showWarningToast('Ürün fiyatı negatif olamaz', '⚠️ Geçersiz Fiyat');
         return false;
     }
 
