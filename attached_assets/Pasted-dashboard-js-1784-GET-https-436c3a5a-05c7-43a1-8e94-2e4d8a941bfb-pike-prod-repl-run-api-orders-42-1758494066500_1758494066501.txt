@@ -1,0 +1,80 @@
+dashboard.js:1784  GET https://436c3a5a-05c7-43a1-8e94-2e4d8a941bfb.pike.prod.repl.run/api/orders 429 (Too Many Requests)
+updateDashboardStats @ dashboard.js:1784
+loadDashboardData @ dashboard.js:1762
+(anonim) @ dashboard.js:208
+dashboard.js:2030  GET https://436c3a5a-05c7-43a1-8e94-2e4d8a941bfb.pike.prod.repl.run/api/orders 429 (Too Many Requests)
+loadOrdersData @ dashboard.js:2030
+(anonim) @ dashboard.js:209
+dashboard.js:1784  GET https://436c3a5a-05c7-43a1-8e94-2e4d8a941bfb.pike.prod.repl.run/api/orders 429 (Too Many Requests)
+updateDashboardStats @ dashboard.js:1784
+(anonim) @ dashboard.js:235
+setTimeout
+(anonim) @ dashboard.js:233
+dashboard.js:528  GET https://436c3a5a-05c7-43a1-8e94-2e4d8a941bfb.pike.prod.repl.run/api/orders 429 (Too Many Requests)
+syncWithAdminPanel @ dashboard.js:528
+(anonim) @ dashboard.js:515
+setInterval
+setupAdminPanelSync @ dashboard.js:514
+(anonim) @ dashboard.js:221
+dashboard.js:528  GET https://436c3a5a-05c7-43a1-8e94-2e4d8a941bfb.pike.prod.repl.run/api/orders 429 (Too Many Requests)
+syncWithAdminPanel @ dashboard.js:528
+(anonim) @ dashboard.js:515
+setInterval
+setupAdminPanelSync @ dashboard.js:514
+(anonim) @ dashboard.js:221
+dashboard.js:528  GET https://436c3a5a-05c7-43a1-8e94-2e4d8a941bfb.pike.prod.repl.run/api/orders 429 (Too Many Requests)
+syncWithAdminPanel @ dashboard.js:528
+(anonim) @ dashboard.js:515
+setInterval
+setupAdminPanelSync @ dashboard.js:514
+(anonim) @ dashboard.js:221
+dashboard.js:528  GET https://436c3a5a-05c7-43a1-8e94-2e4d8a941bfb.pike.prod.repl.run/api/orders 429 (Too Many Requests)
+syncWithAdminPanel @ dashboard.js:528
+(anonim) @ dashboard.js:515
+setInterval
+setupAdminPanelSync @ dashboard.js:514
+(anonim) @ dashboard.js:221
+dashboard.js:2030  GET https://436c3a5a-05c7-43a1-8e94-2e4d8a941bfb.pike.prod.repl.run/api/orders 429 (Too Many Requests)
+loadOrdersData @ dashboard.js:2030
+handleSectionSpecificTasks @ dashboard.js:798
+showSection @ dashboard.js:762
+handleMobileNavClick @ dashboard.js:150
+(anonim) @ dashboard.js:135
+dashboard.js:2030  GET https://436c3a5a-05c7-43a1-8e94-2e4d8a941bfb.pike.prod.repl.run/api/orders 429 (Too Many Requests)
+loadOrdersData @ dashboard.js:2030
+handleSectionSpecificTasks @ dashboard.js:798
+showSection @ dashboard.js:762
+handleMobileNavClick @ dashboard.js:150
+(anonim) @ dashboard.js:135
+dashboard.js:528  GET https://436c3a5a-05c7-43a1-8e94-2e4d8a941bfb.pike.prod.repl.run/api/orders 429 (Too Many Requests)
+syncWithAdminPanel @ dashboard.js:528
+(anonim) @ dashboard.js:515
+setInterval
+setupAdminPanelSync @ dashboard.js:514
+(anonim) @ dashboard.js:221
+dashboard.js:2366  GET https://436c3a5a-05c7-43a1-8e94-2e4d8a941bfb.pike.prod.repl.run/api/admin/orders 429 (Too Many Requests)
+viewOrderDetails @ dashboard.js:2366
+clickHandler @ dashboard.js:2231
+btn.addEventListener.passive @ dashboard.js:2245
+dashboard.js:2366  GET https://436c3a5a-05c7-43a1-8e94-2e4d8a941bfb.pike.prod.repl.run/api/admin/orders 429 (Too Many Requests)
+viewOrderDetails @ dashboard.js:2366
+clickHandler @ dashboard.js:2231
+btn.addEventListener.passive @ dashboard.js:2245
+dashboard.js:528  GET https://436c3a5a-05c7-43a1-8e94-2e4d8a941bfb.pike.prod.repl.run/api/orders 429 (Too Many Requests)
+syncWithAdminPanel @ dashboard.js:528
+(anonim) @ dashboard.js:515
+setInterval
+setupAdminPanelSync @ dashboard.js:514
+(anonim) @ dashboard.js:221
+dashboard.js:528  GET https://436c3a5a-05c7-43a1-8e94-2e4d8a941bfb.pike.prod.repl.run/api/orders 429 (Too Many Requests)
+syncWithAdminPanel @ dashboard.js:528
+(anonim) @ dashboard.js:515
+setInterval
+setupAdminPanelSync @ dashboard.js:514
+(anonim) @ dashboard.js:221
+dashboard.js:528  GET https://436c3a5a-05c7-43a1-8e94-2e4d8a941bfb.pike.prod.repl.run/api/orders 429 (Too Many Requests)
+syncWithAdminPanel @ dashboard.js:528
+(anonim) @ dashboard.js:515
+setInterval
+setupAdminPanelSync @ dashboard.js:514
+(anonim) @ dashboard.js:221
