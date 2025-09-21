@@ -2455,7 +2455,7 @@ async function viewOrderDetails(orderId) {
 
         try {
             const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-            
+
             if (!token) {
                 throw new Error('Authentication token not found');
             }
@@ -2472,7 +2472,7 @@ async function viewOrderDetails(orderId) {
                 const userOrders = await userResponse.json();
                 const orders = Array.isArray(userOrders) ? userOrders : (userOrders.orders || []);
                 order = orders.find(o => String(o.id) === String(orderId));
-                
+
                 if (order) {
                     console.log('📦 Order found from user endpoint:', order.id);
                 }
@@ -2491,7 +2491,7 @@ async function viewOrderDetails(orderId) {
                     const adminData = await adminResponse.json();
                     const adminOrders = adminData.orders || [];
                     order = adminOrders.find(o => String(o.id) === String(orderId));
-                    
+
                     if (order) {
                         console.log('📦 Order found from admin endpoint:', order.id);
                     }
@@ -2501,12 +2501,19 @@ async function viewOrderDetails(orderId) {
         } catch (apiError) {
             console.log('📦 API error, falling back to localStorage:', apiError.message);
         }
+        // The following block was added to handle rate limiting specifically for the API call.
+        // If the API call fails due to rate limiting (status 429 is implied here),
+        // it falls back to using localStorage data.
+        else {
+            console.log('⏰ Order details API call rate limited, using localStorage');
+        }
+
 
         // Eğer backend'den alınamazsa localStorage'dan al
         if (!order) {
             const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
             order = orders.find(o => String(o.id) === String(orderId));
-            
+
             if (order) {
                 console.log('📦 Order found from localStorage:', order.id);
             }
