@@ -520,6 +520,7 @@ function updateActiveLangLink() {
 
 
 // Export functions for global use
+window.LANGUAGES = LANGUAGES;
 window.getCurrentLanguage = getCurrentLanguage;
 window.setLanguage = setLanguage;
 window.getTranslation = getTranslation;
