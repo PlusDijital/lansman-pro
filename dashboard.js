@@ -2086,6 +2086,7 @@ async function loadOrdersData() {
 }
 
 function displayOrders(orders) {
+    console.log('📋 displayOrders called with', orders.length, 'orders');
     let ordersContainer = document.getElementById('orders-list');
 
     // Eğer container yoksa oluştur
@@ -2194,7 +2195,9 @@ function displayOrders(orders) {
     `).join('');
 
     // Mobile ve desktop event listener'ları ekle
+    console.log('📋 Calling setupOrderActionListeners after displaying orders');
     setupOrderActionListeners();
+    console.log('📋 displayOrders completed');
 }
 
 function setupOrderActionListeners() {
