@@ -1,0 +1,35 @@
+languages.js:523 Uncaught SyntaxError: Unexpected token '}'
+dashboard.js:3601 Uncaught ReferenceError: removePhoto is not defined
+    at dashboard.js:3601:22
+dashboard.js:2065 Error loading orders: ReferenceError: handleOrderDetailsTouch is not defined
+    at dashboard.js:2198:47
+    at NodeList.forEach (<anonymous>)
+    at setupOrderActionListeners (dashboard.js:2192:20)
+    at displayOrders (dashboard.js:2182:5)
+    at loadOrdersData (dashboard.js:2062:9)
+loadOrdersData @ dashboard.js:2065
+dashboard.js:2198 Uncaught (in promise) ReferenceError: handleOrderDetailsTouch is not defined
+    at dashboard.js:2198:47
+    at NodeList.forEach (<anonymous>)
+    at setupOrderActionListeners (dashboard.js:2192:20)
+    at displayOrders (dashboard.js:2182:5)
+    at loadOrdersData (dashboard.js:2069:9)
+index.js:85 Refused to load the script 'https://api.onesignal.com/sync/013d2f13-8b84-46ff-af8a-ae18aa82fc8e/web?callback=__jp0' because it violates the following Content Security Policy directive: "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://cdn.onesignal.com". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+e @ index.js:85
+dashboard.js:2065 Error loading orders: ReferenceError: handleOrderDetailsTouch is not defined
+    at dashboard.js:2198:47
+    at NodeList.forEach (<anonymous>)
+    at setupOrderActionListeners (dashboard.js:2192:20)
+    at displayOrders (dashboard.js:2182:5)
+    at loadOrdersData (dashboard.js:2062:9)
+loadOrdersData @ dashboard.js:2065
+dashboard.js:2198 Uncaught (in promise) ReferenceError: handleOrderDetailsTouch is not defined
+    at dashboard.js:2198:47
+    at NodeList.forEach (<anonymous>)
+    at setupOrderActionListeners (dashboard.js:2192:20)
+    at displayOrders (dashboard.js:2182:5)
+    at loadOrdersData (dashboard.js:2069:9)
+dashboard.js:528  GET https://efbb0dc9-17d9-4591-9615-e48d148fd3de-00-1bhqdubjzb8ym.pike.replit.dev/api/orders 502 (Bad Gateway)
+syncWithAdminPanel @ dashboard.js:528
+(anonim) @ dashboard.js:515
