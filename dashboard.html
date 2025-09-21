@@ -59,6 +59,10 @@
                     <i class="fas fa-user"></i>
                     <span>Profil</span>
                 </a>
+                <a href="#commission-calculator" class="nav-item" data-section="commission-calculator">
+                    <i class="fas fa-calculator"></i>
+                    <span>Komisyon Hesapla</span>
+                </a>
                 <a href="#support" class="nav-item" data-section="support">
                     <i class="fas fa-headset"></i>
                     <span>Destek</span>
@@ -681,8 +685,98 @@
                 </div>
             </section>
 
+            <!-- Etsy Commission Calculator Section -->
+            <section id="commission-calculator" class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h2>Etsy Komisyon Hesaplayıcı</h2>
+                        <p class="section-subtitle">Etsy ücretlerini hesaplayın ve kar marjınızı belirleyin</p>
+                    </div>
+                </div>
+
+                <div class="commission-calculator-container">
+                    <div class="calculator-card">
+                        <h3>Ürün Bilgileri</h3>
+                        <div class="calculator-form">
+                            <div class="form-group">
+                                <label class="form-label">Ürün Fiyatı ($)</label>
+                                <input type="number" id="productPrice" class="form-input" placeholder="25.00" step="0.01">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Kargo Ücreti ($)</label>
+                                <input type="number" id="shippingPrice" class="form-input" placeholder="5.00" step="0.01">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Ürün Maliyeti ($)</label>
+                                <input type="number" id="productCost" class="form-input" placeholder="10.00" step="0.01">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Etsy Ads Harcaması ($)</label>
+                                <input type="number" id="adsSpend" class="form-input" placeholder="2.00" step="0.01">
+                            </div>
+
+                            <button type="button" class="btn btn-primary" onclick="calculateCommission()">
+                                <i class="fas fa-calculator"></i>
+                                Hesapla
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="results-card">
+                        <h3>Hesaplama Sonuçları</h3>
+                        <div class="results-grid">
+                            <div class="result-item">
+                                <span class="result-label">Toplam Gelir:</span>
+                                <span class="result-value" id="totalRevenue">$0.00</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Etsy İşlem Ücreti (6.5%):</span>
+                                <span class="result-value" id="transactionFee">$0.00</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Etsy Ödeme İşleme Ücreti (3% + $0.25):</span>
+                                <span class="result-value" id="paymentFee">$0.00</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Etsy Listeleme Ücreti ($0.20):</span>
+                                <span class="result-value" id="listingFee">$0.20</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Toplam Etsy Ücretleri:</span>
+                                <span class="result-value" id="totalEtsyFees">$0.00</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Ürün Maliyeti:</span>
+                                <span class="result-value" id="totalCost">$0.00</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Ads Harcaması:</span>
+                                <span class="result-value" id="totalAds">$0.00</span>
+                            </div>
+                            <div class="result-item profit">
+                                <span class="result-label">Net Kar:</span>
+                                <span class="result-value" id="netProfit">$0.00</span>
+                            </div>
+                            <div class="result-item profit">
+                                <span class="result-label">Kar Marjı:</span>
+                                <span class="result-value" id="profitMargin">0%</span>
+                            </div>
+                        </div>
+
+                        <div class="profit-breakdown">
+                            <h4>Kar Dağılımı</h4>
+                            <div class="profit-chart-container">
+                                <canvas id="profitChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <!-- Support Section -->
-            <section id="support" class="content-section">
                 <div class="section-header">
                     <div>
                         <h2>Destek Merkezi</h2>
@@ -868,6 +962,10 @@
             <a href="#orders" class="mobile-nav-item" data-section="orders">
                 <i class="fas fa-shopping-bag"></i>
                 <span>Siparişler</span>
+            </a>
+            <a href="#commission-calculator" class="mobile-nav-item" data-section="commission-calculator">
+                <i class="fas fa-calculator"></i>
+                <span>Komisyon</span>
             </a>
             <a href="#support" class="mobile-nav-item" data-section="support">
                 <i class="fas fa-headset"></i>

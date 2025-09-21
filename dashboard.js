@@ -139,6 +139,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize forms
     initializeRatingForm();
 
+    // Initialize Commission Calculator
+    initializeCommissionCalculator();
+
     // Load initial data - force reload from backend/localStorage
     loadDashboardData();
     loadOrdersData();
@@ -3359,7 +3362,7 @@ window.showInfoToast = showInfoToast;
 window.showLoadingToast = showLoadingToast;
 
 // Test fonksiyonu - Admin panel senkronizasyonunu test etmek için
-function testAdminNotification() {
+function testPushNotification() {
     console.log('🧪 Admin bildirim testi başlatılıyor...');
 
     // Test bildirimi
@@ -3379,7 +3382,250 @@ function testAdminNotification() {
     }, 1000);
 }
 
-// Global erişim için test fonksiyonunu export et
-window.testAdminNotification = testAdminNotification;
 
-console.log('✅ Dashboard.js loaded with admin panel sync and all button functions');
+// Commission Calculator Functions
+function initializeCommissionCalculator() {
+    console.log('📊 Komisyon hesaplayıcı başlatılıyor...');
+
+    // Input event listeners ekle
+    const inputs = ['productPrice', 'shippingPrice', 'productCost', 'adsSpend'];
+    inputs.forEach(inputId => {
+        const input = document.getElementById(inputId);
+        if (input) {
+            input.addEventListener('input', calculateCommission);
+            input.addEventListener('change', calculateCommission);
+        }
+    });
+
+    // İlk hesaplamayı yap
+    calculateCommission();
+
+    console.log('✅ Komisyon hesaplayıcı başlatıldı');
+}
+
+function calculateCommission() {
+    try {
+        // Input değerlerini al
+        const productPrice = parseFloat(document.getElementById('productPrice')?.value || 0);
+        const shippingPrice = parseFloat(document.getElementById('shippingPrice')?.value || 0);
+        const productCost = parseFloat(document.getElementById('productCost')?.value || 0);
+        const adsSpend = parseFloat(document.getElementById('adsSpend')?.value || 0);
+
+        // Toplam gelir
+        const totalRevenue = productPrice + shippingPrice;
+
+        // Etsy ücretleri
+        const transactionFee = totalRevenue * 0.065; // %6.5 işlem ücreti
+        const paymentFee = (totalRevenue * 0.03) + 0.25; // %3 + $0.25 ödeme işleme ücreti
+        const listingFee = 0.20; // Listeleme ücreti
+
+        const totalEtsyFees = transactionFee + paymentFee + listingFee;
+
+        // Net kar hesaplama
+        const totalCosts = productCost + adsSpend + totalEtsyFees;
+        const netProfit = totalRevenue - totalCosts;
+
+        // Kar marjı
+        const profitMargin = totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0;
+
+        // Sonuçları güncelle
+        updateCalculationResults({
+            totalRevenue,
+            transactionFee,
+            paymentFee,
+            listingFee,
+            totalEtsyFees,
+            productCost,
+            adsSpend,
+            netProfit,
+            profitMargin
+        });
+
+        // Chart'ı güncelle
+        updateProfitChart({
+            netProfit,
+            transactionFee,
+            paymentFee,
+            listingFee,
+            productCost,
+            adsSpend
+        });
+
+    } catch (error) {
+        console.error('❌ Komisyon hesaplama hatası:', error);
+    }
+}
+
+function updateCalculationResults(results) {
+    // Result elementlerini güncelle
+    const updates = [
+        { id: 'totalRevenue', value: `$${results.totalRevenue.toFixed(2)}` },
+        { id: 'transactionFee', value: `$${results.transactionFee.toFixed(2)}` },
+        { id: 'paymentFee', value: `$${results.paymentFee.toFixed(2)}` },
+        { id: 'listingFee', value: `$${results.listingFee.toFixed(2)}` },
+        { id: 'totalEtsyFees', value: `$${results.totalEtsyFees.toFixed(2)}` },
+        { id: 'totalCost', value: `$${results.productCost.toFixed(2)}` },
+        { id: 'totalAds', value: `$${results.adsSpend.toFixed(2)}` },
+        { id: 'netProfit', value: `$${results.netProfit.toFixed(2)}` },
+        { id: 'profitMargin', value: `${results.profitMargin.toFixed(1)}%` }
+    ];
+
+    updates.forEach(update => {
+        const element = document.getElementById(update.id);
+        if (element) {
+            element.textContent = update.value;
+
+            // Kar/zarar durumuna göre renk ayarla
+            if (update.id === 'netProfit') {
+                if (results.netProfit >= 0) {
+                    element.style.color = '#00d4aa';
+                } else {
+                    element.style.color = '#dc3545';
+                }
+            }
+
+            if (update.id === 'profitMargin') {
+                if (results.profitMargin >= 0) {
+                    element.style.color = '#00d4aa';
+                } else {
+                    element.style.color = '#dc3545';
+                }
+            }
+        }
+    });
+}
+
+let profitChart = null;
+
+function updateProfitChart(data) {
+    const canvas = document.getElementById('profitChart');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+
+    // Mevcut chart'ı temizle
+    if (profitChart) {
+        profitChart.destroy();
+    }
+
+    // Chart.js kullanılabilir mi kontrol et
+    if (typeof Chart === 'undefined') {
+        // Chart.js yoksa basit text göster
+        canvas.style.display = 'none';
+        const container = canvas.parentElement;
+        let textDisplay = container.querySelector('.profit-text-display');
+        if (!textDisplay) {
+            textDisplay = document.createElement('div');
+            textDisplay.className = 'profit-text-display';
+            textDisplay.style.cssText = `
+                color: #ffffff;
+                text-align: center;
+                padding: 2rem;
+                background: rgba(51, 51, 68, 0.3);
+                border-radius: 8px;
+            `;
+            container.appendChild(textDisplay);
+        }
+
+        const profitText = data.netProfit >= 0 ? 'Karlı' : 'Zararlı';
+        const profitColor = data.netProfit >= 0 ? '#00d4aa' : '#dc3545';
+
+        textDisplay.innerHTML = `
+            <div style="font-size: 1.5rem; color: ${profitColor}; margin-bottom: 0.5rem;">
+                ${profitText}
+            </div>
+            <div style="font-size: 1.2rem; color: #ffffff;">
+                Net Kar: $${data.netProfit.toFixed(2)}
+            </div>
+        `;
+        return;
+    }
+
+    // Chart verilerini hazırla
+    const chartData = [];
+    const chartLabels = [];
+    const chartColors = [];
+
+    if (data.netProfit > 0) {
+        chartData.push(data.netProfit);
+        chartLabels.push('Net Kar');
+        chartColors.push('#00d4aa');
+    }
+
+    if (data.transactionFee > 0) {
+        chartData.push(data.transactionFee);
+        chartLabels.push('İşlem Ücreti');
+        chartColors.push('#ffc107');
+    }
+
+    if (data.paymentFee > 0) {
+        chartData.push(data.paymentFee);
+        chartLabels.push('Ödeme Ücreti');
+        chartColors.push('#fd7e14');
+    }
+
+    if (data.listingFee > 0) {
+        chartData.push(data.listingFee);
+        chartLabels.push('Listeleme Ücreti');
+        chartColors.push('#6f42c1');
+    }
+
+    if (data.productCost > 0) {
+        chartData.push(data.productCost);
+        chartLabels.push('Ürün Maliyeti');
+        chartColors.push('#dc3545');
+    }
+
+    if (data.adsSpend > 0) {
+        chartData.push(data.adsSpend);
+        chartLabels.push('Ads Harcaması');
+        chartColors.push('#e83e8c');
+    }
+
+    // Chart oluştur
+    try {
+        profitChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    data: chartData,
+                    backgroundColor: chartColors,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#a0a0a0',
+                            padding: 15,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': $' + context.parsed.toFixed(2);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    } catch (error) {
+        console.error('❌ Chart oluşturma hatası:', error);
+    }
+}
+
+// Global fonksiyon
+window.calculateCommission = calculateCommission;
+window.initializeCommissionCalculator = initializeCommissionCalculator;
+window.testPushNotification = testPushNotification;
+
+console.log('✅ Dashboard.js loaded with admin panel sync and commission calculator');
