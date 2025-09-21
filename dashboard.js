@@ -2381,9 +2381,10 @@ function handleOrderCancelTouch(e) {
     cancelOrder(orderId);
 }
 
-// Basitleştirilmiş event handler'lar (artık kullanılmıyor, setupOrderActionListeners'ta inline tanımlandı)
+// Event handlers for order details
 function handleOrderDetailsClick(e) {
     e.preventDefault();
+    e.stopPropagation();
     const orderId = this.getAttribute('data-order-id');
     console.log('📱 Details button clicked for order:', orderId);
 
@@ -2394,6 +2395,7 @@ function handleOrderDetailsClick(e) {
 
 function handleOrderDetailsTouch(e) {
     e.preventDefault();
+    e.stopPropagation();
     const orderId = this.getAttribute('data-order-id');
     console.log('📱 Details button touched for order:', orderId);
 
@@ -2441,46 +2443,77 @@ function normalizeOrderData(order) {
 async function viewOrderDetails(orderId) {
     console.log('📋 Viewing order details for:', orderId);
 
+    if (!orderId) {
+        console.error('❌ Order ID is required');
+        showErrorToast('Sipariş ID bulunamadı', '❌ Hata');
+        return;
+    }
+
     try {
         // Backend'den güncel sipariş bilgilerini al
         let order = null;
 
         try {
             const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+            
+            if (!token) {
+                throw new Error('Authentication token not found');
+            }
 
-            // Backend'den tüm siparişleri al (comment_details ile birlikte)
-            const response = await fetch(`/api/admin/orders`, {
+            // Try to get orders from user endpoint first
+            const userResponse = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
                 headers: {
-                    'Authorization': `Bearer ${token}`
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
                 }
             });
 
-            if (response.ok) {
-                const data = await response.json();
-                const orders = data.orders || [];
-                order = orders.find(o => o.id == orderId);
-
+            if (userResponse.ok) {
+                const userOrders = await userResponse.json();
+                const orders = Array.isArray(userOrders) ? userOrders : (userOrders.orders || []);
+                order = orders.find(o => String(o.id) === String(orderId));
+                
                 if (order) {
-                    console.log('📦 Order data from backend with comment_details:', {
-                        id: order.id,
-                        comment_count: order.comment_count,
-                        comment_details: order.comment_details,
-                        comment_details_length: order.comment_details?.length || 0
-                    });
+                    console.log('📦 Order found from user endpoint:', order.id);
                 }
             }
+
+            // If not found, try admin endpoint as fallback
+            if (!order) {
+                const adminResponse = await fetch(`/api/admin/orders`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (adminResponse.ok) {
+                    const adminData = await adminResponse.json();
+                    const adminOrders = adminData.orders || [];
+                    order = adminOrders.find(o => String(o.id) === String(orderId));
+                    
+                    if (order) {
+                        console.log('📦 Order found from admin endpoint:', order.id);
+                    }
+                }
+            }
+
         } catch (apiError) {
-            console.log('📦 Backend error, falling back to localStorage');
+            console.log('📦 API error, falling back to localStorage:', apiError.message);
         }
 
         // Eğer backend'den alınamazsa localStorage'dan al
         if (!order) {
             const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-            order = orders.find(o => o.id == orderId);
-            console.log('📦 Order data from localStorage:', order);
+            order = orders.find(o => String(o.id) === String(orderId));
+            
+            if (order) {
+                console.log('📦 Order found from localStorage:', order.id);
+            }
         }
 
         if (!order) {
+            console.error('❌ Order not found:', orderId);
             showErrorToast('Sipariş bulunamadı. Sayfa yenilenerek tekrar deneyin.', '🔍 Sipariş Bulunamadı');
             return;
         }
@@ -3823,6 +3856,12 @@ window.showErrorToast = showErrorToast;
 window.showWarningToast = showWarningToast;
 window.showInfoToast = showInfoToast;
 window.showLoadingToast = showLoadingToast;
+window.viewOrderDetails = viewOrderDetails;
+window.closeOrderDetailsModal = closeOrderDetailsModal;
+window.cancelOrder = cancelOrder;
+window.cancelOrderFromModal = cancelOrderFromModal;
+window.handleOrderDetailsClick = handleOrderDetailsClick;
+window.handleOrderDetailsTouch = handleOrderDetailsTouch;
 // Test push notification function
 function testPushNotification() {
     console.log('🔔 Testing push notification...');
