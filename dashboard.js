@@ -2294,7 +2294,9 @@ function setupOrderActionListeners() {
     setTimeout(() => {
         // Detaylar butonları için event listener'lar
         const detailsButtons = document.querySelectorAll('.order-details-btn');
+        console.log('📱 ===== SETTING UP DETAILS BUTTONS =====');
         console.log('📱 Found details buttons:', detailsButtons.length);
+        console.log('📱 Button elements:', detailsButtons);
 
         detailsButtons.forEach((btn, index) => {
             try {
@@ -2320,7 +2322,10 @@ function setupOrderActionListeners() {
                     try {
                         e.preventDefault();
                         e.stopPropagation();
+                        console.log('🔍 ===== DETAILS BUTTON CLICKED =====');
                         console.log('🔍 Details button clicked for order:', orderId);
+                        console.log('🔍 Event type:', e.type);
+                        console.log('🔍 Button element:', e.target);
                         
                         // Validate orderId again before calling
                         if (!orderId || orderId === 'undefined' || orderId === 'null') {
@@ -2336,6 +2341,7 @@ function setupOrderActionListeners() {
                         }, 150);
 
                         // Call the function with additional error handling
+                        console.log('🔍 About to call viewOrderDetails with:', orderId);
                         viewOrderDetails(orderId);
                         console.log('✅ viewOrderDetails called successfully for:', orderId);
                     } catch (error) {
