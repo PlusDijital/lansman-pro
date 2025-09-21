@@ -3469,6 +3469,173 @@ window.showErrorToast = showErrorToast;
 window.showWarningToast = showWarningToast;
 window.showInfoToast = showInfoToast;
 window.showLoadingToast = showLoadingToast;
+// Commission Calculator Functions
+function initializeCommissionCalculator() {
+    console.log('🧮 Commission calculator initializing...');
+    
+    // Input event listeners for real-time calculation
+    const inputs = ['productPrice', 'shippingPrice', 'productCost', 'adsSpend'];
+    
+    inputs.forEach(inputId => {
+        const input = document.getElementById(inputId);
+        if (input) {
+            input.addEventListener('input', function() {
+                // Auto-calculate if all required fields have values
+                const productPrice = parseFloat(document.getElementById('productPrice')?.value || 0);
+                if (productPrice > 0) {
+                    calculateCommission();
+                }
+            });
+        }
+    });
+    
+    console.log('✅ Commission calculator initialized');
+}
+
+function calculateCommission() {
+    console.log('🧮 Calculating commission...');
+    
+    try {
+        // Get input values
+        const productPrice = parseFloat(document.getElementById('productPrice')?.value || 0);
+        const shippingPrice = parseFloat(document.getElementById('shippingPrice')?.value || 0);
+        const productCost = parseFloat(document.getElementById('productCost')?.value || 0);
+        const adsSpend = parseFloat(document.getElementById('adsSpend')?.value || 0);
+        
+        // Validation
+        if (productPrice <= 0) {
+            showWarningToast('Ürün fiyatı girilmesi gerekli', '⚠️ Eksik Bilgi');
+            return;
+        }
+        
+        // Calculate total revenue
+        const totalRevenue = productPrice + shippingPrice;
+        
+        // Calculate Etsy fees
+        const transactionFee = totalRevenue * 0.065; // 6.5%
+        const paymentFee = (totalRevenue * 0.03) + 0.25; // 3% + $0.25
+        const listingFee = 0.20; // $0.20
+        
+        const totalEtsyFees = transactionFee + paymentFee + listingFee;
+        
+        // Calculate net profit
+        const netProfit = totalRevenue - totalEtsyFees - productCost - adsSpend;
+        
+        // Calculate profit margin
+        const profitMargin = totalRevenue > 0 ? (netProfit / totalRevenue) * 100 : 0;
+        
+        // Update display
+        document.getElementById('totalRevenue').textContent = `$${totalRevenue.toFixed(2)}`;
+        document.getElementById('transactionFee').textContent = `$${transactionFee.toFixed(2)}`;
+        document.getElementById('paymentFee').textContent = `$${paymentFee.toFixed(2)}`;
+        document.getElementById('listingFee').textContent = `$${listingFee.toFixed(2)}`;
+        document.getElementById('totalEtsyFees').textContent = `$${totalEtsyFees.toFixed(2)}`;
+        document.getElementById('totalCost').textContent = `$${productCost.toFixed(2)}`;
+        document.getElementById('totalAds').textContent = `$${adsSpend.toFixed(2)}`;
+        document.getElementById('netProfit').textContent = `$${netProfit.toFixed(2)}`;
+        document.getElementById('profitMargin').textContent = `${profitMargin.toFixed(1)}%`;
+        
+        // Update profit display color
+        const netProfitElement = document.getElementById('netProfit');
+        const profitMarginElement = document.getElementById('profitMargin');
+        
+        if (netProfit > 0) {
+            netProfitElement.style.color = '#28a745';
+            profitMarginElement.style.color = '#28a745';
+        } else if (netProfit < 0) {
+            netProfitElement.style.color = '#dc3545';
+            profitMarginElement.style.color = '#dc3545';
+        } else {
+            netProfitElement.style.color = '#6c757d';
+            profitMarginElement.style.color = '#6c757d';
+        }
+        
+        // Update profit chart
+        updateProfitChart(totalRevenue, totalEtsyFees, productCost, adsSpend, netProfit);
+        
+        showSuccessToast('Komisyon hesaplaması tamamlandı', '🧮 Hesaplama Başarılı');
+        
+        console.log('✅ Commission calculation completed:', {
+            revenue: totalRevenue,
+            fees: totalEtsyFees,
+            profit: netProfit,
+            margin: profitMargin + '%'
+        });
+        
+    } catch (error) {
+        console.error('❌ Commission calculation error:', error);
+        showErrorToast('Hesaplama sırasında hata oluştu', '❌ Hesaplama Hatası');
+    }
+}
+
+function updateProfitChart(revenue, fees, cost, ads, profit) {
+    const canvas = document.getElementById('profitChart');
+    if (!canvas || typeof Chart === 'undefined') {
+        console.log('⚠️ Chart canvas or Chart.js not available');
+        return;
+    }
+    
+    try {
+        // Destroy existing chart if exists
+        if (window.profitChartInstance) {
+            window.profitChartInstance.destroy();
+        }
+        
+        const ctx = canvas.getContext('2d');
+        
+        const data = {
+            labels: ['Gelir', 'Etsy Ücretleri', 'Ürün Maliyeti', 'Reklam', 'Net Kar'],
+            datasets: [{
+                data: [revenue, fees, cost, ads, Math.max(0, profit)],
+                backgroundColor: [
+                    '#28a745',  // Revenue - Green
+                    '#dc3545',  // Fees - Red
+                    '#ffc107',  // Cost - Yellow
+                    '#17a2b8',  // Ads - Blue
+                    profit > 0 ? '#00d4aa' : '#6c757d'  // Profit - Primary or Gray
+                ],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        };
+        
+        window.profitChartInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: data,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#ffffff',
+                            font: {
+                                size: 12
+                            },
+                            padding: 15
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed || 0;
+                                return `${label}: $${value.toFixed(2)}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        console.log('📊 Profit chart updated successfully');
+        
+    } catch (chartError) {
+        console.error('❌ Chart update error:', chartError);
+    }
+}
+
 window.calculateCommission = calculateCommission;
 window.initializeCommissionCalculator = initializeCommissionCalculator;
 window.testPushNotification = testPushNotification;
