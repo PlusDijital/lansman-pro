@@ -2190,11 +2190,19 @@ function setupOrderActionListeners() {
     detailsButtons.forEach(btn => {
         // Remove existing listeners
         btn.removeEventListener('click', handleOrderDetailsClick);
+        btn.removeEventListener('touchstart', handleOrderDetailsTouch);
         btn.removeEventListener('touchend', handleOrderDetailsTouch);
 
-        // Add new listeners
-        btn.addEventListener('click', handleOrderDetailsClick);
-        btn.addEventListener('touchend', handleOrderDetailsTouch);
+        // Add new listeners with better mobile support
+        btn.addEventListener('click', handleOrderDetailsClick, { passive: false });
+        btn.addEventListener('touchstart', handleOrderDetailsTouch, { passive: false });
+        btn.addEventListener('touchend', handleOrderDetailsTouch, { passive: false });
+        
+        // Mobil için ek CSS ve attributes
+        btn.style.cursor = 'pointer';
+        btn.style.touchAction = 'manipulation';
+        btn.style.userSelect = 'none';
+        btn.style.webkitTapHighlightColor = 'transparent';
         
         console.log('📱 Details button listener added for order:', btn.getAttribute('data-order-id'));
     });
@@ -2204,11 +2212,19 @@ function setupOrderActionListeners() {
     cancelButtons.forEach(btn => {
         // Remove existing listeners
         btn.removeEventListener('click', handleOrderCancelClick);
+        btn.removeEventListener('touchstart', handleOrderCancelTouch);
         btn.removeEventListener('touchend', handleOrderCancelTouch);
 
-        // Add new listeners
-        btn.addEventListener('click', handleOrderCancelClick);
-        btn.addEventListener('touchend', handleOrderCancelTouch);
+        // Add new listeners with better mobile support
+        btn.addEventListener('click', handleOrderCancelClick, { passive: false });
+        btn.addEventListener('touchstart', handleOrderCancelTouch, { passive: false });
+        btn.addEventListener('touchend', handleOrderCancelTouch, { passive: false });
+        
+        // Mobil için ek CSS ve attributes
+        btn.style.cursor = 'pointer';
+        btn.style.touchAction = 'manipulation';
+        btn.style.userSelect = 'none';
+        btn.style.webkitTapHighlightColor = 'transparent';
         
         console.log('📱 Cancel button listener added for order:', btn.getAttribute('data-order-id'));
     });
@@ -2225,9 +2241,23 @@ function handleOrderDetailsClick(e) {
 function handleOrderDetailsTouch(e) {
     e.preventDefault();
     e.stopPropagation();
+    
     const orderId = this.getAttribute('data-order-id');
-    console.log('📱 Details button touched for order:', orderId);
-    viewOrderDetails(orderId);
+    console.log('📱 Details button touched for order:', orderId, 'Event type:', e.type);
+    
+    // Sadece touchend eventinde action al, touchstart'ta sadece feedback ver
+    if (e.type === 'touchend') {
+        // Visual feedback
+        this.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+            this.style.transform = 'scale(1)';
+        }, 150);
+        
+        viewOrderDetails(orderId);
+    } else if (e.type === 'touchstart') {
+        // Touch start feedback
+        this.style.transform = 'scale(0.98)';
+    }
 }
 
 function handleOrderCancelClick(e) {
@@ -2241,9 +2271,23 @@ function handleOrderCancelClick(e) {
 function handleOrderCancelTouch(e) {
     e.preventDefault();
     e.stopPropagation();
+    
     const orderId = this.getAttribute('data-order-id');
-    console.log('📱 Cancel button touched for order:', orderId);
-    cancelOrder(orderId);
+    console.log('📱 Cancel button touched for order:', orderId, 'Event type:', e.type);
+    
+    // Sadece touchend eventinde action al
+    if (e.type === 'touchend') {
+        // Visual feedback
+        this.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+            this.style.transform = 'scale(1)';
+        }, 150);
+        
+        cancelOrder(orderId);
+    } else if (e.type === 'touchstart') {
+        // Touch start feedback
+        this.style.transform = 'scale(0.98)';
+    }
 }
 
 async function viewOrderDetails(orderId) {
