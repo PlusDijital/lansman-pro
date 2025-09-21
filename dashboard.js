@@ -2433,10 +2433,15 @@ function handleChatKeyPress(event) {
 
 // Support related functions
 function openNewTicket() {
+    console.log('🎫 Yeni ticket oluşturma modalı açılıyor...');
+    
     const modal = document.getElementById('supportModal');
     if (modal) {
         modal.style.display = 'flex';
         console.log('📝 Support modal açıldı');
+        
+        // Form'u temizle
+        clearSupportForm();
     } else {
         console.error('❌ Support modal bulunamadı');
         showErrorToast('Destek formu yüklenemedi. Sayfayı yenileyin.', '❌ Modal Hatası');
