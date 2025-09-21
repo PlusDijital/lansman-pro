@@ -2618,13 +2618,13 @@ async function viewOrderDetails(orderId) {
             <div class="order-details-modal-overlay" id="orderDetailsModal" onclick="closeOrderDetailsModal(event)">
                 <div class="order-details-modal" onclick="event.stopPropagation()">
                     <div class="modal-header">
-                        <h3>📦 Sipariş Detayları - #${normalizedOrder.id}</h3>
-                        <button class="modal-close" onclick="closeOrderDetailsModal()">
+                        <h3><i class="fas fa-box"></i> Sipariş Detayları - #${normalizedOrder.id}</h3>
+                        <button class="modal-close" onclick="closeOrderDetailsModal()" title="Kapat">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
 
-                    <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                    <div class="modal-body" style="max-height: calc(90vh - 140px); overflow-y: auto; overflow-x: hidden;"
                         <!-- Sipariş Bilgileri -->
                         <h4>📋 Genel Bilgiler</h4>
                         <div class="info-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
@@ -2758,7 +2758,7 @@ async function viewOrderDetails(orderId) {
                     </div>
 
                     <div class="modal-footer">
-                        <button class="btn btn-outline" onclick="closeOrderDetailsModal()" style="touch-action: manipulation; -webkit-tap-highlight-color: transparent;">
+                        <button class="btn btn-outline" onclick="closeOrderDetailsModal()" style="touch-action: manipulation; -webkit-tap-highlight-color: transparent; min-width: 120px;">
                             <i class="fas fa-times"></i>
                             Kapat
                         </button>
