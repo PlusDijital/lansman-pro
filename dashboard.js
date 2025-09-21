@@ -2618,13 +2618,13 @@ async function viewOrderDetails(orderId) {
             <div class="order-details-modal-overlay" id="orderDetailsModal" onclick="closeOrderDetailsModal(event)">
                 <div class="order-details-modal" onclick="event.stopPropagation()">
                     <div class="modal-header">
-                        <h3><i class="fas fa-box"></i> Sipariş Detayları - #${normalizedOrder.id}</h3>
-                        <button class="modal-close" onclick="closeOrderDetailsModal()" title="Kapat">
+                        <h3>📦 Sipariş Detayları - #${normalizedOrder.id}</h3>
+                        <button class="modal-close" onclick="closeOrderDetailsModal()">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
 
-                    <div class="modal-body" style="max-height: calc(90vh - 140px); overflow-y: auto; overflow-x: hidden;"
+                    <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
                         <!-- Sipariş Bilgileri -->
                         <h4>📋 Genel Bilgiler</h4>
                         <div class="info-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
@@ -2758,7 +2758,7 @@ async function viewOrderDetails(orderId) {
                     </div>
 
                     <div class="modal-footer">
-                        <button class="btn btn-outline" onclick="closeOrderDetailsModal()" style="touch-action: manipulation; -webkit-tap-highlight-color: transparent; min-width: 120px;">
+                        <button class="btn btn-outline" onclick="closeOrderDetailsModal()" style="touch-action: manipulation; -webkit-tap-highlight-color: transparent;">
                             <i class="fas fa-times"></i>
                             Kapat
                         </button>
@@ -2775,6 +2775,11 @@ async function viewOrderDetails(orderId) {
 
         // Modal'ı sayfaya ekle
         document.body.insertAdjacentHTML('beforeend', modalHTML);
+        
+        // Modal konumunu düzelt
+        setTimeout(() => {
+            positionOrderDetailsModal();
+        }, 100);
 
     } catch (error) {
         console.error('❌ Error viewing order details:', error);
@@ -3452,6 +3457,26 @@ function showLoadingToast(message, title = null) {
 function createAlertContainer() {
     // Fallback for backward compatibility
     return createToastContainer();
+}
+
+// Order Details Modal'ı en üste konumlandır
+function positionOrderDetailsModal() {
+    const modal = document.getElementById('orderDetailsModal');
+    if (modal) {
+        modal.style.position = 'fixed';
+        modal.style.top = '0';
+        modal.style.left = '0';
+        modal.style.right = '0';
+        modal.style.bottom = '0';
+        modal.style.zIndex = '999999';
+        modal.style.overflow = 'auto';
+        
+        const modalContent = modal.querySelector('.order-details-modal');
+        if (modalContent) {
+            modalContent.style.marginTop = '2rem';
+            modalContent.style.marginBottom = '2rem';
+        }
+    }
 }
 
 function getCommentDetailsHTML(order) {

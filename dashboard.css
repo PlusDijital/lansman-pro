@@ -2277,30 +2277,30 @@ td {
     left: 0 !important;
     right: 0 !important;
     bottom: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
     background: rgba(0, 0, 0, 0.85) !important;
-    z-index: 99999 !important;
+    z-index: 999999 !important;
     display: flex !important;
-    align-items: center !important;
+    align-items: flex-start !important;
     justify-content: center !important;
-    overflow: auto !important;
-    padding: 20px !important;
-    box-sizing: border-box !important;
+    padding: 1rem !important;
+    overflow-y: auto !important;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
 }
 
 .order-details-modal {
-    background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%) !important;
-    border: 1px solid rgba(51, 51, 68, 0.4) !important;
-    border-radius: 16px !important;
-    width: 90% !important;
-    max-width: 800px !important;
-    max-height: 90vh !important;
-    overflow-y: auto !important;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5) !important;
-    position: relative !important;
-    z-index: 100000 !important;
-    margin: auto !important;
+    background: linear-gradient(135deg, #1a1b2e 0%, #252640 100%);
+    border: 1px solid rgba(51, 51, 68, 0.4);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 800px;
+    max-height: 90vh;
+    margin: 2rem auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    transform: scale(0.9);
+    animation: modalSlideIn 0.4s ease forwards;
+    position: relative;
 }
 
 .modal-content {
@@ -3048,18 +3048,18 @@ td {
         border: none !important;
         outline: none !important;
     }
-    
+
     .ticket-create-btn:active,
     .header-ticket-btn:active {
         transform: scale(0.98) !important;
         background-color: var(--primary-hover) !important;
     }
-    
+
     .empty-tickets {
         padding: 2rem 1rem !important;
         text-align: center !important;
     }
-    
+
     .empty-tickets .btn {
         width: 100% !important;
         max-width: 300px !important;
@@ -3500,22 +3500,6 @@ td {
 .quick-support-card p {
     color: var(--text-secondary);
     margin-bottom: 1rem;
-}
-
-.status-badge {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    padding: 0.25rem 0.5rem;
-    border-radius: 12px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    text-transform: uppercase;
-}
-
-.status-badge.active {
-    background: rgba(40, 167, 69, 0.2);
-    color: #28a745;
 }
 
 /* Animations */
@@ -4321,7 +4305,7 @@ td {
     .results-card {
         padding: 1.5rem;
     }
-    
+
     .profit-chart-container {
         height: 200px;
     }
