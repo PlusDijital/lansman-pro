@@ -2054,7 +2054,33 @@ async function loadOrdersData() {
         console.error('Error loading orders:', error);
 
         // Fallback: localStorage'dan yükle
-        const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        let orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        
+        // Eğer hiç sipariş yoksa test siparişi ekle
+        if (orders.length === 0) {
+            console.log('🔧 Test siparişi oluşturuluyor...');
+            const testOrder = {
+                id: 'test-order-1',
+                platform: 'etsy',
+                productUrl: 'https://etsy.com/test-product',
+                commentCount: 5,
+                totalPrice: 46.25,
+                status: 'pending',
+                progress: 25,
+                createdAt: new Date().toISOString(),
+                delivery: '3days',
+                shippingStatus: 'not_started',
+                estimatedCompletion: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
+                comments: [
+                    { id: 1, text: 'Harika bir ürün!', rating: 5, status: 'pending' },
+                    { id: 2, text: 'Çok memnun kaldım', rating: 5, status: 'pending' }
+                ]
+            };
+            orders = [testOrder];
+            localStorage.setItem('userOrders', JSON.stringify(orders));
+            console.log('✅ Test siparişi eklendi');
+        }
+        
         displayOrders(orders);
     }
 }
@@ -2181,6 +2207,11 @@ function setupOrderActionListeners() {
     detailsButtons.forEach(btn => {
         const orderId = btn.getAttribute('data-order-id');
         console.log('📱 Setting up button for order:', orderId);
+        
+        if (!orderId) {
+            console.error('❌ Order ID not found on button');
+            return;
+        }
 
         // Remove all existing listeners
         btn.removeEventListener('click', handleOrderDetailsClick);
@@ -2192,7 +2223,12 @@ function setupOrderActionListeners() {
             e.preventDefault();
             e.stopPropagation();
             console.log('📱 Details button clicked for order:', orderId);
-            viewOrderDetails(orderId);
+            console.log('📱 Calling viewOrderDetails with orderId:', orderId);
+            try {
+                viewOrderDetails(orderId);
+            } catch (error) {
+                console.error('❌ Error calling viewOrderDetails:', error);
+            }
         };
 
         // Add click event listener
