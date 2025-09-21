@@ -2126,18 +2126,42 @@ async function loadOrdersData() {
             const testOrder = {
                 id: 'test-order-1',
                 platform: 'etsy',
-                productUrl: 'https://etsy.com/test-product',
-                commentCount: 5,
-                totalPrice: 46.25,
+                product_url: 'https://etsy.com/test-product',
+                comment_count: 5,
+                total_price: 46.25,
                 status: 'pending',
                 progress: 25,
-                createdAt: new Date().toISOString(),
-                delivery: '3days',
+                created_at: new Date().toISOString(),
+                delivery_option: '3days',
                 shippingStatus: 'not_started',
                 estimatedCompletion: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
-                comments: [
-                    { id: 1, text: 'Harika bir ürün!', rating: 5, status: 'pending' },
-                    { id: 2, text: 'Çok memnun kaldım', rating: 5, status: 'pending' }
+                custom_comment: 'Test özel yorumu - Bu ürün çok kaliteli',
+                keywords: 'kalite, hızlı, güvenilir',
+                comment_details: [
+                    { 
+                        id: 1, 
+                        comment: 'Harika bir ürün! Kalitesi gerçekten çok iyi, herkese tavsiye ederim.', 
+                        rating: 5, 
+                        status: 'completed',
+                        author: 'Mehmet K.',
+                        created_at: new Date().toISOString()
+                    },
+                    { 
+                        id: 2, 
+                        comment: 'Çok memnun kaldım. Teslimat da çok hızlıydı, paketleme özenli.', 
+                        rating: 5, 
+                        status: 'completed',
+                        author: 'Ayşe Y.',
+                        created_at: new Date().toISOString()
+                    },
+                    { 
+                        id: 3, 
+                        comment: 'Fiyat performans açısından mükemmel. Kesinlikle tekrar alırım.', 
+                        rating: 5, 
+                        status: 'pending',
+                        author: 'Ali S.',
+                        created_at: new Date().toISOString()
+                    }
                 ]
             };
             orders = [testOrder];
@@ -2487,7 +2511,7 @@ function normalizeOrderData(order) {
         product_url: order.product_url || order.productUrl || null,
         custom_comment: order.custom_comment || order.customComment || null,
         keywords: order.keywords || null,
-        comment_details: order.comment_details || [],
+        comment_details: order.comment_details || order.comments || [],
         orderNumber: order.orderNumber,
         trackingNumber: order.trackingNumber,
         shippingStatus: order.shippingStatus,
@@ -2584,6 +2608,10 @@ async function viewOrderDetails(orderId) {
         }
 
         const normalizedOrder = normalizeOrderData(order);
+        
+        console.log('📋 Raw order data:', order);
+        console.log('📋 Normalized order data:', normalizedOrder);
+        console.log('📋 Comment details count:', normalizedOrder.comment_details.length);
 
         // Modal HTML'i oluştur
         const modalHTML = `
