@@ -2363,17 +2363,13 @@ function setupOrderActionListeners() {
         newBtn.setAttribute('data-action', 'view-details');
 
         // Backup onclick as a last resort
-        newBtn.setAttribute('onclick', `
-            console.log('🔄 Fallback onclick for order:', '${orderId}');
-            try {
-                viewOrderDetails('${orderId}');
-            } catch(e) {
-                console.error('❌ Fallback onclick error:', e);
-            }
-        `);
+        newBtn.setAttribute('onclick', `viewOrderDetails('${orderId}')`);
 
         console.log('✅ Enhanced details button listener added for order:', orderId);
-    });
+            } catch (error) {
+                console.error('❌ Error setting up details button:', error);
+            }
+        });
 
     // İptal butonları için event listener'lar
     const cancelButtons = document.querySelectorAll('.order-cancel-btn');
@@ -2416,6 +2412,7 @@ function setupOrderActionListeners() {
 
         console.log('✅ Cancel button listener added for order:', orderId);
     });
+    }, 100); // setTimeout kapatması
 }
 
 // Legacy event handlers for compatibility
