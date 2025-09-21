@@ -2164,12 +2164,12 @@ function displayOrders(orders) {
                 </div>
             </div>
             <div class="order-actions">
-                <button class="btn btn-outline btn-small" onclick="viewOrderDetails('${order.id}')">
+                <button class="btn btn-outline order-details-btn" data-order-id="${order.id}">
                     <i class="fas fa-eye"></i>
                     Detaylar
                 </button>
                 ${order.status === 'pending' ? `
-                <button class="btn btn-outline btn-small" onclick="cancelOrder('${order.id}')">
+                <button class="btn btn-danger order-cancel-btn" data-order-id="${order.id}">
                     <i class="fas fa-times"></i>
                     İptal Et
                 </button>
@@ -2177,6 +2177,73 @@ function displayOrders(orders) {
             </div>
         </div>
     `).join('');
+
+    // Mobile ve desktop event listener'ları ekle
+    setupOrderActionListeners();
+}
+
+function setupOrderActionListeners() {
+    console.log('📱 Setting up order action listeners for mobile...');
+
+    // Detaylar butonları için event listener'lar
+    const detailsButtons = document.querySelectorAll('.order-details-btn');
+    detailsButtons.forEach(btn => {
+        // Remove existing listeners
+        btn.removeEventListener('click', handleOrderDetailsClick);
+        btn.removeEventListener('touchend', handleOrderDetailsTouch);
+
+        // Add new listeners
+        btn.addEventListener('click', handleOrderDetailsClick);
+        btn.addEventListener('touchend', handleOrderDetailsTouch);
+        
+        console.log('📱 Details button listener added for order:', btn.getAttribute('data-order-id'));
+    });
+
+    // İptal butonları için event listener'lar
+    const cancelButtons = document.querySelectorAll('.order-cancel-btn');
+    cancelButtons.forEach(btn => {
+        // Remove existing listeners
+        btn.removeEventListener('click', handleOrderCancelClick);
+        btn.removeEventListener('touchend', handleOrderCancelTouch);
+
+        // Add new listeners
+        btn.addEventListener('click', handleOrderCancelClick);
+        btn.addEventListener('touchend', handleOrderCancelTouch);
+        
+        console.log('📱 Cancel button listener added for order:', btn.getAttribute('data-order-id'));
+    });
+}
+
+function handleOrderDetailsClick(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const orderId = this.getAttribute('data-order-id');
+    console.log('📱 Details button clicked for order:', orderId);
+    viewOrderDetails(orderId);
+}
+
+function handleOrderDetailsTouch(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const orderId = this.getAttribute('data-order-id');
+    console.log('📱 Details button touched for order:', orderId);
+    viewOrderDetails(orderId);
+}
+
+function handleOrderCancelClick(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const orderId = this.getAttribute('data-order-id');
+    console.log('📱 Cancel button clicked for order:', orderId);
+    cancelOrder(orderId);
+}
+
+function handleOrderCancelTouch(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const orderId = this.getAttribute('data-order-id');
+    console.log('📱 Cancel button touched for order:', orderId);
+    cancelOrder(orderId);
 }
 
 async function viewOrderDetails(orderId) {
