@@ -518,9 +518,6 @@ function updateActiveLangLink() {
     });
 }
 
-}; // End of LANGUAGES object
-    }
-}
 
 // Export functions for global use
 window.getCurrentLanguage = getCurrentLanguage;

@@ -2227,10 +2227,14 @@ function setupOrderActionListeners() {
     cancelButtons.forEach(btn => {
         const orderId = btn.getAttribute('data-order-id');
 
-        // Remove existing listeners
-        btn.removeEventListener('click', handleOrderCancelClick);
-        btn.removeEventListener('touchstart', handleOrderCancelTouch);
-        btn.removeEventListener('touchend', handleOrderCancelTouch);
+        // Remove existing listeners if they exist
+        if (window.handleOrderCancelClick) {
+            btn.removeEventListener('click', handleOrderCancelClick);
+        }
+        if (window.handleOrderCancelTouch) {
+            btn.removeEventListener('touchstart', handleOrderCancelTouch);
+            btn.removeEventListener('touchend', handleOrderCancelTouch);
+        }
 
         // Simple click handler
         const clickHandler = function(e) {
@@ -2257,6 +2261,21 @@ function setupOrderActionListeners() {
 
         console.log('✅ Cancel button listener added for order:', orderId);
     });
+}
+
+// Legacy event handlers for compatibility
+function handleOrderCancelClick(e) {
+    e.preventDefault();
+    const orderId = this.getAttribute('data-order-id');
+    console.log('📱 Cancel button clicked for order:', orderId);
+    cancelOrder(orderId);
+}
+
+function handleOrderCancelTouch(e) {
+    e.preventDefault();
+    const orderId = this.getAttribute('data-order-id');
+    console.log('📱 Cancel button touched for order:', orderId);
+    cancelOrder(orderId);
 }
 
 // Basitleştirilmiş event handler'lar (artık kullanılmıyor, setupOrderActionListeners'ta inline tanımlandı)
@@ -3630,6 +3649,41 @@ window.showErrorToast = showErrorToast;
 window.showWarningToast = showWarningToast;
 window.showInfoToast = showInfoToast;
 window.showLoadingToast = showLoadingToast;
+// Test push notification function
+function testPushNotification() {
+    console.log('🔔 Testing push notification...');
+    
+    try {
+        // Check if we're in production or development
+        const isProduction = window.location.hostname.includes('revumesh.com');
+        
+        if ('Notification' in window) {
+            // Request permission first
+            Notification.requestPermission().then(permission => {
+                if (permission === 'granted') {
+                    // Create test notification
+                    new Notification('Revumesh Test Bildirimi', {
+                        body: 'Push bildirimi sistemi başarıyla çalışıyor!',
+                        icon: '/favicon.ico'
+                    });
+                    
+                    showSuccessToast('Test bildirimi gönderildi!', '🔔 Bildirim Testi');
+                    console.log('✅ Test notification sent successfully');
+                } else {
+                    showWarningToast('Bildirim izni gerekli', '⚠️ İzin Gerekli');
+                    console.log('❌ Notification permission denied');
+                }
+            });
+        } else {
+            showErrorToast('Bu tarayıcı bildirimleri desteklemiyor', '❌ Desteklenmiyor');
+            console.log('❌ Browser does not support notifications');
+        }
+    } catch (error) {
+        console.error('Error testing push notification:', error);
+        showErrorToast('Bildirim testi sırasında hata oluştu', '❌ Test Hatası');
+    }
+}
+
 window.testPushNotification = testPushNotification;
 window.viewOrderDetails = viewOrderDetails;
 window.closeOrderDetailsModal = closeOrderDetailsModal;
