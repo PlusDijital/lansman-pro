@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Admin ayarları kontrol et (rate limiting ile)
     setInterval(() => {
         const now = Date.now();
-        
+
         // Rate limiting kontrolü
         if (now - lastSyncTime < SYNC_COOLDOWN) {
             return;
@@ -256,17 +256,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (!lastStoredSyncTime || new Date(lastUpdate) > new Date(lastStoredSyncTime)) {
                 console.log('🔄 Admin ayarları değişmiş, yeniden senkronize ediliyor...');
-                
+
                 // Debounce mekanizması
                 if (syncTimeout) {
                     clearTimeout(syncTimeout);
                 }
-                
+
                 syncTimeout = setTimeout(() => {
                     syncAdminPricingSettings();
                     localStorage.setItem('dashboard-last-sync-time', new Date().toISOString());
                     lastSyncTime = Date.now();
-                    
+
                     // Anında bildirim göster
                     showInfoToast('Admin panelden güncelleme alındı! Veriler senkronize ediliyor...', '🔄 Güncelleme');
                 }, 1000); // 1 saniye debounce
@@ -534,7 +534,7 @@ function setupAdminPanelSync() {
     // Periodic sync check - rate limiting ile
     let lastApiSyncTime = 0;
     const API_SYNC_COOLDOWN = 30000; // 30 saniye API cooldown
-    
+
     setInterval(() => {
         const now = Date.now();
         if (now - lastApiSyncTime >= API_SYNC_COOLDOWN) {
@@ -552,12 +552,12 @@ async function syncWithAdminPanel() {
         // Rate limiting kontrolü
         const lastSyncCheck = localStorage.getItem('last-api-sync-check');
         const now = Date.now();
-        
+
         if (lastSyncCheck && (now - parseInt(lastSyncCheck)) < 30000) {
             console.log('⏰ API sync rate limited, skipping...');
             return;
         }
-        
+
         localStorage.setItem('last-api-sync-check', now.toString());
 
         // Backend'den güncel verileri al
@@ -2080,10 +2080,10 @@ async function loadOrdersData() {
         // Rate limiting kontrolü
         const lastOrderLoad = localStorage.getItem('last-order-load');
         const now = Date.now();
-        
+
         if (!lastOrderLoad || (now - parseInt(lastOrderLoad)) >= 15000) { // 15 saniye
             localStorage.setItem('last-order-load', now.toString());
-            
+
             // Backend'den güncel verileri al
             try {
                 const response = await fetch(`${CONFIG.API_BASE_URL}/orders`, {
@@ -2119,7 +2119,7 @@ async function loadOrdersData() {
 
         // Fallback: localStorage'dan yükle
         let orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        
+
         // Eğer hiç sipariş yoksa test siparişi ekle
         if (orders.length === 0) {
             console.log('🔧 Test siparişi oluşturuluyor...');
@@ -2144,7 +2144,7 @@ async function loadOrdersData() {
             localStorage.setItem('userOrders', JSON.stringify(orders));
             console.log('✅ Test siparişi eklendi');
         }
-        
+
         displayOrders(orders);
     }
 }
@@ -2274,7 +2274,7 @@ function setupOrderActionListeners() {
     detailsButtons.forEach(btn => {
         const orderId = btn.getAttribute('data-order-id');
         console.log('📱 Setting up button for order:', orderId);
-        
+
         if (!orderId) {
             console.error('❌ Order ID not found on button');
             return;
@@ -2416,6 +2416,28 @@ function removePhoto(photoId) {
     }
 }
 
+function normalizeOrderData(order) {
+    return {
+        id: order.id || 'N/A',
+        platform: order.platform?.toLowerCase() || (order.platformName ? order.platformName.toLowerCase() : 'na'),
+        status: order.status?.toLowerCase() || 'pending',
+        progress: parseInt(order.progress) || 0,
+        total_price: parseFloat(order.total_price || order.totalPrice || 0).toFixed(2),
+        comment_count: parseInt(order.comment_count || order.commentCount || 0),
+        rating: parseInt(order.rating || 5),
+        created_at: order.created_at || order.createdAt || new Date().toISOString(),
+        delivery_option: order.delivery_option?.toLowerCase() || order.deliveryOption?.toLowerCase() || '3days',
+        product_url: order.product_url || order.productUrl || null,
+        custom_comment: order.custom_comment || order.customComment || null,
+        keywords: order.keywords || null,
+        comment_details: order.comment_details || [],
+        orderNumber: order.orderNumber,
+        trackingNumber: order.trackingNumber,
+        shippingStatus: order.shippingStatus,
+        shippingNotes: order.shippingNotes
+    };
+}
+
 async function viewOrderDetails(orderId) {
     console.log('📋 Viewing order details for:', orderId);
 
@@ -2463,12 +2485,14 @@ async function viewOrderDetails(orderId) {
             return;
         }
 
+        const normalizedOrder = normalizeOrderData(order);
+
         // Modal HTML'i oluştur
         const modalHTML = `
             <div class="order-details-modal-overlay" id="orderDetailsModal" onclick="closeOrderDetailsModal(event)">
                 <div class="order-details-modal" onclick="event.stopPropagation()">
                     <div class="modal-header">
-                        <h3>📦 Sipariş Detayları - #${order.id}</h3>
+                        <h3>📦 Sipariş Detayları - #${normalizedOrder.id}</h3>
                         <button class="modal-close" onclick="closeOrderDetailsModal()">
                             <i class="fas fa-times"></i>
                         </button>
@@ -2476,100 +2500,133 @@ async function viewOrderDetails(orderId) {
 
                     <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
                         <!-- Sipariş Bilgileri -->
-                        <div class="order-info-section" style="margin-bottom: 1.5rem;">
-                            <h4 style="color: #00d4aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;"><i class="fas fa-info-circle"></i> Sipariş Bilgileri</h4>
-                            <div class="info-grid">
-                                <div class="info-item">
-                                    <span class="info-label">Sipariş ID:</span>
-                                    <span class="info-value">#${order.id}</span>
-                                </div>
-                                <div class="info-item">
-                                    <span class="info-label">Platform:</span>
-                                    <span class="info-value platform-${order.platform}">${order.platform?.toUpperCase()}</span>
-                                </div>
-                                <div class="info-item">
-                                    <span class="info-label">Durum:</span>
-                                    <span class="info-value status-${order.status}">${getStatusText(order.status)}</span>
-                                </div>
-                                <div class="info-item">
-                                    <span class="info-label">İlerleme:</span>
-                                    <span class="info-value">${order.progress || 0}% Tamamlandı</span>
-                                </div>
-                                <div class="info-item">
-                                    <span class="info-label">Yorum Sayısı:</span>
-                                    <span class="info-value">${order.comment_count}</span>
-                                </div>
-                                <div class="info-item">
-                                    <span class="info-label">Rating:</span>
-                                    <span class="info-value">${'★'.repeat(order.rating || 0)}</span>
-                                </div>
-                                <div class="info-item">
-                                    <span class="info-label">Toplam Tutar:</span>
-                                    <span class="info-value amount">$${order.total_price}</span>
-                                </div>
-                                <div class="info-item">
-                                    <span class="info-label">Sipariş Tarihi:</span>
-                                    <span class="info-value">${new Date(order.created_at).toLocaleDateString('tr-TR')}</span>
-                                </div>
+                        <h4>📋 Genel Bilgiler</h4>
+                        <div class="info-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                            <div class="info-item">
+                                <label>Platform:</label>
+                                <span class="platform-badge ${normalizedOrder.platform}">${normalizedOrder.platform.toUpperCase()}</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Durum:</label>
+                                <span class="status-badge ${normalizedOrder.status}">${getStatusText(normalizedOrder.status)}</span>
+                            </div>
+                            <div class="info-item">
+                                <label>İlerleme:</label>
+                                <span>${normalizedOrder.progress}% Tamamlandı</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Toplam Tutar:</label>
+                                <span style="color: #00d4aa; font-weight: 600;">$${normalizedOrder.total_price}</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Yorum Sayısı:</label>
+                                <span>${normalizedOrder.comment_count}</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Rating:</label>
+                                <span>${'★'.repeat(normalizedOrder.rating)}</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Tarih:</label>
+                                <span>${new Date(normalizedOrder.created_at).toLocaleDateString('tr-TR')}</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Teslimat:</label>
+                                <span>${getDeliveryText(normalizedOrder.delivery_option)}</span>
                             </div>
                         </div>
 
-                        <!-- Ürün Bilgileri -->
-                        ${order.product_url ? `
-                        <div class="product-info-section">
-                            <h4><i class="fas fa-box"></i> Ürün Bilgileri</h4>
-                            <div class="product-url">
-                                <span class="info-label">Ürün URL:</span>
-                                <a href="${order.product_url}" target="_blank" class="product-link">
-                                    ${order.product_url}
-                                    <i class="fas fa-external-link-alt"></i>
+                        <!-- Ürün URL -->
+                        ${normalizedOrder.product_url ? `
+                        <div class="product-url-section" style="margin-bottom: 1.5rem;">
+                            <h4>🔗 Ürün URL'si</h4>
+                            <div class="url-container" style="background: rgba(51, 51, 68, 0.3); padding: 1rem; border-radius: 8px; word-break: break-all;">
+                                <a href="${normalizedOrder.product_url}" target="_blank" style="color: #00d4aa; text-decoration: none;">
+                                    ${normalizedOrder.product_url}
+                                    <i class="fas fa-external-link-alt" style="margin-left: 0.5rem; font-size: 0.8rem;"></i>
                                 </a>
                             </div>
                         </div>
                         ` : ''}
 
-                        <!-- Yorum Bilgileri -->
-                        ${order.custom_comment ? `
-                        <div class="comment-info-section">
-                            <h4><i class="fas fa-comment"></i> Özel Yorum</h4>
-                            <div class="comment-text">
-                                ${order.custom_comment}
+                        <!-- Özel Yorum -->
+                        ${normalizedOrder.custom_comment ? `
+                        <div class="custom-comment-section" style="margin-bottom: 1.5rem;">
+                            <h4>💬 Özel Yorum</h4>
+                            <div class="comment-text" style="background: rgba(51, 51, 68, 0.3); padding: 1rem; border-radius: 8px; border-left: 3px solid #00d4aa;">
+                                ${normalizedOrder.custom_comment}
                             </div>
                         </div>
                         ` : ''}
 
                         <!-- Anahtar Kelimeler -->
-                        ${order.keywords ? `
-                        <div class="keywords-info-section">
-                            <h4><i class="fas fa-tags"></i> Anahtar Kelimeler</h4>
-                            <div class="keywords-list">
-                                ${order.keywords.split(',').map(keyword =>
-                                    `<span class="keyword-tag">${keyword.trim()}</span>`
-                                ).join('')}
+                        ${normalizedOrder.keywords ? `
+                        <div class="keywords-section" style="margin-bottom: 1.5rem;">
+                            <h4>🔍 Anahtar Kelimeler</h4>
+                            <div class="keywords-container" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                                ${normalizedOrder.keywords.split(',').map(keyword => `
+                                    <span class="keyword-tag" style="background: rgba(0, 212, 170, 0.2); color: #00d4aa; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem;">
+                                        ${keyword.trim()}
+                                    </span>
+                                `).join('')}
                             </div>
                         </div>
                         ` : ''}
 
-                        <!-- Teslimat Bilgileri -->
-                        <div class="delivery-info-section">
-                            <h4><i class="fas fa-truck"></i> Teslimat Bilgileri</h4>
-                            <div class="delivery-option">
-                                <span class="info-label">Teslimat Seçeneği:</span>
-                                <span class="info-value">${order.delivery_option === '24hours' || order.delivery_option === '24h' ? 'Express (24 Saat)' : 'Standart (1-7 Gün)'}</span>
+                        <!-- Yorum Detayları -->
+                        <div class="comment-details-section" style="margin-bottom: 1.5rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                <h4>📝 Yorum Detayları</h4>
+                                <span class="comment-status" style="padding: 0.25rem 0.75rem; background: rgba(0, 212, 170, 0.2); color: #00d4aa; border-radius: 20px; font-size: 0.875rem;">
+                                    ${normalizedOrder.comment_details.length} / ${normalizedOrder.comment_count} Detay Girildi
+                                </span>
+                            </div>
+
+                            <div class="comment-details-list" style="max-height: 300px; overflow-y: auto;">
+                                ${(normalizedOrder.comment_details && normalizedOrder.comment_details.length > 0) ? 
+                                    normalizedOrder.comment_details.map((detail, index) => {
+                                        let parsedDetail = detail;
+                                        // Eğer detail string ise JSON parse et
+                                        if (typeof detail === 'string') {
+                                            try {
+                                                parsedDetail = JSON.parse(detail);
+                                            } catch (e) {
+                                                parsedDetail = { comment: detail, rating: 5 };
+                                            }
+                                        }
+
+                                        return `
+                                            <div class="comment-detail-item" style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; border-left: 3px solid #00d4aa;">
+                                                <div class="comment-detail-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                                    <span style="color: #00d4aa; font-weight: 600;">Yorum #${index + 1}</span>
+                                                    <span class="detail-rating" style="color: #ffc107;">${'★'.repeat(parsedDetail.rating || 5)}</span>
+                                                </div>
+                                                <div class="comment-detail-text" style="color: #ffffff; line-height: 1.5; margin-bottom: 0.5rem;">
+                                                    ${parsedDetail.comment || parsedDetail.text || 'Yorum metni girilmemiş'}
+                                                </div>
+                                                <div class="comment-detail-meta" style="font-size: 0.875rem; color: #a0a0a0;">
+                                                    ${parsedDetail.author || 'AI Generated'} - ${parsedDetail.created_at ? new Date(parsedDetail.created_at).toLocaleDateString('tr-TR') : 'Şimdi'}
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('') :
+                                    `<div class="no-comment-details" style="text-align: center; padding: 2rem; color: #a0a0a0;">
+                                        <i class="fas fa-comment-slash" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                                        <p>Henüz yorum detayı girilmemiş</p>
+                                        <small>Admin panel üzerinden yorum detayları eklenebilir</small>
+                                    </div>`
+                                }
                             </div>
                         </div>
-
-                        <!-- Yorum Detayları Bölümü -->
-                        ${getCommentDetailsHTML(order)}
 
                         <!-- İlerleme Çubuğu -->
                         <div class="progress-section">
                             <h4><i class="fas fa-chart-line"></i> İlerleme Durumu</h4>
                             <div class="progress-container">
                                 <div class="progress-bar">
-                                    <div class="progress-fill" style="width: ${order.progress || 0}%"></div>
+                                    <div class="progress-fill" style="width: ${normalizedOrder.progress}%"></div>
                                 </div>
-                                <span class="progress-text">${order.progress || 0}% Tamamlandı</span>
+                                <span class="progress-text">${normalizedOrder.progress}% Tamamlandı</span>
                             </div>
                         </div>
                     </div>
@@ -2579,8 +2636,8 @@ async function viewOrderDetails(orderId) {
                             <i class="fas fa-times"></i>
                             Kapat
                         </button>
-                        ${order.status === 'pending' ? `
-                        <button class="btn btn-danger" onclick="cancelOrderFromModal('${order.id}')">
+                        ${normalizedOrder.status === 'pending' ? `
+                        <button class="btn btn-danger" onclick="cancelOrderFromModal('${normalizedOrder.id}')">
                             <i class="fas fa-times-circle"></i>
                             Siparişi İptal Et
                         </button>
@@ -2632,6 +2689,19 @@ function getStatusText(status) {
     };
 
     return statusTexts[status] || status;
+}
+
+function getDeliveryText(deliveryOption) {
+    if (!deliveryOption) return 'Standart';
+    switch (deliveryOption.toLowerCase()) {
+        case '24hours':
+        case '24h':
+            return 'Express (24 Saat)';
+        case '3days':
+            return 'Standart (1-3 Gün)';
+        default:
+            return 'Standart';
+    }
 }
 
 async function loadProfileData() {
@@ -3259,14 +3329,16 @@ function createAlertContainer() {
 }
 
 function getCommentDetailsHTML(order) {
-    const commentCount = order.comment_count || order.commentCount || 0;
+    const normalizedOrder = normalizeOrderData(order); // Use normalized data
+
+    const commentCount = normalizedOrder.comment_count || 0;
 
     if (commentCount === 0) {
         return `
             <div class="comment-details-section">
                 <h4><i class="fas fa-comments"></i> Yorum Detayları</h4>
-                <div class="no-comments-info">
-                    <p style="color: #a0a0a0; text-align: center; padding: 1rem;">
+                <div class="no-comments-info" style="text-align: center; padding: 1rem;">
+                    <p style="color: #a0a0a0;">
                         Bu sipariş için yorum sayısı belirtilmemiş.
                     </p>
                 </div>
@@ -3275,21 +3347,11 @@ function getCommentDetailsHTML(order) {
     }
 
     // Admin panel tarafından girilen yorum detayları - backend'den al
-    let commentDetails = order.comment_details || [];
-
-    // Eğer commentDetails string ise parse et
-    if (typeof commentDetails === 'string') {
-        try {
-            commentDetails = JSON.parse(commentDetails);
-        } catch (e) {
-            console.error('Comment details parse error:', e);
-            commentDetails = [];
-        }
-    }
+    let commentDetails = normalizedOrder.comment_details || [];
 
     const filledComments = Array.isArray(commentDetails) ? commentDetails.length : 0;
 
-    console.log(`📝 Sipariş ${order.id} için comment details:`, commentDetails, 'Filled:', filledComments, 'Total:', commentCount);
+    console.log(`📝 Sipariş ${normalizedOrder.id} için comment details:`, commentDetails, 'Filled:', filledComments, 'Total:', commentCount);
 
     if (filledComments === 0) {
         return `
@@ -3309,37 +3371,46 @@ function getCommentDetailsHTML(order) {
     // Yorum detayları varsa göster
     let commentsHTML = '';
     commentDetails.forEach((detail, index) => {
+        let parsedDetail = detail;
+        // Eğer detail string ise JSON parse et
+        if (typeof detail === 'string') {
+            try {
+                parsedDetail = JSON.parse(detail);
+            } catch (e) {
+                parsedDetail = { comment: detail, rating: 5 };
+            }
+        }
+
         commentsHTML += `
-            <div class="comment-detail-item" style="background: rgba(0, 212, 170, 0.1); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 8px; padding: 1rem; margin-bottom: 0.75rem;">
-                <div class="comment-header" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
-                    <i class="fas fa-comment" style="color: #00d4aa;"></i>
-                    <span style="color: #00d4aa; font-weight: 600;">${index + 1}. Yorum Detayları</span>
-                    <span style="color: #28a745; background: rgba(40, 167, 69, 0.2); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; margin-left: auto;">✓ Tamamlandı</span>
+            <div class="comment-detail-item" style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; border-left: 3px solid #00d4aa;">
+                <div class="comment-detail-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                    <span style="color: #00d4aa; font-weight: 600;">Yorum #${index + 1}</span>
+                    <span class="detail-rating" style="color: #ffc107;">${'★'.repeat(parsedDetail.rating || 5)}</span>
                 </div>
 
-                ${(detail.order_number || detail.orderNumber) ? `
+                ${(parsedDetail.order_number || parsedDetail.orderNumber) ? `
                 <div class="detail-row" style="margin-bottom: 0.5rem;">
                     <span style="color: #a0a0a0; font-size: 0.9rem;">📋 Order Number:</span>
-                    <span style="color: #ffffff; font-weight: 600; margin-left: 0.5rem; font-family: monospace; background: rgba(51, 51, 68, 0.4); padding: 0.25rem 0.5rem; border-radius: 4px;">${detail.order_number || detail.orderNumber}</span>
+                    <span style="color: #ffffff; font-weight: 600; margin-left: 0.5rem; font-family: monospace; background: rgba(51, 51, 68, 0.4); padding: 0.25rem 0.5rem; border-radius: 4px;">${parsedDetail.order_number || parsedDetail.orderNumber}</span>
                 </div>
                 ` : ''}
 
-                ${(detail.tracking_number || detail.trackingNumber) ? `
+                ${(parsedDetail.tracking_number || parsedDetail.trackingNumber) ? `
                 <div class="detail-row" style="margin-bottom: 0.5rem;">
                     <span style="color: #a0a0a0; font-size: 0.9rem;">📦 Takip Numarası:</span>
-                    <span style="color: #ffffff; font-weight: 600; margin-left: 0.5rem; font-family: monospace; background: rgba(51, 51, 68, 0.4); padding: 0.25rem 0.5rem; border-radius: 4px;">${detail.tracking_number || detail.trackingNumber}</span>
+                    <span style="color: #ffffff; font-weight: 600; margin-left: 0.5rem; font-family: monospace; background: rgba(51, 51, 68, 0.4); padding: 0.25rem 0.5rem; border-radius: 4px;">${parsedDetail.tracking_number || parsedDetail.trackingNumber}</span>
                 </div>
                 ` : ''}
 
                 <div class="detail-row" style="margin-bottom: 0.5rem;">
                     <span style="color: #a0a0a0; font-size: 0.9rem;">🚚 Kargo Durumu:</span>
-                    <span style="color: #00d4aa; margin-left: 0.5rem; background: rgba(0, 212, 170, 0.2); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">${getShippingStatusText(detail.shipping_status || detail.shippingStatus || 'not_shipped')}</span>
+                    <span style="color: #00d4aa; margin-left: 0.5rem; background: rgba(0, 212, 170, 0.2); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">${getShippingStatusText(parsedDetail.shipping_status || parsedDetail.shippingStatus || 'not_shipped')}</span>
                 </div>
 
-                ${(detail.shipping_notes || detail.shippingNotes) ? `
+                ${(parsedDetail.shipping_notes || parsedDetail.shippingNotes) ? `
                 <div class="detail-row" style="margin-top: 0.75rem;">
                     <span style="color: #a0a0a0; font-size: 0.9rem;">📝 Notlar:</span>
-                    <div style="color: #ffffff; margin-top: 0.25rem; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 4px; line-height: 1.4; font-size: 0.9rem;">${detail.shipping_notes || detail.shippingNotes}</div>
+                    <div style="color: #ffffff; margin-top: 0.25rem; padding: 0.5rem; background: rgba(51, 51, 68, 0.3); border-radius: 4px; line-height: 1.4; font-size: 0.9rem;">${parsedDetail.shipping_notes || parsedDetail.shippingNotes}</div>
                 </div>
                 ` : ''}
             </div>
@@ -3755,11 +3826,11 @@ window.showLoadingToast = showLoadingToast;
 // Test push notification function
 function testPushNotification() {
     console.log('🔔 Testing push notification...');
-    
+
     try {
         // Check if we're in production or development
         const isProduction = window.location.hostname.includes('revumesh.com');
-        
+
         if ('Notification' in window) {
             // Request permission first
             Notification.requestPermission().then(permission => {
@@ -3769,7 +3840,7 @@ function testPushNotification() {
                         body: 'Push bildirimi sistemi başarıyla çalışıyor!',
                         icon: '/favicon.ico'
                     });
-                    
+
                     showSuccessToast('Test bildirimi gönderildi!', '🔔 Bildirim Testi');
                     console.log('✅ Test notification sent successfully');
                 } else {
