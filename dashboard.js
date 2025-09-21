@@ -3459,7 +3459,7 @@ function createAlertContainer() {
     return createToastContainer();
 }
 
-// Order Details Modal'ı en üste konumlandır
+// Order Details Modal'ı ekran ortasında konumlandır
 function positionOrderDetailsModal() {
     const modal = document.getElementById('orderDetailsModal');
     if (modal) {
@@ -3468,13 +3468,23 @@ function positionOrderDetailsModal() {
         modal.style.left = '0';
         modal.style.right = '0';
         modal.style.bottom = '0';
+        modal.style.width = '100vw';
+        modal.style.height = '100vh';
         modal.style.zIndex = '999999';
         modal.style.overflow = 'auto';
+        modal.style.display = 'flex';
+        modal.style.alignItems = 'center';
+        modal.style.justifyContent = 'center';
+        modal.style.padding = '1rem';
+        modal.style.boxSizing = 'border-box';
         
         const modalContent = modal.querySelector('.order-details-modal');
         if (modalContent) {
-            modalContent.style.marginTop = '2rem';
-            modalContent.style.marginBottom = '2rem';
+            modalContent.style.margin = 'auto';
+            modalContent.style.transform = 'none';
+            modalContent.style.position = 'relative';
+            modalContent.style.maxHeight = '85vh';
+            modalContent.style.overflowY = 'auto';
         }
     }
 }
