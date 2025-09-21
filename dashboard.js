@@ -2203,6 +2203,11 @@ function setupOrderActionListeners() {
         btn.style.touchAction = 'manipulation';
         btn.style.userSelect = 'none';
         btn.style.webkitTapHighlightColor = 'transparent';
+        btn.style.pointerEvents = 'auto';
+        btn.style.zIndex = '10';
+        
+        // onclick attribute'u da ekle backup için
+        btn.setAttribute('onclick', `viewOrderDetails('${btn.getAttribute('data-order-id')}')`);
         
         console.log('📱 Details button listener added for order:', btn.getAttribute('data-order-id'));
     });
@@ -2225,6 +2230,11 @@ function setupOrderActionListeners() {
         btn.style.touchAction = 'manipulation';
         btn.style.userSelect = 'none';
         btn.style.webkitTapHighlightColor = 'transparent';
+        btn.style.pointerEvents = 'auto';
+        btn.style.zIndex = '10';
+        
+        // onclick attribute'u da ekle backup için
+        btn.setAttribute('onclick', `cancelOrder('${btn.getAttribute('data-order-id')}')`);
         
         console.log('📱 Cancel button listener added for order:', btn.getAttribute('data-order-id'));
     });
@@ -2449,7 +2459,7 @@ async function viewOrderDetails(orderId) {
                     </div>
 
                     <div class="modal-footer">
-                        <button class="btn btn-outline" onclick="closeOrderDetailsModal()">
+                        <button class="btn btn-outline" onclick="closeOrderDetailsModal()" style="touch-action: manipulation; -webkit-tap-highlight-color: transparent;">
                             <i class="fas fa-times"></i>
                             Kapat
                         </button>
@@ -3626,35 +3636,6 @@ window.showErrorToast = showErrorToast;
 window.showWarningToast = showWarningToast;
 window.showInfoToast = showInfoToast;
 window.showLoadingToast = showLoadingToast;
-
-// Export functions for global access
-window.showSection = showSection;
-window.removePhoto = removePhoto;
-window.submitOrder = submitOrder;
-window.toggleUserMenu = toggleUserMenu;
-window.toggleNotificationPanel = toggleNotificationPanel;
-window.clearAllNotifications = clearAllNotifications;
-window.markNotificationAsRead = markNotificationAsRead;
-window.viewOrderFromNotification = viewOrderFromNotification;
-window.logout = logout;
-window.toggleFAQ = toggleFAQ;
-window.openNewTicket = openNewTicket;
-window.closeSupportModal = closeSupportModal;
-window.submitSupportRequest = submitSupportRequest;
-window.toggleChat = toggleChat;
-window.sendChatMessage = sendChatMessage;
-window.handleChatKeyPress = handleChatKeyPress;
-window.startLiveChat = startLiveChat;
-window.openFAQ = openFAQ;
-window.openVideoGuides = openVideoGuides;
-window.openWhatsApp = openWhatsApp;
-window.removeToast = removeToast;
-window.showSuccessToast = showSuccessToast;
-window.showErrorToast = showErrorToast;
-window.showWarningToast = showWarningToast;
-window.showInfoToast = showInfoToast;
-window.showLoadingToast = showLoadingToast;
-
 window.testPushNotification = testPushNotification;
 window.viewOrderDetails = viewOrderDetails;
 window.closeOrderDetailsModal = closeOrderDetailsModal;
