@@ -2355,6 +2355,82 @@ function populateProfileForm(user) {
     });
 }
 
+// Chat Widget Functions
+function toggleChat() {
+    const chatWidget = document.querySelector('.live-chat-widget');
+    const chatWindow = chatWidget ? chatWidget.querySelector('.chat-window') : null;
+    
+    if (chatWindow) {
+        const isVisible = chatWindow.style.display === 'flex';
+        chatWindow.style.display = isVisible ? 'none' : 'flex';
+        console.log('💬 Chat window toggled:', !isVisible);
+    } else {
+        console.log('💬 Chat widget not found, creating...');
+        createChatWidget();
+    }
+}
+
+function createChatWidget() {
+    const chatHTML = `
+        <div class="live-chat-widget">
+            <div class="chat-window" style="display: none;">
+                <div class="chat-header">
+                    <div>
+                        <h4>Canlı Destek</h4>
+                        <div class="chat-status">Online</div>
+                    </div>
+                    <button class="chat-close" onclick="toggleChat()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <div class="chat-message support">
+                        Merhaba! Size nasıl yardımcı olabilirim?
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" placeholder="Mesajınızı yazın..." 
+                           onkeypress="handleChatKeyPress(event)" id="chatInput">
+                    <button class="chat-send" onclick="sendChatMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+            <button class="chat-button" onclick="toggleChat()">
+                <i class="fas fa-comment"></i>
+            </button>
+        </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', chatHTML);
+}
+
+function sendChatMessage() {
+    const input = document.getElementById('chatInput');
+    const messages = document.getElementById('chatMessages');
+    
+    if (input && messages && input.value.trim()) {
+        const messageHTML = `
+            <div class="chat-message user">
+                ${input.value.trim()}
+            </div>
+            <div class="chat-message support">
+                Mesajınız alındı. En kısa sürede dönüş yapılacak.
+            </div>
+        `;
+        
+        messages.insertAdjacentHTML('beforeend', messageHTML);
+        input.value = '';
+        messages.scrollTop = messages.scrollHeight;
+    }
+}
+
+function handleChatKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendChatMessage();
+    }
+}
+
 // Support related functions
 function openNewTicket() {
     const modal = document.getElementById('supportModal');
@@ -3499,17 +3575,22 @@ let profitChart = null;
 
 function updateProfitChart(data) {
     const canvas = document.getElementById('profitChart');
-    if (!canvas) return;
+    if (!canvas) {
+        console.log('⚠️ Profit chart canvas not found');
+        return;
+    }
 
     const ctx = canvas.getContext('2d');
 
     // Mevcut chart'ı temizle
     if (profitChart) {
         profitChart.destroy();
+        profitChart = null;
     }
 
     // Chart.js kullanılabilir mi kontrol et
     if (typeof Chart === 'undefined') {
+        console.log('⚠️ Chart.js not available, showing text display');
         // Chart.js yoksa basit text göster
         canvas.style.display = 'none';
         const container = canvas.parentElement;
@@ -3523,6 +3604,10 @@ function updateProfitChart(data) {
                 padding: 2rem;
                 background: rgba(51, 51, 68, 0.3);
                 border-radius: 8px;
+                min-height: 200px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
             `;
             container.appendChild(textDisplay);
         }
@@ -3532,10 +3617,14 @@ function updateProfitChart(data) {
 
         textDisplay.innerHTML = `
             <div style="font-size: 1.5rem; color: ${profitColor}; margin-bottom: 0.5rem;">
+                <i class="fas fa-chart-pie" style="margin-right: 0.5rem;"></i>
                 ${profitText}
             </div>
-            <div style="font-size: 1.2rem; color: #ffffff;">
+            <div style="font-size: 1.2rem; color: #ffffff; margin-bottom: 1rem;">
                 Net Kar: $${data.netProfit.toFixed(2)}
+            </div>
+            <div style="font-size: 0.9rem; color: #a0a0a0;">
+                Detaylı görünüm için Chart.js yükleniyor...
             </div>
         `;
         return;
@@ -3584,6 +3673,8 @@ function updateProfitChart(data) {
 
     // Chart oluştur
     try {
+        canvas.style.display = 'block';
+        
         profitChart = new Chart(ctx, {
             type: 'doughnut',
             data: {
@@ -3591,12 +3682,19 @@ function updateProfitChart(data) {
                 datasets: [{
                     data: chartData,
                     backgroundColor: chartColors,
-                    borderWidth: 0
+                    borderWidth: 2,
+                    borderColor: '#1a1b2e',
+                    hoverBorderWidth: 3,
+                    hoverBorderColor: '#ffffff'
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                animation: {
+                    animateRotate: true,
+                    duration: 1000
+                },
                 plugins: {
                     legend: {
                         position: 'bottom',
@@ -3604,28 +3702,105 @@ function updateProfitChart(data) {
                             color: '#a0a0a0',
                             padding: 15,
                             font: {
-                                size: 12
-                            }
+                                size: 12,
+                                family: 'Inter, sans-serif'
+                            },
+                            usePointStyle: true,
+                            pointStyle: 'circle'
                         }
                     },
                     tooltip: {
+                        backgroundColor: '#1a1b2e',
+                        titleColor: '#ffffff',
+                        bodyColor: '#a0a0a0',
+                        borderColor: '#00d4aa',
+                        borderWidth: 1,
                         callbacks: {
                             label: function(context) {
-                                return context.label + ': $' + context.parsed.toFixed(2);
+                                const percentage = ((context.parsed / chartData.reduce((a, b) => a + b, 0)) * 100).toFixed(1);
+                                return context.label + ': $' + context.parsed.toFixed(2) + ' (' + percentage + '%)';
                             }
                         }
                     }
-                }
+                },
+                cutout: '60%'
             }
         });
+        
+        console.log('✅ Profit chart created successfully');
+        
+        // Eğer text display varsa kaldır
+        const container = canvas.parentElement;
+        const textDisplay = container.querySelector('.profit-text-display');
+        if (textDisplay) {
+            textDisplay.remove();
+        }
+        
     } catch (error) {
         console.error('❌ Chart oluşturma hatası:', error);
+        // Hata durumunda text display göster
+        canvas.style.display = 'none';
+        const container = canvas.parentElement;
+        let textDisplay = container.querySelector('.profit-text-display');
+        if (!textDisplay) {
+            textDisplay = document.createElement('div');
+            textDisplay.className = 'profit-text-display';
+            textDisplay.style.cssText = `
+                color: #ffffff;
+                text-align: center;
+                padding: 2rem;
+                background: rgba(220, 53, 69, 0.1);
+                border: 1px solid rgba(220, 53, 69, 0.3);
+                border-radius: 8px;
+            `;
+            container.appendChild(textDisplay);
+        }
+        
+        textDisplay.innerHTML = `
+            <div style="color: #dc3545; margin-bottom: 1rem;">
+                <i class="fas fa-exclamation-triangle"></i>
+                Chart yüklenirken hata oluştu
+            </div>
+            <div style="color: #a0a0a0; font-size: 0.9rem;">
+                Net Kar: $${data.netProfit.toFixed(2)}
+            </div>
+        `;
     }
 }
 
-// Global fonksiyon
+// Export functions for global access
+window.showSection = showSection;
+window.removePhoto = removePhoto;
+window.submitOrder = submitOrder;
+window.toggleUserMenu = toggleUserMenu;
+window.toggleNotificationPanel = toggleNotificationPanel;
+window.clearAllNotifications = clearAllNotifications;
+window.markNotificationAsRead = markNotificationAsRead;
+window.viewOrderFromNotification = viewOrderFromNotification;
+window.logout = logout;
+window.toggleFAQ = toggleFAQ;
+window.openNewTicket = openNewTicket;
+window.closeSupportModal = closeSupportModal;
+window.submitSupportRequest = submitSupportRequest;
+window.toggleChat = toggleChat;
+window.sendChatMessage = sendChatMessage;
+window.handleChatKeyPress = handleChatKeyPress;
+window.startLiveChat = startLiveChat;
+window.openFAQ = openFAQ;
+window.openVideoGuides = openVideoGuides;
+window.openWhatsApp = openWhatsApp;
+window.removeToast = removeToast;
+window.showSuccessToast = showSuccessToast;
+window.showErrorToast = showErrorToast;
+window.showWarningToast = showWarningToast;
+window.showInfoToast = showInfoToast;
+window.showLoadingToast = showLoadingToast;
 window.calculateCommission = calculateCommission;
 window.initializeCommissionCalculator = initializeCommissionCalculator;
 window.testPushNotification = testPushNotification;
+window.viewOrderDetails = viewOrderDetails;
+window.closeOrderDetailsModal = closeOrderDetailsModal;
+window.cancelOrder = cancelOrder;
+window.cancelOrderFromModal = cancelOrderFromModal;
 
 console.log('✅ Dashboard.js loaded with admin panel sync and commission calculator');
