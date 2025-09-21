@@ -2127,61 +2127,11 @@ async function loadOrdersData() {
         // Fallback: localStorage'dan yükle
         let orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
 
-        // Eğer hiç sipariş yoksa test siparişi ekle
-        if (orders.length === 0) {
-            console.log('🔧 Test siparişi oluşturuluyor...');
-            const testOrder = {
-                id: 'test-order-1',
-                platform: 'etsy',
-                product_url: 'https://etsy.com/test-product',
-                comment_count: 5,
-                total_price: 46.25,
-                status: 'pending',
-                progress: 25,
-                created_at: new Date().toISOString(),
-                delivery_option: '3days',
-                shippingStatus: 'not_started',
-                estimatedCompletion: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
-                custom_comment: 'Test özel yorumu - Bu ürün çok kaliteli',
-                keywords: 'kalite, hızlı, güvenilir',
-                comment_details: [
-                    {
-                        id: 1,
-                        comment: 'Harika bir ürün! Kalitesi gerçekten çok iyi, herkese tavsiye ederim.',
-                        rating: 5,
-                        status: 'completed',
-                        author: 'Mehmet K.',
-                        created_at: new Date().toISOString()
-                    },
-                    {
-                        id: 2,
-                        comment: 'Çok memnun kaldım. Teslimat da çok hızlıydı, paketleme özenli.',
-                        rating: 5,
-                        status: 'completed',
-                        author: 'Ayşe Y.',
-                        created_at: new Date().toISOString()
-                    },
-                    {
-                        id: 3,
-                        comment: 'Fiyat performans açısından mükemmel. Kesinlikle tekrar alırım.',
-                        rating: 5,
-                        status: 'pending',
-                        author: 'Ali S.',
-                        created_at: new Date().toISOString()
-                    }
-                ]
-            };
-            orders = [testOrder];
-            localStorage.setItem('userOrders', JSON.stringify(orders));
-            console.log('✅ Test siparişi eklendi');
-        }
-
         displayOrders(orders);
     }
 }
 
 function displayOrders(orders) {
-    console.log('📋 displayOrders called with', orders.length, 'orders');
     let ordersContainer = document.getElementById('orders-list');
 
     // Eğer container yoksa oluştur
@@ -2325,9 +2275,7 @@ function setupOrderActionListeners() {
     setTimeout(() => {
         // Detaylar butonları için event listener'lar
         const detailsButtons = document.querySelectorAll('.order-details-btn');
-        console.log('📱 ===== SETTING UP DETAILS BUTTONS =====');
         console.log('📱 Found details buttons:', detailsButtons.length);
-        console.log('📱 Button elements:', detailsButtons);
 
         detailsButtons.forEach((btn, index) => {
             try {
@@ -2353,10 +2301,7 @@ function setupOrderActionListeners() {
                     try {
                         e.preventDefault();
                         e.stopPropagation();
-                        console.log('🔍 ===== DETAILS BUTTON CLICKED =====');
                         console.log('🔍 Details button clicked for order:', orderId);
-                        console.log('🔍 Event type:', e.type);
-                        console.log('🔍 Button element:', e.target);
 
                         // Validate orderId again before calling
                         if (!orderId || orderId === 'undefined' || orderId === 'null') {
@@ -2372,9 +2317,7 @@ function setupOrderActionListeners() {
                         }, 150);
 
                         // Call the function with additional error handling
-                        console.log('🔍 About to call viewOrderDetails with:', orderId);
                         viewOrderDetails(orderId);
-                        console.log('✅ viewOrderDetails called successfully for:', orderId);
                     } catch (error) {
                         console.error('❌ Error in click handler:', error);
                         showErrorToast('Sipariş detayları yüklenirken hata oluştu: ' + error.message, '❌ Hata');
@@ -2616,9 +2559,7 @@ async function viewOrderDetails(orderId) {
 
         const normalizedOrder = normalizeOrderData(order);
 
-        console.log('📋 Raw order data:', order);
-        console.log('📋 Normalized order data:', normalizedOrder);
-        console.log('📋 Comment details count:', normalizedOrder.comment_details.length);
+        console.log('📋 Order data loaded:', normalizedOrder.id);
 
         // Modal HTML'i oluştur
         const modalHTML = `
