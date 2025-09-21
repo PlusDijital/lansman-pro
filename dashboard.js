@@ -2183,22 +2183,41 @@ function displayOrders(orders) {
 }
 
 function setupOrderActionListeners() {
-    console.log('📱 Setting up order action listeners for mobile...');
+    console.log('📱 Setting up order action listeners...');
 
     // Detaylar butonları için event listener'lar
     const detailsButtons = document.querySelectorAll('.order-details-btn');
+    console.log('📱 Found details buttons:', detailsButtons.length);
+    
     detailsButtons.forEach(btn => {
-        // Remove existing listeners
+        const orderId = btn.getAttribute('data-order-id');
+        console.log('📱 Setting up button for order:', orderId);
+        
+        // Remove all existing listeners
         btn.removeEventListener('click', handleOrderDetailsClick);
         btn.removeEventListener('touchstart', handleOrderDetailsTouch);
         btn.removeEventListener('touchend', handleOrderDetailsTouch);
 
-        // Add new listeners with better mobile support
-        btn.addEventListener('click', handleOrderDetailsClick, { passive: false });
-        btn.addEventListener('touchstart', handleOrderDetailsTouch, { passive: false });
-        btn.addEventListener('touchend', handleOrderDetailsTouch, { passive: false });
+        // Simple click handler that works on both desktop and mobile
+        const clickHandler = function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('📱 Details button clicked for order:', orderId);
+            viewOrderDetails(orderId);
+        };
+
+        // Add click event listener
+        btn.addEventListener('click', clickHandler, { passive: false });
         
-        // Mobil için ek CSS ve attributes
+        // Add touch events for better mobile support
+        btn.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('📱 Details button touched for order:', orderId);
+            clickHandler(e);
+        }, { passive: false });
+        
+        // Mobil için CSS stilleri
         btn.style.cursor = 'pointer';
         btn.style.touchAction = 'manipulation';
         btn.style.userSelect = 'none';
@@ -2206,26 +2225,37 @@ function setupOrderActionListeners() {
         btn.style.pointerEvents = 'auto';
         btn.style.zIndex = '10';
         
-        // onclick attribute'u da ekle backup için
-        btn.setAttribute('onclick', `viewOrderDetails('${btn.getAttribute('data-order-id')}')`);
+        // Backup onclick attribute
+        btn.setAttribute('onclick', `viewOrderDetails('${orderId}')`);
         
-        console.log('📱 Details button listener added for order:', btn.getAttribute('data-order-id'));
+        console.log('✅ Details button listener added for order:', orderId);
     });
 
     // İptal butonları için event listener'lar
     const cancelButtons = document.querySelectorAll('.order-cancel-btn');
+    console.log('📱 Found cancel buttons:', cancelButtons.length);
+    
     cancelButtons.forEach(btn => {
+        const orderId = btn.getAttribute('data-order-id');
+        
         // Remove existing listeners
         btn.removeEventListener('click', handleOrderCancelClick);
         btn.removeEventListener('touchstart', handleOrderCancelTouch);
         btn.removeEventListener('touchend', handleOrderCancelTouch);
 
-        // Add new listeners with better mobile support
-        btn.addEventListener('click', handleOrderCancelClick, { passive: false });
-        btn.addEventListener('touchstart', handleOrderCancelTouch, { passive: false });
-        btn.addEventListener('touchend', handleOrderCancelTouch, { passive: false });
+        // Simple click handler
+        const clickHandler = function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('📱 Cancel button clicked for order:', orderId);
+            cancelOrder(orderId);
+        };
+
+        // Add event listeners
+        btn.addEventListener('click', clickHandler, { passive: false });
+        btn.addEventListener('touchend', clickHandler, { passive: false });
         
-        // Mobil için ek CSS ve attributes
+        // Mobil için CSS
         btn.style.cursor = 'pointer';
         btn.style.touchAction = 'manipulation';
         btn.style.userSelect = 'none';
@@ -2233,13 +2263,14 @@ function setupOrderActionListeners() {
         btn.style.pointerEvents = 'auto';
         btn.style.zIndex = '10';
         
-        // onclick attribute'u da ekle backup için
-        btn.setAttribute('onclick', `cancelOrder('${btn.getAttribute('data-order-id')}')`);
+        // Backup onclick
+        btn.setAttribute('onclick', `cancelOrder('${orderId}')`);
         
-        console.log('📱 Cancel button listener added for order:', btn.getAttribute('data-order-id'));
+        console.log('✅ Cancel button listener added for order:', orderId);
     });
 }
 
+// Basitleştirilmiş event handler'lar (artık kullanılmıyor, setupOrderActionListeners'ta inline tanımlandı)
 function handleOrderDetailsClick(e) {
     e.preventDefault();
     e.stopPropagation();
@@ -2248,56 +2279,12 @@ function handleOrderDetailsClick(e) {
     viewOrderDetails(orderId);
 }
 
-function handleOrderDetailsTouch(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    
-    const orderId = this.getAttribute('data-order-id');
-    console.log('📱 Details button touched for order:', orderId, 'Event type:', e.type);
-    
-    // Sadece touchend eventinde action al, touchstart'ta sadece feedback ver
-    if (e.type === 'touchend') {
-        // Visual feedback
-        this.style.transform = 'scale(0.95)';
-        setTimeout(() => {
-            this.style.transform = 'scale(1)';
-        }, 150);
-        
-        viewOrderDetails(orderId);
-    } else if (e.type === 'touchstart') {
-        // Touch start feedback
-        this.style.transform = 'scale(0.98)';
-    }
-}
-
 function handleOrderCancelClick(e) {
     e.preventDefault();
     e.stopPropagation();
     const orderId = this.getAttribute('data-order-id');
     console.log('📱 Cancel button clicked for order:', orderId);
     cancelOrder(orderId);
-}
-
-function handleOrderCancelTouch(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    
-    const orderId = this.getAttribute('data-order-id');
-    console.log('📱 Cancel button touched for order:', orderId, 'Event type:', e.type);
-    
-    // Sadece touchend eventinde action al
-    if (e.type === 'touchend') {
-        // Visual feedback
-        this.style.transform = 'scale(0.95)';
-        setTimeout(() => {
-            this.style.transform = 'scale(1)';
-        }, 150);
-        
-        cancelOrder(orderId);
-    } else if (e.type === 'touchstart') {
-        // Touch start feedback
-        this.style.transform = 'scale(0.98)';
-    }
 }
 
 async function viewOrderDetails(orderId) {
@@ -3641,5 +3628,16 @@ window.viewOrderDetails = viewOrderDetails;
 window.closeOrderDetailsModal = closeOrderDetailsModal;
 window.cancelOrder = cancelOrder;
 window.cancelOrderFromModal = cancelOrderFromModal;
+
+// Ensure critical functions are globally accessible
+if (typeof window.viewOrderDetails === 'undefined') {
+    window.viewOrderDetails = viewOrderDetails;
+    console.log('✅ viewOrderDetails function exported to window');
+}
+
+if (typeof window.cancelOrder === 'undefined') {
+    window.cancelOrder = cancelOrder;
+    console.log('✅ cancelOrder function exported to window');
+}
 
 console.log('✅ Dashboard.js loaded with admin panel sync and commission calculator');

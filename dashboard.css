@@ -910,6 +910,8 @@ body.dashboard-page {
     gap: 0.75rem;
     flex-wrap: wrap;
     margin-top: 1rem;
+    position: relative;
+    z-index: 5;
 }
 
 .order-actions .btn {
@@ -917,17 +919,17 @@ body.dashboard-page {
     padding: 0.875rem 1.25rem;
     font-size: 0.95rem;
     font-weight: 600;
-    cursor: pointer;
-    touch-action: manipulation;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    -khtml-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+    user-select: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    -webkit-touch-callout: none !important;
+    -webkit-user-select: none !important;
+    -khtml-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
     border: none;
-    outline: none;
+    outline: none !important;
     transition: all 0.2s ease;
     text-decoration: none;
     display: inline-flex;
@@ -937,8 +939,11 @@ body.dashboard-page {
     border-radius: 8px;
     position: relative;
     overflow: hidden;
-    pointer-events: auto;
-    z-index: 10;
+    pointer-events: auto !important;
+    z-index: 10 !important;
+    background: rgba(51, 51, 68, 0.4);
+    border: 2px solid rgba(51, 51, 68, 0.6);
+    color: #ffffff;
 }
 
 .order-actions .btn:before {
