@@ -63,6 +63,7 @@ async function initializeTables() {
           keywords TEXT,
           delivery_option TEXT DEFAULT '3days',
           total_price DECIMAL(10,2) DEFAULT 0,
+          product_price DECIMAL(10,2) DEFAULT 0,
           status TEXT DEFAULT 'pending',
           progress INTEGER DEFAULT 0,
           manual_order_number TEXT,
@@ -93,6 +94,16 @@ async function initializeTables() {
       } catch (error) {
         if (!error.message.includes('duplicate column name')) {
           console.error('❌ Error adding uploaded_images column:', error);
+        }
+      }
+
+      // Add product_price column if it doesn't exist
+      try {
+        await db.exec(`ALTER TABLE orders ADD COLUMN product_price DECIMAL(10,2) DEFAULT 0`);
+        console.log('✅ Product price column added to orders table');
+      } catch (error) {
+        if (!error.message.includes('duplicate column name')) {
+          console.error('❌ Error adding product_price column:', error);
         }
       }
 

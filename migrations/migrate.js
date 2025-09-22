@@ -44,6 +44,7 @@ async function migrate() {
         keywords TEXT,
         delivery_option TEXT DEFAULT '3days',
         total_price DECIMAL(10,2) DEFAULT 0,
+        product_price DECIMAL(10,2) DEFAULT 0,
         status TEXT DEFAULT 'pending',
         progress INTEGER DEFAULT 0,
         manual_order_number TEXT,
