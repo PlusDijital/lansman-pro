@@ -2811,6 +2811,7 @@ function setupModalEventListeners() {
     // Kapat butonu ile kapatma
     const closeFooterBtn = modal.querySelector('.modal-close-btn');
     if (closeFooterBtn) {
+        console.log('🔧 Kapat butonu bulundu, event listener ekleniyor...');
         closeFooterBtn.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
@@ -2827,6 +2828,8 @@ function setupModalEventListeners() {
         });
         
         console.log('✅ Kapat butonu event listener\'ı eklendi');
+    } else {
+        console.error('❌ Kapat butonu bulunamadı!');
     }
 
     // İptal butonu
