@@ -2790,6 +2790,7 @@ function setupModalEventListeners() {
     // X butonu ile kapatma
     const closeButton = modal.querySelector('.modal-close');
     if (closeButton) {
+        console.log('🔧 X butonu bulundu, event listener ekleniyor...');
         closeButton.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
@@ -2806,6 +2807,8 @@ function setupModalEventListeners() {
         });
         
         console.log('✅ X butonu event listener\'ı eklendi');
+    } else {
+        console.error('❌ X butonu bulunamadı!');
     }
 
     // Kapat butonu ile kapatma

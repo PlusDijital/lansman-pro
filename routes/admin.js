@@ -108,6 +108,62 @@ router.get('/users', async (req, res) => {
   }
 });
 
+// Get single order by ID
+router.get('/orders/:id', async (req, res) => {
+  try {
+    const orderId = req.params.id;
+    const db = await getDatabase();
+
+    // Siparişi ve kullanıcı bilgilerini birlikte al
+    const order = await db.get(`
+      SELECT o.*, u.first_name, u.last_name, u.email,
+             (SELECT COUNT(*) FROM order_comment_details WHERE order_id = o.id) as comment_details_count
+      FROM orders o
+      LEFT JOIN users u ON o.user_id = u.id
+      WHERE o.id = ?
+    `, [orderId]);
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        error: 'Sipariş bulunamadı'
+      });
+    }
+
+    // Yorum detaylarını al
+    const commentDetails = await db.all(`
+      SELECT * FROM order_comment_details 
+      WHERE order_id = ? 
+      ORDER BY comment_index ASC
+    `, [orderId]);
+
+    // Kullanıcı adını oluştur
+    const userName = `${order.first_name || ''} ${order.last_name || ''}`.trim() || 'Bilinmeyen Kullanıcı';
+
+    // Response'u oluştur
+    const response = {
+      ...order,
+      user: userName,
+      user_email: order.email || '',
+      comment_details: commentDetails || [],
+      images: order.uploaded_images ? JSON.parse(order.uploaded_images) : []
+    };
+
+    res.json({
+      success: true,
+      order: response
+    });
+
+  } catch (error) {
+    console.error('Get single order error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Sipariş getirilemedi',
+      details: error.message
+    });
+  }
+});
+
 // Get all orders
 router.get('/orders', async (req, res) => {
   try {
