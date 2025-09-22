@@ -3025,33 +3025,29 @@ function setupModalEventListeners() {
         return;
     }
 
-    // Hızlı kapatma fonksiyonu - async işlem yok
+    // Anında kapatma fonksiyonu - hiç gecikme yok
     const quickCloseModal = function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        
-        // Modal'ı anında DOM'dan kaldır
-        if (modal.parentNode) {
-            modal.parentNode.removeChild(modal);
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
         }
         
-        // ESC event listener'ı temizle
-        if (window.handleModalEscapeKey) {
-            document.removeEventListener('keydown', window.handleModalEscapeKey);
-            window.handleModalEscapeKey = null;
-        }
-        
-        // Section kontrolü (hızlı)
-        if (currentSection !== 'orders') {
-            currentSection = 'orders';
-            const ordersSection = document.getElementById('orders');
-            if (ordersSection) {
-                document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
-                ordersSection.classList.add('active');
+        try {
+            // Modal'ı anında DOM'dan kaldır
+            if (modal && modal.parentNode) {
+                modal.remove();
             }
+            
+            // ESC event listener'ı temizle
+            if (window.handleModalEscapeKey) {
+                document.removeEventListener('keydown', window.handleModalEscapeKey);
+                window.handleModalEscapeKey = null;
+            }
+            
+            console.log('⚡ Modal anında kapatıldı');
+        } catch (error) {
+            console.log('Modal already closed');
         }
-        
-        console.log('⚡ Modal hızlı kapatıldı');
     };
 
     // Overlay tıklama ile kapatma - tek listener
@@ -3061,46 +3057,44 @@ function setupModalEventListeners() {
         }
     }, { once: false, passive: false });
 
-    // X butonu ile kapatma - tek listener, tüm event türleri
+    // X butonu ile anında kapatma
     const closeButton = modal.querySelector('.modal-close');
     if (closeButton) {
-        // Tek event listener ile tüm durumları handle et
-        closeButton.addEventListener('click', quickCloseModal, { passive: false });
-        
-        // Touch için ayrı listener
-        closeButton.addEventListener('touchstart', function(e) {
+        // Click event - anında kapat
+        closeButton.addEventListener('click', function(e) {
             e.preventDefault();
-            // Touch start'ta feedback ver
-            closeButton.style.transform = 'scale(0.95)';
+            e.stopPropagation();
+            quickCloseModal(e);
         }, { passive: false });
         
+        // Touch support - anında kapat
         closeButton.addEventListener('touchend', function(e) {
             e.preventDefault();
-            closeButton.style.transform = 'scale(1)';
+            e.stopPropagation();
             quickCloseModal(e);
         }, { passive: false });
 
-        console.log('✅ X butonu hızlı event listener\'ı eklendi');
+        console.log('✅ X butonu anında kapatma eklendi');
     }
 
-    // Kapat butonu ile kapatma - tek listener
+    // Kapat butonu ile anında kapatma
     const closeFooterBtn = modal.querySelector('.modal-close-btn');
     if (closeFooterBtn) {
-        closeFooterBtn.addEventListener('click', quickCloseModal, { passive: false });
-        
-        // Touch feedback
-        closeFooterBtn.addEventListener('touchstart', function(e) {
+        // Click event - anında kapat
+        closeFooterBtn.addEventListener('click', function(e) {
             e.preventDefault();
-            closeFooterBtn.style.transform = 'scale(0.98)';
+            e.stopPropagation();
+            quickCloseModal(e);
         }, { passive: false });
         
+        // Touch support - anında kapat
         closeFooterBtn.addEventListener('touchend', function(e) {
             e.preventDefault();
-            closeFooterBtn.style.transform = 'scale(1)';
+            e.stopPropagation();
             quickCloseModal(e);
         }, { passive: false });
 
-        console.log('✅ Kapat butonu hızlı event listener\'ı eklendi');
+        console.log('✅ Kapat butonu anında kapatma eklendi');
     }
 
     // İptal butonu - optimize edilmiş
@@ -3128,9 +3122,10 @@ function setupModalEventListeners() {
         console.log('✅ İptal butonu optimize edilmiş event listener\'ı eklendi');
     }
 
-    // ESC tuşu ile kapatma - optimize edilmiş
+    // ESC tuşu ile anında kapatma
     const handleEscapeKey = function(e) {
         if (e.key === 'Escape') {
+            e.preventDefault();
             quickCloseModal(e);
         }
     };
@@ -3138,7 +3133,7 @@ function setupModalEventListeners() {
     document.addEventListener('keydown', handleEscapeKey, { passive: false });
     window.handleModalEscapeKey = handleEscapeKey;
 
-    console.log('✅ Tüm modal event listener\'ları hızlı kuruldu');
+    console.log('✅ Tüm modal kapatma butonları anında çalışır durumda');
 }
 
 function cancelOrderFromModal(orderId) {
