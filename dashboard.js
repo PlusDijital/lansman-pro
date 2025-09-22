@@ -184,6 +184,9 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
+    // Demo siparişleri yükle (geliştirme amaçlı)
+    loadDemoOrders();
+
     // Initialize dashboard
     initializeDashboard();
 
@@ -324,6 +327,60 @@ function redirectToAuth() {
     setTimeout(() => {
         window.location.href = 'auth.html';
     }, 2000);
+}
+
+// Demo siparişleri yükle
+function loadDemoOrders() {
+    const demoOrders = [
+        {
+            id: 1,
+            platform: 'etsy',
+            product_url: 'https://www.etsy.com/listing/990762977/personalized-name-necklace-by-caitlyn',
+            comment_count: 5,
+            rating: 5,
+            custom_comment: 'Harika bir ürün! Kalitesi gerçekten çok iyi, herkese tavsiye ederim.',
+            keywords: 'kalite, hızlı, güvenilir',
+            delivery_option: '3days',
+            total_price: '61.25',
+            status: 'pending',
+            progress: 25,
+            created_at: '2025-09-21T23:43:08.575Z',
+            updated_at: '2025-09-21T23:43:08.575Z'
+        },
+        {
+            id: 2,
+            platform: 'fiverr',
+            product_url: 'https://www.fiverr.com/example-gig',
+            comment_count: 3,
+            rating: 5,
+            custom_comment: 'Profesyonel hizmet, çok memnun kaldım.',
+            keywords: 'profesyonel, hızlı, kaliteli',
+            delivery_option: '1day',
+            total_price: '35.00',
+            status: 'completed',
+            progress: 100,
+            created_at: '2025-09-21T23:43:08.575Z',
+            updated_at: '2025-09-21T23:43:08.575Z'
+        },
+        {
+            id: 3,
+            platform: 'ebay',
+            product_url: 'https://www.ebay.com/itm/example-item',
+            comment_count: 7,
+            rating: 4,
+            custom_comment: 'Ürün beklentilerimi karşıladı, teşekkürler.',
+            keywords: 'kaliteli, hızlı kargo, memnun',
+            delivery_option: '1week',
+            total_price: '89.50',
+            status: 'processing',
+            progress: 60,
+            created_at: '2025-09-20T15:30:00.000Z',
+            updated_at: '2025-09-22T10:15:00.000Z'
+        }
+    ];
+    
+    localStorage.setItem('userOrders', JSON.stringify(demoOrders));
+    console.log('📦 Demo siparişleri localStorage\'a yüklendi:', demoOrders.length, 'sipariş');
 }
 
 function initializeDashboard() {
@@ -1951,6 +2008,44 @@ async function updateDashboardStats() {
         } catch (apiError) {
             console.log('📊 API connection error, localStorage fallback:', apiError);
             orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+            
+            // Eğer localStorage'da sipariş yoksa demo siparişleri ekle
+            if (orders.length === 0) {
+                orders = [
+                    {
+                        id: 1,
+                        platform: 'etsy',
+                        product_url: 'https://www.etsy.com/listing/990762977/personalized-name-necklace-by-caitlyn',
+                        comment_count: 5,
+                        rating: 5,
+                        custom_comment: 'Harika bir ürün! Kalitesi gerçekten çok iyi, herkese tavsiye ederim.',
+                        keywords: 'kalite, hızlı, güvenilir',
+                        delivery_option: '3days',
+                        total_price: '61.25',
+                        status: 'pending',
+                        progress: 25,
+                        created_at: '2025-09-21T23:43:08.575Z',
+                        updated_at: '2025-09-21T23:43:08.575Z'
+                    },
+                    {
+                        id: 2,
+                        platform: 'fiverr',
+                        product_url: 'https://www.fiverr.com/example-gig',
+                        comment_count: 3,
+                        rating: 5,
+                        custom_comment: 'Profesyonel hizmet, çok memnun kaldım.',
+                        keywords: 'profesyonel, hızlı, kaliteli',
+                        delivery_option: '1day',
+                        total_price: '35.00',
+                        status: 'completed',
+                        progress: 100,
+                        created_at: '2025-09-21T23:43:08.575Z',
+                        updated_at: '2025-09-21T23:43:08.575Z'
+                    }
+                ];
+                localStorage.setItem('userOrders', JSON.stringify(orders));
+                console.log('📦 Demo siparişleri stats için yüklendi:', orders.length, 'sipariş');
+            }
         }
 
         // Stats'ları gerçek verilerle güncelle
@@ -2213,8 +2308,47 @@ async function loadOrdersData() {
     } catch (error) {
         console.error('Error loading orders:', error);
 
-        // Fallback: localStorage'dan yükle
+        // Fallback: localStorage'dan yükle veya demo data
         let orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        
+        // Eğer localStorage'da sipariş yoksa demo siparişleri ekle
+        if (orders.length === 0) {
+            orders = [
+                {
+                    id: 1,
+                    platform: 'etsy',
+                    product_url: 'https://www.etsy.com/listing/990762977/personalized-name-necklace-by-caitlyn',
+                    comment_count: 5,
+                    rating: 5,
+                    custom_comment: 'Harika bir ürün! Kalitesi gerçekten çok iyi, herkese tavsiye ederim.',
+                    keywords: 'kalite, hızlı, güvenilir',
+                    delivery_option: '3days',
+                    total_price: '61.25',
+                    status: 'pending',
+                    progress: 25,
+                    created_at: '2025-09-21T23:43:08.575Z',
+                    updated_at: '2025-09-21T23:43:08.575Z'
+                },
+                {
+                    id: 2,
+                    platform: 'fiverr',
+                    product_url: 'https://www.fiverr.com/example-gig',
+                    comment_count: 3,
+                    rating: 5,
+                    custom_comment: 'Profesyonel hizmet, çok memnun kaldım.',
+                    keywords: 'profesyonel, hızlı, kaliteli',
+                    delivery_option: '1day',
+                    total_price: '35.00',
+                    status: 'completed',
+                    progress: 100,
+                    created_at: '2025-09-21T23:43:08.575Z',
+                    updated_at: '2025-09-21T23:43:08.575Z'
+                }
+            ];
+            // Demo siparişleri localStorage'a kaydet
+            localStorage.setItem('userOrders', JSON.stringify(orders));
+            console.log('📦 Demo siparişleri yüklendi:', orders.length, 'sipariş');
+        }
 
         displayOrders(orders);
     }
