@@ -2221,6 +2221,9 @@ async function loadOrdersData() {
 }
 
 function displayOrders(orders) {
+    // Ensure orders is an array first
+    const ordersArray = Array.isArray(orders) ? orders : [];
+    
     let ordersContainer = document.getElementById('orders-list');
 
     // Eğer container yoksa oluştur
@@ -2263,8 +2266,6 @@ function displayOrders(orders) {
         return;
     }
 
-    // Ensure orders is an array before using map
-    const ordersArray = Array.isArray(orders) ? orders : [];
     console.log('📦 Displaying', ordersArray.length, 'orders');
 
     ordersContainer.innerHTML = ordersArray.map(order => `
