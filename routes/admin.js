@@ -15,7 +15,7 @@ const isAdmin = (req, res, next) => {
     return res.status(401).json({ success: false, error: 'Yetkiniz yok. Lütfen giriş yapın.' });
   }
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
     if (decoded.role !== 'admin') {
       return res.status(403).json({ success: false, error: 'Erişim reddedildi. Admin yetkisi gerekli.' });
     }
@@ -39,13 +39,15 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ error: 'Email ve şifre gerekli' });
     }
 
-    // Basit admin kontrolü - gerçek projede daha güvenli olmalı
-    // This part should ideally fetch admin credentials from the database and compare hashed passwords.
-    // For the purpose of this example, we'll use hardcoded values, but they should be secured.
+    // Admin credentials from environment variables for security
     const adminCredentials = {
-      email: 'admin@trustreviewz.com',
-      password: 'admin123' // This should be a hashed password in a real application
+      email: process.env.ADMIN_EMAIL,
+      password: process.env.ADMIN_PASSWORD
     };
+
+    if (!adminCredentials.email || !adminCredentials.password) {
+      return res.status(500).json({ error: 'Admin credentials not configured' });
+    }
 
     if (email !== adminCredentials.email || password !== adminCredentials.password) {
       return res.status(401).json({ error: 'Geçersiz admin bilgileri' });
@@ -58,7 +60,7 @@ router.post('/login', async (req, res) => {
         email: adminCredentials.email,
         role: 'admin'
       },
-      process.env.JWT_SECRET || 'your-secret-key',
+      process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRE || '24h' }
     );
 
