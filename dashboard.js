@@ -180,7 +180,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Check authentication
     if (!checkAuthStatus()) {
         console.log('❌ User not authenticated, redirecting...');
-        window.location.href = 'auth.html';
+        redirectToAuth();
         return;
     }
 
@@ -287,6 +287,43 @@ function checkAuthStatus() {
     const token = localStorage.getItem(CONFIG.TOKEN_KEY);
     const user = localStorage.getItem(CONFIG.USER_KEY);
     return token && user;
+}
+
+// Token validation function
+async function validateToken() {
+    const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+    if (!token) {
+        redirectToAuth();
+        return false;
+    }
+
+    try {
+        const response = await fetch(`${CONFIG.API_BASE_URL}/users/profile`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (response.status === 401 || response.status === 403) {
+            console.log('🔐 Token invalid, redirecting to auth...');
+            localStorage.removeItem(CONFIG.TOKEN_KEY);
+            localStorage.removeItem(CONFIG.USER_KEY);
+            redirectToAuth();
+            return false;
+        }
+
+        return response.ok;
+    } catch (error) {
+        console.log('🔐 Token validation failed:', error);
+        return true; // Don't redirect on network errors
+    }
+}
+
+function redirectToAuth() {
+    showAlert('Oturum süresi dolmuş. Lütfen tekrar giriş yapın.', 'warning');
+    setTimeout(() => {
+        window.location.href = 'auth.html';
+    }, 2000);
 }
 
 function initializeDashboard() {
@@ -1875,7 +1912,7 @@ async function updateDashboardStats() {
 
         if (!token) {
             console.log('❌ Token bulunamadı, auth sayfasına yönlendiriliyor');
-            window.location.href = 'auth.html';
+            redirectToAuth();
             return;
         }
 
@@ -1935,20 +1972,22 @@ async function updateDashboardStats() {
         // Fallback: boş array ile stats'ları göster
         updateStatsDisplay([]);
         updateOrderStats([]);
-        updateAnalyticsCharts([]);
+        // updateAnalyticsCharts([]);  // Temporarily disabled
     }
 }
 
 function updateStatsDisplay(orders, totalRevenue = null, totalComments = null) {
-    console.log('📊 Updating stats display with', orders.length, 'orders');
+    // Ensure orders is an array
+    const ordersArray = Array.isArray(orders) ? orders : [];
+    console.log('📊 Updating stats display with', ordersArray.length, 'orders');
 
-    const totalOrders = orders.length;
-    const calculatedComments = totalComments || orders.reduce((sum, order) => sum + (parseInt(order.comment_count) || 0), 0);
-    const avgRating = orders.length > 0 ?
-        (orders.reduce((sum, order) => sum + (parseFloat(order.rating) || 5), 0) / orders.length).toFixed(1) : '0.0';
-    const totalSpent = totalRevenue || orders.reduce((sum, order) => sum + parseFloat(order.total_price || 0), 0);
-    const completedOrders = orders.filter(order => order.status === 'completed').length;
-    const processingOrders = orders.filter(order => order.status === 'processing').length;
+    const totalOrders = ordersArray.length;
+    const calculatedComments = totalComments || ordersArray.reduce((sum, order) => sum + (parseInt(order.comment_count) || 0), 0);
+    const avgRating = ordersArray.length > 0 ?
+        (ordersArray.reduce((sum, order) => sum + (parseFloat(order.rating) || 5), 0) / ordersArray.length).toFixed(1) : '0.0';
+    const totalSpent = totalRevenue || ordersArray.reduce((sum, order) => sum + parseFloat(order.total_price || 0), 0);
+    const completedOrders = ordersArray.filter(order => order.status === 'completed').length;
+    const processingOrders = ordersArray.filter(order => order.status === 'processing').length;
 
     console.log('📊 Stats calculated:', {
         totalOrders,
@@ -2038,13 +2077,15 @@ function updateStatsDisplay(orders, totalRevenue = null, totalComments = null) {
 }
 
 function updateOrderStats(orders) {
-    console.log('📊 Updating order stats with', orders.length, 'orders');
+    // Ensure orders is an array
+    const ordersArray = Array.isArray(orders) ? orders : [];
+    console.log('📊 Updating order stats with', ordersArray.length, 'orders');
 
-    const totalOrders = orders.length;
-    const pendingOrders = orders.filter(order => order.status === 'pending').length;
-    const processingOrders = orders.filter(order => order.status === 'processing').length;
-    const completedOrders = orders.filter(order => order.status === 'completed').length;
-    const cancelledOrders = orders.filter(order => order.status === 'cancelled').length;
+    const totalOrders = ordersArray.length;
+    const pendingOrders = ordersArray.filter(order => order.status === 'pending').length;
+    const processingOrders = ordersArray.filter(order => order.status === 'processing').length;
+    const completedOrders = ordersArray.filter(order => order.status === 'completed').length;
+    const cancelledOrders = ordersArray.filter(order => order.status === 'cancelled').length;
 
     console.log('📊 Order stats calculated:', {
         totalOrders,
@@ -2091,7 +2132,9 @@ function loadRecentActivities() {
 
     // Get recent orders for activities
     const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-    const recentOrders = orders.slice(0, 5); // Son 5 sipariş
+    // Ensure orders is an array before using slice
+    const ordersArray = Array.isArray(orders) ? orders : [];
+    const recentOrders = ordersArray.slice(0, 5); // Son 5 sipariş
 
     const activities = recentOrders.map(order => ({
         icon: order.status === 'completed' ? 'fas fa-check' : 'fas fa-clock',
@@ -2203,7 +2246,7 @@ function displayOrders(orders) {
         }
     }
 
-    if (orders.length === 0) {
+    if (ordersArray.length === 0) {
         ordersContainer.innerHTML = `
             <div class="empty-state">
                 <div class="empty-icon">
@@ -2220,9 +2263,11 @@ function displayOrders(orders) {
         return;
     }
 
-    console.log('📦 Displaying', orders.length, 'orders');
+    // Ensure orders is an array before using map
+    const ordersArray = Array.isArray(orders) ? orders : [];
+    console.log('📦 Displaying', ordersArray.length, 'orders');
 
-    ordersContainer.innerHTML = orders.map(order => `
+    ordersContainer.innerHTML = ordersArray.map(order => `
         <div class="order-card" data-order-id="${order.id}">
             <div class="order-header">
                 <div class="order-info">
