@@ -416,6 +416,45 @@ function setupAdminPanelSync() {
             }
         }
 
+        // Admin dashboard sync sinyallerini dinle
+        if (e.key === 'admin-dashboard-sync') {
+            console.log('📡 Admin dashboard sync sinyali alındı');
+
+            try {
+                const syncData = JSON.parse(e.newValue || '{}');
+                console.log('📊 Sync data:', syncData);
+
+                if (syncData.action === 'order-status-updated') {
+                    console.log(`📊 Sipariş ${syncData.data.orderId} durumu güncellendi: ${syncData.data.status}`);
+                    
+                    // Anında bildirim göster
+                    showAlert(`Sipariş #${syncData.data.orderId} durumu "${getStatusText(syncData.data.status)}" olarak güncellendi!`, 'success', '📊 Admin Güncellemesi');
+
+                    // UI'yi güncelle
+                    if (currentSection === 'orders') {
+                        setTimeout(() => {
+                            loadOrdersData();
+                        }, 200);
+                    }
+                    updateDashboardStats();
+                }
+
+                if (syncData.action === 'order-started') {
+                    console.log(`🚀 Sipariş ${syncData.data.orderId} başlatıldı`);
+                    showAlert(`Sipariş #${syncData.data.orderId} admin tarafından başlatıldı ve işleme alındı!`, 'success', '🚀 Sipariş Başlatıldı');
+
+                    if (currentSection === 'orders') {
+                        setTimeout(() => {
+                            loadOrdersData();
+                        }, 200);
+                    }
+                    updateDashboardStats();
+                }
+            } catch (error) {
+                console.error('❌ Admin dashboard sync parse error:', error);
+            }
+        }
+
         // Admin order settings değişikliklerini dinle
         if (e.key === 'admin-order-settings') {
             console.log('💰 Admin fiyat ayarları değişikliği tespit edildi');
