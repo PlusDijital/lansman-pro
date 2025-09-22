@@ -1144,8 +1144,21 @@ async function loadOrdersData() {
         }
 
         // 2. Local Storage'dan siparişleri al ve birleştir
-        const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+        let userOrders = [];
+        let adminOrders = [];
+        
+        try {
+            userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+            adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
+            
+            // Ensure they are arrays
+            if (!Array.isArray(userOrders)) userOrders = [];
+            if (!Array.isArray(adminOrders)) adminOrders = [];
+        } catch (error) {
+            console.error('❌ LocalStorage parse error:', error);
+            userOrders = [];
+            adminOrders = [];
+        }
 
         // Tüm local siparişleri topla
         const allLocalOrders = [...adminOrders, ...userOrders];
