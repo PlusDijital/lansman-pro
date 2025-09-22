@@ -2731,11 +2731,24 @@ async function viewOrderDetails(orderId) {
         // Modal'ı sayfaya ekle
         document.body.insertAdjacentHTML('beforeend', modalHTML);
 
-        // Modal event listener'larını ekle ve konumu düzelt
-        setTimeout(() => {
-            positionOrderDetailsModal();
+        // Modal event listener'larını hemen ekle - setTimeout kaldırıldı
+        const newModal = document.getElementById('orderDetailsModal');
+        if (newModal) {
+            // Modal pozisyonunu hemen ayarla
+            newModal.style.position = 'fixed';
+            newModal.style.top = '0';
+            newModal.style.left = '0';
+            newModal.style.right = '0';
+            newModal.style.bottom = '0';
+            newModal.style.zIndex = '999999';
+            newModal.style.display = 'flex';
+            newModal.style.alignItems = 'center';
+            newModal.style.justifyContent = 'center';
+            newModal.style.padding = '1rem';
+            
+            // Event listener'ları hemen ekle
             setupModalEventListeners();
-        }, 100);
+        }
 
     } catch (error) {
         console.error('❌ Error viewing order details:', error);
@@ -2746,39 +2759,42 @@ async function viewOrderDetails(orderId) {
 function closeOrderDetailsModal() {
     const modal = document.getElementById('orderDetailsModal');
     if (modal) {
+        // Modal'ı anında DOM'dan kaldır
         modal.remove();
+        
+        // ESC event listener'ı temizle
+        if (window.handleModalEscapeKey) {
+            document.removeEventListener('keydown', window.handleModalEscapeKey);
+            window.handleModalEscapeKey = null;
+        }
     }
 
-    // Ensure we stay on the orders page after modal close
+    // Hızlı section kontrolü
     if (currentSection !== 'orders') {
         currentSection = 'orders';
         const ordersSection = document.getElementById('orders');
         if (ordersSection) {
-            // Hide all sections first
-            const sections = document.querySelectorAll('.content-section');
-            sections.forEach(section => section.classList.remove('active'));
-            // Show orders section
+            // Tek seferde tüm section'ları güncelle
+            document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
             ordersSection.classList.add('active');
         }
 
-        // Update navigation
+        // Navigation'ı hızlı güncelle
         const ordersNavItem = document.querySelector('[data-section="orders"]');
         if (ordersNavItem) {
-            const allNavItems = document.querySelectorAll('.nav-item');
-            allNavItems.forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
             ordersNavItem.classList.add('active');
         }
 
-        // Update mobile navigation
+        // Mobile navigation'ı hızlı güncelle
         const mobileOrdersNavItem = document.querySelector('.mobile-nav-item[data-section="orders"]');
         if (mobileOrdersNavItem) {
-            const allMobileNavItems = document.querySelectorAll('.mobile-nav-item');
-            allMobileNavItems.forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.mobile-nav-item').forEach(item => item.classList.remove('active'));
             mobileOrdersNavItem.classList.add('active');
         }
-
-        console.log('✅ Modal kapatıldı ve siparişler sayfasında kalındı');
     }
+
+    console.log('⚡ Modal hızlı kapatıldı ve siparişler sayfasında kalındı');
 }
 
 function setupModalEventListeners() {
@@ -2790,90 +2806,120 @@ function setupModalEventListeners() {
         return;
     }
 
-    // Overlay tıklama ile kapatma
-    const overlay = modal;
-    overlay.addEventListener('click', function(e) {
-        if (e.target === overlay) {
-            console.log('🔍 Overlay tıklandı, modal kapatılıyor');
-            closeOrderDetailsModal();
+    // Hızlı kapatma fonksiyonu - async işlem yok
+    const quickCloseModal = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        // Modal'ı anında DOM'dan kaldır
+        if (modal.parentNode) {
+            modal.parentNode.removeChild(modal);
         }
-    });
+        
+        // ESC event listener'ı temizle
+        if (window.handleModalEscapeKey) {
+            document.removeEventListener('keydown', window.handleModalEscapeKey);
+            window.handleModalEscapeKey = null;
+        }
+        
+        // Section kontrolü (hızlı)
+        if (currentSection !== 'orders') {
+            currentSection = 'orders';
+            const ordersSection = document.getElementById('orders');
+            if (ordersSection) {
+                document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+                ordersSection.classList.add('active');
+            }
+        }
+        
+        console.log('⚡ Modal hızlı kapatıldı');
+    };
 
-    // X butonu ile kapatma
+    // Overlay tıklama ile kapatma - tek listener
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            quickCloseModal(e);
+        }
+    }, { once: false, passive: false });
+
+    // X butonu ile kapatma - tek listener, tüm event türleri
     const closeButton = modal.querySelector('.modal-close');
     if (closeButton) {
-        closeButton.addEventListener('click', function(e) {
+        // Tek event listener ile tüm durumları handle et
+        closeButton.addEventListener('click', quickCloseModal, { passive: false });
+        
+        // Touch için ayrı listener
+        closeButton.addEventListener('touchstart', function(e) {
             e.preventDefault();
-            e.stopPropagation();
-            console.log('🔍 X butonu tıklandı, modal kapatılıyor');
-            closeOrderDetailsModal();
-        });
-
-        // Mobile için touch event
+            // Touch start'ta feedback ver
+            closeButton.style.transform = 'scale(0.95)';
+        }, { passive: false });
+        
         closeButton.addEventListener('touchend', function(e) {
             e.preventDefault();
-            e.stopPropagation();
-            console.log('🔍 X butonu touch edildi, modal kapatılıyor');
-            closeOrderDetailsModal();
-        });
+            closeButton.style.transform = 'scale(1)';
+            quickCloseModal(e);
+        }, { passive: false });
 
-        console.log('✅ X butonu event listener\'ı eklendi');
-    } else {
-        console.error('❌ X butonu bulunamadı!');
+        console.log('✅ X butonu hızlı event listener\'ı eklendi');
     }
 
-    // Kapat butonu ile kapatma
+    // Kapat butonu ile kapatma - tek listener
     const closeFooterBtn = modal.querySelector('.modal-close-btn');
     if (closeFooterBtn) {
-        console.log('🔧 Kapat butonu bulundu, event listener ekleniyor...');
-        closeFooterBtn.addEventListener('click', function(e) {
+        closeFooterBtn.addEventListener('click', quickCloseModal, { passive: false });
+        
+        // Touch feedback
+        closeFooterBtn.addEventListener('touchstart', function(e) {
             e.preventDefault();
-            e.stopPropagation();
-            console.log('🔍 Kapat butonu tıklandı, modal kapatılıyor');
-            closeOrderDetailsModal();
-        });
-
-        // Mobile için touch event
+            closeFooterBtn.style.transform = 'scale(0.98)';
+        }, { passive: false });
+        
         closeFooterBtn.addEventListener('touchend', function(e) {
             e.preventDefault();
-            e.stopPropagation();
-            console.log('🔍 Kapat butonu touch edildi, modal kapatılıyor');
-            closeOrderDetailsModal();
-        });
+            closeFooterBtn.style.transform = 'scale(1)';
+            quickCloseModal(e);
+        }, { passive: false });
 
-        console.log('✅ Kapat butonu event listener\'ı eklendi');
-    } else {
-        console.error('❌ Kapat butonu bulunamadı!');
+        console.log('✅ Kapat butonu hızlı event listener\'ı eklendi');
     }
 
-    // İptal butonu
+    // İptal butonu - optimize edilmiş
     const cancelBtn = modal.querySelector('.modal-cancel-btn');
     if (cancelBtn) {
         const orderId = cancelBtn.getAttribute('data-order-id');
         cancelBtn.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            console.log('🔍 İptal butonu tıklandı, sipariş:', orderId);
-            cancelOrderFromModal(orderId);
-        });
+            
+            if (confirm('Bu siparişi iptal etmek istediğinizden emin misiniz?')) {
+                // Modal'ı hemen kapat
+                quickCloseModal(e);
+                
+                // Cancel işlemini async yap
+                setTimeout(() => {
+                    cancelOrder(orderId);
+                    if (currentSection === 'orders') {
+                        loadOrdersData();
+                    }
+                }, 100);
+            }
+        }, { passive: false });
 
-        console.log('✅ İptal butonu event listener\'ı eklendi');
+        console.log('✅ İptal butonu optimize edilmiş event listener\'ı eklendi');
     }
 
-    // ESC tuşu ile kapatma
+    // ESC tuşu ile kapatma - optimize edilmiş
     const handleEscapeKey = function(e) {
         if (e.key === 'Escape') {
-            console.log('🔍 ESC tuşuna basıldı, modal kapatılıyor');
-            closeOrderDetailsModal();
+            quickCloseModal(e);
         }
     };
 
-    document.addEventListener('keydown', handleEscapeKey);
-
-    // Global olarak sakla ki temizleyebilelim
+    document.addEventListener('keydown', handleEscapeKey, { passive: false });
     window.handleModalEscapeKey = handleEscapeKey;
 
-    console.log('✅ Tüm modal event listener\'ları başarıyla kuruldu');
+    console.log('✅ Tüm modal event listener\'ları hızlı kuruldu');
 }
 
 function cancelOrderFromModal(orderId) {
