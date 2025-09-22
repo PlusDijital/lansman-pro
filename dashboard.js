@@ -2698,20 +2698,24 @@ function normalizeOrderData(order) {
 async function viewOrderDetails(orderId) {
     console.log('🔍 ===== VIEW ORDER DETAILS CALLED =====');
     console.log('📋 Viewing order details for:', orderId);
-    console.log('📋 Function called at:', new Date().toISOString());
+    
+    // Existing modal kontrolü - eğer zaten açıksa kapat
+    const existingModal = document.getElementById('orderDetailsModal');
+    if (existingModal) {
+        console.log('⚠️ Modal zaten açık, önce kapatılıyor...');
+        existingModal.remove();
+        // ESC listener temizle
+        if (window.handleModalEscapeKey) {
+            document.removeEventListener('keydown', window.handleModalEscapeKey);
+            window.handleModalEscapeKey = null;
+        }
+    }
 
     // Validate orderId
     if (!orderId || orderId === 'undefined' || orderId === 'null') {
         console.error('❌ Invalid Order ID:', orderId);
         showErrorToast('Geçersiz sipariş ID', '❌ Hata');
         return;
-    }
-
-    // Prevent multiple modal instances
-    const existingModal = document.getElementById('orderDetailsModal');
-    if (existingModal) {
-        console.log('🔄 Closing existing modal before opening new one');
-        existingModal.remove();
     }
 
     try {
@@ -4385,16 +4389,6 @@ function testPushNotification() {
 }
 
 window.testPushNotification = testPushNotification;
-window.viewOrderDetails = viewOrderDetails;
-window.closeOrderDetailsModal = closeOrderDetailsModal;
-window.cancelOrder = cancelOrder;
-window.cancelOrderFromModal = cancelOrderFromModal;
-
-// Ensure critical functions are globally accessible with force override
-window.viewOrderDetails = viewOrderDetails;
-window.cancelOrder = cancelOrder;
-window.closeOrderDetailsModal = closeOrderDetailsModal;
-window.cancelOrderFromModal = cancelOrderFromModal;
 
 // Debug function for troubleshooting
 window.debugOrderDetails = function(orderId) {
