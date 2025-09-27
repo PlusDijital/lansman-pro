@@ -144,7 +144,7 @@ function updateNotificationDisplay() {
                         <p style="color: #ffffff; margin: 0 0 0.25rem 0; font-size: 0.9rem;">${notification.message}</p>
                         <small style="color: #a0a0a0; font-size: 0.75rem;">${timeAgo}</small>
                         ${notification.orderId ? `
-                            <button onclick="viewOrderDetails('${notification.orderId}')" style="background: none; border: 1px solid ${typeColor}; color: ${typeColor}; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.7rem; margin-top: 0.5rem; cursor: pointer;">
+                            <button onclick="viewOrderFromNotification('${notification.orderId}')" style="background: none; border: 1px solid ${typeColor}; color: ${typeColor}; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.7rem; margin-top: 0.5rem; cursor: pointer;">
                                 Siparişi Görüntüle
                             </button>
                         ` : ''}
@@ -202,19 +202,19 @@ function viewOrderFromNotification(orderId) {
     }, 500);
 }
 
-function getTimeAgo(date) {
+function getTimeAgo(timestamp) {
     const now = new Date();
-    const diff = now - date;
-    const diffMins = Math.floor(diff / 60000);
-    const diffHours = Math.floor(diff / 3600000);
-    const diffDays = Math.floor(diff / 86400000);
+    const diff = now - timestamp;
+    const minutes = Math.floor(diff / 60000);
+    const hours = Math.floor(diff / 3600000);
+    const days = Math.floor(diff / 86400000);
 
-    if (diffMins < 1) return 'Az önce';
-    if (diffMins < 60) return `${diffMins} dk önce`;
-    if (diffHours < 24) return `${diffHours} saat önce`;
-    if (diffDays === 1) return 'Dün';
-    return `${diffDays} gün önce`;
+    if (minutes < 1) return 'Az önce';
+    if (minutes < 60) return `${minutes} dk önce`;
+    if (hours < 24) return `${hours} sa önce`;
+    return `${days} gün önce`;
 }
+
 
 // Yeni kullanıcıları kontrol et
 async function checkForNewUsers() {
@@ -834,25 +834,12 @@ function initializeSectionFeatures(sectionName) {
 async function loadDashboardData() {
     console.log('📊 Dashboard verileri yükleniyor (Local + API)...');
 
-    // 2. Local Storage'dan verileri al
-    let mainUsers, authUsers, localOrders;
-    try {
-        mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
-        authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
-        localOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+    // 1. Local Storage'dan verileri al
+    const mainUsers = JSON.parse(localStorage.getItem('trustreviewz-users') || '[]');
+    const authUsers = JSON.parse(localStorage.getItem('registered-users') || '[]');
+    const localOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
 
-        // Ensure they are arrays
-        if (!Array.isArray(mainUsers)) mainUsers = [];
-        if (!Array.isArray(authUsers)) authUsers = [];
-        if (!Array.isArray(localOrders)) localOrders = [];
-    } catch (error) {
-        console.error('❌ LocalStorage parse error:', error);
-        mainUsers = [];
-        authUsers = [];
-        localOrders = [];
-    }
-
-    // 3. API'den verileri al
+    // 2. API'den verileri al
     let apiUsers = [];
     let apiOrders = [];
 
@@ -874,7 +861,7 @@ async function loadDashboardData() {
         console.log('⚠️ API çağrıları başarısız, sadece local veriler kullanılacak');
     }
 
-    // 4. Kullanıcıları birleştir ve deduplicate et
+    // 3. Kullanıcıları birleştir ve deduplicate et
     const allUsers = [...apiUsers, ...mainUsers, ...authUsers];
     const uniqueUsers = allUsers.filter((user, index, self) => {
         const email = user.email?.toLowerCase();
@@ -885,7 +872,7 @@ async function loadDashboardData() {
         );
     });
 
-    // 5. Siparişleri birleştir ve deduplicate et
+    // 4. Siparişleri birleştir ve deduplicate et
     const allOrders = [...apiOrders, ...localOrders];
     const uniqueOrders = allOrders.filter((order, index, self) => {
         const orderId = order.id || order.timestamp;
@@ -1144,21 +1131,8 @@ async function loadOrdersData() {
         }
 
         // 2. Local Storage'dan siparişleri al ve birleştir
-        let userOrders = [];
-        let adminOrders = [];
-        
-        try {
-            userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-            adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
-            
-            // Ensure they are arrays
-            if (!Array.isArray(userOrders)) userOrders = [];
-            if (!Array.isArray(adminOrders)) adminOrders = [];
-        } catch (error) {
-            console.error('❌ LocalStorage parse error:', error);
-            userOrders = [];
-            adminOrders = [];
-        }
+        const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
+        const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
 
         // Tüm local siparişleri topla
         const allLocalOrders = [...adminOrders, ...userOrders];
@@ -1323,7 +1297,7 @@ async function loadOrdersData() {
                     <div class="order-progress">
                         <div class="progress-info">
                             <span>İlerleme</span>
-                            <span class="progress-text">${progress}%</span>
+                            <span>${progress}%</span>
                         </div>
                         <div class="progress-bar">
                             <div class="progress-fill" style="width: ${progress}%"></div>
@@ -3104,7 +3078,7 @@ async function updateOrderProgressLocal(orderId, progress, status) {
     const userOrders = JSON.parse(localStorage.getItem('userOrders') || '[]');
     const adminOrders = JSON.parse(localStorage.getItem('admin-orders') || '[]');
 
-    const userOrderIndex = userOrders.findIndex(order => order.id == orderId || order.id === orderId);
+    const userOrderIndex = userOrders.findIndex(order => order.id == orderId);
     if (userOrderIndex !== -1) {
         userOrders[userOrderIndex].progress = progress;
         userOrders[userOrderIndex].status = status;
@@ -3131,7 +3105,7 @@ async function updateOrderProgressLocal(orderId, progress, status) {
     }
 
     // Admin orders'ı güncelle
-    const adminOrderIndex = adminOrders.findIndex(order => order.id == orderId || order.id === orderId);
+    const adminOrderIndex = adminOrders.findIndex(order => order.id == orderId);
     if (adminOrderIndex !== -1) {
         adminOrders[adminOrderIndex].progress = progress;
         adminOrders[adminOrderIndex].status = status;
@@ -3763,72 +3737,51 @@ function showOrderDetailsModal(order) {
             // Yorum sayısı kadar input kartı oluştur
             console.log(`📝 ${commentCount} adet yorum için input kartları oluşturuluyor...`);
 
-            for (let i = 1; i <= commentCount; i++) {
-                console.log(`📝 ${i}. yorum kartı oluşturuluyor...`);
+            for (let i = 0; i < commentCount; i++) {
+                console.log(`📝 ${i + 1}. yorum kartı oluşturuluyor...`);
 
                 commentDetailsHTML += `
-                    <div class="comment-detail-item ${isCompleted ? 'completed' : 'pending'}" id="comment-item-${i}">
-                        <div class="comment-detail-header">
-                            <span class="comment-number">Yorum ${i}</span>
-                            <span class="comment-status ${isCompleted ? 'completed' : 'pending'}">
-                                ${isCompleted ? '✅ Tamamlandı' : '⏳ Bekliyor'}
-                            </span>
+                    <div class="comment-input-group" style="background: rgba(51, 51, 68, 0.3); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; border-left: 3px solid #00d4aa;">
+                        <h5 style="color: #00d4aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-comment-dots"></i>
+                            ${i + 1}. Yorum Detayları
+                        </h5>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                            <div>
+                                <label style="color: #a0a0a0; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">
+                                    <i class="fas fa-receipt" style="margin-right: 0.25rem;"></i>
+                                    Order Number:
+                                </label>
+                                <input type="text" class="order-number-input" data-index="${i}" placeholder="Örn: #12345" style="width: 100%; background: rgba(51, 51, 68, 0.4); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 6px; padding: 0.75rem; color: #ffffff; font-family: monospace;">
+                            </div>
+                            <div>
+                                <label style="color: #a0a0a0; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">
+                                    <i class="fas fa-barcode" style="margin-right: 0.25rem;"></i>
+                                    Tracking Number:
+                                </label>
+                                <input type="text" class="tracking-number-input" data-index="${i}" placeholder="Örn: 1234567890" style="width: 100%; background: rgba(51, 51, 68, 0.4); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 6px; padding: 0.75rem; color: #ffffff; font-family: monospace;">
+                            </div>
                         </div>
-
-                        ${!isCompleted ? `
-                        <div class="comment-detail-form" id="form-${i}">
-                            <div class="form-group">
-                                <label>Order Number:</label>
-                                <input type="text" class="order-number-input" data-comment-index="${i}" placeholder="Order numarasını girin..." value="${detail?.order_number || ''}">
-                            </div>
-                            <div class="form-group">
-                                <label>Tracking Number:</label>
-                                <input type="text" class="tracking-number-input" data-comment-index="${i}" placeholder="Tracking numarasını girin..." value="${detail?.tracking_number || ''}">
-                            </div>
-                            <div class="form-group">
-                                <label>Shipping Status:</label>
-                                <select class="shipping-status-select" data-comment-index="${i}">
-                                    <option value="not_shipped" ${(detail?.shipping_status || 'not_shipped') === 'not_shipped' ? 'selected' : ''}>Henüz Gönderilmedi</option>
-                                    <option value="shipped" ${detail?.shipping_status === 'shipped' ? 'selected' : ''}>Gönderildi</option>
-                                    <option value="in_transit" ${detail?.shipping_status === 'in_transit' ? 'selected' : ''}>Yolda</option>
-                                    <option value="delivered" ${detail?.shipping_status === 'delivered' ? 'selected' : ''}>Teslim Edildi</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>Notlar:</label>
-                                <textarea class="shipping-notes-input" data-comment-index="${i}" placeholder="Ek notlar...">${detail?.shipping_notes || ''}</textarea>
-                            </div>
-                            <button class="btn btn-primary btn-small save-comment-detail" data-comment-index="${i}" data-order-id="${orderId}">
-                                <i class="fas fa-save"></i>
-                                Kaydet
-                            </button>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="color: #a0a0a0; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">
+                                <i class="fas fa-truck" style="margin-right: 0.25rem;"></i>
+                                Kargo Durumu:
+                            </label>
+                            <select class="shipping-status-input" data-index="${i}" style="width: 100%; background: rgba(51, 51, 68, 0.4); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 6px; padding: 0.75rem; color: #ffffff;">
+                                <option value="not_shipped">🔸 Henüz Kargoya Verilmedi</option>
+                                <option value="preparing">📦 Hazırlanıyor</option>
+                                <option value="shipped">🚚 Kargoya Verildi</option>
+                                <option value="in_transit">🛣️ Dağıtımda</option>
+                                <option value="delivered">✅ Teslim Edildi</option>
+                            </select>
                         </div>
-                        ` : `
-                        <div class="comment-detail-info">
-                            <div class="detail-row">
-                                <span class="detail-label">Order Number:</span>
-                                <span class="detail-value">${detail.order_number}</span>
-                            </div>
-                            <div class="detail-row">
-                                <span class="detail-label">Tracking Number:</span>
-                                <span class="detail-value">${detail.tracking_number || 'Belirtilmemiş'}</span>
-                            </div>
-                            <div class="detail-row">
-                                <span class="detail-label">Shipping Status:</span>
-                                <span class="detail-value">${getShippingStatusText(detail.shipping_status)}</span>
-                            </div>
-                            ${detail.shipping_notes ? `
-                            <div class="detail-row">
-                                <span class="detail-label">Notlar:</span>
-                                <span class="detail-value">${detail.shipping_notes}</span>
-                            </div>
-                            ` : ''}
-                            <button class="btn btn-outline btn-small edit-comment-detail" data-comment-index="${i}" data-order-id="${orderId}">
-                                <i class="fas fa-edit"></i>
-                                Düzenle
-                            </button>
+                        <div>
+                            <label style="color: #a0a0a0; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">
+                                <i class="fas fa-sticky-note" style="margin-right: 0.25rem;"></i>
+                                Notlar (Opsiyonel):
+                            </label>
+                            <textarea class="shipping-notes-input" data-index="${i}" rows="2" placeholder="Kargo ile ilgili notlar..." style="width: 100%; background: rgba(51, 51, 68, 0.4); border: 1px solid rgba(51, 51, 68, 0.6); border-radius: 6px; padding: 0.75rem; color: #ffffff; resize: vertical;"></textarea>
                         </div>
-                        `}
                     </div>
                 `;
             }
@@ -3917,7 +3870,7 @@ function showOrderDetailsModal(order) {
                         <div class="order-progress">
                             <div class="progress-info" style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
                                 <span style="color: #ffffff;">İlerleme</span>
-                                <span class="progress-text">${order.progress || 0}%</span>
+                                <span style="color: #00d4aa; font-weight: 600;">${order.progress || 0}%</span>
                             </div>
                             <div class="progress-bar" style="background: rgba(51, 51, 68, 0.6); border-radius: 10px; height: 20px; overflow: hidden;">
                                 <div class="progress-fill" style="background: linear-gradient(90deg, #00d4aa, #00b894); height: 100%; width: ${order.progress || 0}%; transition: width 0.3s ease; border-radius: 10px;"></div>
@@ -3926,7 +3879,7 @@ function showOrderDetailsModal(order) {
                     </div>
 
                     <!-- Yorum Detayları -->
-                    <div class="comment-details-section" id="commentDetailsContainer" style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+                    <div class="comment-details-section" style="background: rgba(0, 212, 170, 0.05); border: 1px solid rgba(0, 212, 170, 0.2); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
                         <h4 style="color: #00d4aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
                             <i class="fas fa-comments"></i> Yorum Detayları (${order.comment_details?.length || 0}/${commentCount})
                         </h4>
@@ -4030,24 +3983,21 @@ async function saveCommentDetails(orderId, commentCount) {
     const commentDetails = [];
     let filledCount = 0;
 
-    for (let i = 1; i <= commentCount; i++) {
-        const orderNumber = document.querySelector(`.order-number-input[data-comment-index="${i}"]`)?.value.trim();
-        const trackingNumber = document.querySelector(`.tracking-number-input[data-comment-index="${i}"]`)?.value.trim();
-        const shippingStatusInput = document.querySelector(`.shipping-status-select[data-comment-index="${i}"]`);
-        const shippingNotes = document.querySelector(`.shipping-notes-input[data-comment-index="${i}"]`)?.value.trim();
-
-        const shippingStatus = shippingStatusInput ? shippingStatusInput.value : 'not_shipped';
-
+    for (let i = 0; i < commentCount; i++) {
+        const orderNumber = document.querySelector(`.order-number-input[data-index="${i}"]`)?.value.trim();
+        const trackingNumber = document.querySelector(`.tracking-number-input[data-index="${i}"]`)?.value.trim();
+        const shippingStatus = document.querySelector(`.shipping-status-input[data-index="${i}"]`)?.value;
+        const shippingNotes = document.querySelector(`.shipping-notes-input[data-index="${i}"]`)?.value.trim();
 
         // En az order number veya tracking number dolu ise say
         if (orderNumber || trackingNumber) {
             filledCount++;
             commentDetails.push({
-                comment_index: i, // Use comment_index to match backend
-                order_number: orderNumber || '',
-                tracking_number: trackingNumber || '',
-                shipping_status: shippingStatus || 'not_shipped',
-                shipping_notes: shippingNotes || ''
+                commentIndex: i + 1,
+                orderNumber: orderNumber || '',
+                trackingNumber: trackingNumber || '',
+                shippingStatus: shippingStatus || 'not_shipped',
+                shippingNotes: shippingNotes || ''
             });
         }
     }
@@ -4076,88 +4026,67 @@ async function saveCommentDetails(orderId, commentCount) {
 
         if (response.ok) {
             const result = await response.json();
-            console.log('✅ Yorum detayı kaydedildi:', result);
+            console.log('✅ Yorum detayları kaydedildi:', result);
 
-            showAlert('Yorum detayı başarıyla kaydedildi! ✅', 'success');
+            // Progress hesapla ve güncelle
+            const progressPercent = Math.floor((filledCount / commentCount) * 100);
+            const newStatus = progressPercent >= 100 ? 'completed' : 'processing';
 
-            // Admin panel sync sinyali gönder
+            // Local storage'ı da güncelle
+            updateOrderStatusLocal(orderId, newStatus, progressPercent);
+
+            // Dashboard'a özel comment details güncelleme sinyali gönder
             localStorage.setItem('admin-comment-details-update', JSON.stringify({
-                action: 'comment-details-updated', // Or a more specific update action
+                action: 'comment-details-updated',
                 orderId: orderId,
-                filledCount: result.filledCount,
-                totalCount: result.totalCount,
+                commentDetails: commentDetails,
+                filledCount: filledCount,
+                totalCount: commentCount,
                 timestamp: Date.now()
             }));
 
-            // Modal'ı tamamen yenilemek yerine, sadece güncellenen yorumu güncelle
-            const commentItem = document.getElementById(`comment-item-${result.commentIndex}`);
-            if (commentItem && result.commentDetail) {
-                // Comment item'ı completed olarak işaretle ve info view'e geçir
-                commentItem.className = 'comment-detail-item completed';
+            // Dashboard'a bildirim gönder
+            localStorage.setItem('admin-comment-details-update', JSON.stringify({
+                action: 'comment-details-updated',
+                orderId: orderId,
+                commentDetails: commentDetails,
+                filledCount: filledCount,
+                totalCount: commentCount,
+                timestamp: Date.now()
+            }));
 
-                const detailInfo = `
-                    <div class="comment-detail-info">
-                        <div class="detail-row">
-                            <span class="detail-label">Order Number:</span>
-                            <span class="detail-value">${result.commentDetail.order_number}</span>
-                        </div>
-                        <div class="detail-row">
-                            <span class="detail-label">Tracking Number:</span>
-                            <span class="detail-value">${result.commentDetail.tracking_number || 'Belirtilmemiş'}</span>
-                        </div>
-                        <div class="detail-row">
-                            <span class="detail-label">Shipping Status:</span>
-                            <span class="detail-value">${getShippingStatusText(result.commentDetail.shipping_status)}</span>
-                        </div>
-                        ${result.commentDetail.shipping_notes ? `
-                        <div class="detail-row">
-                            <span class="detail-label">Notlar:</span>
-                            <span class="detail-value">${result.commentDetail.shipping_notes}</span>
-                        </div>
-                        ` : ''}
-                        <button class="btn btn-outline btn-small edit-comment-detail" data-comment-index="${result.commentIndex}" data-order-id="${orderId}">
-                            <i class="fas fa-edit"></i>
-                            Düzenle
-                        </button>
-                    </div>
-                `;
-                const formContainer = commentItem.querySelector('.comment-detail-form');
-                if (formContainer) {
-                    formContainer.outerHTML = detailInfo;
-                }
+            // Ek senkronizasyon sinyalleri
+            localStorage.setItem('admin-order-update', JSON.stringify({
+                action: 'comment-details-updated',
+                orderId: orderId,
+                filledCount: filledCount,
+                totalCount: commentCount,
+                timestamp: Date.now()
+            }));
 
-                // Status'u güncelle
-                const statusElement = commentItem.querySelector('.comment-status');
-                if (statusElement) {
-                    statusElement.className = 'comment-status completed';
-                    statusElement.innerHTML = '✅ Tamamlandı';
-                }
-            }
+            localStorage.setItem('order-progress-sync', JSON.stringify({
+                action: 'comment-details-updated',
+                orderId: orderId,
+                filledCount: filledCount,
+                totalCount: commentCount,
+                timestamp: Date.now()
+            }));
 
-            // Progress header'ı güncelle
-            const headerElement = document.querySelector('.comment-details-header');
-            if (headerElement && result.filledCount && result.totalCount) {
-                const progressPercentage = Math.round((result.filledCount / result.totalCount) * 100);
-                headerElement.innerHTML = `
-                    <h4>Yorum Detayları (${result.filledCount}/${result.totalCount} Tamamlandı)</h4>
-                    <div class="details-progress">
-                        <div class="details-progress-bar">
-                            <div class="details-progress-fill" style="width: ${progressPercentage}%"></div>
-                        </div>
-                        <span class="details-progress-text">${progressPercentage}%</span>
-                    </div>
-                `;
-            }
+            showAlert(`✅ ${filledCount} yorum detayı başarıyla kaydedildi! İlerleme: %${progressPercent}`, 'success');
 
-            // Event listener'ları yeniden ekle
-            setTimeout(() => {
-                setupCommentDetailsEventListeners(orderId);
-            }, 100);
+            // Bildiri ekle
+            addAdminNotification('order', `📝 Sipariş #${orderId}: ${filledCount}/${commentCount} yorum detayı girildi (%${progressPercent})`, orderId);
 
-            // Dashboard güncellemesi (daha hızlı)
-            setTimeout(() => {
+            // Modal'ı kapat
+            closeOrderDetailsModal();
+
+            // UI'yi yenile
+            if (currentSection === 'orders') {
                 loadOrdersData();
-            }, 200);
+            }
+
+            // Dashboard'ı güncelle
+            loadDashboardData();
 
         } else {
             const error = await response.json();
@@ -4168,1040 +4097,67 @@ async function saveCommentDetails(orderId, commentCount) {
         console.error('❌ Yorum detayları kaydetme hatası:', error);
         showAlert('Yorum detayları kaydedilirken hata oluştu: ' + error.message, 'error');
     } finally {
-        // Re-enable button only if not part of a larger modal update
-        if (!document.getElementById('orderDetailsModal')?.contains(saveBtn)) {
+        if (saveBtn) {
             saveBtn.innerHTML = '<i class="fas fa-save"></i> Yorum Detaylarını Kaydet';
             saveBtn.disabled = false;
         }
     }
 }
 
-// Helper function to update comment details display in modal
-function updateCommentDetailsDisplay(container, commentDetails, totalComments, orderId) {
-    const filledCount = commentDetails.filter(detail => 
-        detail.order_number && detail.order_number.trim() !== ''
-    ).length;
+// Enhanced synchronization function to ensure dashboard gets updated
+function syncProgressToAllSystems(orderId, progress, status, commentDetails = null) {
+    console.log(`🔄 Tüm sistemlere progress senkronizasyonu: ${orderId} - %${progress}`);
 
-    let html = `
-        <div class="comment-details-header">
-            <h4>Yorum Detayları (${filledCount}/${totalComments} Tamamlandı)</h4>
-            <div class="details-progress">
-                <div class="details-progress-bar">
-                    <div class="details-progress-fill" style="width: ${(filledCount/totalComments)*100}%"></div>
-                </div>
-                <span class="details-progress-text">${Math.round((filledCount/totalComments)*100)}%</span>
-            </div>
-        </div>
-        <div class="comment-details-list">
-    `;
+    // 1. Admin progress update
+    localStorage.setItem('admin-progress-update', JSON.stringify({
+        action: 'progress-update',
+        orderId: orderId,
+        progress: progress,
+        status: status,
+        commentDetails: commentDetails,
+        timestamp: Date.now()
+    }));
 
-    for (let i = 1; i <= totalComments; i++) {
-        const detail = commentDetails.find(d => d.comment_index === i);
-        const isCompleted = detail && detail.order_number && detail.order_number.trim() !== '';
+    // 2. Dashboard sync signal
+    localStorage.setItem('dashboard-sync-progress', JSON.stringify({
+        action: 'progress-update',
+        orderId: orderId,
+        progress: progress,
+        status: status,
+        commentDetails: commentDetails,
+        timestamp: Date.now()
+    }));
 
-        html += `
-            <div class="comment-detail-item ${isCompleted ? 'completed' : 'pending'}" id="comment-item-${i}">
-                <div class="comment-detail-header">
-                    <span class="comment-number">Yorum ${i}</span>
-                    <span class="comment-status ${isCompleted ? 'completed' : 'pending'}">
-                        ${isCompleted ? '✅ Tamamlandı' : '⏳ Bekliyor'}
-                    </span>
-                </div>
+    // 3. Order progress sync
+    localStorage.setItem('order-progress-sync', JSON.stringify({
+        action: 'progress-update',
+        orderId: orderId,
+        progress: progress,
+        status: status,
+        commentDetails: commentDetails,
+        timestamp: Date.now()
+    }));
 
-                ${!isCompleted ? `
-                <div class="comment-detail-form" id="form-${i}">
-                    <div class="form-group">
-                        <label>Order Number:</label>
-                        <input type="text" class="order-number-input" data-comment-index="${i}" placeholder="Order numarasını girin..." value="${detail?.order_number || ''}">
-                    </div>
-                    <div class="form-group">
-                        <label>Tracking Number:</label>
-                        <input type="text" class="tracking-number-input" data-comment-index="${i}" placeholder="Tracking numarasını girin..." value="${detail?.tracking_number || ''}">
-                    </div>
-                    <div class="form-group">
-                        <label>Shipping Status:</label>
-                        <select class="shipping-status-select" data-comment-index="${i}">
-                            <option value="not_shipped" ${(detail?.shipping_status || 'not_shipped') === 'not_shipped' ? 'selected' : ''}>Henüz Gönderilmedi</option>
-                            <option value="shipped" ${detail?.shipping_status === 'shipped' ? 'selected' : ''}>Gönderildi</option>
-                            <option value="in_transit" ${detail?.shipping_status === 'in_transit' ? 'selected' : ''}>Yolda</option>
-                            <option value="delivered" ${detail?.shipping_status === 'delivered' ? 'selected' : ''}>Teslim Edildi</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Notlar:</label>
-                        <textarea class="shipping-notes-input" data-comment-index="${i}" placeholder="Ek notlar...">${detail?.shipping_notes || ''}</textarea>
-                    </div>
-                    <button class="btn btn-primary btn-small save-comment-detail" data-comment-index="${i}" data-order-id="${orderId}">
-                        <i class="fas fa-save"></i>
-                        Kaydet
-                    </button>
-                </div>
-                ` : `
-                <div class="comment-detail-info">
-                    <div class="detail-row">
-                        <span class="detail-label">Order Number:</span>
-                        <span class="detail-value">${detail.order_number}</span>
-                    </div>
-                    <div class="detail-row">
-                        <span class="detail-label">Tracking Number:</span>
-                        <span class="detail-value">${detail.tracking_number || 'Belirtilmemiş'}</span>
-                    </div>
-                    <div class="detail-row">
-                        <span class="detail-label">Shipping Status:</span>
-                        <span class="detail-value">${getShippingStatusText(detail.shipping_status)}</span>
-                    </div>
-                    ${detail.shipping_notes ? `
-                    <div class="detail-row">
-                        <span class="detail-label">Notlar:</span>
-                        <span class="detail-value">${detail.shipping_notes}</span>
-                    </div>
-                    ` : ''}
-                    <button class="btn btn-outline btn-small edit-comment-detail" data-comment-index="${i}" data-order-id="${orderId}">
-                        <i class="fas fa-edit"></i>
-                        Düzenle
-                    </button>
-                </div>
-                `}
-            </div>
-        `;
-    }
+    // 4. General admin order update
+    localStorage.setItem('admin-order-update', JSON.stringify({
+        action: 'progress-updated',
+        orderId: orderId,
+        progress: progress,
+        status: status,
+        commentDetails: commentDetails,
+        timestamp: Date.now()
+    }));
 
-    html += '</div>';
-
-    // Container'ı güncelle, ancak sadece değişen kısımları güncelle
-    const existingList = container.querySelector('.comment-details-list');
-    if (existingList) {
-        // Sadece değişen comment item'ları güncelle
-        container.innerHTML = html;
-    } else {
-        container.innerHTML = html;
-    }
-
-    // Event listener'ları yeniden ekle, ancak rate limiting ile
-    setTimeout(() => {
-        setupCommentDetailsEventListeners(orderId);
-    }, 100);
-}
-
-// Modal içeriğini yenile (modalı kapatmadan)
-async function refreshOrderDetailsContent(orderId) {
-    try {
-        console.log('🔄 Modal içeriği yenileniyor, Order ID:', orderId);
-
-        const existingModal = document.getElementById('orderDetailsModal');
-        if (!existingModal) {
-            console.log('⚠️ Modal bulunamadı, yenileme iptal ediliyor');
-            return;
-        }
-
-        // Güncel sipariş bilgilerini al
-        const response = await fetch(`/api/admin/orders/${orderId}`);
-        if (!response.ok) {
-            console.error('❌ Sipariş bilgileri alınamadı');
-            return;
-        }
-
-        const orderData = await response.json();
-        const order = orderData.order || orderData;
-
-        // Modal içeriğindeki progress ve comment details kısmını güncelle
-        const progressElement = existingModal.querySelector('.progress-fill');
-        const progressTextElement = existingModal.querySelector('.progress-text');
-
-        if (progressElement && order.progress !== undefined) {
-            progressElement.style.width = `${order.progress}%`;
-        }
-
-        if (progressTextElement && order.progress !== undefined) {
-            progressTextElement.textContent = `${order.progress}% Tamamlandı`;
-        }
-
-        // Comment details section'ını yenile
-        const commentDetailsContainer = existingModal.querySelector('#commentDetailsContainer');
-        if (commentDetailsContainer && order.comment_details) {
-            updateCommentDetailsDisplay(commentDetailsContainer, order.comment_details, order.comment_count, orderId);
-        }
-
-        // Status güncelle
-        const statusElement = existingModal.querySelector('.order-status');
-        if (statusElement && order.status) {
-            statusElement.className = `order-status ${order.status}`;
-            statusElement.textContent = getStatusText(order.status);
-        }
-
-        console.log('✅ Modal içeriği başarıyla yenilendi');
-
-    } catch (error) {
-        console.error('❌ Modal içeriği yenileme hatası:', error);
-    }
-}
-
-// Event listeners for comment details form submission and editing
-function setupCommentDetailsEventListeners(orderId) {
-    // Save listeners
-    document.querySelectorAll('.save-comment-detail').forEach(button => {
-        // Remove existing listener to prevent duplicates
-        button.removeEventListener('click', saveCommentDetailListener);
-        button.addEventListener('click', saveCommentDetailListener);
-    });
-
-    // Edit listeners
-    document.querySelectorAll('.edit-comment-detail').forEach(button => {
-        // Remove existing listener to prevent duplicates
-        button.removeEventListener('click', editCommentDetailListener);
-        button.addEventListener('click', editCommentDetailListener);
-    });
-}
-
-// Listener for saving a single comment detail
-function saveCommentDetailListener(e) {
-    e.preventDefault(); // Prevent form submission if it were a form submit event
-
-    const button = e.target.closest('button');
-    const commentIndex = button.getAttribute('data-comment-index');
-    const orderId = button.getAttribute('data-order-id');
-
-    console.log(`💾 Kaydetme işlemi başlatılıyor - Yorum: ${commentIndex}, Sipariş: ${orderId}`);
-
-    const orderNumberInput = document.querySelector(`.order-number-input[data-comment-index="${commentIndex}"]`);
-    const trackingNumberInput = document.querySelector(`.tracking-number-input[data-comment-index="${commentIndex}"]`);
-    const shippingStatusInput = document.querySelector(`.shipping-status-select[data-comment-index="${commentIndex}"]`);
-    const shippingNotesInput = document.querySelector(`.shipping-notes-input[data-comment-index="${commentIndex}"]`);
-
-    if (!orderNumberInput || !trackingNumberInput || !shippingStatusInput) {
-        console.error('❌ Gerekli input elementleri bulunamadı!');
-        return;
-    }
-
-    const orderNumber = orderNumberInput.value.trim();
-    const trackingNumber = trackingNumberInput.value.trim();
-    const shippingStatus = shippingStatusInput.value;
-    const shippingNotes = shippingNotesInput.value.trim();
-
-    if (!orderNumber && !trackingNumber) {
-        showAlert('Lütfen Order Number veya Tracking Number girin!', 'warning');
-        return;
-    }
-
-    // Disable button and show loading
-    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Kaydediliyor...';
-    button.disabled = true;
-
-    // Backend API'ye gönder
-    fetch('/api/admin/orders/manual-info', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+    // 5. Cross-tab communication event
+    window.dispatchEvent(new CustomEvent('adminProgressUpdate', {
+        detail: {
             orderId: orderId,
-            commentIndex: parseInt(commentIndex),
-            orderNumber: orderNumber,
-            trackingNumber: trackingNumber,
-            shippingStatus: shippingStatus,
-            shippingNotes: shippingNotes
-        })
-    })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success) {
-            showAlert('Yorum detayı başarıyla kaydedildi! ✅', 'success');
-
-            // Admin panel sync sinyali gönder
-            localStorage.setItem('admin-comment-details-update', JSON.stringify({
-                action: 'comment-details-updated', // Or a more specific update action
-                orderId: orderId,
-                commentIndex: parseInt(commentIndex),
-                filledCount: result.filledCount,
-                totalCount: result.totalCount,
-                timestamp: Date.now()
-            }));
-
-            // Comment item'ı güncelle
-            const commentItem = document.getElementById(`comment-item-${commentIndex}`);
-            if (commentItem) {
-                commentItem.className = 'comment-detail-item completed';
-
-                const detailInfo = `
-                    <div class="comment-detail-info">
-                        <div class="detail-row">
-                            <span class="detail-label">Order Number:</span>
-                            <span class="detail-value">${orderNumber}</span>
-                        </div>
-                        <div class="detail-row">
-                            <span class="detail-label">Tracking Number:</span>
-                            <span class="detail-value">${trackingNumber || 'Belirtilmemiş'}</span>
-                        </div>
-                        <div class="detail-row">
-                            <span class="detail-label">Shipping Status:</span>
-                            <span class="detail-value">${getShippingStatusText(shippingStatus)}</span>
-                        </div>
-                        ${shippingNotes ? `
-                        <div class="detail-row">
-                            <span class="detail-label">Notlar:</span>
-                            <span class="detail-value">${shippingNotes}</span>
-                        </div>
-                        ` : ''}
-                        <button class="btn btn-outline btn-small edit-comment-detail" data-comment-index="${commentIndex}" data-order-id="${orderId}">
-                            <i class="fas fa-edit"></i>
-                            Düzenle
-                        </button>
-                    </div>
-                `;
-                const formContainer = commentItem.querySelector('.comment-detail-form');
-                if (formContainer) {
-                    formContainer.outerHTML = detailInfo;
-                }
-            }
-
-            // Status'u güncelle
-            const statusElement = commentItem.querySelector('.comment-status');
-            if (statusElement) {
-                statusElement.className = 'comment-status completed';
-                statusElement.innerHTML = '✅ Tamamlandı';
-            }
-
-            // Progress header'ı güncelle
-            const headerElement = document.querySelector('.comment-details-header');
-            if (headerElement && result.filledCount && result.totalCount) {
-                const progressPercentage = Math.round((result.filledCount / result.totalCount) * 100);
-                headerElement.innerHTML = `
-                    <h4>Yorum Detayları (${result.filledCount}/${result.totalCount} Tamamlandı)</h4>
-                    <div class="details-progress">
-                        <div class="details-progress-bar">
-                            <div class="details-progress-fill" style="width: ${progressPercentage}%"></div>
-                        </div>
-                        <span class="details-progress-text">${progressPercentage}%</span>
-                    </div>
-                `;
-            }
-
-            // Event listener'ları yeniden ekle
-            setTimeout(() => {
-                setupCommentDetailsEventListeners(orderId);
-            }, 100);
-
-            // Dashboard güncellemesi
-            setTimeout(() => {
-                loadOrdersData();
-            }, 200);
-
-        } else {
-            showAlert(result.error || 'Kaydetme başarısız!', 'error');
+            progress: progress,
+            status: status,
+            commentDetails: commentDetails,
+            timestamp: Date.now()
         }
-    })
-    .catch(error => {
-        console.error('❌ Yorum detayı kaydetme hatası:', error);
-        showAlert('Bir hata oluştu, lütfen tekrar deneyin.', 'error');
-    })
-    .finally(() => {
-        // Re-enable button only if not part of a larger modal update
-        if (!document.getElementById('orderDetailsModal')?.contains(button)) {
-            button.innerHTML = '<i class="fas fa-save"></i> Kaydet';
-            button.disabled = false;
-        }
-    });
-}
+    }));
 
-// Listener for editing a comment detail
-function editCommentDetailListener(e) {
-    e.preventDefault();
-
-    const button = e.target.closest('button');
-    const commentIndex = button.getAttribute('data-comment-index');
-    const orderId = button.getAttribute('data-order-id');
-
-    console.log(`✏️ Düzenleme işlemi başlatılıyor - Yorum: ${commentIndex}, Sipariş: ${orderId}`);
-
-    const commentItem = document.getElementById(`comment-item-${commentIndex}`);
-    if (!commentItem) {
-        console.error('❌ Comment item bulunamadı!');
-        return;
-    }
-
-    // Mevcut comment-detail-info içeriğini al
-    const detailInfoDiv = commentItem.querySelector('.comment-detail-info');
-    if (!detailInfoDiv) {
-        console.error('❌ Detail info div bulunamadı!');
-        return;
-    }
-
-    // Get current values for pre-filling the form
-    const orderNumber = detailInfoDiv.querySelector('.detail-value:nth-of-type(1)')?.textContent || '';
-    const trackingNumber = detailInfoDiv.querySelector('.detail-value:nth-of-type(2)')?.textContent || '';
-    const shippingStatusText = detailInfoDiv.querySelector('.detail-value:nth-of-type(3)')?.textContent;
-    let shippingStatusValue = 'not_shipped'; // Default value
-
-    if (shippingStatusText) {
-        if (shippingStatusText.includes('Henüz Kargoya Verilmedi')) shippingStatusValue = 'not_shipped';
-        else if (shippingStatusText.includes('Kargoya Verildi')) shippingStatusValue = 'shipped';
-        else if (shippingStatusText.includes('Dağıtımda')) shippingStatusValue = 'in_transit';
-        else if (shippingStatusText.includes('Teslim Edildi')) shippingStatusValue = 'delivered';
-    }
-
-    const shippingNotes = detailInfoDiv.querySelector('.detail-value:last-child:not(.detail-label)')?.textContent || '';
-
-    // Create the form HTML
-    const formHTML = `
-        <div class="comment-detail-form" id="form-${commentIndex}">
-            <div class="form-group">
-                <label>Order Number:</label>
-                <input type="text" class="order-number-input" data-comment-index="${commentIndex}" placeholder="Order numarasını girin..." value="${orderNumber}">
-            </div>
-            <div class="form-group">
-                <label>Tracking Number:</label>
-                <input type="text" class="tracking-number-input" data-comment-index="${commentIndex}" placeholder="Tracking numarasını girin..." value="${trackingNumber}">
-            </div>
-            <div class="form-group">
-                <label>Shipping Status:</label>
-                <select class="shipping-status-select" data-comment-index="${commentIndex}">
-                    <option value="not_shipped" ${shippingStatusValue === 'not_shipped' ? 'selected' : ''}>Henüz Gönderilmedi</option>
-                    <option value="shipped" ${shippingStatusValue === 'shipped' ? 'selected' : ''}>Gönderildi</option>
-                    <option value="in_transit" ${shippingStatusValue === 'in_transit' ? 'selected' : ''}>Yolda</option>
-                    <option value="delivered" ${shippingStatusValue === 'delivered' ? 'selected' : ''}>Teslim Edildi</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Notlar:</label>
-                <textarea class="shipping-notes-input" data-comment-index="${commentIndex}" placeholder="Ek notlar...">${shippingNotes}</textarea>
-            </div>
-            <button class="btn btn-primary btn-small save-comment-detail" data-comment-index="${commentIndex}" data-order-id="${orderId}">
-                <i class="fas fa-save"></i>
-                Kaydet
-            </button>
-        </div>
-    `;
-
-    // Replace the detail info with the form
-    detailInfoDiv.outerHTML = formHTML;
-}
-
-// Interval for checking storage changes for comment details update
-setInterval(() => {
-    const updateSignal = localStorage.getItem('admin-comment-details-update');
-    if (updateSignal) {
-        try {
-            const updateData = JSON.parse(updateSignal);
-            if (updateData.action === 'comment-details-updated') {
-                console.log(`📝 Sipariş ${updateData.orderId} yorum detayları güncellendi`);
-
-                // Anında dashboard bildirimi göster
-                const filledCount = updateData.filledCount || 0;
-                const totalCount = updateData.totalCount || 0;
-                showAlert(
-                    `Sipariş #${updateData.orderId} için ${filledCount}/${totalCount} yorum detayı girildi!`,
-                    'success',
-                    '📝 Yorum Detayları Güncellendi'
-                );
-
-                // Ek başarı bildirimi
-                setTimeout(() => {
-                    showSuccessToast(`${filledCount} yorum detayı başarıyla kaydedildi! 🎉`, '✅ Kayıt Tamamlandı');
-                }, 1000);
-
-                // Order details modalı açık mı kontrol et - MODAL KAPATMA YERİNE SADECe İÇERİĞİ YENİLE
-                const detailsModal = document.getElementById('orderDetailsModal');
-                if (detailsModal && updateData.orderId) {
-                    // Modalın içeriğini yenile, modalı kapatma
-                    setTimeout(() => {
-                        refreshOrderDetailsContent(updateData.orderId);
-                    }, 300);
-                }
-
-                // Siparişleri anında yenile (daha hızlı)
-                if (currentSection === 'orders') {
-                    setTimeout(() => {
-                        loadOrdersData();
-                    }, 100);
-                }
-
-                console.log('🔔 Yorum detayları güncelleme bildirimi gönderildi!');
-            }
-            // Clear the signal after processing
-            localStorage.removeItem('admin-comment-details-update');
-        } catch (error) {
-            console.error('Error processing comment details update signal:', error);
-            localStorage.removeItem('admin-comment-details-update'); // Clear corrupted signal
-        }
-    }
-}, 500); // Check every 500ms
-
-// Helper to show a toast notification for success
-function showSuccessToast(message, title) {
-    // Implement a toast notification system if available, otherwise use showAlert
-    if (typeof Toastify !== 'undefined') {
-        Toastify({
-            text: message,
-            duration: 3000,
-            gravity: 'bottom',
-            position: 'right',
-            stopOnFocus: true,
-            style: {
-                background: 'linear-gradient(135deg, #00d4aa, #00b894)',
-                color: '#0a0b1e',
-                borderRadius: '10px',
-                padding: '15px 25px',
-                fontWeight: 600
-            },
-            close: true,
-            offset: {
-                y: 30
-            }
-        }).showToast();
-    } else {
-        // Fallback to showAlert if Toastify is not available
-        showAlert(message, 'success');
-    }
-}
-
-// Event listeners for comment details form submission and editing
-function setupCommentDetailsEventListeners(orderId) {
-    // Save listeners
-    document.querySelectorAll('.save-comment-detail').forEach(button => {
-        // Remove existing listener to prevent duplicates
-        button.removeEventListener('click', saveCommentDetailListener);
-        button.addEventListener('click', saveCommentDetailListener);
-    });
-
-    // Edit listeners
-    document.querySelectorAll('.edit-comment-detail').forEach(button => {
-        // Remove existing listener to prevent duplicates
-        button.removeEventListener('click', editCommentDetailListener);
-        button.addEventListener('click', editCommentDetailListener);
-    });
-}
-
-// Listener for saving a single comment detail
-function saveCommentDetailListener(e) {
-    e.preventDefault(); // Prevent form submission if it were a form submit event
-
-    const button = e.target.closest('button');
-    const commentIndex = button.getAttribute('data-comment-index');
-    const orderId = button.getAttribute('data-order-id');
-
-    console.log(`💾 Kaydetme işlemi başlatılıyor - Yorum: ${commentIndex}, Sipariş: ${orderId}`);
-
-    const orderNumberInput = document.querySelector(`.order-number-input[data-comment-index="${commentIndex}"]`);
-    const trackingNumberInput = document.querySelector(`.tracking-number-input[data-comment-index="${commentIndex}"]`);
-    const shippingStatusInput = document.querySelector(`.shipping-status-select[data-comment-index="${commentIndex}"]`);
-    const shippingNotesInput = document.querySelector(`.shipping-notes-input[data-comment-index="${commentIndex}"]`);
-
-    if (!orderNumberInput || !trackingNumberInput || !shippingStatusInput) {
-        console.error('❌ Gerekli input elementleri bulunamadı!');
-        return;
-    }
-
-    const orderNumber = orderNumberInput.value.trim();
-    const trackingNumber = trackingNumberInput.value.trim();
-    const shippingStatus = shippingStatusInput.value;
-    const shippingNotes = shippingNotesInput.value.trim();
-
-    if (!orderNumber && !trackingNumber) {
-        showAlert('Lütfen Order Number veya Tracking Number girin!', 'warning');
-        return;
-    }
-
-    // Disable button and show loading
-    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Kaydediliyor...';
-    button.disabled = true;
-
-    // Backend API'ye gönder
-    fetch('/api/admin/orders/manual-info', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            orderId: orderId,
-            commentIndex: parseInt(commentIndex),
-            orderNumber: orderNumber,
-            trackingNumber: trackingNumber,
-            shippingStatus: shippingStatus,
-            shippingNotes: shippingNotes
-        })
-    })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success) {
-            showAlert('Yorum detayı başarıyla kaydedildi! ✅', 'success');
-
-            // Admin panel sync sinyali gönder
-            localStorage.setItem('admin-comment-details-update', JSON.stringify({
-                action: 'comment-details-updated', // Or a more specific update action
-                orderId: orderId,
-                commentIndex: parseInt(commentIndex),
-                filledCount: result.filledCount,
-                totalCount: result.totalCount,
-                timestamp: Date.now()
-            }));
-
-            // Comment item'ı güncelle
-            const commentItem = document.getElementById(`comment-item-${commentIndex}`);
-            if (commentItem) {
-                commentItem.className = 'comment-detail-item completed';
-
-                const detailInfo = `
-                    <div class="comment-detail-info">
-                        <div class="detail-row">
-                            <span class="detail-label">Order Number:</span>
-                            <span class="detail-value">${orderNumber}</span>
-                        </div>
-                        <div class="detail-row">
-                            <span class="detail-label">Tracking Number:</span>
-                            <span class="detail-value">${trackingNumber || 'Belirtilmemiş'}</span>
-                        </div>
-                        <div class="detail-row">
-                            <span class="detail-label">Shipping Status:</span>
-                            <span class="detail-value">${getShippingStatusText(shippingStatus)}</span>
-                        </div>
-                        ${shippingNotes ? `
-                        <div class="detail-row">
-                            <span class="detail-label">Notlar:</span>
-                            <span class="detail-value">${shippingNotes}</span>
-                        </div>
-                        ` : ''}
-                        <button class="btn btn-outline btn-small edit-comment-detail" data-comment-index="${commentIndex}" data-order-id="${orderId}">
-                            <i class="fas fa-edit"></i>
-                            Düzenle
-                        </button>
-                    </div>
-                `;
-                const formContainer = commentItem.querySelector('.comment-detail-form');
-                if (formContainer) {
-                    formContainer.outerHTML = detailInfo;
-                }
-            }
-
-            // Status'u güncelle
-            const statusElement = commentItem.querySelector('.comment-status');
-            if (statusElement) {
-                statusElement.className = 'comment-status completed';
-                statusElement.innerHTML = '✅ Tamamlandı';
-            }
-
-            // Progress header'ı güncelle
-            const headerElement = document.querySelector('.comment-details-header');
-            if (headerElement && result.filledCount && result.totalCount) {
-                const progressPercentage = Math.round((result.filledCount / result.totalCount) * 100);
-                headerElement.innerHTML = `
-                    <h4>Yorum Detayları (${result.filledCount}/${result.totalCount} Tamamlandı)</h4>
-                    <div class="details-progress">
-                        <div class="details-progress-bar">
-                            <div class="details-progress-fill" style="width: ${progressPercentage}%"></div>
-                        </div>
-                        <span class="details-progress-text">${progressPercentage}%</span>
-                    </div>
-                `;
-            }
-
-            // Event listener'ları yeniden ekle
-            setTimeout(() => {
-                setupCommentDetailsEventListeners(orderId);
-            }, 100);
-
-            // Dashboard güncellemesi
-            setTimeout(() => {
-                loadOrdersData();
-            }, 200);
-
-        } else {
-            showAlert(result.error || 'Kaydetme başarısız!', 'error');
-        }
-    })
-    .catch(error => {
-        console.error('❌ Yorum detayı kaydetme hatası:', error);
-        showAlert('Bir hata oluştu, lütfen tekrar deneyin.', 'error');
-    })
-    .finally(() => {
-        // Re-enable button only if not part of a larger modal update
-        if (!document.getElementById('orderDetailsModal')?.contains(button)) {
-            button.innerHTML = '<i class="fas fa-save"></i> Kaydet';
-            button.disabled = false;
-        }
-    });
-}
-
-// Listener for editing a comment detail
-function editCommentDetailListener(e) {
-    e.preventDefault();
-
-    const button = e.target.closest('button');
-    const commentIndex = button.getAttribute('data-comment-index');
-    const orderId = button.getAttribute('data-order-id');
-
-    console.log(`✏️ Düzenleme işlemi başlatılıyor - Yorum: ${commentIndex}, Sipariş: ${orderId}`);
-
-    const commentItem = document.getElementById(`comment-item-${commentIndex}`);
-    if (!commentItem) {
-        console.error('❌ Comment item bulunamadı!');
-        return;
-    }
-
-    // Mevcut comment-detail-info içeriğini al
-    const detailInfoDiv = commentItem.querySelector('.comment-detail-info');
-    if (!detailInfoDiv) {
-        console.error('❌ Detail info div bulunamadı!');
-        return;
-    }
-
-    // Get current values for pre-filling the form
-    const orderNumber = detailInfoDiv.querySelector('.detail-value:nth-of-type(1)')?.textContent || '';
-    const trackingNumber = detailInfoDiv.querySelector('.detail-value:nth-of-type(2)')?.textContent || '';
-    const shippingStatusText = detailInfoDiv.querySelector('.detail-value:nth-of-type(3)')?.textContent;
-    let shippingStatusValue = 'not_shipped'; // Default value
-
-    if (shippingStatusText) {
-        if (shippingStatusText.includes('Henüz Kargoya Verilmedi')) shippingStatusValue = 'not_shipped';
-        else if (shippingStatusText.includes('Kargoya Verildi')) shippingStatusValue = 'shipped';
-        else if (shippingStatusText.includes('Dağıtımda')) shippingStatusValue = 'in_transit';
-        else if (shippingStatusText.includes('Teslim Edildi')) shippingStatusValue = 'delivered';
-    }
-
-    const shippingNotes = detailInfoDiv.querySelector('.detail-value:last-child:not(.detail-label)')?.textContent || '';
-
-    // Create the form HTML
-    const formHTML = `
-        <div class="comment-detail-form" id="form-${commentIndex}">
-            <div class="form-group">
-                <label>Order Number:</label>
-                <input type="text" class="order-number-input" data-comment-index="${commentIndex}" placeholder="Order numarasını girin..." value="${orderNumber}">
-            </div>
-            <div class="form-group">
-                <label>Tracking Number:</label>
-                <input type="text" class="tracking-number-input" data-comment-index="${commentIndex}" placeholder="Tracking numarasını girin..." value="${trackingNumber}">
-            </div>
-            <div class="form-group">
-                <label>Shipping Status:</label>
-                <select class="shipping-status-select" data-comment-index="${commentIndex}">
-                    <option value="not_shipped" ${shippingStatusValue === 'not_shipped' ? 'selected' : ''}>Henüz Gönderilmedi</option>
-                    <option value="shipped" ${shippingStatusValue === 'shipped' ? 'selected' : ''}>Gönderildi</option>
-                    <option value="in_transit" ${shippingStatusValue === 'in_transit' ? 'selected' : ''}>Yolda</option>
-                    <option value="delivered" ${shippingStatusValue === 'delivered' ? 'selected' : ''}>Teslim Edildi</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Notlar:</label>
-                <textarea class="shipping-notes-input" data-comment-index="${commentIndex}" placeholder="Ek notlar...">${shippingNotes}</textarea>
-            </div>
-            <button class="btn btn-primary btn-small save-comment-detail" data-comment-index="${commentIndex}" data-order-id="${orderId}">
-                <i class="fas fa-save"></i>
-                Kaydet
-            </button>
-        </div>
-    `;
-
-    // Replace the detail info with the form
-    detailInfoDiv.outerHTML = formHTML;
-}
-
-// Interval for checking storage changes for comment details update
-setInterval(() => {
-    const updateSignal = localStorage.getItem('admin-comment-details-update');
-    if (updateSignal) {
-        try {
-            const updateData = JSON.parse(updateSignal);
-            if (updateData.action === 'comment-details-updated') {
-                console.log(`📝 Sipariş ${updateData.orderId} yorum detayları güncellendi`);
-
-                // Anında dashboard bildirimi göster
-                const filledCount = updateData.filledCount || 0;
-                const totalCount = updateData.totalCount || 0;
-                showAlert(
-                    `Sipariş #${updateData.orderId} için ${filledCount}/${totalCount} yorum detayı girildi!`,
-                    'success',
-                    '📝 Yorum Detayları Güncellendi'
-                );
-
-                // Ek başarı bildirimi
-                setTimeout(() => {
-                    showSuccessToast(`${filledCount} yorum detayı başarıyla kaydedildi! 🎉`, '✅ Kayıt Tamamlandı');
-                }, 1000);
-
-                // Order details modalı açık mı kontrol et - MODAL KAPATMA YERİNE SADECe İÇERİĞİ YENİLE
-                const detailsModal = document.getElementById('orderDetailsModal');
-                if (detailsModal && updateData.orderId) {
-                    // Modalın içeriğini yenile, modalı kapatma
-                    setTimeout(() => {
-                        refreshOrderDetailsContent(updateData.orderId);
-                    }, 300);
-                }
-
-                // Siparişleri anında yenile (daha hızlı)
-                if (currentSection === 'orders') {
-                    setTimeout(() => {
-                        loadOrdersData();
-                    }, 100);
-                }
-
-                console.log('🔔 Yorum detayları güncelleme bildirimi gönderildi!');
-            }
-            // Clear the signal after processing
-            localStorage.removeItem('admin-comment-details-update');
-        } catch (error) {
-            console.error('Error processing comment details update signal:', error);
-            localStorage.removeItem('admin-comment-details-update'); // Clear corrupted signal
-        }
-    }
-}, 500); // Check every 500ms
-
-// Helper to show a toast notification for success
-function showSuccessToast(message, title) {
-    // Implement a toast notification system if available, otherwise use showAlert
-    if (typeof Toastify !== 'undefined') {
-        Toastify({
-            text: message,
-            duration: 3000,
-            gravity: 'bottom',
-            position: 'right',
-            stopOnFocus: true,
-            style: {
-                background: 'linear-gradient(135deg, #00d4aa, #00b894)',
-                color: '#0a0b1e',
-                borderRadius: '10px',
-                padding: '15px 25px',
-                fontWeight: 600
-            },
-            close: true,
-            offset: {
-                y: 30
-            }
-        }).showToast();
-    } else {
-        // Fallback to showAlert if Toastify is not available
-        showAlert(message, 'success');
-    }
-}
-
-// Event listeners for comment details form submission and editing
-function setupCommentDetailsEventListeners(orderId) {
-    // Save listeners
-    document.querySelectorAll('.save-comment-detail').forEach(button => {
-        // Remove existing listener to prevent duplicates
-        button.removeEventListener('click', saveCommentDetailListener);
-        button.addEventListener('click', saveCommentDetailListener);
-    });
-
-    // Edit listeners
-    document.querySelectorAll('.edit-comment-detail').forEach(button => {
-        // Remove existing listener to prevent duplicates
-        button.removeEventListener('click', editCommentDetailListener);
-        button.addEventListener('click', editCommentDetailListener);
-    });
-}
-
-// Listener for saving a single comment detail
-function saveCommentDetailListener(e) {
-    e.preventDefault(); // Prevent form submission if it were a form submit event
-
-    const button = e.target.closest('button');
-    const commentIndex = button.getAttribute('data-comment-index');
-    const orderId = button.getAttribute('data-order-id');
-
-    console.log(`💾 Kaydetme işlemi başlatılıyor - Yorum: ${commentIndex}, Sipariş: ${orderId}`);
-
-    const orderNumberInput = document.querySelector(`.order-number-input[data-comment-index="${commentIndex}"]`);
-    const trackingNumberInput = document.querySelector(`.tracking-number-input[data-comment-index="${commentIndex}"]`);
-    const shippingStatusInput = document.querySelector(`.shipping-status-select[data-comment-index="${commentIndex}"]`);
-    const shippingNotesInput = document.querySelector(`.shipping-notes-input[data-comment-index="${commentIndex}"]`);
-
-    if (!orderNumberInput || !trackingNumberInput || !shippingStatusInput) {
-        console.error('❌ Gerekli input elementleri bulunamadı!');
-        return;
-    }
-
-    const orderNumber = orderNumberInput.value.trim();
-    const trackingNumber = trackingNumberInput.value.trim();
-    const shippingStatus = shippingStatusInput.value;
-    const shippingNotes = shippingNotesInput.value.trim();
-
-    if (!orderNumber && !trackingNumber) {
-        showAlert('Lütfen Order Number veya Tracking Number girin!', 'warning');
-        return;
-    }
-
-    // Disable button and show loading
-    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Kaydediliyor...';
-    button.disabled = true;
-
-    // Backend API'ye gönder
-    fetch('/api/admin/orders/manual-info', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            orderId: orderId,
-            commentIndex: parseInt(commentIndex),
-            orderNumber: orderNumber,
-            trackingNumber: trackingNumber,
-            shippingStatus: shippingStatus,
-            shippingNotes: shippingNotes
-        })
-    })
-    .then(response => response.json())
-    .then(result => {
-        if (result.success) {
-            showAlert('Yorum detayı başarıyla kaydedildi! ✅', 'success');
-
-            // Admin panel sync sinyali gönder
-            localStorage.setItem('admin-comment-details-update', JSON.stringify({
-                action: 'comment-details-updated', // Or a more specific update action
-                orderId: orderId,
-                commentIndex: parseInt(commentIndex),
-                filledCount: result.filledCount,
-                totalCount: result.totalCount,
-                timestamp: Date.now()
-            }));
-
-            // Comment item'ı güncelle
-            const commentItem = document.getElementById(`comment-item-${commentIndex}`);
-            if (commentItem) {
-                commentItem.className = 'comment-detail-item completed';
-
-                const detailInfo = `
-                    <div class="comment-detail-info">
-                        <div class="detail-row">
-                            <span class="detail-label">Order Number:</span>
-                            <span class="detail-value">${orderNumber}</span>
-                        </div>
-                        <div class="detail-row">
-                            <span class="detail-label">Tracking Number:</span>
-                            <span class="detail-value">${trackingNumber || 'Belirtilmemiş'}</span>
-                        </div>
-                        <div class="detail-row">
-                            <span class="detail-label">Shipping Status:</span>
-                            <span class="detail-value">${getShippingStatusText(shippingStatus)}</span>
-                        </div>
-                        ${shippingNotes ? `
-                        <div class="detail-row">
-                            <span class="detail-label">Notlar:</span>
-                            <span class="detail-value">${shippingNotes}</span>
-                        </div>
-                        ` : ''}
-                        <button class="btn btn-outline btn-small edit-comment-detail" data-comment-index="${commentIndex}" data-order-id="${orderId}">
-                            <i class="fas fa-edit"></i>
-                            Düzenle
-                        </button>
-                    </div>
-                `;
-                const formContainer = commentItem.querySelector('.comment-detail-form');
-                if (formContainer) {
-                    formContainer.outerHTML = detailInfo;
-                }
-            }
-
-            // Status'u güncelle
-            const statusElement = commentItem.querySelector('.comment-status');
-            if (statusElement) {
-                statusElement.className = 'comment-status completed';
-                statusElement.innerHTML = '✅ Tamamlandı';
-            }
-
-            // Progress header'ı güncelle
-            const headerElement = document.querySelector('.comment-details-header');
-            if (headerElement && result.filledCount && result.totalCount) {
-                const progressPercentage = Math.round((result.filledCount / result.totalCount) * 100);
-                headerElement.innerHTML = `
-                    <h4>Yorum Detayları (${result.filledCount}/${result.totalCount} Tamamlandı)</h4>
-                    <div class="details-progress">
-                        <div class="details-progress-bar">
-                            <div class="details-progress-fill" style="width: ${progressPercentage}%"></div>
-                        </div>
-                        <span class="details-progress-text">${progressPercentage}%</span>
-                    </div>
-                `;
-            }
-
-            // Event listener'ları yeniden ekle
-            setTimeout(() => {
-                setupCommentDetailsEventListeners(orderId);
-            }, 100);
-
-            // Dashboard güncellemesi
-            setTimeout(() => {
-                loadOrdersData();
-            }, 200);
-
-        } else {
-            showAlert(result.error || 'Kaydetme başarısız!', 'error');
-        }
-    })
-    .catch(error => {
-        console.error('❌ Yorum detayı kaydetme hatası:', error);
-        showAlert('Bir hata oluştu, lütfen tekrar deneyin.', 'error');
-    })
-    .finally(() => {
-        // Re-enable button only if not part of a larger modal update
-        if (!document.getElementById('orderDetailsModal')?.contains(button)) {
-            button.innerHTML = '<i class="fas fa-save"></i> Kaydet';
-            button.disabled = false;
-        }
-    });
-}
-
-// Listener for editing a comment detail
-function editCommentDetailListener(e) {
-    e.preventDefault();
-
-    const button = e.target.closest('button');
-    const commentIndex = button.getAttribute('data-comment-index');
-    const orderId = button.getAttribute('data-order-id');
-
-    console.log(`✏️ Düzenleme işlemi başlatılıyor - Yorum: ${commentIndex}, Sipariş: ${orderId}`);
-
-    const commentItem = document.getElementById(`comment-item-${commentIndex}`);
-    if (!commentItem) {
-        console.error('❌ Comment item bulunamadı!');
-        return;
-    }
-
-    // Mevcut comment-detail-info içeriğini al
-    const detailInfoDiv = commentItem.querySelector('.comment-detail-info');
-    if (!detailInfoDiv) {
-        console.error('❌ Detail info div bulunamadı!');
-        return;
-    }
-
-    // Get current values for pre-filling the form
-    const orderNumber = detailInfoDiv.querySelector('.detail-value:nth-of-type(1)')?.textContent || '';
-    const trackingNumber = detailInfoDiv.querySelector('.detail-value:nth-of-type(2)')?.textContent || '';
-    const shippingStatusText = detailInfoDiv.querySelector('.detail-value:nth-of-type(3)')?.textContent;
-    let shippingStatusValue = 'not_shipped'; // Default value
-
-    if (shippingStatusText) {
-        if (shippingStatusText.includes('Henüz Kargoya Verilmedi')) shippingStatusValue = 'not_shipped';
-        else if (shippingStatusText.includes('Kargoya Verildi')) shippingStatusValue = 'shipped';
-        else if (shippingStatusText.includes('Dağıtımda')) shippingStatusValue = 'in_transit';
-        else if (shippingStatusText.includes('Teslim Edildi')) shippingStatusValue = 'delivered';
-    }
-
-    const shippingNotes = detailInfoDiv.querySelector('.detail-value:last-child:not(.detail-label)')?.textContent || '';
-
-    // Create the form HTML
-    const formHTML = `
-        <div class="comment-detail-form" id="form-${commentIndex}">
-            <div class="form-group">
-                <label>Order Number:</label>
-                <input type="text" class="order-number-input" data-comment-index="${commentIndex}" placeholder="Order numarasını girin..." value="${orderNumber}">
-            </div>
-            <div class="form-group">
-                <label>Tracking Number:</label>
-                <input type="text" class="tracking-number-input" data-comment-index="${commentIndex}" placeholder="Tracking numarasını girin..." value="${trackingNumber}">
-            </div>
-            <div class="form-group">
-                <label>Shipping Status:</label>
-                <select class="shipping-status-select" data-comment-index="${commentIndex}">
-                    <option value="not_shipped" ${shippingStatusValue === 'not_shipped' ? 'selected' : ''}>Henüz Gönderilmedi</option>
-                    <option value="shipped" ${shippingStatusValue === 'shipped' ? 'selected' : ''}>Gönderildi</option>
-                    <option value="in_transit" ${shippingStatusValue === 'in_transit' ? 'selected' : ''}>Yolda</option>
-                    <option value="delivered" ${shippingStatusValue === 'delivered' ? 'selected' : ''}>Teslim Edildi</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Notlar:</label>
-                <textarea class="shipping-notes-input" data-comment-index="${commentIndex}" placeholder="Ek notlar...">${shippingNotes}</textarea>
-            </div>
-            <button class="btn btn-primary btn-small save-comment-detail" data-comment-index="${commentIndex}" data-order-id="${orderId}">
-                <i class="fas fa-save"></i>
-                Kaydet
-            </button>
-        </div>
-    `;
-
-    // Replace the detail info with the form
-    detailInfoDiv.outerHTML = formHTML;
+    console.log(`✅ Progress senkronizasyonu tamamlandı: ${orderId} - %${progress}`);
 }

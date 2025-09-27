@@ -15,7 +15,7 @@ const isAdmin = (req, res, next) => {
     return res.status(401).json({ success: false, error: 'Yetkiniz yok. Lütfen giriş yapın.' });
   }
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
     if (decoded.role !== 'admin') {
       return res.status(403).json({ success: false, error: 'Erişim reddedildi. Admin yetkisi gerekli.' });
     }
@@ -39,15 +39,13 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ error: 'Email ve şifre gerekli' });
     }
 
-    // Admin credentials from environment variables for security
+    // Basit admin kontrolü - gerçek projede daha güvenli olmalı
+    // This part should ideally fetch admin credentials from the database and compare hashed passwords.
+    // For the purpose of this example, we'll use hardcoded values, but they should be secured.
     const adminCredentials = {
-      email: process.env.ADMIN_EMAIL,
-      password: process.env.ADMIN_PASSWORD
+      email: 'admin@trustreviewz.com',
+      password: 'admin123' // This should be a hashed password in a real application
     };
-
-    if (!adminCredentials.email || !adminCredentials.password) {
-      return res.status(500).json({ error: 'Admin credentials not configured' });
-    }
 
     if (email !== adminCredentials.email || password !== adminCredentials.password) {
       return res.status(401).json({ error: 'Geçersiz admin bilgileri' });
@@ -60,7 +58,7 @@ router.post('/login', async (req, res) => {
         email: adminCredentials.email,
         role: 'admin'
       },
-      process.env.JWT_SECRET,
+      process.env.JWT_SECRET || 'your-secret-key',
       { expiresIn: process.env.JWT_EXPIRE || '24h' }
     );
 
@@ -105,62 +103,6 @@ router.get('/users', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Kullanıcılar getirilemedi',
-      details: error.message
-    });
-  }
-});
-
-// Get single order by ID
-router.get('/orders/:id', async (req, res) => {
-  try {
-    const orderId = req.params.id;
-    const db = await getDatabase();
-
-    // Siparişi ve kullanıcı bilgilerini birlikte al
-    const order = await db.get(`
-      SELECT o.*, u.first_name, u.last_name, u.email,
-             (SELECT COUNT(*) FROM order_comment_details WHERE order_id = o.id) as comment_details_count
-      FROM orders o
-      LEFT JOIN users u ON o.user_id = u.id
-      WHERE o.id = ?
-    `, [orderId]);
-
-    if (!order) {
-      return res.status(404).json({
-        success: false,
-        error: 'Sipariş bulunamadı'
-      });
-    }
-
-    // Yorum detaylarını al
-    const commentDetails = await db.all(`
-      SELECT * FROM order_comment_details 
-      WHERE order_id = ? 
-      ORDER BY comment_index ASC
-    `, [orderId]);
-
-    // Kullanıcı adını oluştur
-    const userName = `${order.first_name || ''} ${order.last_name || ''}`.trim() || 'Bilinmeyen Kullanıcı';
-
-    // Response'u oluştur
-    const response = {
-      ...order,
-      user: userName,
-      user_email: order.email || '',
-      comment_details: commentDetails || [],
-      images: order.uploaded_images ? JSON.parse(order.uploaded_images) : []
-    };
-
-    res.json({
-      success: true,
-      order: response
-    });
-
-  } catch (error) {
-    console.error('Get single order error:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Sipariş getirilemedi',
       details: error.message
     });
   }

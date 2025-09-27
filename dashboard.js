@@ -180,12 +180,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Check authentication
     if (!checkAuthStatus()) {
         console.log('❌ User not authenticated, redirecting...');
-        redirectToAuth();
+        window.location.href = 'auth.html';
         return;
     }
-
-    // Demo siparişleri yükle (geliştirme amaçlı)
-    loadDemoOrders();
 
     // Initialize dashboard
     initializeDashboard();
@@ -290,97 +287,6 @@ function checkAuthStatus() {
     const token = localStorage.getItem(CONFIG.TOKEN_KEY);
     const user = localStorage.getItem(CONFIG.USER_KEY);
     return token && user;
-}
-
-// Token validation function
-async function validateToken() {
-    const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-    if (!token) {
-        redirectToAuth();
-        return false;
-    }
-
-    try {
-        const response = await fetch(`${CONFIG.API_BASE_URL}/users/profile`, {
-            headers: {
-                'Authorization': `Bearer ${token}`
-            }
-        });
-
-        if (response.status === 401 || response.status === 403) {
-            console.log('🔐 Token invalid, redirecting to auth...');
-            localStorage.removeItem(CONFIG.TOKEN_KEY);
-            localStorage.removeItem(CONFIG.USER_KEY);
-            redirectToAuth();
-            return false;
-        }
-
-        return response.ok;
-    } catch (error) {
-        console.log('🔐 Token validation failed:', error);
-        return true; // Don't redirect on network errors
-    }
-}
-
-function redirectToAuth() {
-    showAlert('Oturum süresi dolmuş. Lütfen tekrar giriş yapın.', 'warning');
-    setTimeout(() => {
-        window.location.href = 'auth.html';
-    }, 2000);
-}
-
-// Demo siparişleri yükle
-function loadDemoOrders() {
-    const demoOrders = [
-        {
-            id: 1,
-            platform: 'etsy',
-            product_url: 'https://www.etsy.com/listing/990762977/personalized-name-necklace-by-caitlyn',
-            comment_count: 5,
-            rating: 5,
-            custom_comment: 'Harika bir ürün! Kalitesi gerçekten çok iyi, herkese tavsiye ederim.',
-            keywords: 'kalite, hızlı, güvenilir',
-            delivery_option: '3days',
-            total_price: '61.25',
-            status: 'pending',
-            progress: 25,
-            created_at: '2025-09-21T23:43:08.575Z',
-            updated_at: '2025-09-21T23:43:08.575Z'
-        },
-        {
-            id: 2,
-            platform: 'fiverr',
-            product_url: 'https://www.fiverr.com/example-gig',
-            comment_count: 3,
-            rating: 5,
-            custom_comment: 'Profesyonel hizmet, çok memnun kaldım.',
-            keywords: 'profesyonel, hızlı, kaliteli',
-            delivery_option: '1day',
-            total_price: '35.00',
-            status: 'completed',
-            progress: 100,
-            created_at: '2025-09-21T23:43:08.575Z',
-            updated_at: '2025-09-21T23:43:08.575Z'
-        },
-        {
-            id: 3,
-            platform: 'ebay',
-            product_url: 'https://www.ebay.com/itm/example-item',
-            comment_count: 7,
-            rating: 4,
-            custom_comment: 'Ürün beklentilerimi karşıladı, teşekkürler.',
-            keywords: 'kaliteli, hızlı kargo, memnun',
-            delivery_option: '1week',
-            total_price: '89.50',
-            status: 'processing',
-            progress: 60,
-            created_at: '2025-09-20T15:30:00.000Z',
-            updated_at: '2025-09-22T10:15:00.000Z'
-        }
-    ];
-    
-    localStorage.setItem('userOrders', JSON.stringify(demoOrders));
-    console.log('📦 Demo siparişleri localStorage\'a yüklendi:', demoOrders.length, 'sipariş');
 }
 
 function initializeDashboard() {
@@ -507,45 +413,6 @@ function setupAdminPanelSync() {
                 }
             } catch (error) {
                 console.error('❌ Settings sync parse error:', error);
-            }
-        }
-
-        // Admin dashboard sync sinyallerini dinle
-        if (e.key === 'admin-dashboard-sync') {
-            console.log('📡 Admin dashboard sync sinyali alındı');
-
-            try {
-                const syncData = JSON.parse(e.newValue || '{}');
-                console.log('📊 Sync data:', syncData);
-
-                if (syncData.action === 'order-status-updated') {
-                    console.log(`📊 Sipariş ${syncData.data.orderId} durumu güncellendi: ${syncData.data.status}`);
-                    
-                    // Anında bildirim göster
-                    showAlert(`Sipariş #${syncData.data.orderId} durumu "${getStatusText(syncData.data.status)}" olarak güncellendi!`, 'success', '📊 Admin Güncellemesi');
-
-                    // UI'yi güncelle
-                    if (currentSection === 'orders') {
-                        setTimeout(() => {
-                            loadOrdersData();
-                        }, 200);
-                    }
-                    updateDashboardStats();
-                }
-
-                if (syncData.action === 'order-started') {
-                    console.log(`🚀 Sipariş ${syncData.data.orderId} başlatıldı`);
-                    showAlert(`Sipariş #${syncData.data.orderId} admin tarafından başlatıldı ve işleme alındı!`, 'success', '🚀 Sipariş Başlatıldı');
-
-                    if (currentSection === 'orders') {
-                        setTimeout(() => {
-                            loadOrdersData();
-                        }, 200);
-                    }
-                    updateDashboardStats();
-                }
-            } catch (error) {
-                console.error('❌ Admin dashboard sync parse error:', error);
             }
         }
 
@@ -930,9 +797,9 @@ function setupNavigation() {
 }
 
 function showSection(sectionName) {
-    // Check if modal is open - don't change sections if modal is visible
+    // Modal açık mı kontrol et
     const orderModal = document.getElementById('orderDetailsModal');
-    if (orderModal && orderModal.style.display !== 'none' && orderModal.style.display !== '') {
+    if (orderModal) {
         console.log('⚠️ Modal açık, section değişimi engellendi:', sectionName);
         return;
     }
@@ -1370,7 +1237,7 @@ async function submitOrder() {
             console.error('❌ Sipariş oluşturma başarısız:', result);
             const errorMessage = result.error || result.message || result.details || 'Sipariş oluşturulamadı. Lütfen tekrar deneyin.';
             showErrorToast(errorMessage, '❌ Sipariş Hatası');
-
+            
             // Log detailed error info
             if (result.details) {
                 console.error('📋 Hata detayları:', result.details);
@@ -1969,7 +1836,7 @@ async function updateDashboardStats() {
 
         if (!token) {
             console.log('❌ Token bulunamadı, auth sayfasına yönlendiriliyor');
-            redirectToAuth();
+            window.location.href = 'auth.html';
             return;
         }
 
@@ -2008,44 +1875,6 @@ async function updateDashboardStats() {
         } catch (apiError) {
             console.log('📊 API connection error, localStorage fallback:', apiError);
             orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-            
-            // Eğer localStorage'da sipariş yoksa demo siparişleri ekle
-            if (orders.length === 0) {
-                orders = [
-                    {
-                        id: 1,
-                        platform: 'etsy',
-                        product_url: 'https://www.etsy.com/listing/990762977/personalized-name-necklace-by-caitlyn',
-                        comment_count: 5,
-                        rating: 5,
-                        custom_comment: 'Harika bir ürün! Kalitesi gerçekten çok iyi, herkese tavsiye ederim.',
-                        keywords: 'kalite, hızlı, güvenilir',
-                        delivery_option: '3days',
-                        total_price: '61.25',
-                        status: 'pending',
-                        progress: 25,
-                        created_at: '2025-09-21T23:43:08.575Z',
-                        updated_at: '2025-09-21T23:43:08.575Z'
-                    },
-                    {
-                        id: 2,
-                        platform: 'fiverr',
-                        product_url: 'https://www.fiverr.com/example-gig',
-                        comment_count: 3,
-                        rating: 5,
-                        custom_comment: 'Profesyonel hizmet, çok memnun kaldım.',
-                        keywords: 'profesyonel, hızlı, kaliteli',
-                        delivery_option: '1day',
-                        total_price: '35.00',
-                        status: 'completed',
-                        progress: 100,
-                        created_at: '2025-09-21T23:43:08.575Z',
-                        updated_at: '2025-09-21T23:43:08.575Z'
-                    }
-                ];
-                localStorage.setItem('userOrders', JSON.stringify(orders));
-                console.log('📦 Demo siparişleri stats için yüklendi:', orders.length, 'sipariş');
-            }
         }
 
         // Stats'ları gerçek verilerle güncelle
@@ -2067,22 +1896,20 @@ async function updateDashboardStats() {
         // Fallback: boş array ile stats'ları göster
         updateStatsDisplay([]);
         updateOrderStats([]);
-        // updateAnalyticsCharts([]);  // Temporarily disabled
+        updateAnalyticsCharts([]);
     }
 }
 
 function updateStatsDisplay(orders, totalRevenue = null, totalComments = null) {
-    // Ensure orders is an array
-    const ordersArray = Array.isArray(orders) ? orders : [];
-    console.log('📊 Updating stats display with', ordersArray.length, 'orders');
+    console.log('📊 Updating stats display with', orders.length, 'orders');
 
-    const totalOrders = ordersArray.length;
-    const calculatedComments = totalComments || ordersArray.reduce((sum, order) => sum + (parseInt(order.comment_count) || 0), 0);
-    const avgRating = ordersArray.length > 0 ?
-        (ordersArray.reduce((sum, order) => sum + (parseFloat(order.rating) || 5), 0) / ordersArray.length).toFixed(1) : '0.0';
-    const totalSpent = totalRevenue || ordersArray.reduce((sum, order) => sum + parseFloat(order.total_price || 0), 0);
-    const completedOrders = ordersArray.filter(order => order.status === 'completed').length;
-    const processingOrders = ordersArray.filter(order => order.status === 'processing').length;
+    const totalOrders = orders.length;
+    const calculatedComments = totalComments || orders.reduce((sum, order) => sum + (parseInt(order.comment_count) || 0), 0);
+    const avgRating = orders.length > 0 ?
+        (orders.reduce((sum, order) => sum + (parseFloat(order.rating) || 5), 0) / orders.length).toFixed(1) : '0.0';
+    const totalSpent = totalRevenue || orders.reduce((sum, order) => sum + parseFloat(order.total_price || 0), 0);
+    const completedOrders = orders.filter(order => order.status === 'completed').length;
+    const processingOrders = orders.filter(order => order.status === 'processing').length;
 
     console.log('📊 Stats calculated:', {
         totalOrders,
@@ -2172,15 +1999,13 @@ function updateStatsDisplay(orders, totalRevenue = null, totalComments = null) {
 }
 
 function updateOrderStats(orders) {
-    // Ensure orders is an array
-    const ordersArray = Array.isArray(orders) ? orders : [];
-    console.log('📊 Updating order stats with', ordersArray.length, 'orders');
+    console.log('📊 Updating order stats with', orders.length, 'orders');
 
-    const totalOrders = ordersArray.length;
-    const pendingOrders = ordersArray.filter(order => order.status === 'pending').length;
-    const processingOrders = ordersArray.filter(order => order.status === 'processing').length;
-    const completedOrders = ordersArray.filter(order => order.status === 'completed').length;
-    const cancelledOrders = ordersArray.filter(order => order.status === 'cancelled').length;
+    const totalOrders = orders.length;
+    const pendingOrders = orders.filter(order => order.status === 'pending').length;
+    const processingOrders = orders.filter(order => order.status === 'processing').length;
+    const completedOrders = orders.filter(order => order.status === 'completed').length;
+    const cancelledOrders = orders.filter(order => order.status === 'cancelled').length;
 
     console.log('📊 Order stats calculated:', {
         totalOrders,
@@ -2227,13 +2052,11 @@ function loadRecentActivities() {
 
     // Get recent orders for activities
     const orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-    // Ensure orders is an array before using slice
-    const ordersArray = Array.isArray(orders) ? orders : [];
-    const recentOrders = ordersArray.slice(0, 5); // Son 5 sipariş
+    const recentOrders = orders.slice(0, 5); // Son 5 sipariş
 
     const activities = recentOrders.map(order => ({
         icon: order.status === 'completed' ? 'fas fa-check' : 'fas fa-clock',
-        message: `${order.status} siparişi işlemde`,
+        message: `${order.platform?.toUpperCase()} siparişi ${getStatusText(order.status)}`,
         time: new Date(order.created_at).toLocaleDateString('tr-TR')
     }));
 
@@ -2308,56 +2131,14 @@ async function loadOrdersData() {
     } catch (error) {
         console.error('Error loading orders:', error);
 
-        // Fallback: localStorage'dan yükle veya demo data
+        // Fallback: localStorage'dan yükle
         let orders = JSON.parse(localStorage.getItem('userOrders') || '[]');
-        
-        // Eğer localStorage'da sipariş yoksa demo siparişleri ekle
-        if (orders.length === 0) {
-            orders = [
-                {
-                    id: 1,
-                    platform: 'etsy',
-                    product_url: 'https://www.etsy.com/listing/990762977/personalized-name-necklace-by-caitlyn',
-                    comment_count: 5,
-                    rating: 5,
-                    custom_comment: 'Harika bir ürün! Kalitesi gerçekten çok iyi, herkese tavsiye ederim.',
-                    keywords: 'kalite, hızlı, güvenilir',
-                    delivery_option: '3days',
-                    total_price: '61.25',
-                    status: 'pending',
-                    progress: 25,
-                    created_at: '2025-09-21T23:43:08.575Z',
-                    updated_at: '2025-09-21T23:43:08.575Z'
-                },
-                {
-                    id: 2,
-                    platform: 'fiverr',
-                    product_url: 'https://www.fiverr.com/example-gig',
-                    comment_count: 3,
-                    rating: 5,
-                    custom_comment: 'Profesyonel hizmet, çok memnun kaldım.',
-                    keywords: 'profesyonel, hızlı, kaliteli',
-                    delivery_option: '1day',
-                    total_price: '35.00',
-                    status: 'completed',
-                    progress: 100,
-                    created_at: '2025-09-21T23:43:08.575Z',
-                    updated_at: '2025-09-21T23:43:08.575Z'
-                }
-            ];
-            // Demo siparişleri localStorage'a kaydet
-            localStorage.setItem('userOrders', JSON.stringify(orders));
-            console.log('📦 Demo siparişleri yüklendi:', orders.length, 'sipariş');
-        }
 
         displayOrders(orders);
     }
 }
 
 function displayOrders(orders) {
-    // Ensure orders is an array first
-    const ordersArray = Array.isArray(orders) ? orders : [];
-    
     let ordersContainer = document.getElementById('orders-list');
 
     // Eğer container yoksa oluştur
@@ -2383,7 +2164,7 @@ function displayOrders(orders) {
         }
     }
 
-    if (ordersArray.length === 0) {
+    if (orders.length === 0) {
         ordersContainer.innerHTML = `
             <div class="empty-state">
                 <div class="empty-icon">
@@ -2400,9 +2181,9 @@ function displayOrders(orders) {
         return;
     }
 
-    console.log('📦 Displaying', ordersArray.length, 'orders');
+    console.log('📦 Displaying', orders.length, 'orders');
 
-    ordersContainer.innerHTML = ordersArray.map(order => `
+    ordersContainer.innerHTML = orders.map(order => `
         <div class="order-card" data-order-id="${order.id}">
             <div class="order-header">
                 <div class="order-info">
@@ -2698,24 +2479,20 @@ function normalizeOrderData(order) {
 async function viewOrderDetails(orderId) {
     console.log('🔍 ===== VIEW ORDER DETAILS CALLED =====');
     console.log('📋 Viewing order details for:', orderId);
-    
-    // Existing modal kontrolü - eğer zaten açıksa kapat
-    const existingModal = document.getElementById('orderDetailsModal');
-    if (existingModal) {
-        console.log('⚠️ Modal zaten açık, önce kapatılıyor...');
-        existingModal.remove();
-        // ESC listener temizle
-        if (window.handleModalEscapeKey) {
-            document.removeEventListener('keydown', window.handleModalEscapeKey);
-            window.handleModalEscapeKey = null;
-        }
-    }
+    console.log('📋 Function called at:', new Date().toISOString());
 
     // Validate orderId
     if (!orderId || orderId === 'undefined' || orderId === 'null') {
         console.error('❌ Invalid Order ID:', orderId);
         showErrorToast('Geçersiz sipariş ID', '❌ Hata');
         return;
+    }
+
+    // Prevent multiple modal instances
+    const existingModal = document.getElementById('orderDetailsModal');
+    if (existingModal) {
+        console.log('🔄 Closing existing modal before opening new one');
+        existingModal.remove();
     }
 
     try {
@@ -2954,24 +2731,11 @@ async function viewOrderDetails(orderId) {
         // Modal'ı sayfaya ekle
         document.body.insertAdjacentHTML('beforeend', modalHTML);
 
-        // Modal event listener'larını hemen ekle - setTimeout kaldırıldı
-        const newModal = document.getElementById('orderDetailsModal');
-        if (newModal) {
-            // Modal pozisyonunu hemen ayarla
-            newModal.style.position = 'fixed';
-            newModal.style.top = '0';
-            newModal.style.left = '0';
-            newModal.style.right = '0';
-            newModal.style.bottom = '0';
-            newModal.style.zIndex = '999999';
-            newModal.style.display = 'flex';
-            newModal.style.alignItems = 'center';
-            newModal.style.justifyContent = 'center';
-            newModal.style.padding = '1rem';
-            
-            // Event listener'ları hemen ekle
+        // Modal event listener'larını ekle ve konumu düzelt
+        setTimeout(() => {
+            positionOrderDetailsModal();
             setupModalEventListeners();
-        }
+        }, 100);
 
     } catch (error) {
         console.error('❌ Error viewing order details:', error);
@@ -2979,165 +2743,123 @@ async function viewOrderDetails(orderId) {
     }
 }
 
-function closeOrderDetailsModal() {
+function closeOrderDetailsModal(event) {
+    // Event varsa ve overlay dışında bir yere tıklanmışsa return et
+    if (event && event.type === 'click' && event.target !== event.currentTarget) {
+        return;
+    }
+
+    console.log('🔍 Modal kapatılıyor...');
+    
     const modal = document.getElementById('orderDetailsModal');
     if (modal) {
-        // Modal'ı anında DOM'dan kaldır
-        modal.remove();
+        // Animasyon ile kapat
+        modal.style.opacity = '0';
+        modal.style.transform = 'scale(0.95)';
         
-        // ESC event listener'ı temizle
-        if (window.handleModalEscapeKey) {
-            document.removeEventListener('keydown', window.handleModalEscapeKey);
-            window.handleModalEscapeKey = null;
-        }
+        setTimeout(() => {
+            if (modal && modal.parentNode) {
+                modal.remove();
+                console.log('🔍 Modal başarıyla kapatıldı');
+            }
+        }, 200);
     }
 
-    // Hızlı section kontrolü
-    if (currentSection !== 'orders') {
-        currentSection = 'orders';
-        const ordersSection = document.getElementById('orders');
-        if (ordersSection) {
-            // Tek seferde tüm section'ları güncelle
-            document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
-            ordersSection.classList.add('active');
-        }
-
-        // Navigation'ı hızlı güncelle
-        const ordersNavItem = document.querySelector('[data-section="orders"]');
-        if (ordersNavItem) {
-            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-            ordersNavItem.classList.add('active');
-        }
-
-        // Mobile navigation'ı hızlı güncelle
-        const mobileOrdersNavItem = document.querySelector('.mobile-nav-item[data-section="orders"]');
-        if (mobileOrdersNavItem) {
-            document.querySelectorAll('.mobile-nav-item').forEach(item => item.classList.remove('active'));
-            mobileOrdersNavItem.classList.add('active');
-        }
-    }
-
-    console.log('⚡ Modal hızlı kapatıldı ve siparişler sayfasında kalındı');
+    // Event listener'ları temizle
+    document.removeEventListener('keydown', handleModalEscapeKey);
 }
 
 function setupModalEventListeners() {
     console.log('🔧 Modal event listener\'ları kuruluyor...');
-
+    
     const modal = document.getElementById('orderDetailsModal');
     if (!modal) {
         console.error('❌ Modal bulunamadı');
         return;
     }
 
-    // Anında kapatma fonksiyonu - hiç gecikme yok
-    const quickCloseModal = function(e) {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
+    // Overlay tıklama ile kapatma
+    const overlay = modal;
+    overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) {
+            console.log('🔍 Overlay tıklandı, modal kapatılıyor');
+            closeOrderDetailsModal();
         }
-        
-        try {
-            // Modal'ı anında DOM'dan kaldır
-            if (modal && modal.parentNode) {
-                modal.remove();
-            }
-            
-            // ESC event listener'ı temizle
-            if (window.handleModalEscapeKey) {
-                document.removeEventListener('keydown', window.handleModalEscapeKey);
-                window.handleModalEscapeKey = null;
-            }
-            
-            console.log('⚡ Modal anında kapatıldı');
-        } catch (error) {
-            console.log('Modal already closed');
-        }
-    };
+    });
 
-    // Overlay tıklama ile kapatma - tek listener
-    modal.addEventListener('click', function(e) {
-        if (e.target === modal) {
-            quickCloseModal(e);
-        }
-    }, { once: false, passive: false });
-
-    // X butonu ile anında kapatma
+    // X butonu ile kapatma
     const closeButton = modal.querySelector('.modal-close');
     if (closeButton) {
-        // Click event - anında kapat
         closeButton.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            quickCloseModal(e);
-        }, { passive: false });
+            console.log('🔍 X butonu tıklandı, modal kapatılıyor');
+            closeOrderDetailsModal();
+        });
         
-        // Touch support - anında kapat
+        // Mobile için touch event
         closeButton.addEventListener('touchend', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            quickCloseModal(e);
-        }, { passive: false });
-
-        console.log('✅ X butonu anında kapatma eklendi');
+            console.log('🔍 X butonu touch edildi, modal kapatılıyor');
+            closeOrderDetailsModal();
+        });
+        
+        console.log('✅ X butonu event listener\'ı eklendi');
     }
 
-    // Kapat butonu ile anında kapatma
+    // Kapat butonu ile kapatma
     const closeFooterBtn = modal.querySelector('.modal-close-btn');
     if (closeFooterBtn) {
-        // Click event - anında kapat
+        console.log('🔧 Kapat butonu bulundu, event listener ekleniyor...');
         closeFooterBtn.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            quickCloseModal(e);
-        }, { passive: false });
+            console.log('🔍 Kapat butonu tıklandı, modal kapatılıyor');
+            closeOrderDetailsModal();
+        });
         
-        // Touch support - anında kapat
+        // Mobile için touch event
         closeFooterBtn.addEventListener('touchend', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            quickCloseModal(e);
-        }, { passive: false });
-
-        console.log('✅ Kapat butonu anında kapatma eklendi');
+            console.log('🔍 Kapat butonu touch edildi, modal kapatılıyor');
+            closeOrderDetailsModal();
+        });
+        
+        console.log('✅ Kapat butonu event listener\'ı eklendi');
+    } else {
+        console.error('❌ Kapat butonu bulunamadı!');
     }
 
-    // İptal butonu - optimize edilmiş
+    // İptal butonu
     const cancelBtn = modal.querySelector('.modal-cancel-btn');
     if (cancelBtn) {
         const orderId = cancelBtn.getAttribute('data-order-id');
         cancelBtn.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            
-            if (confirm('Bu siparişi iptal etmek istediğinizden emin misiniz?')) {
-                // Modal'ı hemen kapat
-                quickCloseModal(e);
-                
-                // Cancel işlemini async yap
-                setTimeout(() => {
-                    cancelOrder(orderId);
-                    if (currentSection === 'orders') {
-                        loadOrdersData();
-                    }
-                }, 100);
-            }
-        }, { passive: false });
-
-        console.log('✅ İptal butonu optimize edilmiş event listener\'ı eklendi');
+            console.log('🔍 İptal butonu tıklandı, sipariş:', orderId);
+            cancelOrderFromModal(orderId);
+        });
+        
+        console.log('✅ İptal butonu event listener\'ı eklendi');
     }
 
-    // ESC tuşu ile anında kapatma
+    // ESC tuşu ile kapatma
     const handleEscapeKey = function(e) {
         if (e.key === 'Escape') {
-            e.preventDefault();
-            quickCloseModal(e);
+            console.log('🔍 ESC tuşuna basıldı, modal kapatılıyor');
+            closeOrderDetailsModal();
         }
     };
-
-    document.addEventListener('keydown', handleEscapeKey, { passive: false });
+    
+    document.addEventListener('keydown', handleEscapeKey);
+    
+    // Global olarak sakla ki temizleyebilelim
     window.handleModalEscapeKey = handleEscapeKey;
 
-    console.log('✅ Tüm modal kapatma butonları anında çalışır durumda');
+    console.log('✅ Tüm modal event listener\'ları başarıyla kuruldu');
 }
 
 function cancelOrderFromModal(orderId) {
@@ -3145,24 +2867,12 @@ function cancelOrderFromModal(orderId) {
         cancelOrder(orderId);
         closeOrderDetailsModal();
 
-        // Ensure we stay on orders page after cancellation
+        // Refresh orders list but stay on current page
         setTimeout(() => {
-            if (currentSection !== 'orders') {
-                currentSection = 'orders';
-                showSection('orders');
-
-                // Update navigation
-                const ordersNavItem = document.querySelector('[data-section="orders"]');
-                if (ordersNavItem) {
-                    const allNavItems = document.querySelectorAll('.nav-item');
-                    allNavItems.forEach(item => item.classList.remove('active'));
-                    ordersNavItem.classList.add('active');
-                }
+            if (currentSection === 'orders') {
+                loadOrdersData();
             }
-
-            // Refresh orders list
-            loadOrdersData();
-        }, 100);
+        }, 500);
     }
 }
 
@@ -4389,6 +4099,16 @@ function testPushNotification() {
 }
 
 window.testPushNotification = testPushNotification;
+window.viewOrderDetails = viewOrderDetails;
+window.closeOrderDetailsModal = closeOrderDetailsModal;
+window.cancelOrder = cancelOrder;
+window.cancelOrderFromModal = cancelOrderFromModal;
+
+// Ensure critical functions are globally accessible with force override
+window.viewOrderDetails = viewOrderDetails;
+window.cancelOrder = cancelOrder;
+window.closeOrderDetailsModal = closeOrderDetailsModal;
+window.cancelOrderFromModal = cancelOrderFromModal;
 
 // Debug function for troubleshooting
 window.debugOrderDetails = function(orderId) {
